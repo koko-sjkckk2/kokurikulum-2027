@@ -280,7 +280,7 @@ declare
   k int;
   a activities;
   rem int;
-  r record;
+  r students;
   best activities;
   summary jsonb := '[]'::jsonb;
   counts int[];
@@ -331,7 +331,7 @@ begin
       order by md5(seed || '|' || c || '|x|' || sub.no)
     loop
       select a2.* into best from activities a2
-      where a2.cat = c and eligible(a2, r::students)
+      where a2.cat = c and eligible(a2, r)
         and a2.quota > (select count(*) from allocations x where x.cat = c and x.act_id = a2.id)
       order by a2.quota - (select count(*) from allocations x where x.cat = c and x.act_id = a2.id) desc, a2.sort
       limit 1;

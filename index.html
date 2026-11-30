@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 课外活动选填</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+  /* 布局：窄栏单列；顶部校名条 + 三个分页；可点选的活动用卡片，点一下给志愿编号 */
+  :root {
+    --bg: #f5f6f1; --surface: #ffffff; --ink: #1d2620; --muted: #5d6a61; --line: #dde2da;
+    --brand: #1f5c43; --brand-ink: #ffffff; --brand-soft: #e3eee7;
+    --gold: #a87a22; --gold-soft: #f6ecd6; --warn: #a3401f; --warn-soft: #fbe9e2; --ok: #2f7a4b;
+    --display: "Noto Serif SC", "Songti SC", "STSong", serif;
+    --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121815; --surface: #1a221e; --ink: #e7ece8; --muted: #9caaa1; --line: #2e3a33;
+      --brand: #5fb48a; --brand-ink: #0d1411; --brand-soft: #1f3129; --gold: #d9ac55; --gold-soft: #3a2f18;
+      --warn: #f08d6b; --warn-soft: #3a211a; --ok: #6cc893; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  button { font-family: inherit; }
+
+  header.top { background: var(--brand); color: var(--brand-ink); padding-top: 22px; }
+  .school { font-size: 13px; letter-spacing: .08em; opacity: .85; }
+  h1 { font-family: var(--display); font-size: clamp(24px, 6vw, 32px); line-height: 1.25; margin: 4px 0 2px; text-wrap: balance; }
+  .sub { font-size: 14px; opacity: .85; margin: 0 0 16px; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: inherit; opacity: .8;
+    font-weight: 600; font-size: 15px; line-height: 1.2; padding: 12px 6px; border-radius: 10px 10px 0 0; cursor: pointer; }
+  nav.tabs button small { display: block; font-weight: 400; font-size: 11px; opacity: .8; margin-top: 2px; }
+  nav.tabs button[aria-selected="true"] { background: var(--bg); color: var(--ink); opacity: 1; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  main { padding-top: 20px; padding-bottom: 60px; }
+  h2 { font-size: 18px; margin: 0 0 4px; text-wrap: balance; }
+  .bm { color: var(--muted); font-weight: 400; font-size: .85em; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  .status { border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; background: var(--brand-soft); }
+  .status strong { display: block; font-size: 17px; }
+  .status.closed { background: var(--warn-soft); }
+  .countdown { font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; margin-top: 4px; }
+  .notice { font-size: 14px; border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin: 0 0 18px; color: var(--muted); }
+
+  .field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }
+  .field label { font-weight: 600; font-size: 15px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+  input[type=text], select { width: 100%; font-size: 17px; font-family: inherit; padding: 12px 14px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    border: 0; border-radius: 12px; padding: 14px 22px; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: var(--brand); color: var(--brand-ink); }
+  .btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; }
+  .stack { display: grid; gap: 10px; }
+  .err { color: var(--warn); font-size: 14px; min-height: 1.2em; margin: 8px 0 0; }
+
+  .student { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 22px; }
+  .student .name { font-size: 20px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--brand-soft); }
+  .chip.gold { background: var(--gold-soft); }
+
+  .cat { margin-bottom: 30px; }
+  .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .cat-head h3 { margin: 0; font-size: 18px; }
+  .count { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .count.done { color: var(--ok); font-weight: 600; }
+  .picked { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; min-height: 30px; }
+  .slot { font-size: 13px; padding: 4px 10px; border-radius: 8px; border: 1.5px dashed var(--line); color: var(--muted); }
+  .slot.on { border-style: solid; border-color: var(--brand); color: var(--ink); background: var(--brand-soft); }
+  .slot b { color: var(--brand); margin-right: 4px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  button.opt { position: relative; text-align: left; display: grid; gap: 2px; padding: 12px 14px 12px 52px; cursor: pointer;
+    background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; min-width: 0; font-size: 16px; }
+  button.opt .zh { font-weight: 700; }
+  button.opt .bm { font-size: 12px; overflow-wrap: anywhere; }
+  button.opt .q { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  button.opt .q.hot { color: var(--gold); }
+  button.opt .rank { position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--muted); }
+  button.opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+  button.opt[aria-pressed="true"] .rank { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  button.opt:disabled { opacity: .45; cursor: not-allowed; }
+  .fixed { padding: 12px 14px; border-radius: 12px; border: 1.5px dashed var(--line); color: var(--muted); font-size: 15px; }
+  .how { font-size: 14px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 22px; }
+
+  .declare { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px; cursor: pointer; }
+  .declare input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--brand); }
+
+  .card { background: var(--surface); border: 2px solid var(--ok); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .card.plain { border: 1px solid var(--line); }
+  .card h2 { color: var(--ok); }
+  .card.plain h2 { color: var(--ink); }
+  dl.result { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 14px 0; }
+  dl.result dt { color: var(--muted); font-size: 14px; }
+  dl.result dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  dl.result ol { margin: 0; padding-left: 1.3em; font-weight: 600; }
+  .final { font-size: 17px; color: var(--brand); }
+
+  .filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter button { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+  .filter button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .cat-block { margin-bottom: 28px; }
+  .cat-block h2 { padding-bottom: 6px; border-bottom: 2px solid var(--brand); margin-bottom: 0; }
+  .act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .act .t { font-weight: 700; }
+  .act .t .bm { display: block; font-size: 12px; }
+  .act .q { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .act .q b { font-size: 17px; color: var(--ink); }
+  .act .meta { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .bar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--brand); }
+  .bar i.hot { background: var(--gold); }
+
+  .loading { text-align: center; color: var(--muted); padding: 40px 0; }
+  .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -3px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="school" id="school">&nbsp;</div>
+    <h1 id="title">2027 课外活动选填</h1>
+    <p class="sub">Pemilihan Aktiviti Kokurikulum 2027</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-pick" aria-selected="true" data-view="pick">选填<small>Pilih</small></button>
+      <button role="tab" id="tab-list" aria-selected="false" data-view="list">活动一览<small>Senarai</small></button>
+      <button role="tab" id="tab-check" aria-selected="false" data-view="check">查询结果<small>Semak</small></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="boot" class="loading"><span class="spin"></span> 载入中 Memuatkan…</div>
+
+  <section id="view-pick" hidden>
+    <div id="status"></div>
+    <p class="notice" id="notice" hidden></p>
+
+    <form id="f-find" autocomplete="off" hidden>
+      <h2>第一步：输入孩子的资料 <span class="bm">Langkah 1: Maklumat murid</span></h2>
+      <p class="muted">请填 2026 年的班级（例如 2A、3C）。Sila isi kelas tahun 2026.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="f-no">学号 Nombor Murid</label>
+          <input type="text" id="f-no" inputmode="numeric" placeholder="例如 25001">
+        </div>
+        <div class="field">
+          <label for="f-class">班级 Kelas (2026)</label>
+          <select id="f-class"><option value="">请选择 Pilih</option></select>
+        </div>
+      </div>
+      <button class="btn" id="b-find" type="submit">下一步 Seterusnya</button>
+      <p class="err" id="e-find" role="alert"></p>
+    </form>
+
+    <form id="f-pick" hidden>
+      <div class="student" id="stu-card"></div>
+      <h2>第二步：排志愿 <span class="bm">Langkah 2: Susun pilihan</span></h2>
+      <p class="how">按你最想参加的顺序点 3 个：第一下是<b>第一志愿</b>，第二下是第二志愿，第三下是第三志愿。再点一次可以取消。<br>
+        <span class="bm">Tekan mengikut keutamaan: pertama = pilihan 1, kedua = pilihan 2, ketiga = pilihan 3.</span></p>
+      <div id="cats"></div>
+      <label class="declare"><input type="checkbox" id="f-agree"><span id="declare-text"></span></label>
+      <div class="stack">
+        <button class="btn" id="b-submit" type="submit">提交 Hantar</button>
+        <p class="err" id="e-pick" role="alert"></p>
+        <button type="button" class="btn ghost" id="b-back">换另一位学生 Tukar murid</button>
+      </div>
+    </form>
+
+    <div id="done" hidden></div>
+  </section>
+
+  <section id="view-list" hidden>
+    <div class="filter" id="list-filter">
+      <button type="button" data-g="0" aria-pressed="true">全部 Semua</button>
+      <button type="button" data-g="2">今年二年级</button>
+      <button type="button" data-g="3">今年三年级</button>
+    </div>
+    <div id="list"></div>
+    <p class="muted">「第一志愿」是目前把这个活动填为第一志愿的人数。超过名额时，截止后会抽签。</p>
+  </section>
+
+  <section id="view-check" hidden>
+    <form id="f-check" autocomplete="off">
+      <h2>查询志愿和结果 <span class="bm">Semak pilihan & keputusan</span></h2>
+      <div class="row2">
+        <div class="field">
+          <label for="c-no">学号 Nombor Murid</label>
+          <input type="text" id="c-no" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="c-class">班级 Kelas (2026)</label>
+          <select id="c-class"><option value="">请选择 Pilih</option></select>
+        </div>
+      </div>
+      <button class="btn" id="b-check" type="submit">查询 Semak</button>
+      <p class="err" id="e-check" role="alert"></p>
+    </form>
+    <div id="check-out"></div>
+  </section>
+</main>
+<footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var CATS = ['制服团体', '学会', '运动与球类'];
+  var CAT_BM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
+  var RANK = ['第一志愿', '第二志愿', '第三志愿'];
+  var state = null, skew = 0, student = null, picks = {}, listGrade = 0;
+
+  /* 呼叫 Supabase 数据库函数：失败会自动重试两次 */
+  var CFG = window.KK_CONFIG || {};
+  var sb = (window.supabase && CFG.url && CFG.anonKey) ? window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }) : null;
+  var RPC = {
+    getState: function () { return ['get_state', {}]; },
+    lookupStudent: function (no, k) { return ['lookup_student', { p_no: no, p_class: k }]; },
+    checkResult: function (no, k) { return ['lookup_student', { p_no: no, p_class: k }]; },
+    submitChoice: function (no, k, picks, agreed) { return ['submit_choice', { p_no: no, p_class: k, p_choices: picks, p_agreed: agreed }]; }
+  };
+  function call(fn) {
+    var spec = RPC[fn].apply(null, Array.prototype.slice.call(arguments, 1));
+    return new Promise(function (resolve, reject) {
+      if (!sb) { reject(new Error('config')); return; }
+      var tries = 0;
+      (function go() {
+        tries++;
+        sb.rpc(spec[0], spec[1]).then(function (r) {
+          if (!r.error) { resolve(r.data); return; }
+          if (tries < 3) setTimeout(go, 800 * tries + Math.random() * 1000); else reject(r.error);
+        }, function (e) {
+          if (tries < 3) setTimeout(go, 800 * tries + Math.random() * 1000); else reject(e);
+        });
+      })();
+    });
+  }
+  var NET = '网络繁忙，请稍后再试。Rangkaian sibuk, sila cuba lagi.';
+
+  function $(id) { return document.getElementById(id); }
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k === 'text') el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function busy(btn, on, label) {
+    btn.disabled = on;
+    if (on) { btn.dataset.label = btn.textContent; clear(btn); btn.appendChild(h('span', { class: 'spin' })); btn.appendChild(document.createTextNode(' ' + (label || '请稍等…'))); }
+    else if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  }
+  function grade27(g) { return g === 2 ? '2027 三年级 Tahun 3' : '2027 四年级 Tahun 4'; }
+  function fmt(ms) {
+    var d = new Date(ms + 8 * 3600e3), H = d.getUTCHours();   // 一律显示马来西亚时间
+    return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日（星期' + '日一二三四五六'[d.getUTCDay()] + '）' +
+      (H < 12 ? '上午 ' : H < 18 ? '下午 ' : '晚上 ') + ((H % 12) || 12) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  }
+  function actById(id) { for (var i = 0; i < state.activities.length; i++) if (state.activities[i].id === id) return state.activities[i]; return null; }
+  function eligible(a, st) { return a.grades.indexOf(st.grade) >= 0 && (!a.gender || !st.gender || a.gender === st.gender); }
+  function want(cat) { return Math.min(3, state.activities.filter(function (a) { return a.cat === cat && eligible(a, student); }).length); }
+
+  /* 分页 */
+  function show(view) {
+    ['pick', 'list', 'check'].forEach(function (v) {
+      $('view-' + v).hidden = v !== view;
+      $('tab-' + v).setAttribute('aria-selected', v === view ? 'true' : 'false');
+    });
+    if (view === 'list') renderList();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) {
+    b.addEventListener('click', function () { show(b.dataset.view); });
+  });
+
+  /* 开始 */
+  call('getState').then(function (s) {
+    state = s; skew = s.now - Date.now();
+    $('school').textContent = s.school || ' ';
+    if (s.title) { $('title').textContent = s.title; document.title = s.title; }
+    if (s.notice) { $('notice').textContent = s.notice; $('notice').hidden = false; }
+    $('declare-text').textContent = s.declaration || '我确认以上志愿。Saya mengesahkan pilihan ini.';
+    [$('f-class'), $('c-class')].forEach(function (sel) { s.classes.forEach(function (c) { sel.appendChild(h('option', { value: c, text: c })); }); });
+    $('boot').hidden = true;
+    tick(); setInterval(tick, 1000);
+    show('pick');
+  }, function () { $('boot').textContent = '载入失败，请重新打开网页。Gagal dimuatkan, sila buka semula.'; });
+
+  function phase() {
+    var now = Date.now() + skew;
+    if (state.openAt && now < state.openAt) return 'before';
+    if (state.closeAt && now > state.closeAt) return 'after';
+    return 'open';
+  }
+  var lastPhase = null;
+  function tick() {
+    var p = phase(), box = $('status');
+    if (p !== lastPhase) {
+      clear(box);
+      if (p === 'before') {
+        box.appendChild(h('div', { class: 'status' }, [
+          h('strong', { text: '将于 ' + fmt(state.openAt) + ' 开放选填' }),
+          h('span', { class: 'muted', text: '不是先到先得，不用抢时间。现在可以先看「活动一览」。Dibuka pada masa di atas.' }),
+          h('div', { class: 'countdown', id: 'cd' })
+        ]));
+      } else if (p === 'open') {
+        box.appendChild(h('div', { class: 'status' }, [
+          h('strong', { text: '现在开放选填 Pemilihan dibuka' }),
+          h('span', { class: 'muted', text: (state.closeAt ? '截止：' + fmt(state.closeAt) + '。' : '') + '截止前可以回来修改志愿，以最后一次提交为准。' })
+        ]));
+      } else {
+        box.appendChild(h('div', { class: 'status closed' }, [
+          h('strong', { text: '选填已截止 Pemilihan sudah ditutup' }),
+          h('span', { class: 'muted', text: state.published ? '结果已公布，请到「查询结果」查看。' : '结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布，届时请到「查询结果」查看。' })
+        ]));
+      }
+      var busyForm = !$('f-pick').hidden || !$('done').hidden;
+      $('f-find').hidden = p !== 'open' || busyForm;
+      if (p !== 'open') $('f-pick').hidden = true;
+      lastPhase = p;
+    }
+    if (p === 'before') {
+      var t = Math.max(0, Math.floor((state.openAt - Date.now() - skew) / 1000));
+      var d = Math.floor(t / 86400), hh = Math.floor(t % 86400 / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60;
+      $('cd').textContent = (d ? d + ' 天 ' : '') + [hh, mm, ss].map(function (n) { return ('0' + n).slice(-2); }).join(':');
+    }
+  }
+
+  /* 第一步 */
+  $('f-find').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var no = $('f-no').value.trim(), k = $('f-class').value, err = $('e-find');
+    err.textContent = '';
+    if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
+    busy($('b-find'), true, '查找中…');
+    call('lookupStudent', no, k).then(function (res) {
+      busy($('b-find'), false);
+      if (!res.ok) { err.textContent = res.msg; return; }
+      student = res.student; student.no = no;
+      if (res.record) { showDone(res.record, true); return; }
+      startPick({});
+    }, function () { busy($('b-find'), false); err.textContent = NET; });
+  });
+
+  function startPick(prefill) {
+    picks = {};
+    student.need.forEach(function (c) { picks[c] = (prefill[c] || []).filter(function (id) { var a = actById(id); return a && eligible(a, student); }).slice(0, 3); });
+    $('f-agree').checked = false; $('e-pick').textContent = '';
+    renderStudent(); renderPick();
+    $('f-find').hidden = true; $('done').hidden = true; $('f-pick').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  $('b-back').addEventListener('click', function () {
+    student = null; $('f-pick').hidden = true; $('f-find').hidden = phase() !== 'open'; $('f-no').value = ''; $('f-no').focus();
+  });
+
+  function renderStudent() {
+    var card = $('stu-card'); clear(card);
+    card.appendChild(h('div', { class: 'muted', text: '请确认是您的孩子 Sila sahkan murid' }));
+    card.appendChild(h('div', { class: 'name', text: student.zh || student.bm }));
+    if (student.zh && student.bm) card.appendChild(h('div', { class: 'bm', text: student.bm }));
+    var chips = h('div', { class: 'chips' }, [h('span', { class: 'chip', text: '2026 · ' + student.klass }), h('span', { class: 'chip', text: grade27(student.grade) })]);
+    if (student.uniform) chips.appendChild(h('span', { class: 'chip gold', text: '制服团体：' + student.uniform }));
+    if (student.fixedClub) chips.appendChild(h('span', { class: 'chip gold', text: '学会：' + student.fixedClub }));
+    card.appendChild(chips);
+  }
+
+  function renderPick() {
+    var box = $('cats'); clear(box);
+    CATS.forEach(function (cat) {
+      var sec = h('div', { class: 'cat' });
+      var needed = student.need.indexOf(cat) >= 0;
+      var head = h('div', { class: 'cat-head' }, [h('h3', null, [cat + ' ', h('span', { class: 'bm', text: CAT_BM[cat] })])]);
+      sec.appendChild(head);
+      if (!needed) {
+        sec.appendChild(h('div', { class: 'fixed', text: cat === '制服团体'
+          ? '不用选，继续参加今年的制服团体' + (student.uniform ? '（' + student.uniform + '）' : '') + '。Tidak perlu pilih.'
+          : '不用选，已固定为' + student.fixedClub + '。Tidak perlu pilih.' }));
+        box.appendChild(sec); return;
+      }
+      var n = want(cat), list = picks[cat];
+      head.appendChild(h('span', { class: 'count' + (list.length === n ? ' done' : ''), text: '已选 ' + list.length + ' / ' + n }));
+      var slots = h('div', { class: 'picked' });
+      for (var k = 0; k < n; k++) {
+        var a = actById(list[k]);
+        slots.appendChild(h('span', { class: 'slot' + (a ? ' on' : '') }, [h('b', { text: RANK[k] }), a ? a.zh : '—']));
+      }
+      sec.appendChild(slots);
+      var opts = h('div', { class: 'opts' });
+      state.activities.filter(function (a) { return a.cat === cat && eligible(a, student); }).forEach(function (a) {
+        var r = list.indexOf(a.id), on = r >= 0;
+        var hot = a.quota > 0 && a.first >= a.quota;
+        var b = h('button', { type: 'button', class: 'opt', 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.zh + (on ? '，' + RANK[r] : '') }, [
+          h('span', { class: 'rank', text: on ? String(r + 1) : '' }),
+          h('span', { class: 'zh', text: a.zh }),
+          a.bm ? h('span', { class: 'bm', text: a.bm }) : null,
+          h('span', { class: 'q' + (hot ? ' hot' : ''), text: '名额 ' + a.quota + (hot ? ' · 热门，可能要抽签' : '') })
+        ]);
+        if (!on && list.length >= n) b.disabled = true;
+        b.addEventListener('click', function () {
+          var i = picks[cat].indexOf(a.id);
+          if (i >= 0) picks[cat].splice(i, 1); else if (picks[cat].length < n) picks[cat].push(a.id);
+          renderPick();
+        });
+        opts.appendChild(b);
+      });
+      sec.appendChild(opts);
+      box.appendChild(sec);
+    });
+  }
+
+  /* 第二步：提交 */
+  $('f-pick').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('e-pick'); err.textContent = '';
+    var miss = student.need.filter(function (c) { return picks[c].length < want(c); });
+    if (miss.length) { err.textContent = '还没选完：' + miss.join('、') + '。Sila lengkapkan pilihan.'; return; }
+    if (!$('f-agree').checked) { err.textContent = '请勾选声明。Sila tandakan akuan.'; return; }
+    busy($('b-submit'), true, '提交中…');
+    call('submitChoice', student.no, student.klass, picks, true).then(function (res) {
+      busy($('b-submit'), false);
+      if (res.ok) showDone(res.record, false, res.updated); else err.textContent = res.msg;
+    }, function () { busy($('b-submit'), false); err.textContent = NET; });
+  });
+
+  function showDone(rec, earlier, updated) {
+    $('f-find').hidden = true; $('f-pick').hidden = true;
+    var box = $('done'); clear(box); box.hidden = false;
+    var title = earlier ? '这位学生已经提交了志愿' : updated ? '已更新志愿 Pilihan dikemas kini' : '提交成功！Berjaya dihantar';
+    var tip = rec.result ? '' : earlier
+      ? (phase() === 'open' ? '截止前还可以修改。Boleh diubah sebelum tarikh tutup.' : '')
+      : '请截图保存。结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布，可在「查询结果」查看。Sila ambil tangkapan skrin.';
+    var card = h('div', { class: 'card' }, [h('h2', { text: title }), tip ? h('p', { class: 'muted', text: tip }) : null, resultList(student, rec)]);
+    var btns = h('div', { class: 'stack' });
+    if (phase() === 'open' && !rec.result) {
+      var edit = h('button', { type: 'button', class: 'btn ghost', text: '修改志愿 Ubah pilihan' });
+      edit.addEventListener('click', function () { startPick(rec.ids || {}); });
+      btns.appendChild(edit);
+    }
+    var again = h('button', { type: 'button', class: 'btn ghost', text: '为另一位孩子选填 Murid lain' });
+    again.addEventListener('click', function () {
+      student = null; box.hidden = true; $('f-find').hidden = phase() !== 'open'; $('f-no').value = ''; $('f-no').focus();
+    });
+    btns.appendChild(again);
+    card.appendChild(btns);
+    box.appendChild(card);
+    window.scrollTo(0, 0);
+  }
+
+  function resultList(st, rec) {
+    var dl = h('dl', { class: 'result' }, [
+      h('dt', { text: '学生 Murid' }), h('dd', { text: [st.zh, st.bm].filter(Boolean).join(' ') }),
+      h('dt', { text: '班级 Kelas' }), h('dd', { text: st.klass + ' → ' + grade27(st.grade) })
+    ]);
+    CATS.forEach(function (cat) {
+      dl.appendChild(h('dt', { text: cat }));
+      if (rec.result && rec.result[cat]) { dl.appendChild(h('dd', { class: 'final', text: rec.result[cat] })); return; }
+      var ch = rec.choices[cat] || [];
+      if (!ch.length) {
+        dl.appendChild(h('dd', { text: cat === '制服团体' ? '沿用 ' + (st.uniform || '2026 的制服团体') : cat === '学会' && st.fixedClub ? st.fixedClub + '（固定）' : '—' }));
+        return;
+      }
+      dl.appendChild(h('dd', null, [h('ol', null, ch.map(function (n) { return h('li', { text: n }); }))]));
+    });
+    dl.appendChild(h('dt', { text: '提交时间' })); dl.appendChild(h('dd', { text: rec.time }));
+    return dl;
+  }
+
+  /* 查询 */
+  $('f-check').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('e-check'), out = $('check-out'); err.textContent = ''; clear(out);
+    var no = $('c-no').value.trim(), k = $('c-class').value;
+    if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
+    busy($('b-check'), true, '查询中…');
+    call('checkResult', no, k).then(function (res) {
+      busy($('b-check'), false);
+      if (!res.ok) { err.textContent = res.msg; return; }
+      var st = res.student, rec = res.record;
+      if (!rec) {
+        out.appendChild(h('div', { class: 'status closed' }, [h('strong', { text: (st.zh || st.bm) + ' 还没有提交志愿' }), h('span', { class: 'muted', text: 'Murid ini belum membuat pilihan.' })]));
+        return;
+      }
+      var title = rec.result ? '2027 课外活动分配结果' : '已提交的志愿';
+      var note = rec.result ? 'Keputusan penempatan kokurikulum 2027.' : '结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布。Keputusan akan diumumkan.';
+      out.appendChild(h('div', { class: rec.result ? 'card' : 'card plain' }, [h('h2', { text: title }), h('p', { class: 'muted', text: note }), resultList(st, rec)]));
+    }, function () { busy($('b-check'), false); err.textContent = NET; });
+  });
+
+  /* 活动一览 */
+  Array.prototype.forEach.call(document.querySelectorAll('#list-filter button'), function (b) {
+    b.addEventListener('click', function () {
+      listGrade = +b.dataset.g;
+      Array.prototype.forEach.call(document.querySelectorAll('#list-filter button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      renderList();
+    });
+  });
+  function renderList() {
+    var box = $('list'); clear(box);
+    CATS.forEach(function (cat) {
+      var acts = state.activities.filter(function (a) { return a.cat === cat && (!listGrade || a.grades.indexOf(listGrade) >= 0); });
+      if (!acts.length) return;
+      var blk = h('div', { class: 'cat-block' }, [h('h2', null, [cat + ' ', h('span', { class: 'bm', text: CAT_BM[cat] })])]);
+      if (cat === '制服团体') blk.appendChild(h('p', { class: 'muted', style: 'margin:8px 0 0', text: '只限今年二年级（2027 年三年级）选填。' }));
+      acts.forEach(function (a) {
+        var pct = a.quota ? Math.min(100, a.first / a.quota * 100) : 0;
+        var meta = [];
+        if (a.gender) meta.push('只限' + a.gender + '生');
+        if (a.time) meta.push('时间：' + a.time);
+        if (a.teacher) meta.push('负责老师：' + a.teacher);
+        if (a.desc) meta.push(a.desc);
+        blk.appendChild(h('div', { class: 'act' }, [
+          h('div', { class: 't' }, [a.zh, a.bm ? h('span', { class: 'bm', text: a.bm }) : null]),
+          h('div', { class: 'q' }, [h('b', { text: String(a.quota) }), ' 个名额', h('br'), '第一志愿 ' + a.first + ' 人']),
+          h('div', { class: 'bar' }, [h('i', { class: pct >= 100 ? 'hot' : '', style: 'width:' + pct.toFixed(1) + '%' })]),
+          meta.length ? h('div', { class: 'meta', text: meta.join(' · ') }) : null
+        ]));
+      });
+      box.appendChild(blk);
+    });
+  }
+})();
+</script>
+</body>
+</html>

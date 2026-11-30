@@ -1,0 +1,5 @@
+# 不要把学生资料放进这个公开的 repository
+*.csv
+*.tsv
+*.xlsx
+supabase/private*.sql
