@@ -155,10 +155,26 @@ language sql stable security definer set search_path = public as $$
   limit 1;
 $$;
 
+-- 家长页只显示部分名字（例如 陈*宇、CHAN J** Y*），够家长确认是自己的孩子，又不会泄露全名
+create or replace function mask_zh(t text) returns text
+language sql immutable as $$
+  select case
+    when coalesce(t, '') = '' then ''
+    when char_length(t) <= 2 then left(t, 1) || '*'
+    else left(t, 1) || repeat('*', char_length(t) - 2) || right(t, 1) end;
+$$;
+
+create or replace function mask_bm(t text) returns text
+language sql immutable as $$
+  select coalesce(string_agg(case when i = 1 then w else left(w, 1) || repeat('*', greatest(char_length(w) - 1, 0)) end, ' ' order by i), '')
+  from unnest(regexp_split_to_array(trim(coalesce(t, '')), '\s+')) with ordinality as x(w, i)
+  where w <> '';
+$$;
+
 create or replace function public_student(s students) returns jsonb
 language sql stable as $$
   select jsonb_build_object(
-    'zh', s.zh, 'bm', s.bm, 'klass', s.klass, 'grade', student_grade(s), 'gender', s.gender,
+    'zh', mask_zh(s.zh), 'bm', mask_bm(s.bm), 'klass', s.klass, 'grade', student_grade(s), 'gender', s.gender,
     'uniform', s.uniform, 'fixedClub', s.fixed_club, 'need', to_jsonb(required_cats(s)));
 $$;
 
@@ -171,7 +187,16 @@ declare
   c text;
 begin
   select * into sub from submissions where no = p_no;
-  if not found then return null; end if;
+  if not found then
+    -- 没提交：公布后仍然显示老师安排的结果
+    if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') then
+      select jsonb_object_agg(cat, label) into res from allocations where no = p_no;
+      if res is not null then
+        return jsonb_build_object('time', '', 'choices', '{}'::jsonb, 'ids', '{}'::jsonb, 'result', res, 'missing', true);
+      end if;
+    end if;
+    return null;
+  end if;
   foreach c in array array['制服团体','学会','运动与球类'] loop
     names := names || jsonb_build_object(c, coalesce((
       select jsonb_agg(act_label(a) order by e.ord)
@@ -179,12 +204,40 @@ begin
       join activities a on a.id = e.id), '[]'::jsonb));
   end loop;
   if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') then
-    select jsonb_object_agg(cat, label) into res from allocations where no = p_no and label <> '';
+    select jsonb_object_agg(cat, label) into res from allocations where no = p_no;
   end if;
   return jsonb_build_object(
     'time', to_char(sub.updated_at at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'),
     'choices', names, 'ids', sub.choices, 'result', res);
 end $$;
+
+-- ---------------------------------------------------------------------
+--  防止乱猜学号：同一个 IP 10 分钟内猜错 20 次，就暂停 10 分钟
+-- ---------------------------------------------------------------------
+
+create table if not exists lookup_failures (
+  ip text not null,
+  at timestamptz not null default now()
+);
+create index if not exists lookup_failures_ip_at_idx on lookup_failures (ip, at);
+alter table lookup_failures enable row level security;
+revoke all on lookup_failures from anon, authenticated;
+
+create or replace function client_ip() returns text
+language sql stable as $$
+  select coalesce(nullif(trim(split_part(coalesce(current_setting('request.headers', true), '{}')::json ->> 'x-forwarded-for', ',', 1)), ''), 'unknown');
+$$;
+
+create or replace function too_many_failures() returns boolean
+language sql stable security definer set search_path = public as $$
+  select count(*) >= 20 from lookup_failures where ip = client_ip() and at > now() - interval '10 minutes';
+$$;
+
+create or replace function note_failure() returns void
+language sql volatile security definer set search_path = public as $$
+  delete from lookup_failures where at < now() - interval '1 day';
+  insert into lookup_failures (ip) values (client_ip());
+$$;
 
 -- ---------------------------------------------------------------------
 --  家长用的三个函数
@@ -202,22 +255,26 @@ language sql stable security definer set search_path = public as $$
     'openAt',      (extract(epoch from setting_time('开放时间')) * 1000)::bigint,
     'closeAt',     (extract(epoch from setting_time('截止时间')) * 1000)::bigint,
     'now',         (extract(epoch from now()) * 1000)::bigint,
-    'classes',     coalesce((select jsonb_agg(k order by left(k, 1), k) from (select distinct klass k from students) x), '[]'::jsonb),
+    'classes',     coalesce((select jsonb_agg(k order by k) from (select distinct klass k from students) x), '[]'::jsonb),
     'activities',  coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', a.id, 'cat', a.cat, 'zh', a.zh, 'bm', a.bm, 'grades', to_jsonb(a.grades), 'quota', a.quota,
         'gender', a.gender, 'desc', a.descr, 'teacher', a.teacher, 'time', a.schedule,
         'first', (select count(*) from submissions s where s.choices -> a.cat ->> 0 = a.id))
         order by a.sort, a.id)
-      from activities a where a.is_open), '[]'::jsonb));
+      from activities a where a.is_open and a.quota > 0), '[]'::jsonb));
 $$;
 
 create or replace function lookup_student(p_no text, p_class text) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql volatile security definer set search_path = public as $$
 declare st students;
 begin
+  if too_many_failures() then
+    return jsonb_build_object('ok', false, 'msg', '输入错误太多次，请 10 分钟后再试。Terlalu banyak cubaan, sila cuba lagi selepas 10 minit.');
+  end if;
   st := find_student(p_no, p_class);
   if st.no is null then
+    perform note_failure();
     return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和班级。Murid tidak dijumpai. Sila semak nombor murid dan kelas.');
   end if;
   return jsonb_build_object('ok', true, 'student', public_student(st), 'record', public_record(st.no));
@@ -242,8 +299,12 @@ begin
     return jsonb_build_object('ok', false, 'msg', '选填已经截止。Pemilihan sudah ditutup.');
   end if;
 
+  if too_many_failures() then
+    return jsonb_build_object('ok', false, 'msg', '输入错误太多次，请 10 分钟后再试。Terlalu banyak cubaan, sila cuba lagi selepas 10 minit.');
+  end if;
   st := find_student(p_no, p_class);
   if st.no is null then
+    perform note_failure();
     return jsonb_build_object('ok', false, 'msg', '找不到这位学生。Murid tidak dijumpai.');
   end if;
 
@@ -275,7 +336,7 @@ end $$;
 create or replace function allocate(p_seed int default null) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare
-  seed text := coalesce(p_seed::text, nullif(setting('抽签编号'), ''), '2027');
+  seed text := coalesce(p_seed::text, nullif(trim(setting('抽签编号')), ''));
   c text;
   k int;
   a activities;
@@ -284,19 +345,26 @@ declare
   best activities;
   summary jsonb := '[]'::jsonb;
   counts int[];
-  auto_n int; none_n int; need_n int; cap int;
+  auto_n int; none_n int; need_n int; cap int; miss_n int;
 begin
   if not is_admin() then raise exception '只有老师可以分配名额'; end if;
 
+  -- 抽签编号留空 → 第一次分配时随机产生并记下来，之后重跑结果一样
+  if seed is null then
+    seed := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+    insert into settings (key, value, note) values ('抽签编号', seed, '第一次分配时随机产生。同一个编号重新分配，结果一样')
+    on conflict (key) do update set value = excluded.value;
+  end if;
+
   delete from allocations;
 
-  -- 不用选的：三年级制服团体沿用、固定学会
+  -- 不用选的（全部学生，不管有没有提交）：三年级制服团体沿用、固定学会
   insert into allocations (no, cat, label, note)
   select s.no, '制服团体', coalesce(nullif(s.uniform, ''), '2026 的制服团体') || '（沿用）', ''
-  from submissions sub join students s using (no) where student_grade(s) <> 2;
+  from students s where student_grade(s) <> 2;
   insert into allocations (no, cat, label, note)
   select s.no, '学会', s.fixed_club || '（固定）', ''
-  from submissions sub join students s using (no) where s.fixed_club <> '';
+  from students s where s.fixed_club <> '';
 
   foreach c in array array['制服团体','学会','运动与球类'] loop
     counts := array[0, 0, 0]; auto_n := 0; none_n := 0;
@@ -310,6 +378,7 @@ begin
         with picked as (
           select sub.no from submissions sub join students s using (no)
           where c = any(required_cats(s))
+            and eligible(a, s)
             and sub.choices -> c ->> k = a.id
             and not exists (select 1 from allocations x where x.no = sub.no and x.cat = c)
           order by md5(seed || '|' || c || '|' || k || '|' || sub.no)
@@ -346,8 +415,17 @@ begin
       best := null;
     end loop;
 
+    -- 没提交的学生：留给老师安排
+    insert into allocations (no, cat, label, note)
+    select s.no, c, '', c || '：未提交，请老师安排'
+    from students s
+    where c = any(required_cats(s))
+      and not exists (select 1 from submissions sub where sub.no = s.no)
+      and not exists (select 1 from allocations x where x.no = s.no and x.cat = c);
+    get diagnostics miss_n = row_count;
+
     summary := summary || jsonb_build_object('cat', c, 'need', need_n, 'capacity', cap,
-      'round1', counts[1], 'round2', counts[2], 'round3', counts[3], 'auto', auto_n, 'unplaced', none_n);
+      'round1', counts[1], 'round2', counts[2], 'round3', counts[3], 'auto', auto_n, 'unplaced', none_n, 'missing', miss_n);
   end loop;
 
   return jsonb_build_object('seed', seed, 'summary', summary);
@@ -357,17 +435,27 @@ end $$;
 --  老师用：导入学生名单（经函数写入，不依赖资料表权限）
 -- ---------------------------------------------------------------------
 
+create or replace function norm_gender(t text) returns text
+language sql immutable as $$
+  select case
+    when upper(regexp_replace(coalesce(t, ''), '[\s()（）]', '', 'g')) in ('男', '男生', 'L', 'M', 'LELAKI', 'MALE') then '男'
+    when upper(regexp_replace(coalesce(t, ''), '[\s()（）]', '', 'g')) in ('女', '女生', 'P', 'F', 'PEREMPUAN', 'FEMALE') then '女'
+    else '' end;
+$$;
+
 create or replace function import_students(p_rows jsonb) returns int
 language plpgsql volatile security definer set search_path = public as $$
 declare n int;
 begin
   if not is_admin() then raise exception '只有老师可以导入名单（目前身份：%）', coalesce(auth.jwt() ->> 'email', auth.jwt() ->> 'role', '未登录'); end if;
   insert into students (no, zh, bm, klass, gender, uniform, fixed_club)
-  select r ->> 'no', coalesce(r ->> 'zh', ''), coalesce(r ->> 'bm', ''), upper(r ->> 'klass'),
-         case when r ->> 'gender' in ('男', '女') then r ->> 'gender' else '' end,
+  select distinct on (r ->> 'no')
+         r ->> 'no', coalesce(r ->> 'zh', ''), coalesce(r ->> 'bm', ''), upper(r ->> 'klass'),
+         norm_gender(r ->> 'gender'),
          coalesce(r ->> 'uniform', ''), coalesce(r ->> 'fixed_club', '')
-  from jsonb_array_elements(p_rows) r
+  from jsonb_array_elements(p_rows) with ordinality as x(r, i)
   where coalesce(r ->> 'no', '') <> '' and coalesce(r ->> 'klass', '') <> ''
+  order by r ->> 'no', i desc
   on conflict (no) do update set zh = excluded.zh, bm = excluded.bm, klass = excluded.klass,
     gender = excluded.gender, uniform = excluded.uniform, fixed_club = excluded.fixed_club;
   get diagnostics n = row_count;
@@ -410,7 +498,7 @@ insert into settings (key, value, note) values
   ('声明', '我确认已经认真地选出我要参与的课外活动（制服团体、学会和运动）。课外活动的最终安排由学校全权决定，并保证严格遵守相关规定。Saya telah membuat pilihan aktiviti kokurikulum dengan baik. Segala keputusan akhir kokurikulum adalah ditentukan oleh pihak sekolah.', '提交前家长要勾选'),
   ('公布结果日期', '2026-12-11', '显示给家长看'),
   ('公布结果', '否', '分配并检查后改成「是」'),
-  ('抽签编号', '2027', '同一个编号重新分配，结果一样')
+  ('抽签编号', '', '留空：第一次分配时随机产生。截止前不要填')
 on conflict (key) do nothing;
 
 -- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
@@ -473,3 +561,24 @@ language sql stable security definer set search_path = public as $$
                             'admin', is_admin(), 'reviewer', is_reviewer());
 $$;
 grant execute on function whoami() to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+--  一次性修正：把旧的预设抽签编号 2027 清掉（截止后分配时会随机产生）
+-- ---------------------------------------------------------------------
+update settings set value = '', note = '留空：第一次分配时随机产生。截止前不要填'
+where key = '抽签编号' and value = '2027' and not exists (select 1 from allocations);
+
+-- ---------------------------------------------------------------------
+--  函数权限（放在最后）：先全部收回，再只开放需要的
+--  PostgreSQL 预设把函数开放给 PUBLIC，所以要从 PUBLIC 收回
+-- ---------------------------------------------------------------------
+revoke execute on all functions in schema public from public, anon, authenticated;
+
+grant execute on function get_state(), lookup_student(text, text),
+  submit_choice(text, text, jsonb, boolean) to anon, authenticated;
+grant execute on function whoami(), allocate(int), import_students(jsonb) to authenticated;
+-- RLS policy 里用到，登录的老师必须能执行
+grant execute on function is_admin(), is_reviewer() to authenticated;
+
+-- 以后新建的函数也默认不开放
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;

@@ -218,7 +218,7 @@
 <footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=8"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -302,7 +302,7 @@
     [$('f-class'), $('c-class')].forEach(function (sel) { s.classes.forEach(function (c) { sel.appendChild(h('option', { value: c, text: c })); }); });
     $('boot').hidden = true;
     tick(); setInterval(tick, 1000);
-    show('pick');
+    show(s.published && phase() !== 'open' ? 'check' : 'pick');
   }, function () { $('boot').textContent = '载入失败，请重新打开网页。Gagal dimuatkan, sila buka semula.'; });
 
   function phase() {
@@ -325,12 +325,13 @@
       } else if (p === 'open') {
         box.appendChild(h('div', { class: 'status' }, [
           h('strong', { text: '现在开放选填 Pemilihan dibuka' }),
-          h('span', { class: 'muted', text: (state.closeAt ? '截止：' + fmt(state.closeAt) + '。' : '') + '截止前可以回来修改志愿，以最后一次提交为准。' })
+          h('span', { class: 'muted', text: (state.closeAt ? '截止：' + fmt(state.closeAt) + '。' : '') + '截止前可以回来修改志愿，以最后一次提交为准。Boleh diubah sebelum tarikh tutup.' })
         ]));
       } else {
         box.appendChild(h('div', { class: 'status closed' }, [
           h('strong', { text: '选填已截止 Pemilihan sudah ditutup' }),
-          h('span', { class: 'muted', text: state.published ? '结果已公布，请到「查询结果」查看。' : '结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布，届时请到「查询结果」查看。' })
+          h('span', { class: 'muted', text: state.published ? '结果已公布。Keputusan telah diumumkan.' : '结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布。Keputusan akan diumumkan' + (state.resultDate ? ' pada ' + state.resultDate : '') + '.' }),
+          h('div', { style: 'margin-top:10px' }, [h('button', { type: 'button', class: 'btn', text: '查询结果 Semak Keputusan', onclick: function () { show('check'); } })])
         ]));
       }
       var busyForm = !$('f-pick').hidden || !$('done').hidden;
@@ -362,6 +363,7 @@
   });
 
   function startPick(prefill) {
+    if (phase() !== 'open') { $('done').hidden = true; return; }
     picks = {};
     student.need.forEach(function (c) { picks[c] = (prefill[c] || []).filter(function (id) { var a = actById(id); return a && eligible(a, student); }).slice(0, 3); });
     $('f-agree').checked = false; $('e-pick').textContent = '';
@@ -399,7 +401,7 @@
         box.appendChild(sec); return;
       }
       var n = want(cat), list = picks[cat];
-      head.appendChild(h('span', { class: 'count' + (list.length === n ? ' done' : ''), text: '已选 ' + list.length + ' / ' + n }));
+      head.appendChild(h('span', { class: 'count' + (list.length === n ? ' done' : ''), text: '已选 Dipilih ' + list.length + ' / ' + n }));
       var slots = h('div', { class: 'picked' });
       for (var k = 0; k < n; k++) {
         var a = actById(list[k]);
@@ -414,7 +416,7 @@
           h('span', { class: 'rank', text: on ? String(r + 1) : '' }),
           h('span', { class: 'zh', text: a.zh }),
           a.bm ? h('span', { class: 'bm', text: a.bm }) : null,
-          h('span', { class: 'q' + (hot ? ' hot' : ''), text: '名额 ' + a.quota + (hot ? ' · 热门，可能要抽签' : '') })
+          h('span', { class: 'q' + (hot ? ' hot' : ''), text: '名额 ' + a.quota + (hot ? ' · 热门，可能要抽签 Popular, mungkin undian' : '') })
         ]);
         if (!on && list.length >= n) b.disabled = true;
         b.addEventListener('click', function () {
@@ -474,7 +476,7 @@
     ]);
     CATS.forEach(function (cat) {
       dl.appendChild(h('dt', { text: cat }));
-      if (rec.result && rec.result[cat]) { dl.appendChild(h('dd', { class: 'final', text: rec.result[cat] })); return; }
+      if (rec.result && cat in rec.result) { dl.appendChild(h('dd', { class: 'final', text: rec.result[cat] || '待老师安排 Menunggu penempatan' })); return; }
       var ch = rec.choices[cat] || [];
       if (!ch.length) {
         dl.appendChild(h('dd', { text: cat === '制服团体' ? '沿用 ' + (st.uniform || '2026 的制服团体') : cat === '学会' && st.fixedClub ? st.fixedClub + '（固定）' : '—' }));
@@ -482,7 +484,7 @@
       }
       dl.appendChild(h('dd', null, [h('ol', null, ch.map(function (n) { return h('li', { text: n }); }))]));
     });
-    dl.appendChild(h('dt', { text: '提交时间' })); dl.appendChild(h('dd', { text: rec.time }));
+    dl.appendChild(h('dt', { text: '提交时间' })); dl.appendChild(h('dd', { text: rec.time || '未提交 Tidak dihantar' }));
     return dl;
   }
 
@@ -501,7 +503,7 @@
         out.appendChild(h('div', { class: 'status closed' }, [h('strong', { text: (st.zh || st.bm) + ' 还没有提交志愿' }), h('span', { class: 'muted', text: 'Murid ini belum membuat pilihan.' })]));
         return;
       }
-      var title = rec.result ? '2027 课外活动分配结果' : '已提交的志愿';
+      var title = rec.result ? '2027 课外活动分配结果 Keputusan Kokurikulum 2027' : '已提交的志愿 Pilihan yang dihantar';
       var note = rec.result ? 'Keputusan penempatan kokurikulum 2027.' : '结果' + (state.resultDate ? '将于 ' + state.resultDate + ' ' : '') + '公布。Keputusan akan diumumkan.';
       out.appendChild(h('div', { class: rec.result ? 'card' : 'card plain' }, [h('h2', { text: title }), h('p', { class: 'muted', text: note }), resultList(st, rec)]));
     }, function () { busy($('b-check'), false); err.textContent = NET; });

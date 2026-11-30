@@ -71,7 +71,7 @@
   <div class="wrap">
     <span class="who" id="who"></span>
     <div class="who" id="ident" style="clear:right;font-size:12px"></div>
-    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v7</small></h1>
+    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v8</small></h1>
     <nav id="tabs" hidden>
       <button data-v="overview" aria-selected="true">概况</button>
       <button data-v="subs">报名记录</button>
@@ -103,7 +103,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -161,10 +161,12 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
-  async function all(tbl, order) {
+  async function all(tbl, orders) {
     var out = [], from = 0, size = 1000;
     for (;;) {
-      var r = await sb.from(tbl).select('*').order(order).range(from, from + size - 1);
+      var q = sb.from(tbl).select('*');
+      orders.split(',').forEach(function (o) { q = q.order(o.trim()); });
+      var r = await q.range(from, from + size - 1);
       if (r.error) throw r.error;
       out = out.concat(r.data);
       if (r.data.length < size) return out;
@@ -172,7 +174,7 @@
     }
   }
   async function load() {
-    var res = await Promise.all([all('students', 'no'), all('submissions', 'no'), all('activities', 'sort'), all('settings', 'key'), all('allocations', 'no')]);
+    var res = await Promise.all([all('students', 'no'), all('submissions', 'no'), all('activities', 'sort, id'), all('settings', 'key'), all('allocations', 'no, cat')]);
     D.students = res[0]; D.subs = res[1]; D.acts = res[2]; D.settings = res[3]; D.allocs = res[4];
   }
   var SESSION = null;
@@ -181,6 +183,7 @@
     try { var p = JSON.parse(atob(SESSION.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return (p.email || '?') + ' / ' + (p.role || '?') + ' · supabase-js ' + (window.supabase.SupabaseClient && window.supabase.SupabaseClient.version || ''); }
     catch (e) { return '没有登录资料（请登出再登录）'; }
   }
+  function isYes(v) { return /^(是|yes|ya|y|true)$/i.test(String(v || '').trim()); }
   function setting(k) { var s = D.settings.find(function (x) { return x.key === k; }); return s ? s.value : ''; }
 
   /* ---------- 登录 ---------- */
@@ -303,7 +306,7 @@
     var box = h('div');
     s.appendChild(h('div', { class: 'card' }, [
       h('h2', { text: '分配名额' }),
-      h('p', { class: 'muted', text: '每一类分开：先看全部第一志愿，没超额全部录取，超额就抽签；再看第二、第三志愿。三个志愿都满的学生，安排到剩余名额最多的项目。重新分配会清掉之前的结果（包括手动修改）。抽签编号：' + (setting('抽签编号') || '2027') + '（在「设置」里改）。' }),
+      h('p', { class: 'muted', text: '每一类分开：先看全部第一志愿，没超额全部录取，超额就抽签；再看第二、第三志愿。三个志愿都满的学生，安排到剩余名额最多的项目。重新分配会清掉之前的结果（包括手动修改）。没提交的学生会列为「未提交，请老师安排」。抽签编号：' + (setting('抽签编号') || '（还没产生，第一次分配时随机产生）') + '。' }),
       h('div', { class: 'row' }, [
         h('button', { class: 'btn admin-only', text: D.allocs.length ? '重新分配' : '开始分配', onclick: async function (ev) {
           var b = ev.target;
@@ -312,14 +315,14 @@
           var r = await sb.rpc('allocate', {});
           if (r.error) { b.disabled = false; b.textContent = '开始分配'; msg(box, '分配失败：' + r.error.message, true); return; }
           var lines = r.data.summary.map(function (x) {
-            return (x.capacity < x.need ? '⚠ ' : '') + x.cat + '：' + x.need + ' 人，总名额 ' + x.capacity + '。第一志愿 ' + x.round1 + '、第二 ' + x.round2 + '、第三 ' + x.round3 + '、系统安排 ' + x.auto + (x.unplaced ? '、待老师安排 ' + x.unplaced : '');
+            return (x.capacity < x.need ? '⚠ ' : '') + x.cat + '：' + x.need + ' 人，总名额 ' + x.capacity + '。第一志愿 ' + x.round1 + '、第二 ' + x.round2 + '、第三 ' + x.round3 + '、系统安排 ' + x.auto + (x.unplaced ? '、名额不够待安排 ' + x.unplaced : '') + (x.missing ? '、未提交 ' + x.missing : '');
           });
           await refresh();
           msg($('v-alloc'), '分配完成（抽签编号 ' + r.data.seed + '）\n' + lines.join('\n'));
         } }),
-        h('button', { class: (setting('公布结果') === '是' ? 'btn warn' : 'btn ghost') + ' admin-only', text: setting('公布结果') === '是' ? '取消公布' : '公布结果给家长', onclick: async function () {
-          var v = setting('公布结果') === '是' ? '否' : '是';
-          var r = await sb.from('settings').upsert({ key: '公布结果', value: v });
+        h('button', { class: (isYes(setting('公布结果')) ? 'btn warn' : 'btn ghost') + ' admin-only', text: isYes(setting('公布结果')) ? '取消公布' : '公布结果给家长', onclick: async function () {
+          var v = isYes(setting('公布结果')) ? '否' : '是';
+          var r = await sb.from('settings').update({ value: v }).eq('key', '公布结果');
           if (r.error) { msg(box, r.error.message, true); return; }
           await refresh();
         } })
@@ -342,10 +345,11 @@
         download('2027活动名单.csv', [['类别', '活动', '班级(2026)', '学号', '中文姓名', '马来文姓名', '志愿', '说明']].concat(rows));
       } }),
       h('button', { class: 'btn ghost', text: '下载「学生总表」CSV（按班排）', onclick: function () {
-        var by = {}; D.allocs.forEach(function (x) { (by[x.no] = by[x.no] || {})[x.cat] = x.label; });
-        var rows = Object.keys(by).map(function (no) { var st = S[no] || {}; return [st.klass, no, st.zh, st.bm, by[no]['制服团体'] || '', by[no]['学会'] || '', by[no]['运动与球类'] || '']; })
+        var by = {}; D.allocs.forEach(function (x) { (by[x.no] = by[x.no] || {})[x.cat] = x.label || '（待安排）'; });
+        var done = {}; D.subs.forEach(function (x) { done[x.no] = true; });
+        var rows = D.students.map(function (st) { var b = by[st.no] || {}; return [st.klass, st.no, st.zh, st.bm, b['制服团体'] || '', b['学会'] || '', b['运动与球类'] || '', done[st.no] ? '' : '未提交']; })
           .sort(function (a, b) { return String(a[0]).localeCompare(String(b[0])) || String(a[1]).localeCompare(String(b[1])); });
-        download('2027学生课外活动总表.csv', [['班级(2026)', '学号', '中文姓名', '马来文姓名', '制服团体', '学会', '运动与球类']].concat(rows));
+        download('2027学生课外活动总表.csv', [['班级(2026)', '学号', '中文姓名', '马来文姓名', '制服团体', '学会', '运动与球类', '备注']].concat(rows));
       } })
     ]));
 
@@ -358,19 +362,24 @@
     function draw() {
       clear(out);
       var t = q.value.trim().toUpperCase(), issues = onlyIssues.querySelector('input').checked;
-      var list = D.allocs.filter(function (x) {
+      var all = D.allocs.filter(function (x) {
         var st = S[x.no] || {};
         if (issues && !(x.round === 0 || (!x.act_id && x.label === ''))) return false;
         return !t || (x.no + (st.zh || '') + (st.bm || '')).toUpperCase().indexOf(t) >= 0;
-      }).slice(0, 60);
+      });
+      var list = all.slice(0, 60);
       if (!t && !issues) { out.appendChild(h('p', { class: 'muted', text: '输入学号或姓名来搜寻。' })); return; }
+      out.appendChild(h('p', { class: 'muted', text: all.length > 60 ? '显示前 60 笔 / 共 ' + all.length + ' 笔，请输入更多字缩小范围。' : '共 ' + all.length + ' 笔' }));
       out.appendChild(table(['班级', '学号', '姓名', '类别', '分配', '说明'], list.map(function (x) {
         var st = S[x.no] || {};
-        var sel = h('select', null, [h('option', { value: '', text: x.act_id ? '—' : (x.label || '（待安排）') })]
-          .concat(D.acts.filter(function (a) { return a.cat === x.cat; }).map(function (a) { return h('option', { value: a.id, text: a.zh + (a.is_open ? '' : '（固定）'), selected: a.id === x.act_id }); })));
+        var orig = { act_id: x.act_id, label: x.label, round: x.round, note: x.note };
+        var sel = h('select', null, [h('option', { value: '__keep', text: '保留原安排：' + (x.label || '（待安排）'), selected: true }), h('option', { value: '__none', text: '（待安排）' })]
+          .concat(D.acts.filter(function (a) { return a.cat === x.cat && a.id !== x.act_id; }).map(function (a) { return h('option', { value: a.id, text: a.zh + (a.is_open ? '' : '（固定名单）') }); })));
         sel.addEventListener('change', async function () {
           var a = A[sel.value];
-          var patch = a ? { act_id: a.id, label: a.zh + (a.bm ? ' ' + a.bm : ''), round: null, note: '老师调整' } : { act_id: null, label: '', round: null, note: '老师调整' };
+          var patch = sel.value === '__keep' ? orig
+            : a ? { act_id: a.id, label: a.zh + (a.bm ? ' ' + a.bm : ''), round: null, note: '老师调整' }
+            : { act_id: null, label: '', round: null, note: '老师调整：待安排' };
           var r = await sb.from('allocations').update(patch).eq('no', x.no).eq('cat', x.cat);
           if (r.error) { alert(r.error.message); return; }
           Object.assign(x, patch); sel.style.outline = '2px solid var(--ok)';
@@ -409,10 +418,19 @@
       });
       var r = await sb.from('activities').upsert(up);
       clear(box);
-      if (r.error) msg(box, '储存失败：' + r.error.message, true); else { msg(box, '已储存。'); await load(); }
+      if (r.error) { msg(box, '储存失败：' + r.error.message, true); return; }
+      await load(); renderActs(); msg($('v-acts'), '已储存。');
     } })]));
     s.appendChild(box);
     if (RO) s.querySelectorAll('input, select, textarea').forEach(function (e) { e.disabled = true; });
+  }
+
+  function niceTime(v) {
+    var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+    if (!m) return '（没有设定）';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+    var H = +m[4];
+    return (+m[2]) + '月' + (+m[3]) + '日（星期' + '日一二三四五六'[d.getUTCDay()] + '）' + (H < 12 ? '上午 ' : H < 18 ? '下午 ' : '晚上 ') + ((H % 12) || 12) + ':' + m[5];
   }
 
   /* ---------- 设置 ---------- */
@@ -428,10 +446,14 @@
       card.appendChild(h('div', { style: 'margin-bottom:12px' }, [h('label', null, [h('b', { text: x.key }), ' ', h('span', { class: 'muted', text: x.note })]), el]));
     });
     card.appendChild(h('button', { class: 'btn admin-only', text: '储存', onclick: async function () {
+      clear(box);
+      var bad = ['开放时间', '截止时间'].filter(function (k) { return inputs[k] && inputs[k].value.trim() && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(inputs[k].value.trim()); });
+      if (bad.length) { msg(box, bad.join('、') + ' 格式不对，没有储存。请写成 2026-12-02 20:00（年-月-日 时:分，24 小时制）。', true); return; }
       var up = D.settings.map(function (x) { return { key: x.key, value: inputs[x.key].value.trim(), note: x.note }; });
       var r = await sb.from('settings').upsert(up);
-      clear(box);
-      if (r.error) msg(box, '储存失败：' + r.error.message, true); else { msg(box, '已储存。时间格式：2026-12-02 20:00（马来西亚时间）'); await load(); }
+      if (r.error) { msg(box, '储存失败：' + r.error.message, true); return; }
+      await load(); renderSettings();
+      msg($('v-settings'), '已储存。请核对：\n开放：' + niceTime(setting('开放时间')) + '\n截止：' + niceTime(setting('截止时间')));
     } }));
     card.appendChild(box);
     s.appendChild(card);
@@ -453,13 +475,19 @@
     if (cell || row.length) { row.push(cell); rows.push(row); }
     return rows.filter(function (r) { return r.some(function (c) { return c.trim(); }); });
   }
-  function normG(v) { v = String(v || '').trim().toUpperCase(); if (/男|^L$|\(L\)|^M$/.test(v)) return '男'; if (/女|^P$|\(P\)|^F$/.test(v)) return '女'; return ''; }
+  function normG(v) {
+    v = String(v || '').toUpperCase().replace(/[\s()（）]/g, '');
+    if (/^(L|M|LELAKI|MALE|男|男生)$/.test(v)) return '男';
+    if (/^(P|F|PEREMPUAN|FEMALE|女|女生)$/.test(v)) return '女';
+    return '';
+  }
   function renderStudents() {
     var s = clear($('v-students'));
     var box = h('div');
     var g2 = D.students.filter(function (x) { return grade(x.klass) === 2; }).length;
     s.appendChild(h('div', { class: 'card' }, [
       h('h2', { text: '学生名单：' + D.students.length + ' 人（二年级 ' + g2 + '，三年级 ' + (D.students.length - g2) + '）' }),
+      (function () { var n = D.students.filter(function (x) { return !x.gender; }).length; return n ? h('div', { class: 'msg err', text: '⚠ 有 ' + n + ' 位学生性别空白，请修正名单后重新导入。' }) : h('div', { class: 'msg ok', text: '✓ 全部学生都有性别资料。' }); })(),
       h('p', { class: 'muted', text: '导入 CSV，栏位顺序：学号, 中文姓名, 马来文姓名, 班级(2026), 性别, 现有制服团体（三年级）, 固定学会（可留空）。第一行是标题。学号相同的会更新，不会重复。' }),
       h('div', { class: 'row' }, [
         (function () {
@@ -469,17 +497,28 @@
             var f = inp.files[0]; if (!f) return;
             var rows = parseCSV(await f.text());
             var head = rows.shift() || [];
-            var data = rows.map(function (r) {
+            inp.value = '';
+            var all = rows.map(function (r) {
               return { no: String(r[0] || '').replace(/\s/g, '').replace(/\.0+$/, ''), zh: (r[1] || '').trim(), bm: (r[2] || '').trim(),
                 klass: (r[3] || '').trim().toUpperCase(), gender: normG(r[4]), uniform: (r[5] || '').trim(), fixed_club: (r[6] || '').trim() };
-            }).filter(function (r) { return r.no && /^[23]/.test(r.klass); });
+            });
+            var skipped = all.filter(function (r) { return !(r.no && /^[23]/.test(r.klass)); });
+            var seen = {}, dups = [];
+            var data = all.filter(function (r) { return r.no && /^[23]/.test(r.klass); }).filter(function (r) {
+              if (seen[r.no]) { dups.push(r.no); return false; } seen[r.no] = true; return true;
+            });
             if (!data.length) { msg(box, '读不到资料。请检查第一栏是学号、第四栏是班级（2A、3B…）。标题：' + head.join(', '), true); return; }
             for (var i = 0; i < data.length; i += 500) {
               var r = await sb.rpc('import_students', { p_rows: data.slice(i, i + 500) });
               if (r.error) { msg(box, '导入失败：' + r.error.message + (r.error.code ? '（' + r.error.code + '）' : '') + '\n登录身份：' + whoami(), true); return; }
             }
-            msg(box, '已导入 ' + data.length + ' 名学生。');
+            var noG = data.filter(function (r) { return !r.gender; }).map(function (r) { return r.no; });
+            var report = '读到 ' + all.length + ' 行，导入 ' + data.length + ' 名学生。';
+            if (skipped.length) report += '\n略过 ' + skipped.length + ' 行（没有学号或班级不是 2、3 年级）：' + skipped.slice(0, 20).map(function (r) { return (r.no || '?') + '/' + (r.klass || '?'); }).join('、') + (skipped.length > 20 ? '…' : '');
+            if (dups.length) report += '\n重复的学号（只保留第一次出现）：' + dups.join('、');
+            if (noG.length) report += '\n⚠ 有 ' + noG.length + ' 位学生性别空白，他们会看到「只限女生」的活动，请补好：' + noG.slice(0, 30).join('、') + (noG.length > 30 ? '…' : '');
             await refresh(); show('students');
+            msg($('v-students'), report, !!(noG.length || dups.length));
           });
           return inp;
         })(),
