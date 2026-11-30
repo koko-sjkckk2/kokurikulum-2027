@@ -354,6 +354,29 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+--  老师用：导入学生名单（经函数写入，不依赖资料表权限）
+-- ---------------------------------------------------------------------
+
+create or replace function import_students(p_rows jsonb) returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare n int;
+begin
+  if not is_admin() then raise exception '只有老师可以导入名单（目前身份：%）', coalesce(auth.jwt() ->> 'email', auth.jwt() ->> 'role', '未登录'); end if;
+  insert into students (no, zh, bm, klass, gender, uniform, fixed_club)
+  select r ->> 'no', coalesce(r ->> 'zh', ''), coalesce(r ->> 'bm', ''), upper(r ->> 'klass'),
+         case when r ->> 'gender' in ('男', '女') then r ->> 'gender' else '' end,
+         coalesce(r ->> 'uniform', ''), coalesce(r ->> 'fixed_club', '')
+  from jsonb_array_elements(p_rows) r
+  where coalesce(r ->> 'no', '') <> '' and coalesce(r ->> 'klass', '') <> ''
+  on conflict (no) do update set zh = excluded.zh, bm = excluded.bm, klass = excluded.klass,
+    gender = excluded.gender, uniform = excluded.uniform, fixed_club = excluded.fixed_club;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function import_students(jsonb) from public, anon;
+grant execute on function import_students(jsonb) to authenticated;
+
+-- ---------------------------------------------------------------------
 --  函数权限
 -- ---------------------------------------------------------------------
 

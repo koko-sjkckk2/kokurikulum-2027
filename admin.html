@@ -171,6 +171,12 @@
     var res = await Promise.all([all('students', 'no'), all('submissions', 'no'), all('activities', 'sort'), all('settings', 'key'), all('allocations', 'no')]);
     D.students = res[0]; D.subs = res[1]; D.acts = res[2]; D.settings = res[3]; D.allocs = res[4];
   }
+  var SESSION = null;
+  sb.auth.onAuthStateChange(function (_e, s) { SESSION = s; });
+  function whoami() {
+    try { var p = JSON.parse(atob(SESSION.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return (p.email || '?') + ' / ' + (p.role || '?'); }
+    catch (e) { return '没有登录资料'; }
+  }
   function setting(k) { var s = D.settings.find(function (x) { return x.key === k; }); return s ? s.value : ''; }
 
   /* ---------- 登录 ---------- */
@@ -196,7 +202,7 @@
     await refresh();
   }
   async function refresh() {
-    try { await load(); } catch (e) { alertBox('读取资料失败：' + e.message); return; }
+    try { await load(); } catch (e) { alertBox('读取资料失败：' + e.message + '\n登录身份：' + whoami()); return; }
     show(view);
   }
   function alertBox(t) { var s = $('v-' + view); clear(s); msg(s, t, true); }
@@ -454,8 +460,8 @@
             }).filter(function (r) { return r.no && /^[23]/.test(r.klass); });
             if (!data.length) { msg(box, '读不到资料。请检查第一栏是学号、第四栏是班级（2A、3B…）。标题：' + head.join(', '), true); return; }
             for (var i = 0; i < data.length; i += 500) {
-              var r = await sb.from('students').upsert(data.slice(i, i + 500));
-              if (r.error) { msg(box, '导入失败：' + r.error.message, true); return; }
+              var r = await sb.rpc('import_students', { p_rows: data.slice(i, i + 500) });
+              if (r.error) { msg(box, '导入失败：' + r.error.message + (r.error.code ? '（' + r.error.code + '）' : '') + '\n登录身份：' + whoami(), true); return; }
             }
             msg(box, '已导入 ' + data.length + ' 名学生。');
             await refresh(); show('students');
