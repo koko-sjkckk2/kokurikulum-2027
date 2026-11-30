@@ -99,7 +99,7 @@
   <section id="v-students" hidden></section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -174,8 +174,8 @@
   var SESSION = null;
   sb.auth.onAuthStateChange(function (_e, s) { SESSION = s; });
   function whoami() {
-    try { var p = JSON.parse(atob(SESSION.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return (p.email || '?') + ' / ' + (p.role || '?'); }
-    catch (e) { return '没有登录资料'; }
+    try { var p = JSON.parse(atob(SESSION.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return (p.email || '?') + ' / ' + (p.role || '?') + ' · supabase-js ' + (window.supabase.SupabaseClient && window.supabase.SupabaseClient.version || ''); }
+    catch (e) { return '没有登录资料（请登出再登录）'; }
   }
   function setting(k) { var s = D.settings.find(function (x) { return x.key === k; }); return s ? s.value : ''; }
 
@@ -188,8 +188,9 @@
     start();
   });
   async function start() {
+    SESSION = (await sb.auth.getSession()).data.session;
     var u = (await sb.auth.getUser()).data.user;
-    if (!u) return;
+    if (!u || !SESSION) return;
     var ok = await sb.rpc('is_admin');
     if (ok.error || !ok.data) {
       var box = clear($('l-msg'));
