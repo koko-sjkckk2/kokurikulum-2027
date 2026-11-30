@@ -1,0 +1,408 @@
+-- =====================================================================
+--  2027 课外活动选填 · Pemilihan Aktiviti Kokurikulum 2027
+--  Supabase (PostgreSQL) 数据库结构
+--
+--  用法：Supabase Dashboard → SQL Editor → 贴上整份 → Run。
+--  可以重复运行（不会删除已有资料）。
+--
+--  安全设计：
+--    * 所有资料表都开启 RLS；匿名访客（家长）不能直接读任何表。
+--    * 家长只能通过三个函数：get_state / lookup_student / submit_choice。
+--      必须同时知道「学号＋班级」才能看到那位学生。
+--    * 老师登录后（email 在 admins 表里）才可以读写全部资料、分配名额。
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------
+--  资料表
+-- ---------------------------------------------------------------------
+
+create table if not exists settings (
+  key   text primary key,
+  value text not null default '',
+  note  text not null default ''
+);
+
+create table if not exists activities (
+  id       text primary key,                       -- U1 / C1 / S1 …（不要改）
+  cat      text not null check (cat in ('制服团体', '学会', '运动与球类')),
+  zh       text not null,
+  bm       text not null default '',
+  grades   int[] not null default '{2,3}',          -- 开放给 2026 年级
+  quota    int not null default 0 check (quota >= 0),
+  gender   text not null default '' check (gender in ('', '男', '女')),
+  descr    text not null default '',
+  teacher  text not null default '',
+  schedule text not null default '',
+  is_open  boolean not null default true,
+  sort     int not null default 0
+);
+
+create table if not exists students (
+  no         text primary key,                      -- 学号
+  zh         text not null default '',
+  bm         text not null default '',
+  klass      text not null,                         -- 2026 班级，例如 2A
+  gender     text not null default '' check (gender in ('', '男', '女')),
+  uniform    text not null default '',              -- 三年级现有制服团体
+  fixed_club text not null default ''               -- 固定学会（留空 = 照常选）
+);
+create index if not exists students_klass_idx on students (klass);
+
+create table if not exists submissions (
+  no           text primary key references students(no) on delete cascade,
+  choices      jsonb not null default '{}'::jsonb,  -- {"学会":["C1","C3","C2"], …}
+  submitted_at timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+create table if not exists allocations (
+  no      text not null references students(no) on delete cascade,
+  cat     text not null check (cat in ('制服团体', '学会', '运动与球类')),
+  act_id  text references activities(id),           -- null = 沿用 / 固定 / 待安排
+  label   text not null default '',
+  round   int,                                      -- 1-3 = 第几志愿；0 = 系统安排；null = 老师改/固定
+  note    text not null default '',
+  primary key (no, cat)
+);
+
+create table if not exists admins (
+  email text primary key
+);
+
+-- ---------------------------------------------------------------------
+--  权限：开 RLS，只有老师（admins）能直接读写
+-- ---------------------------------------------------------------------
+
+create or replace function is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from admins where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['settings','activities','students','submissions','allocations','admins'] loop
+    execute format('alter table %I enable row level security', t);
+    execute format('drop policy if exists admin_all on %I', t);
+    execute format('create policy admin_all on %I for all to authenticated using (is_admin()) with check (is_admin())', t);
+  end loop;
+end $$;
+
+-- ---------------------------------------------------------------------
+--  小工具
+-- ---------------------------------------------------------------------
+
+create or replace function setting(k text) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select value from settings where key = k), '');
+$$;
+
+-- 设置里的时间是马来西亚时间文字，例如 2026-12-02 20:00
+create or replace function setting_time(k text) returns timestamptz
+language plpgsql stable security definer set search_path = public as $$
+declare v text := trim(setting(k));
+begin
+  if v = '' then return null; end if;
+  return (v || ' Asia/Kuala_Lumpur')::timestamptz;
+exception when others then
+  return null;
+end $$;
+
+create or replace function student_grade(s students) returns int
+language sql immutable as $$
+  select nullif(regexp_replace(s.klass, '\D.*$', ''), '')::int;
+$$;
+
+-- 2026 二年级：三类都选；三年级：制服团体沿用；有固定学会者不选学会
+create or replace function required_cats(s students) returns text[]
+language sql immutable as $$
+  select array_remove(array[
+    case when student_grade(s) = 2 then '制服团体' end,
+    case when coalesce(s.fixed_club, '') = '' then '学会' end,
+    '运动与球类'
+  ], null);
+$$;
+
+create or replace function eligible(a activities, s students) returns boolean
+language sql immutable as $$
+  select a.is_open
+     and student_grade(s) = any(a.grades)
+     and (a.gender = '' or s.gender = '' or a.gender = s.gender);
+$$;
+
+create or replace function act_label(a activities) returns text
+language sql immutable as $$
+  select a.zh || case when a.bm <> '' then ' ' || a.bm else '' end;
+$$;
+
+create or replace function window_status() returns text
+language sql stable security definer set search_path = public as $$
+  select case
+    when setting_time('开放时间') is not null and now() < setting_time('开放时间') then 'before'
+    when setting_time('截止时间') is not null and now() > setting_time('截止时间') then 'after'
+    else 'open' end;
+$$;
+
+create or replace function find_student(p_no text, p_class text) returns students
+language sql stable security definer set search_path = public as $$
+  select * from students
+  where upper(regexp_replace(no, '\s', '', 'g')) = upper(regexp_replace(coalesce(p_no, ''), '\s', '', 'g'))
+    and upper(trim(klass)) = upper(trim(coalesce(p_class, '')))
+  limit 1;
+$$;
+
+create or replace function public_student(s students) returns jsonb
+language sql stable as $$
+  select jsonb_build_object(
+    'zh', s.zh, 'bm', s.bm, 'klass', s.klass, 'grade', student_grade(s), 'gender', s.gender,
+    'uniform', s.uniform, 'fixedClub', s.fixed_club, 'need', to_jsonb(required_cats(s)));
+$$;
+
+create or replace function public_record(p_no text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  sub submissions;
+  names jsonb := '{}'::jsonb;
+  res jsonb := null;
+  c text;
+begin
+  select * into sub from submissions where no = p_no;
+  if not found then return null; end if;
+  foreach c in array array['制服团体','学会','运动与球类'] loop
+    names := names || jsonb_build_object(c, coalesce((
+      select jsonb_agg(act_label(a) order by e.ord)
+      from jsonb_array_elements_text(coalesce(sub.choices -> c, '[]'::jsonb)) with ordinality e(id, ord)
+      join activities a on a.id = e.id), '[]'::jsonb));
+  end loop;
+  if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') then
+    select jsonb_object_agg(cat, label) into res from allocations where no = p_no and label <> '';
+  end if;
+  return jsonb_build_object(
+    'time', to_char(sub.updated_at at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'),
+    'choices', names, 'ids', sub.choices, 'result', res);
+end $$;
+
+-- ---------------------------------------------------------------------
+--  家长用的三个函数
+-- ---------------------------------------------------------------------
+
+create or replace function get_state() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'school',      setting('学校名称'),
+    'title',       setting('网页标题'),
+    'notice',      setting('公告'),
+    'declaration', setting('声明'),
+    'resultDate',  setting('公布结果日期'),
+    'published',   lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true'),
+    'openAt',      (extract(epoch from setting_time('开放时间')) * 1000)::bigint,
+    'closeAt',     (extract(epoch from setting_time('截止时间')) * 1000)::bigint,
+    'now',         (extract(epoch from now()) * 1000)::bigint,
+    'classes',     coalesce((select jsonb_agg(k order by left(k, 1), k) from (select distinct klass k from students) x), '[]'::jsonb),
+    'activities',  coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', a.id, 'cat', a.cat, 'zh', a.zh, 'bm', a.bm, 'grades', to_jsonb(a.grades), 'quota', a.quota,
+        'gender', a.gender, 'desc', a.descr, 'teacher', a.teacher, 'time', a.schedule,
+        'first', (select count(*) from submissions s where s.choices -> a.cat ->> 0 = a.id))
+        order by a.sort, a.id)
+      from activities a where a.is_open), '[]'::jsonb));
+$$;
+
+create or replace function lookup_student(p_no text, p_class text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare st students;
+begin
+  st := find_student(p_no, p_class);
+  if st.no is null then
+    return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和班级。Murid tidak dijumpai. Sila semak nombor murid dan kelas.');
+  end if;
+  return jsonb_build_object('ok', true, 'student', public_student(st), 'record', public_record(st.no));
+end $$;
+
+create or replace function submit_choice(p_no text, p_class text, p_choices jsonb, p_agreed boolean) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  st students;
+  c text;
+  ids text[];
+  want int;
+  clean jsonb := '{}'::jsonb;
+  existed boolean;
+begin
+  if not coalesce(p_agreed, false) then
+    return jsonb_build_object('ok', false, 'msg', '请先勾选声明。Sila tandakan akuan.');
+  end if;
+  if window_status() = 'before' then
+    return jsonb_build_object('ok', false, 'msg', '选填还没开始。Pemilihan belum dibuka.');
+  elsif window_status() = 'after' then
+    return jsonb_build_object('ok', false, 'msg', '选填已经截止。Pemilihan sudah ditutup.');
+  end if;
+
+  st := find_student(p_no, p_class);
+  if st.no is null then
+    return jsonb_build_object('ok', false, 'msg', '找不到这位学生。Murid tidak dijumpai.');
+  end if;
+
+  foreach c in array required_cats(st) loop
+    select least(3, count(*)) into want from activities a where a.cat = c and eligible(a, st);
+    ids := array(select jsonb_array_elements_text(coalesce(p_choices -> c, '[]'::jsonb)));
+    if coalesce(array_length(ids, 1), 0) <> want
+       or (select count(distinct x) from unnest(ids) x) <> want
+       or (select count(*) from activities a where a.id = any(ids) and a.cat = c and eligible(a, st)) <> want then
+      return jsonb_build_object('ok', false, 'msg', '「' || c || '」请选满 ' || want || ' 个不同的志愿。Sila lengkapkan ' || want || ' pilihan.');
+    end if;
+    clean := clean || jsonb_build_object(c, to_jsonb(ids));
+  end loop;
+
+  existed := exists (select 1 from submissions where no = st.no);
+  insert into submissions (no, choices) values (st.no, clean)
+  on conflict (no) do update set choices = excluded.choices, updated_at = now();
+
+  return jsonb_build_object('ok', true, 'updated', existed, 'record', public_record(st.no));
+end $$;
+
+-- ---------------------------------------------------------------------
+--  老师用：分配名额
+--  每一类分开：第一轮看第一志愿，没超额全录取，超额抽签；第二、三轮同样。
+--  三个志愿都满 → 安排到剩余名额最多、学生可以参加的项目。
+--  抽签 = md5(抽签编号 + 类别 + 轮次 + 学号) 排序；同一个编号重跑结果一样。
+-- ---------------------------------------------------------------------
+
+create or replace function allocate(p_seed int default null) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  seed text := coalesce(p_seed::text, nullif(setting('抽签编号'), ''), '2027');
+  c text;
+  k int;
+  a activities;
+  rem int;
+  r record;
+  best activities;
+  summary jsonb := '[]'::jsonb;
+  counts int[];
+  auto_n int; none_n int; need_n int; cap int;
+begin
+  if not is_admin() then raise exception '只有老师可以分配名额'; end if;
+
+  delete from allocations;
+
+  -- 不用选的：三年级制服团体沿用、固定学会
+  insert into allocations (no, cat, label, note)
+  select s.no, '制服团体', coalesce(nullif(s.uniform, ''), '2026 的制服团体') || '（沿用）', ''
+  from submissions sub join students s using (no) where student_grade(s) <> 2;
+  insert into allocations (no, cat, label, note)
+  select s.no, '学会', s.fixed_club || '（固定）', ''
+  from submissions sub join students s using (no) where s.fixed_club <> '';
+
+  foreach c in array array['制服团体','学会','运动与球类'] loop
+    counts := array[0, 0, 0]; auto_n := 0; none_n := 0;
+    select count(*) into need_n from submissions sub join students s using (no) where c = any(required_cats(s));
+    select coalesce(sum(quota), 0) into cap from activities where cat = c and is_open;
+
+    for k in 0..2 loop
+      for a in select * from activities where cat = c and is_open order by sort, id loop
+        rem := a.quota - (select count(*) from allocations x where x.cat = c and x.act_id = a.id);
+        continue when rem <= 0;
+        with picked as (
+          select sub.no from submissions sub join students s using (no)
+          where c = any(required_cats(s))
+            and sub.choices -> c ->> k = a.id
+            and not exists (select 1 from allocations x where x.no = sub.no and x.cat = c)
+          order by md5(seed || '|' || c || '|' || k || '|' || sub.no)
+          limit rem
+        )
+        insert into allocations (no, cat, act_id, label, round, note)
+        select no, c, a.id, act_label(a), k + 1,
+               case when k = 0 then '' else c || '：第' || substr('一二三', k + 1, 1) || '志愿' end
+        from picked;
+        get diagnostics rem = row_count;
+        counts[k + 1] := counts[k + 1] + rem;
+      end loop;
+    end loop;
+
+    for r in
+      select s.* from submissions sub join students s using (no)
+      where c = any(required_cats(s))
+        and not exists (select 1 from allocations x where x.no = sub.no and x.cat = c)
+      order by md5(seed || '|' || c || '|x|' || sub.no)
+    loop
+      select a2.* into best from activities a2
+      where a2.cat = c and eligible(a2, r::students)
+        and a2.quota > (select count(*) from allocations x where x.cat = c and x.act_id = a2.id)
+      order by a2.quota - (select count(*) from allocations x where x.cat = c and x.act_id = a2.id) desc, a2.sort
+      limit 1;
+      if best.id is not null then
+        insert into allocations (no, cat, act_id, label, round, note)
+        values (r.no, c, best.id, act_label(best), 0, c || '：三个志愿都满，系统安排');
+        auto_n := auto_n + 1;
+      else
+        insert into allocations (no, cat, label, note) values (r.no, c, '', c || '：没有名额，请老师安排');
+        none_n := none_n + 1;
+      end if;
+      best := null;
+    end loop;
+
+    summary := summary || jsonb_build_object('cat', c, 'need', need_n, 'capacity', cap,
+      'round1', counts[1], 'round2', counts[2], 'round3', counts[3], 'auto', auto_n, 'unplaced', none_n);
+  end loop;
+
+  return jsonb_build_object('seed', seed, 'summary', summary);
+end $$;
+
+-- ---------------------------------------------------------------------
+--  函数权限
+-- ---------------------------------------------------------------------
+
+revoke all on function allocate(int) from public, anon;
+grant execute on function allocate(int) to authenticated;
+grant execute on function get_state() to anon, authenticated;
+grant execute on function lookup_student(text, text) to anon, authenticated;
+grant execute on function submit_choice(text, text, jsonb, boolean) to anon, authenticated;
+revoke execute on function setting(text), setting_time(text), find_student(text, text), public_record(text) from anon;
+
+-- ---------------------------------------------------------------------
+--  预设资料（已存在就不覆盖）
+-- ---------------------------------------------------------------------
+
+insert into settings (key, value, note) values
+  ('学校名称', '国光二校 SJK(C) KUO KUANG 2', '显示在网页最上方'),
+  ('网页标题', '2027 课外活动选填', ''),
+  ('开放时间', '2026-12-02 20:00', '马来西亚时间'),
+  ('截止时间', '2026-12-04 22:00', '截止前家长可以修改志愿'),
+  ('公告', '每类活动请填第一、第二、第三志愿。不是先到先得，截止后按志愿分配，额满时抽签。', ''),
+  ('声明', '我确认已经认真地选出我要参与的课外活动（制服团体、学会和运动）。课外活动的最终安排由学校全权决定，并保证严格遵守相关规定。Saya telah membuat pilihan aktiviti kokurikulum dengan baik. Segala keputusan akhir kokurikulum adalah ditentukan oleh pihak sekolah.', '提交前家长要勾选'),
+  ('公布结果日期', '2026-12-11', '显示给家长看'),
+  ('公布结果', '否', '分配并检查后改成「是」'),
+  ('抽签编号', '2027', '同一个编号重新分配，结果一样')
+on conflict (key) do nothing;
+
+-- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
+-- 名额 = 全校预计人数 × 二三年级比例 × 1.1（二、三年级共用），请按实际修改
+insert into activities (id, cat, zh, bm, grades, quota, gender, teacher, is_open, sort) values
+  ('U1', '制服团体', '红新月会', 'BULAN SABIT MERAH MALAYSIA (BSMM)', '{2}', 120, '', 'KEK PEI SHI', true, 1),
+  ('U2', '制服团体', '童子军', 'PENGAKAP', '{2}', 120, '', 'ADRIAN LING HING LEONG', true, 2),
+  ('U3', '制服团体', '少年军', 'TUNAS KADET REMAJA SEKOLAH', '{2}', 115, '', 'RANNI GABRIEAL YAMIN', true, 3),
+  ('U4', '制服团体', '圣约翰救伤队', 'ST. JOHN AMBULANS', '{2}', 25, '', 'IVAN YEO ZHI WUI', true, 4),
+  ('U5', '制服团体', '管乐团', 'PANCARAGAM', '{2}', 30, '', 'TEE YONG FATT', false, 5),
+  ('C1', '学会', '华文学会', 'PERSATUAN BAHASA CINA', '{2,3}', 140, '', 'ONG LI CHUEN', true, 11),
+  ('C2', '学会', '国文学会', 'PERSATUAN BAHASA MELAYU', '{2,3}', 135, '', 'ASLAN BIN MUKHSAM', true, 12),
+  ('C3', '学会', '英文学会', 'PERSATUAN BAHASA INGGERIS', '{2,3}', 140, '', 'JOAN LIM SHI CHING', true, 13),
+  ('C4', '学会', 'STEM 学会', 'KELAB STEM', '{2,3}', 200, '', 'LIM CHYE KOON', true, 14),
+  ('C5', '学会', '美术学会', 'KELAB SENI KREATIF', '{2,3}', 50, '', 'LAM YING YIN', true, 15),
+  ('C6', '学会', '同侪学会', 'KELAB PEMBIMBING RAKAN SEBAYA', '{2,3}', 35, '', 'LIM LEI SUAN', true, 16),
+  ('C7', '学会', '贷书室学会', 'KELAB SPBT', '{2,3}', 40, '', 'ANG HOOI LING', true, 17),
+  ('C8', '学会', '电脑学会', 'KELAB KOMPUTER', '{2,3}', 45, '', 'LOK SEE EE', true, 18),
+  ('C9', '学会', '国家原则与防范罪案学会', 'KELAB RUKUN NEGARA & PENCEGAH JENAYAH', '{2,3}', 40, '', 'LIM KHANG WEE', true, 19),
+  ('C10', '学会', '合唱团', 'KELAB KOIR', '{2,3}', 55, '', 'LOCK AI LENG', false, 20),
+  ('S1', '运动与球类', '篮球', 'BOLA KERANJANG', '{2,3}', 135, '', 'LOH FONG YEE', true, 31),
+  ('S2', '运动与球类', '乒乓', 'PING PONG', '{2,3}', 40, '', 'FONG CHIA WEN', true, 32),
+  ('S3', '运动与球类', '排球', 'BOLA TAMPAR', '{2,3}', 145, '', 'DIVIONNE FOWLER JAMES', true, 33),
+  ('S4', '运动与球类', '羽球', 'BADMINTON', '{2,3}', 120, '', 'HO WOEI LUN', true, 34),
+  ('S5', '运动与球类', '足球', 'BOLA SEPAK', '{2,3}', 130, '', 'LIAW YIEN WEA', true, 35),
+  ('S6', '运动与球类', '英式女篮', 'BOLA JARING', '{2,3}', 130, '女', 'TON MEE LAN', true, 36),
+  ('S7', '运动与球类', '田径', 'OLAHRAGA', '{2,3}', 170, '', 'MUHAMMAD AIZAT SHAKIMI BIN MAZUKI', true, 37)
+on conflict (id) do nothing;
