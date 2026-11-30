@@ -19,6 +19,7 @@
       --warn: #f08d6b; --warn-soft: #3a211a; --ok: #6cc893; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
   .wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   header { background: var(--brand); color: var(--brand-ink); padding-top: 16px; }
@@ -69,7 +70,7 @@
   <div class="wrap">
     <span class="who" id="who"></span>
     <div class="who" id="ident" style="clear:right;font-size:12px"></div>
-    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v5</small></h1>
+    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v6</small></h1>
     <nav id="tabs" hidden>
       <button data-v="overview" aria-selected="true">概况</button>
       <button data-v="subs">报名记录</button>
@@ -101,7 +102,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -216,6 +217,7 @@
     b.addEventListener('click', function () { show(b.dataset.v); });
   });
   function show(v) {
+    if (!SESSION) { $('v-login').hidden = false; return; }
     view = v;
     document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.v === v ? 'true' : 'false'); });
     ['overview', 'subs', 'alloc', 'acts', 'settings', 'students'].forEach(function (x) { $('v-' + x).hidden = x !== v; });
