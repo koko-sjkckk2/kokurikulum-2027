@@ -71,7 +71,7 @@
   <div class="wrap">
     <span class="who" id="who"></span>
     <div class="who" id="ident" style="clear:right;font-size:12px"></div>
-    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v8</small></h1>
+    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v9</small></h1>
     <nav id="tabs" hidden>
       <button data-v="overview" aria-selected="true">概况</button>
       <button data-v="subs">报名记录</button>
@@ -103,7 +103,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -488,7 +488,8 @@
     s.appendChild(h('div', { class: 'card' }, [
       h('h2', { text: '学生名单：' + D.students.length + ' 人（二年级 ' + g2 + '，三年级 ' + (D.students.length - g2) + '）' }),
       (function () { var n = D.students.filter(function (x) { return !x.gender; }).length; return n ? h('div', { class: 'msg err', text: '⚠ 有 ' + n + ' 位学生性别空白，请修正名单后重新导入。' }) : h('div', { class: 'msg ok', text: '✓ 全部学生都有性别资料。' }); })(),
-      h('p', { class: 'muted', text: '导入 CSV，栏位顺序：学号, 中文姓名, 马来文姓名, 班级(2026), 性别, 现有制服团体（三年级）, 固定学会（可留空）。第一行是标题。学号相同的会更新，不会重复。' }),
+      h('p', { class: 'muted', text: '导入 CSV，栏位顺序：学号, 中文姓名, 马来文姓名, 班级(2026), 性别, 现有制服团体（三年级）, 固定学会（可留空）, 核对码（可留空，例如 MyKid 最后 4 位）。第一行是标题。学号相同的会更新，不会重复。核对码只存加密后的值，导入后无法再看到原本的号码。' }),
+      (function () { var n = D.students.filter(function (x) { return x.check_hash; }).length; return h('div', { class: 'msg ' + (n === D.students.length ? 'ok' : 'err'), text: '核对码：' + n + ' / ' + D.students.length + ' 位已登记。' + (isYes(setting('需要核对码')) ? '（家长页目前要求填核对码）' : '（家长页目前不要求，在「设置」把「需要核对码」改成「是」才会启用）') }); })(),
       h('div', { class: 'row' }, [
         (function () {
           var inp = h('input', { type: 'file', accept: '.csv,text/csv', class: 'admin-only' });
@@ -500,7 +501,8 @@
             inp.value = '';
             var all = rows.map(function (r) {
               return { no: String(r[0] || '').replace(/\s/g, '').replace(/\.0+$/, ''), zh: (r[1] || '').trim(), bm: (r[2] || '').trim(),
-                klass: (r[3] || '').trim().toUpperCase(), gender: normG(r[4]), uniform: (r[5] || '').trim(), fixed_club: (r[6] || '').trim() };
+                klass: (r[3] || '').trim().toUpperCase(), gender: normG(r[4]), uniform: (r[5] || '').trim(), fixed_club: (r[6] || '').trim(),
+                code: String(r[7] || '').replace(/\s/g, '') };
             });
             var skipped = all.filter(function (r) { return !(r.no && /^[23]/.test(r.klass)); });
             var seen = {}, dups = [];
@@ -513,7 +515,8 @@
               if (r.error) { msg(box, '导入失败：' + r.error.message + (r.error.code ? '（' + r.error.code + '）' : '') + '\n登录身份：' + whoami(), true); return; }
             }
             var noG = data.filter(function (r) { return !r.gender; }).map(function (r) { return r.no; });
-            var report = '读到 ' + all.length + ' 行，导入 ' + data.length + ' 名学生。';
+            var withCode = data.filter(function (r) { return r.code; }).length;
+            var report = '读到 ' + all.length + ' 行，导入 ' + data.length + ' 名学生。' + (withCode ? '其中 ' + withCode + ' 位有核对码（只存加密后的值）。' : '这个文件没有核对码栏，原本登记的核对码保持不变。');
             if (skipped.length) report += '\n略过 ' + skipped.length + ' 行（没有学号或班级不是 2、3 年级）：' + skipped.slice(0, 20).map(function (r) { return (r.no || '?') + '/' + (r.klass || '?'); }).join('、') + (skipped.length > 20 ? '…' : '');
             if (dups.length) report += '\n重复的学号（只保留第一次出现）：' + dups.join('、');
             if (noG.length) report += '\n⚠ 有 ' + noG.length + ' 位学生性别空白，他们会看到「只限女生」的活动，请补好：' + noG.slice(0, 30).join('、') + (noG.length > 30 ? '…' : '');

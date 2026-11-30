@@ -165,6 +165,10 @@
           <select id="f-class"><option value="">请选择 Pilih</option></select>
         </div>
       </div>
+      <div class="field code-field" hidden>
+        <label for="f-code" class="code-label">核对码</label>
+        <input type="text" id="f-code" autocomplete="off" maxlength="20">
+      </div>
       <button class="btn" id="b-find" type="submit">下一步 Seterusnya</button>
       <p class="err" id="e-find" role="alert"></p>
     </form>
@@ -193,7 +197,7 @@
       <button type="button" data-g="3">今年三年级</button>
     </div>
     <div id="list"></div>
-    <p class="muted">「第一志愿」是目前把这个活动填为第一志愿的人数。超过名额时，截止后会抽签。</p>
+    <p class="muted">每个活动都有名额。截止后按志愿分配，超过名额时抽签。Penempatan mengikut pilihan; undian jika melebihi kuota.</p>
   </section>
 
   <section id="view-check" hidden>
@@ -209,6 +213,10 @@
           <select id="c-class"><option value="">请选择 Pilih</option></select>
         </div>
       </div>
+      <div class="field code-field" hidden>
+        <label for="c-code" class="code-label">核对码</label>
+        <input type="text" id="c-code" autocomplete="off" maxlength="20">
+      </div>
       <button class="btn" id="b-check" type="submit">查询 Semak</button>
       <p class="err" id="e-check" role="alert"></p>
     </form>
@@ -218,7 +226,7 @@
 <footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -231,9 +239,9 @@
   var sb = (window.supabase && CFG.url && CFG.anonKey) ? window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }) : null;
   var RPC = {
     getState: function () { return ['get_state', {}]; },
-    lookupStudent: function (no, k) { return ['lookup_student', { p_no: no, p_class: k }]; },
-    checkResult: function (no, k) { return ['lookup_student', { p_no: no, p_class: k }]; },
-    submitChoice: function (no, k, picks, agreed) { return ['submit_choice', { p_no: no, p_class: k, p_choices: picks, p_agreed: agreed }]; }
+    lookupStudent: function (no, k, code) { return ['lookup_student', { p_no: no, p_class: k, p_code: code || null }]; },
+    checkResult: function (no, k, code) { return ['lookup_student', { p_no: no, p_class: k, p_code: code || null }]; },
+    submitChoice: function (no, k, picks, agreed, code) { return ['submit_choice', { p_no: no, p_class: k, p_choices: picks, p_agreed: agreed, p_code: code || null }]; }
   };
   function call(fn) {
     var spec = RPC[fn].apply(null, Array.prototype.slice.call(arguments, 1));
@@ -299,6 +307,10 @@
     if (s.title) { $('title').textContent = s.title; document.title = s.title; }
     if (s.notice) { $('notice').textContent = s.notice; $('notice').hidden = false; }
     $('declare-text').textContent = s.declaration || '我确认以上志愿。Saya mengesahkan pilihan ini.';
+    if (s.needCode) {
+      Array.prototype.forEach.call(document.querySelectorAll('.code-field'), function (el) { el.hidden = false; });
+      Array.prototype.forEach.call(document.querySelectorAll('.code-label'), function (el) { el.textContent = (s.codeLabel || '核对码') + ' · Kod pengesahan'; });
+    }
     [$('f-class'), $('c-class')].forEach(function (sel) { s.classes.forEach(function (c) { sel.appendChild(h('option', { value: c, text: c })); }); });
     $('boot').hidden = true;
     tick(); setInterval(tick, 1000);
@@ -353,10 +365,12 @@
     err.textContent = '';
     if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
     busy($('b-find'), true, '查找中…');
-    call('lookupStudent', no, k).then(function (res) {
+    var code = $('f-code').value.trim();
+    if (state.needCode && !code) { err.textContent = '请填' + (state.codeLabel || '核对码') + '。'; return; }
+    call('lookupStudent', no, k, code).then(function (res) {
       busy($('b-find'), false);
       if (!res.ok) { err.textContent = res.msg; return; }
-      student = res.student; student.no = no;
+      student = res.student; student.no = no; student.code = code;
       if (res.record) { showDone(res.record, true); return; }
       startPick({});
     }, function () { busy($('b-find'), false); err.textContent = NET; });
@@ -411,7 +425,7 @@
       var opts = h('div', { class: 'opts' });
       state.activities.filter(function (a) { return a.cat === cat && eligible(a, student); }).forEach(function (a) {
         var r = list.indexOf(a.id), on = r >= 0;
-        var hot = a.quota > 0 && a.first >= a.quota;
+        var hot = a.first != null && a.quota > 0 && a.first >= a.quota;
         var b = h('button', { type: 'button', class: 'opt', 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.zh + (on ? '，' + RANK[r] : '') }, [
           h('span', { class: 'rank', text: on ? String(r + 1) : '' }),
           h('span', { class: 'zh', text: a.zh }),
@@ -439,7 +453,7 @@
     if (miss.length) { err.textContent = '还没选完：' + miss.join('、') + '。Sila lengkapkan pilihan.'; return; }
     if (!$('f-agree').checked) { err.textContent = '请勾选声明。Sila tandakan akuan.'; return; }
     busy($('b-submit'), true, '提交中…');
-    call('submitChoice', student.no, student.klass, picks, true).then(function (res) {
+    call('submitChoice', student.no, student.klass, picks, true, student.code).then(function (res) {
       busy($('b-submit'), false);
       if (res.ok) showDone(res.record, false, res.updated); else err.textContent = res.msg;
     }, function () { busy($('b-submit'), false); err.textContent = NET; });
@@ -495,7 +509,9 @@
     var no = $('c-no').value.trim(), k = $('c-class').value;
     if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
     busy($('b-check'), true, '查询中…');
-    call('checkResult', no, k).then(function (res) {
+    var code = $('c-code').value.trim();
+    if (state.needCode && !code) { err.textContent = '请填' + (state.codeLabel || '核对码') + '。'; busy($('b-check'), false); return; }
+    call('checkResult', no, k, code).then(function (res) {
       busy($('b-check'), false);
       if (!res.ok) { err.textContent = res.msg; return; }
       var st = res.student, rec = res.record;
@@ -525,7 +541,8 @@
       var blk = h('div', { class: 'cat-block' }, [h('h2', null, [cat + ' ', h('span', { class: 'bm', text: CAT_BM[cat] })])]);
       if (cat === '制服团体') blk.appendChild(h('p', { class: 'muted', style: 'margin:8px 0 0', text: '只限今年二年级（2027 年三年级）选填。' }));
       acts.forEach(function (a) {
-        var pct = a.quota ? Math.min(100, a.first / a.quota * 100) : 0;
+        var showFirst = a.first != null;
+        var pct = showFirst && a.quota ? Math.min(100, a.first / a.quota * 100) : 0;
         var meta = [];
         if (a.gender) meta.push('只限' + a.gender + '生');
         if (a.time) meta.push('时间：' + a.time);
@@ -533,8 +550,8 @@
         if (a.desc) meta.push(a.desc);
         blk.appendChild(h('div', { class: 'act' }, [
           h('div', { class: 't' }, [a.zh, a.bm ? h('span', { class: 'bm', text: a.bm }) : null]),
-          h('div', { class: 'q' }, [h('b', { text: String(a.quota) }), ' 个名额', h('br'), '第一志愿 ' + a.first + ' 人']),
-          h('div', { class: 'bar' }, [h('i', { class: pct >= 100 ? 'hot' : '', style: 'width:' + pct.toFixed(1) + '%' })]),
+          h('div', { class: 'q' }, showFirst ? [h('b', { text: String(a.quota) }), ' 个名额', h('br'), '第一志愿 ' + a.first + ' 人'] : [h('b', { text: String(a.quota) }), ' 个名额 kuota']),
+          showFirst ? h('div', { class: 'bar' }, [h('i', { class: pct >= 100 ? 'hot' : '', style: 'width:' + pct.toFixed(1) + '%' })]) : null,
           meta.length ? h('div', { class: 'meta', text: meta.join(' · ') }) : null
         ]));
       });

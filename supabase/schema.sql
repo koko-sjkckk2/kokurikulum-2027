@@ -49,6 +49,8 @@ create table if not exists students (
   fixed_club text not null default ''               -- 固定学会（留空 = 照常选）
 );
 create index if not exists students_klass_idx on students (klass);
+-- 第三核对项（例如 MyKid 末 4 码）只存哈希，不存原本的号码
+alter table students add column if not exists check_hash text;
 
 create table if not exists submissions (
   no           text primary key references students(no) on delete cascade,
@@ -146,6 +148,27 @@ language sql stable security definer set search_path = public as $$
     when setting_time('截止时间') is not null and now() > setting_time('截止时间') then 'after'
     else 'open' end;
 $$;
+
+create or replace function code_hash(p_no text, p_code text) returns text
+language sql immutable as $$
+  select case when coalesce(regexp_replace(p_code, '\s', '', 'g'), '') = '' then null
+    else encode(sha256(convert_to(upper(regexp_replace(p_no, '\s', '', 'g')) || ':kk2027:' || upper(regexp_replace(p_code, '\s', '', 'g')), 'UTF8')), 'hex') end;
+$$;
+
+-- 需要核对码时：回传 null 表示通过，否则回传给家长看的错误讯息
+create or replace function check_code(st students, p_code text) returns text
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if lower(setting('需要核对码')) not in ('是', 'yes', 'ya', 'true') then return null; end if;
+  if st.check_hash is null then
+    return '这位学生的核对资料还没登记，请联络班主任。Maklumat pengesahan belum didaftarkan, sila hubungi guru kelas.';
+  end if;
+  if code_hash(st.no, p_code) is distinct from st.check_hash then
+    perform note_failure();
+    return '资料不符，请检查学号、班级和' || setting('核对码名称') || '。Maklumat tidak sepadan.';
+  end if;
+  return null;
+end $$;
 
 create or replace function find_student(p_no text, p_class text) returns students
 language sql stable security definer set search_path = public as $$
@@ -252,6 +275,8 @@ language sql stable security definer set search_path = public as $$
     'declaration', setting('声明'),
     'resultDate',  setting('公布结果日期'),
     'published',   lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true'),
+    'needCode',    lower(setting('需要核对码')) in ('是', 'yes', 'ya', 'true'),
+    'codeLabel',   setting('核对码名称'),
     'openAt',      (extract(epoch from setting_time('开放时间')) * 1000)::bigint,
     'closeAt',     (extract(epoch from setting_time('截止时间')) * 1000)::bigint,
     'now',         (extract(epoch from now()) * 1000)::bigint,
@@ -260,14 +285,16 @@ language sql stable security definer set search_path = public as $$
       select jsonb_agg(jsonb_build_object(
         'id', a.id, 'cat', a.cat, 'zh', a.zh, 'bm', a.bm, 'grades', to_jsonb(a.grades), 'quota', a.quota,
         'gender', a.gender, 'desc', a.descr, 'teacher', a.teacher, 'time', a.schedule,
-        'first', (select count(*) from submissions s where s.choices -> a.cat ->> 0 = a.id))
+        'first', case when lower(setting('显示第一志愿人数')) in ('是', 'yes', 'ya', 'true')
+                      then (select count(*) from submissions s where s.choices -> a.cat ->> 0 = a.id) end)
         order by a.sort, a.id)
       from activities a where a.is_open and a.quota > 0), '[]'::jsonb));
 $$;
 
-create or replace function lookup_student(p_no text, p_class text) returns jsonb
+drop function if exists lookup_student(text, text);
+create or replace function lookup_student(p_no text, p_class text, p_code text default null) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
-declare st students;
+declare st students; bad text;
 begin
   if too_many_failures() then
     return jsonb_build_object('ok', false, 'msg', '输入错误太多次，请 10 分钟后再试。Terlalu banyak cubaan, sila cuba lagi selepas 10 minit.');
@@ -277,13 +304,17 @@ begin
     perform note_failure();
     return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和班级。Murid tidak dijumpai. Sila semak nombor murid dan kelas.');
   end if;
+  bad := check_code(st, p_code);
+  if bad is not null then return jsonb_build_object('ok', false, 'msg', bad); end if;
   return jsonb_build_object('ok', true, 'student', public_student(st), 'record', public_record(st.no));
 end $$;
 
-create or replace function submit_choice(p_no text, p_class text, p_choices jsonb, p_agreed boolean) returns jsonb
+drop function if exists submit_choice(text, text, jsonb, boolean);
+create or replace function submit_choice(p_no text, p_class text, p_choices jsonb, p_agreed boolean, p_code text default null) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare
   st students;
+  bad text;
   c text;
   ids text[];
   want int;
@@ -307,6 +338,8 @@ begin
     perform note_failure();
     return jsonb_build_object('ok', false, 'msg', '找不到这位学生。Murid tidak dijumpai.');
   end if;
+  bad := check_code(st, p_code);
+  if bad is not null then return jsonb_build_object('ok', false, 'msg', bad); end if;
 
   foreach c in array required_cats(st) loop
     select least(3, count(*)) into want from activities a where a.cat = c and eligible(a, st);
@@ -448,16 +481,18 @@ language plpgsql volatile security definer set search_path = public as $$
 declare n int;
 begin
   if not is_admin() then raise exception '只有老师可以导入名单（目前身份：%）', coalesce(auth.jwt() ->> 'email', auth.jwt() ->> 'role', '未登录'); end if;
-  insert into students (no, zh, bm, klass, gender, uniform, fixed_club)
+  insert into students (no, zh, bm, klass, gender, uniform, fixed_club, check_hash)
   select distinct on (r ->> 'no')
          r ->> 'no', coalesce(r ->> 'zh', ''), coalesce(r ->> 'bm', ''), upper(r ->> 'klass'),
          norm_gender(r ->> 'gender'),
-         coalesce(r ->> 'uniform', ''), coalesce(r ->> 'fixed_club', '')
+         coalesce(r ->> 'uniform', ''), coalesce(r ->> 'fixed_club', ''),
+         code_hash(r ->> 'no', r ->> 'code')
   from jsonb_array_elements(p_rows) with ordinality as x(r, i)
   where coalesce(r ->> 'no', '') <> '' and coalesce(r ->> 'klass', '') <> ''
   order by r ->> 'no', i desc
   on conflict (no) do update set zh = excluded.zh, bm = excluded.bm, klass = excluded.klass,
-    gender = excluded.gender, uniform = excluded.uniform, fixed_club = excluded.fixed_club;
+    gender = excluded.gender, uniform = excluded.uniform, fixed_club = excluded.fixed_club,
+    check_hash = coalesce(excluded.check_hash, students.check_hash);
   get diagnostics n = row_count;
   return n;
 end $$;
@@ -481,8 +516,8 @@ revoke all on settings, activities, students, submissions, allocations, admins f
 revoke all on function allocate(int) from public, anon;
 grant execute on function allocate(int) to authenticated;
 grant execute on function get_state() to anon, authenticated;
-grant execute on function lookup_student(text, text) to anon, authenticated;
-grant execute on function submit_choice(text, text, jsonb, boolean) to anon, authenticated;
+grant execute on function lookup_student(text, text, text) to anon, authenticated;
+grant execute on function submit_choice(text, text, jsonb, boolean, text) to anon, authenticated;
 revoke execute on function setting(text), setting_time(text), find_student(text, text), public_record(text) from anon;
 
 -- ---------------------------------------------------------------------
@@ -498,7 +533,10 @@ insert into settings (key, value, note) values
   ('声明', '我确认已经认真地选出我要参与的课外活动（制服团体、学会和运动）。课外活动的最终安排由学校全权决定，并保证严格遵守相关规定。Saya telah membuat pilihan aktiviti kokurikulum dengan baik. Segala keputusan akhir kokurikulum adalah ditentukan oleh pihak sekolah.', '提交前家长要勾选'),
   ('公布结果日期', '2026-12-11', '显示给家长看'),
   ('公布结果', '否', '分配并检查后改成「是」'),
-  ('抽签编号', '', '留空：第一次分配时随机产生。截止前不要填')
+  ('抽签编号', '', '留空：第一次分配时随机产生。截止前不要填'),
+  ('需要核对码', '否', '名单导入核对码后改成「是」，家长就要多填一项'),
+  ('核对码名称', 'MyKid / 出生证号码最后 4 位', '显示给家长看，例如「MyKid 最后 4 位」'),
+  ('显示第一志愿人数', '否', '「是」= 家长页显示每个活动有几人填第一志愿')
 on conflict (key) do nothing;
 
 -- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
@@ -574,8 +612,8 @@ where key = '抽签编号' and value = '2027' and not exists (select 1 from allo
 -- ---------------------------------------------------------------------
 revoke execute on all functions in schema public from public, anon, authenticated;
 
-grant execute on function get_state(), lookup_student(text, text),
-  submit_choice(text, text, jsonb, boolean) to anon, authenticated;
+grant execute on function get_state(), lookup_student(text, text, text),
+  submit_choice(text, text, jsonb, boolean, text) to anon, authenticated;
 grant execute on function whoami(), allocate(int), import_students(jsonb) to authenticated;
 -- RLS policy 里用到，登录的老师必须能执行
 grant execute on function is_admin(), is_reviewer() to authenticated;
