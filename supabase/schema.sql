@@ -357,6 +357,10 @@ end $$;
 --  函数权限
 -- ---------------------------------------------------------------------
 
+-- 资料表权限：老师（authenticated）可读写，但 RLS 只放行 admins 里的 email；家长（anon）完全不能直接读写
+grant select, insert, update, delete on settings, activities, students, submissions, allocations, admins to authenticated;
+revoke all on settings, activities, students, submissions, allocations, admins from anon;
+
 revoke all on function allocate(int) from public, anon;
 grant execute on function allocate(int) to authenticated;
 grant execute on function get_state() to anon, authenticated;
