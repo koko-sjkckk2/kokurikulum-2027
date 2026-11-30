@@ -439,3 +439,37 @@ insert into activities (id, cat, zh, bm, grades, quota, gender, teacher, is_open
   ('S6', '运动与球类', '英式女篮', 'BOLA JARING', '{2,3}', 130, '女', 'TON MEE LAN', true, 36),
   ('S7', '运动与球类', '田径', 'OLAHRAGA', '{2,3}', 170, '', 'MUHAMMAD AIZAT SHAKIMI BIN MAZUKI', true, 37)
 on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------
+--  审查老师：可以登录管理页查看全部资料，但不能修改
+-- ---------------------------------------------------------------------
+
+create table if not exists reviewers (email text primary key);
+alter table reviewers enable row level security;
+drop policy if exists admin_all on reviewers;
+create policy admin_all on reviewers for all to authenticated using (is_admin()) with check (is_admin());
+grant select, insert, update, delete on reviewers to authenticated;
+revoke all on reviewers from anon;
+
+create or replace function is_reviewer() returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_admin() or exists (
+    select 1 from reviewers where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['settings','activities','students','submissions','allocations'] loop
+    execute format('drop policy if exists reviewer_read on %I', t);
+    execute format('create policy reviewer_read on %I for select to authenticated using (is_reviewer())', t);
+  end loop;
+end $$;
+
+create or replace function whoami() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('role', coalesce(auth.jwt() ->> 'role', '(none)'), 'email', coalesce(auth.jwt() ->> 'email', ''),
+                            'admin', is_admin(), 'reviewer', is_reviewer());
+$$;
+grant execute on function whoami() to anon, authenticated;
