@@ -68,7 +68,8 @@
 <header>
   <div class="wrap">
     <span class="who" id="who"></span>
-    <h1>2027 课外活动管理</h1>
+    <div class="who" id="ident" style="clear:right;font-size:12px"></div>
+    <h1>2027 课外活动管理 <small style="font-size:12px;opacity:.7">v5</small></h1>
     <nav id="tabs" hidden>
       <button data-v="overview" aria-selected="true">概况</button>
       <button data-v="subs">报名记录</button>
@@ -100,7 +101,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
+<script src="config.js?v=5"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -191,7 +192,10 @@
     SESSION = (await sb.auth.getSession()).data.session;
     var u = (await sb.auth.getUser()).data.user;
     if (!u || !SESSION) return;
-    var ok = await sb.rpc('is_admin');
+    var me = await sb.rpc('whoami');
+    var ident = me.data ? ('数据库看到：' + me.data.role + ' ' + me.data.email + (me.data.admin ? ' · 管理员' : ' · 不是管理员')) : ('身份检查失败：' + (me.error && me.error.message));
+    $('ident').textContent = ident;
+    var ok = { data: me.data && me.data.admin, error: me.error };
     if (ok.error || !ok.data) {
       var box = clear($('l-msg'));
       msg(box, '这个账号（' + u.email + '）还不是管理员。请在 Supabase SQL Editor 运行：\ninsert into admins (email) values (\'' + u.email + '\');', true);

@@ -376,6 +376,12 @@ end $$;
 revoke all on function import_students(jsonb) from public, anon;
 grant execute on function import_students(jsonb) to authenticated;
 
+create or replace function whoami() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('role', coalesce(auth.jwt() ->> 'role', '(none)'), 'email', coalesce(auth.jwt() ->> 'email', ''), 'admin', is_admin());
+$$;
+grant execute on function whoami() to anon, authenticated;
+
 -- ---------------------------------------------------------------------
 --  函数权限
 -- ---------------------------------------------------------------------
