@@ -1,0 +1,41 @@
+# 2027 课外活动选填系统（国光二校 SJK(C) Kuo Kuang 2）
+
+给接手的 Claude 看的交接说明。用户是学校的课外活动负责老师，说中文，偏好一步一步的指示和截图确认。
+
+## 网址
+- 家长页：https://koko-sjkckk2.github.io/kokurikulum-2027/
+- 老师管理页：https://koko-sjkckk2.github.io/kokurikulum-2027/admin.html
+- Repo：`koko-sjkckk2/kokurikulum-2027`（公开，GitHub Pages 从 `main` 根目录发布）
+- Supabase 项目：`hqldgeijhocmizqwvmwd`（Singapore）。SQL Editor：https://supabase.com/dashboard/project/hqldgeijhocmizqwvmwd/sql/new
+
+## 架构
+- `index.html`：家长页（选填 / 活动一览 / 查询结果），只调用 3 个 RPC：`get_state`、`lookup_student`、`submit_choice`
+- `admin.html`：老师管理页（Supabase Auth 登录；`admins` 表 = 管理员，`reviewers` 表 = 只能看的审查老师）
+- `config.js`：Supabase URL + publishable key（公开 key，本来就放网页上）
+- `supabase/schema.sql`：完整结构，可重复运行，不删资料；预设资料用 `on conflict do nothing`，所以**改名额要另外写 update**
+- `img/`：校徽和 2026 年成就团体照（已去 EXIF）
+
+## 重要限制
+- Claude **不能直接改线上数据库**：只有公开 key。改资料要写 SQL 让用户在 SQL Editor 运行，或请用户在管理页改。可以用公开 key 调 `get_state` 从家长端核对结果。
+- 学生名单（780 人，含姓名）只在 Supabase，**绝不放进 repo**（repo 是公开的）。
+- 函数权限：最后一段 `revoke execute on all functions ... from public, anon, authenticated` 再只开放需要的。新增函数要记得 grant。
+
+## 规则
+- 2026 二年级（2027 升三年级）：制服团体 + 学会 + 运动，各填 3 个志愿
+- 2026 三年级（2027 升四年级）：学会 + 运动（制服团体沿用，`students.uniform` 有 321 人的资料）
+- 不是先到先得；截止后老师按「分配名额」：每类逐轮（第一→第三志愿），超额按 `md5(抽签编号|类别|轮次|学号)` 抽签；抽签编号留空，第一次分配时随机产生
+- 英式女篮只限女生；管乐团（只开放二年级）、合唱团标明「只限已入选学生」，截止后老师核对名单手动调整
+- 可选的第三核对码（MyKid 末 4 码，存哈希）：目前「需要核对码」= 否
+- 家长页不显示第一志愿人数（设置「显示第一志愿人数」= 否）
+
+## 目前设定（2026-12-01 已在线上确认）
+- 开放 2026-12-02 20:00，截止 2026-12-04 22:00，公布 2026-12-12
+- 名额：红新月会 105、童子军 105、少年军 105、圣约翰 50（其余由老师从四至六年级补）、管乐团 48；
+  华文 140、国文 135、英文 140、STEM 200、美术 50、同侪 35、贷书室 40、电脑 45、国家原则 40、合唱团 40；
+  篮球 130、乒乓 35、排球 150、羽球 115、足球 135、英式女篮 135、田径 85
+- 名额依据：2026 年 3–5 年级实际人数（Drive「E FOLDER KOKO / 03 SENARAI AHLI」）与《TUGASAN_GURU_PENASIHAT_2027_MATA_v4》的预计人数
+
+## 之后要做的
+1. 开放期间：看管理页「概况」各班提交情况，「报名记录 → 未提交」催班主任
+2. 截止后：分配名额 → 下载活动名单 → 核对管乐/合唱名单 → 手动调整 → 12 月 12 日公布
+3. 若要启用核对码：名单 CSV 第 8 栏放 MyKid 末 4 码，管理页导入，再把设置「需要核对码」改「是」
