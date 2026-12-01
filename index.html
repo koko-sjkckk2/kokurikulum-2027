@@ -226,7 +226,7 @@
 <footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
@@ -401,8 +401,10 @@
     card.appendChild(chips);
   }
 
-  function renderPick() {
-    var box = $('cats'); clear(box);
+  function renderPick(focusId) {
+    var y = window.scrollY;
+    var target = $('cats');
+    var box = document.createDocumentFragment();
     CATS.forEach(function (cat) {
       var sec = h('div', { class: 'cat' });
       var needed = student.need.indexOf(cat) >= 0;
@@ -426,7 +428,7 @@
       state.activities.filter(function (a) { return a.cat === cat && eligible(a, student); }).forEach(function (a) {
         var r = list.indexOf(a.id), on = r >= 0;
         var hot = a.first != null && a.quota > 0 && a.first >= a.quota;
-        var b = h('button', { type: 'button', class: 'opt', 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.zh + (on ? '，' + RANK[r] : '') }, [
+        var b = h('button', { type: 'button', class: 'opt', 'data-id': a.id, 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.zh + (on ? '，' + RANK[r] : '') }, [
           h('span', { class: 'rank', text: on ? String(r + 1) : '' }),
           h('span', { class: 'zh', text: a.zh }),
           a.bm ? h('span', { class: 'bm', text: a.bm }) : null,
@@ -436,13 +438,16 @@
         b.addEventListener('click', function () {
           var i = picks[cat].indexOf(a.id);
           if (i >= 0) picks[cat].splice(i, 1); else if (picks[cat].length < n) picks[cat].push(a.id);
-          renderPick();
+          renderPick(a.id);
         });
         opts.appendChild(b);
       });
       sec.appendChild(opts);
       box.appendChild(sec);
     });
+    target.replaceChildren(box);
+    window.scrollTo(0, y);
+    if (focusId) { var f = target.querySelector('button.opt[data-id="' + focusId + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
 
   /* 第二步：提交 */
