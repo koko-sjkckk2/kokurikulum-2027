@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 课外活动选填</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap">
 <style>
   /* 布局：窄栏单列；顶部校名条 + 三个分页；可点选的活动用卡片，点一下给志愿编号 */
@@ -31,6 +32,22 @@
 
   header.top { background: var(--brand); color: var(--brand-ink); padding-top: 22px; }
   .school { font-size: 13px; letter-spacing: .08em; opacity: .85; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+  .brand > div { min-width: 0; }
+  @media (max-width: 420px) { .brand img { width: 56px; height: 56px; } }
+
+  /* 2026 成就照片：手机上可以左右滑 */
+  .gallery { margin: 26px 0 8px; }
+  .gallery h2 { font-size: 16px; margin-bottom: 10px; }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 46%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  @media (max-width: 560px) { .strip { grid-auto-columns: 82%; } }
+  @media (min-width: 700px) { .strip { grid-auto-flow: row; grid-template-columns: 1fr 1fr; overflow: visible; } }
+  .strip figure { margin: 0; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
+  .strip img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--line); }
+  .strip figcaption { padding: 8px 12px 10px; font-size: 13px; line-height: 1.4; }
+  .strip figcaption b { display: block; font-size: 14px; }
+  .strip figcaption span { color: var(--muted); font-size: 12px; }
   h1 { font-family: var(--display); font-size: clamp(24px, 6vw, 32px); line-height: 1.25; margin: 4px 0 2px; text-wrap: balance; }
   .sub { font-size: 14px; opacity: .85; margin: 0 0 16px; }
   nav.tabs { display: flex; gap: 4px; }
@@ -134,9 +151,14 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="school" id="school">&nbsp;</div>
-    <h1 id="title">2027 课外活动选填</h1>
-    <p class="sub">Pemilihan Aktiviti Kokurikulum 2027</p>
+    <div class="brand">
+      <img src="img/logo.png" alt="国光二校校徽 Lencana SJK(C) Kuo Kuang 2" width="72" height="72">
+      <div>
+        <div class="school" id="school">&nbsp;</div>
+        <h1 id="title">2027 课外活动选填</h1>
+        <p class="sub">Pemilihan Aktiviti Kokurikulum 2027</p>
+      </div>
+    </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-pick" aria-selected="true" data-view="pick">选填<small>Pilih</small></button>
       <button role="tab" id="tab-list" aria-selected="false" data-view="list">活动一览<small>Senarai</small></button>
@@ -188,6 +210,16 @@
     </form>
 
     <div id="done" hidden></div>
+
+    <section class="gallery" aria-label="2026 课外活动成就">
+      <h2>2026 年课外活动成就 <span class="bm">Pencapaian Kokurikulum 2026</span></h2>
+      <div class="strip">
+        <figure><img src="img/koir.jpg" alt="合唱团在 Genta Suara 全国赛领奖" loading="lazy"><figcaption><b>合唱团 Koir</b>Genta Suara 全国赛 第 4 名<br><span>Tempat ke-4 Peringkat Kebangsaan</span></figcaption></figure>
+        <figure><img src="img/pancaragam.jpg" alt="管乐团在 MIMAC 获奖合照" loading="lazy"><figcaption><b>管乐团 Pancaragam</b>MIMAC 比赛获奖<br><span>Pertandingan MIMAC</span></figcaption></figure>
+        <figure><img src="img/olahraga.jpg" alt="田径队手持校旗合照" loading="lazy"><figcaption><b>田径 Olahraga</b>MSSZ 田径赛<br><span>Kejohanan Olahraga MSSZ</span></figcaption></figure>
+        <figure><img src="img/bola-keranjang.jpg" alt="篮球队在 MSSM 篮球赛合照" loading="lazy"><figcaption><b>篮球 Bola Keranjang</b>MSSM 全国篮球赛<br><span>Kejohanan Bola Keranjang MSSM</span></figcaption></figure>
+      </div>
+    </section>
   </section>
 
   <section id="view-list" hidden>
@@ -226,7 +258,7 @@
 <footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script>
 (function () {
   var CATS = ['制服团体', '学会', '运动与球类'];
