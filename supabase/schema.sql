@@ -540,12 +540,12 @@ insert into settings (key, value, note) values
 on conflict (key) do nothing;
 
 -- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
--- 名额 = 全校预计人数 × 二三年级比例 × 1.1（二、三年级共用），请按实际修改
+-- 名额依 2026 年 3–5 年级实际人数和《Tugasan Guru 2027 v4》预计人数调整（二、三年级共用）
 insert into activities (id, cat, zh, bm, grades, quota, gender, teacher, is_open, sort) values
-  ('U1', '制服团体', '红新月会', 'BULAN SABIT MERAH MALAYSIA (BSMM)', '{2}', 120, '', 'KEK PEI SHI', true, 1),
-  ('U2', '制服团体', '童子军', 'PENGAKAP', '{2}', 120, '', 'ADRIAN LING HING LEONG', true, 2),
-  ('U3', '制服团体', '少年军', 'TUNAS KADET REMAJA SEKOLAH', '{2}', 115, '', 'RANNI GABRIEAL YAMIN', true, 3),
-  ('U4', '制服团体', '圣约翰救伤队', 'ST. JOHN AMBULANS', '{2}', 25, '', 'IVAN YEO ZHI WUI', true, 4),
+  ('U1', '制服团体', '红新月会', 'BULAN SABIT MERAH MALAYSIA (BSMM)', '{2}', 90, '', 'KEK PEI SHI', true, 1),
+  ('U2', '制服团体', '童子军', 'PENGAKAP', '{2}', 90, '', 'ADRIAN LING HING LEONG', true, 2),
+  ('U3', '制服团体', '少年军', 'TUNAS KADET REMAJA SEKOLAH', '{2}', 90, '', 'RANNI GABRIEAL YAMIN', true, 3),
+  ('U4', '制服团体', '圣约翰救伤队', 'ST. JOHN AMBULANS', '{2}', 100, '', 'IVAN YEO ZHI WUI', true, 4),
   ('U5', '制服团体', '管乐团', 'PANCARAGAM', '{2}', 30, '', 'TEE YONG FATT', false, 5),
   ('C1', '学会', '华文学会', 'PERSATUAN BAHASA CINA', '{2,3}', 140, '', 'ONG LI CHUEN', true, 11),
   ('C2', '学会', '国文学会', 'PERSATUAN BAHASA MELAYU', '{2,3}', 135, '', 'ASLAN BIN MUKHSAM', true, 12),
@@ -557,13 +557,13 @@ insert into activities (id, cat, zh, bm, grades, quota, gender, teacher, is_open
   ('C8', '学会', '电脑学会', 'KELAB KOMPUTER', '{2,3}', 45, '', 'LOK SEE EE', true, 18),
   ('C9', '学会', '国家原则与防范罪案学会', 'KELAB RUKUN NEGARA & PENCEGAH JENAYAH', '{2,3}', 40, '', 'LIM KHANG WEE', true, 19),
   ('C10', '学会', '合唱团', 'KELAB KOIR', '{2,3}', 55, '', 'LOCK AI LENG', false, 20),
-  ('S1', '运动与球类', '篮球', 'BOLA KERANJANG', '{2,3}', 135, '', 'LOH FONG YEE', true, 31),
-  ('S2', '运动与球类', '乒乓', 'PING PONG', '{2,3}', 40, '', 'FONG CHIA WEN', true, 32),
-  ('S3', '运动与球类', '排球', 'BOLA TAMPAR', '{2,3}', 145, '', 'DIVIONNE FOWLER JAMES', true, 33),
-  ('S4', '运动与球类', '羽球', 'BADMINTON', '{2,3}', 120, '', 'HO WOEI LUN', true, 34),
-  ('S5', '运动与球类', '足球', 'BOLA SEPAK', '{2,3}', 130, '', 'LIAW YIEN WEA', true, 35),
-  ('S6', '运动与球类', '英式女篮', 'BOLA JARING', '{2,3}', 130, '女', 'TON MEE LAN', true, 36),
-  ('S7', '运动与球类', '田径', 'OLAHRAGA', '{2,3}', 170, '', 'MUHAMMAD AIZAT SHAKIMI BIN MAZUKI', true, 37)
+  ('S1', '运动与球类', '篮球', 'BOLA KERANJANG', '{2,3}', 130, '', 'LOH FONG YEE', true, 31),
+  ('S2', '运动与球类', '乒乓', 'PING PONG', '{2,3}', 35, '', 'FONG CHIA WEN', true, 32),
+  ('S3', '运动与球类', '排球', 'BOLA TAMPAR', '{2,3}', 150, '', 'DIVIONNE FOWLER JAMES', true, 33),
+  ('S4', '运动与球类', '羽球', 'BADMINTON', '{2,3}', 115, '', 'HO WOEI LUN', true, 34),
+  ('S5', '运动与球类', '足球', 'BOLA SEPAK', '{2,3}', 135, '', 'LIAW YIEN WEA', true, 35),
+  ('S6', '运动与球类', '英式女篮', 'BOLA JARING', '{2,3}', 135, '女', 'TON MEE LAN', true, 36),
+  ('S7', '运动与球类', '田径', 'OLAHRAGA', '{2,3}', 85, '', 'MUHAMMAD AIZAT SHAKIMI BIN MAZUKI', true, 37)
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------
