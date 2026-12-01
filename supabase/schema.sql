@@ -542,10 +542,10 @@ on conflict (key) do nothing;
 -- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
 -- 名额依 2026 年 3–5 年级实际人数和《Tugasan Guru 2027 v4》预计人数调整（二、三年级共用）
 insert into activities (id, cat, zh, bm, grades, quota, gender, teacher, is_open, sort) values
-  ('U1', '制服团体', '红新月会', 'BULAN SABIT MERAH MALAYSIA (BSMM)', '{2}', 95, '', 'KEK PEI SHI', true, 1),
-  ('U2', '制服团体', '童子军', 'PENGAKAP', '{2}', 95, '', 'ADRIAN LING HING LEONG', true, 2),
-  ('U3', '制服团体', '少年军', 'TUNAS KADET REMAJA SEKOLAH', '{2}', 95, '', 'RANNI GABRIEAL YAMIN', true, 3),
-  ('U4', '制服团体', '圣约翰救伤队', 'ST. JOHN AMBULANS', '{2}', 80, '', 'IVAN YEO ZHI WUI', true, 4),
+  ('U1', '制服团体', '红新月会', 'BULAN SABIT MERAH MALAYSIA (BSMM)', '{2}', 105, '', 'KEK PEI SHI', true, 1),
+  ('U2', '制服团体', '童子军', 'PENGAKAP', '{2}', 105, '', 'ADRIAN LING HING LEONG', true, 2),
+  ('U3', '制服团体', '少年军', 'TUNAS KADET REMAJA SEKOLAH', '{2}', 105, '', 'RANNI GABRIEAL YAMIN', true, 3),
+  ('U4', '制服团体', '圣约翰救伤队', 'ST. JOHN AMBULANS', '{2}', 50, '', 'IVAN YEO ZHI WUI', true, 4),
   ('U5', '制服团体', '管乐团（只限已入选学生）', 'PANCARAGAM (murid terpilih sahaja)', '{2}', 48, '', 'TEE YONG FATT', true, 5),
   ('C1', '学会', '华文学会', 'PERSATUAN BAHASA CINA', '{2,3}', 140, '', 'ONG LI CHUEN', true, 11),
   ('C2', '学会', '国文学会', 'PERSATUAN BAHASA MELAYU', '{2,3}', 135, '', 'ASLAN BIN MUKHSAM', true, 12),
