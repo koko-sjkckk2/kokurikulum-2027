@@ -39,3 +39,9 @@
 1. 开放期间：看管理页「概况」各班提交情况，「报名记录 → 未提交」催班主任
 2. 截止后：分配名额 → 下载活动名单 → 核对管乐/合唱名单 → 手动调整 → 12 月 12 日公布
 3. 若要启用核对码：名单 CSV 第 8 栏放 MyKid 末 4 码，管理页导入，再把设置「需要核对码」改「是」
+
+## Semak Tugas guru（`tugas/`）
+- 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/ （老师查看自己的课外活动/活动工作，不用登入 Google）
+- 资料不在 repo：页面用 fetch 读 Apps Script「Semak Tugas Kokurikulum 2027」的 `exec?api=data`（JSON，资料来自 Google Sheet DATA KOKURIKULUM 2027）
+- 加活动 / 改工作：只改 Google Sheet（Aktiviti、Tugasan Aktiviti 等分页）。会议资料清单（BAHAN）在 Apps Script 的 Code.gs，改完要部署新版本
+- 改版面才需要改 `tugas/index.html`

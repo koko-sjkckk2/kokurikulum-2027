@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semak Tugas Kokurikulum 2027 · SJK (C) Kuo Kuang 2</title>
+<meta name="theme-color" content="#123a5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Semak Tugas">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--ink:#1f2933;--mut:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--sp:#d1661f;--kp:#7a4ea3;--bb:#2a6f97;--ps:#2e8b57;--kb:#b8860b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+  .hero{position:relative;background:linear-gradient(135deg,#123a5e 0%,#1f5f8b 55%,#d1661f 140%);color:#fff;overflow:hidden}
+  .hero .ph{display:block;width:100%;height:170px;object-fit:cover;object-position:center 62%}
+  @media (min-width:700px){.hero .ph{height:230px}}
+  .hero .ph[hidden]{display:none}
+  .hero .ov{display:none}
+  .hero .tx{position:relative;padding:8px 16px 22px;max-width:720px;margin:0 auto}
+  .hero:not(.nofoto) .tx{position:absolute;left:0;right:0;bottom:0;padding-top:40px;max-width:none;padding-left:max(16px,calc(50% - 348px));padding-right:max(16px,calc(50% - 348px));background:linear-gradient(180deg,transparent,rgba(18,58,94,.92) 60%)}
+  .hero.nofoto{min-height:150px;display:flex;align-items:flex-end}
+  .hero.nofoto .ov{display:block;position:absolute;inset:0}
+  .hero.nofoto .ov{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(255,255,255,.10),transparent 40%)}
+  .hero .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .hero .logo{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:contain;padding:3px}
+  .hero .logo[hidden]{display:none}
+  .hero .sch{font-size:12px;letter-spacing:.4px;opacity:.92}
+  .hero h1{margin:0;font-size:22px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .hero .zh{font-size:13px;opacity:.95;margin-top:3px}
+  .hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .hero .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);padding:2px 8px;border-radius:99px;font-size:11px}
+  main{max-width:720px;margin:-10px auto 40px;padding:0 12px;position:relative}
+  .box{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer}
+  .tabs button.on{background:#1f3b57;color:#fff;border-color:#1f3b57}
+  label{font-size:13px;color:var(--mut)}
+  input,select{width:100%;padding:12px;font-size:16px;border:1px solid #cbd2d9;border-radius:10px;margin-top:6px}
+  .sug{margin-top:6px;max-height:260px;overflow:auto}
+  .sug button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
+  .sug button:hover{background:#f0f4f8}
+  .info{border-left:4px solid #d9a400;padding:10px 14px}
+  .info summary{cursor:pointer;font-size:14px;font-weight:bold;list-style:none}
+  .info summary::-webkit-details-marker{display:none}
+  .info summary .n{background:#d9a400;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+  .info summary .lt{display:block;font-weight:normal;color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info[open] summary .lt{display:none}
+  .info .it:first-of-type{margin-top:6px}
+  .bhn{padding:10px 14px;border-left:4px solid #9b2335}
+  .bhn h3{margin:0 0 8px;font-size:14px}
+  .bhn a{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:#fffaf5}
+  .bhn a:active{background:#f6e9e0}
+  .bhn .ic{font-size:20px}
+  .bhn .t{flex:1;font-size:14px;font-weight:bold;line-height:1.3}
+  .bhn .t small{display:block;font-weight:normal;color:var(--mut);font-size:12px}
+  .bhn .go{color:#9b2335;font-size:13px;white-space:nowrap}
+  .info .it{padding:6px 0;border-top:1px solid var(--line)} .info .it:first-of-type{border-top:0}
+  .info .d{font-size:12px;color:var(--mut)}
+  .who h2{margin:0;font-size:19px}
+  .who .meta{font-size:13px;color:var(--mut);margin-top:4px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold;margin-top:8px}
+  .ok{background:#e3f4ea;color:#1e6b41}.lo{background:#fff4d6;color:#8a6500}.hi{background:#fde2dd;color:#a3301f}.py{background:#e2ecf7;color:#1f4e79}
+  .card{border-left:5px solid var(--c);}
+  .card .cat{font-size:12px;font-weight:bold;color:var(--c);text-transform:uppercase;letter-spacing:.3px}
+  .card .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
+  .card .row{font-size:14px;margin:4px 0;display:flex;gap:8px}
+  .card .row b{flex:0 0 64px;color:var(--mut);font-weight:normal}
+  .card .row span{flex:1}
+  .card .pre{white-space:pre-line}
+  .card .team{font-size:13px;color:var(--ink);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);line-height:1.6}
+  .tag{font-size:11px;font-weight:bold;padding:1px 6px;border-radius:6px;background:#eef1f4;color:var(--mut);margin-left:4px}
+  .none{color:var(--mut);font-size:14px}
+  .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
+  .load{text-align:center;color:var(--mut);padding:30px}
+  .akt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .akt button{padding:9px 12px;border:1px solid #cbd2d9;border-radius:99px;background:#fff;font-size:14px;cursor:pointer;line-height:1.2;text-align:left}
+  .akt button small{display:block;font-size:11px;color:var(--mut)}
+  .akt button.on{background:#9b2335;border-color:#9b2335;color:#fff}
+  .akt button.on small{color:#f6dede}
+  .ev{border-left:5px solid #9b2335}
+  .ev .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
+  .ev .doc{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:8px;background:#9b2335;color:#fff;text-decoration:none;font-size:13px}
+  .dt{border-left:5px solid #2e8b57}
+  .dt .t{font-size:17px;font-weight:bold;margin:4px 0}
+  .dt .t + .t{border-top:1px dashed var(--line);padding-top:6px}
+  table.u{width:100%;border-collapse:collapse;font-size:14px}
+  table.u td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+</head>
+<body>
+<header class="hero nofoto" id="hero">
+  <img class="ph" id="foto" alt="Guru SJK (C) Kuo Kuang 2" hidden>
+  <div class="ov"></div>
+  <div class="tx">
+    <div class="top"><img class="logo" id="logo" alt="" hidden><div class="sch">SJK (C) KUO KUANG 2 · 国光二校</div></div>
+    <h1>Kokurikulum 2027</h1>
+    <div class="zh">课外活动 · Semak tugas anda dengan mudah</div>
+    <div class="chips" id="chips"><span class="chip">Rabu 7.10 – 9.10 pagi</span></div>
+  </div>
+</header>
+<main>
+  <div id="loading" class="box load">Memuatkan data… 资料加载中…</div>
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button id="t1" class="on" onclick="tab(1)">Tugas Saya 我的工作</button>
+      <button id="t2" onclick="tab(2)">Ikut Unit 按单位</button>
+    </div>
+    <div id="p1">
+      <div class="box">
+        <label>① Pilih aktiviti 选择活动</label>
+        <div id="akt" class="akt"></div>
+      </div>
+      <div class="box">
+        <label for="q">② Taip nama anda 输入名字（contoh: TAN）</label>
+        <input id="q" autocomplete="off" placeholder="Nama guru…" oninput="suggest()">
+        <div id="sug" class="sug"></div>
+      </div>
+      <div id="info"></div>
+      <div id="out"></div>
+      <div id="bahan"></div>
+    </div>
+    <div id="p2" style="display:none">
+      <div class="box">
+        <label for="u">Pilih unit 选择单位</label>
+        <select id="u" onchange="showUnit()"></select>
+      </div>
+      <div id="uout"></div>
+    </div>
+    <div class="foot" id="foot"></div>
+  </div>
+</main>
+<script>
+var D = null;
+var CAT = {
+  sp: {nama: 'Sukan & Permainan', c: 'var(--sp)'},
+  kp: {nama: 'Kelab & Persatuan', c: 'var(--kp)'},
+  bb: {nama: 'Badan Beruniform', c: 'var(--bb)'}
+};
+var JAW = {K: 'Ketua', P: 'Penolong'};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m];
+  });
+}
+function jaw(j) { return JAW[j] || 'Guru Penasihat'; }
+
+function start(data) {
+  D = data;
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('foot').textContent =
+    'Data terus daripada Google Sheet Kokurikulum · dibuka ' + D.dikemaskini +
+    ' · Ada pertanyaan atau kesilapan? Sila rujuk PK Kokurikulum, En. Ching Zhi Hang · 有任何问题请询问课外活动副校长 陈智航副校长';
+  renderInfo();
+  renderBahan();
+  renderAkt();
+  buildUnits();
+  var u = {};
+  D.guru.forEach(function (g) { ['sp', 'kp', 'bb'].forEach(function (k) { if (g[k]) u[k + g[k]] = 1; }); });
+  document.getElementById('chips').innerHTML =
+    '<span class="chip">👩‍🏫 ' + D.guru.length + ' guru</span>' +
+    '<span class="chip">🏅 ' + Object.keys(u).length + ' unit</span>' +
+    '<span class="chip">🗓 Rabu 7.10 – 9.10 pagi</span>';
+  var last = null;
+  try { last = localStorage.getItem('kk_nama'); } catch (e) {}
+  if (last && findGuru(last)) { document.getElementById('q').value = last; show(last); }
+}
+
+var AKT = '';
+function renderAkt() {
+  var list = [{nama: '', zh: 'Kokurikulum Rabu 每周三课外活动', label: 'Tugas Kokurikulum'}].concat(D.aktiviti || []);
+  document.getElementById('akt').innerHTML = list.map(function (a) {
+    return '<button class="' + (a.nama === AKT ? 'on' : '') + '" data-a="' + esc(a.nama) + '" onclick="pilihAkt(this)">' +
+      esc(a.label || a.nama) + '<small>' + esc(a.label ? a.zh : (a.zh || '') + (a.tarikh ? ' · ' + a.tarikh : '')) + '</small></button>';
+  }).join('');
+}
+function pilihAkt(btn) {
+  AKT = btn.getAttribute('data-a');
+  renderAkt();
+  var n = document.getElementById('q').value;
+  if (findGuru(n)) show(n, true);
+  else {
+    document.getElementById('out').innerHTML = AKT ? aktCard(getAkt(AKT)) + '<div class="box none">Taip nama anda di atas untuk lihat tugas. 请在上面输入名字查看工作。</div>' : '';
+    document.getElementById('q').focus();
+  }
+}
+function getAkt(n) {
+  var l = D.aktiviti || [];
+  for (var i = 0; i < l.length; i++) if (l[i].nama === n) return l[i];
+  return {nama: n};
+}
+function aktCard(a) {
+  return '<div class="box card ev" style="--c:#9b2335"><div class="cat">Aktiviti 活动</div>' +
+    '<div class="unit">' + esc(a.nama) + (a.zh ? ' <span style="font-weight:normal;font-size:14px">' + esc(a.zh) + '</span>' : '') + '</div>' +
+    (a.tarikh ? '<div class="row"><b>Tarikh</b><span>' + esc(a.tarikh) + '</span></div>' : '') +
+    (a.masa ? '<div class="row"><b>Masa</b><span>' + esc(a.masa) + '</span></div>' : '') +
+    (a.tempat ? '<div class="row"><b>Tempat</b><span>' + esc(a.tempat) + '</span></div>' : '') +
+    (a.nota ? '<div class="row" style="color:var(--mut)"><b>Nota</b><span>' + esc(a.nota) + '</span></div>' : '') +
+    (a.url ? '<a class="doc" href="' + esc(a.url) + '" target="_blank" rel="noopener">📄 Buka dokumen penuh 打开完整文件 ›</a>' : '') +
+    '</div>';
+}
+function showAkt(g) {
+  var a = getAkt(AKT);
+  var mine = (D.tugasAkt || []).filter(function (t) { return t.a === AKT && t.n.toUpperCase() === g.nama.toUpperCase(); });
+  var h = '<div class="box who"><h2>' + esc(g.nama) + '</h2><div class="meta">Sesi ' + esc(g.sesi) + '</div></div>';
+  if (mine.length) {
+    h += '<div class="box card dt" style="--c:#2e8b57"><div class="cat">' + (/rumah sukan/i.test(AKT) ? 'Rumah sukan anda 您的色队' : 'Tugas anda 您的工作 (' + mine.length + ')') + '</div>' +
+      mine.map(function (t) {
+        var bs = function (s) { return s.replace(/\s*\((Ketua|Penolong)\)\s*$/i, ''); };
+        var rk = (D.tugasAkt || []).filter(function (x) { return x.a === AKT && bs(x.t) === bs(t.t) && x.n.toUpperCase() !== g.nama.toUpperCase(); }).map(function (x) { var m2 = x.t.match(/\((Ketua|Penolong)\)\s*$/i); return esc(x.n) + (m2 ? ' <span class="tag">' + m2[1] + '</span>' : ''); });
+        return '<div class="t">' + esc(t.t) + '</div>' + (t.c ? '<div class="row" style="color:var(--mut)">' + esc(t.c) + '</div>' : '') +
+          (rk.length ? '<div class="team" style="margin-top:2px">Bersama 同组 (' + rk.length + '): ' + rk.join(' · ') + '</div>' : '');
+      }).join('') + '</div>';
+  } else {
+    h += '<div class="box none">Tiada tugas untuk aktiviti ini. 此活动没有分配工作给您。' + (g.sesi === 'Petang' && a.nota && /petang/i.test(a.nota) ? '<br>(' + esc(a.nota) + ')' : '') + '</div>';
+  }
+  return h + aktCard(a);
+}
+
+function renderInfo() {
+  if (!D.info || !D.info.length) { document.getElementById('info').innerHTML = ''; return; }
+  var h = '<details class="box info"><summary>📢 Pengumuman 通告<span class="n">' + D.info.length + '</span>' +
+          '<span class="lt">' + esc(D.info[0].tajuk) + ' · tekan untuk baca 点击查看</span></summary>';
+  D.info.slice(0, 5).forEach(function (i) {
+    h += '<div class="it"><div class="d">' + esc(i.tarikh) + '</div><b>' + esc(i.tajuk) + '</b>' +
+         (i.butiran ? '<div>' + esc(i.butiran) + '</div>' : '') + '</div>';
+  });
+  document.getElementById('info').innerHTML = h + '</details>';
+}
+
+function renderBahan() {
+  var b = D.bahan || [];
+  if (!b.length) { document.getElementById('bahan').innerHTML = ''; return; }
+  document.getElementById('bahan').innerHTML = '<div class="box bhn"><h3>📂 Bahan Mesyuarat 会议资料</h3>' +
+    b.map(function (x) {
+      return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="ic">📊</span>' +
+        '<span class="t">' + esc(x.tajuk) + (x.zh ? '<small>' + esc(x.zh) + '</small>' : '') + '</span>' +
+        '<span class="go">Buka 打开 ›</span></a>';
+    }).join('') + '</div>';
+}
+
+function findGuru(n) {
+  n = String(n).trim().toUpperCase();
+  for (var i = 0; i < D.guru.length; i++) if (D.guru[i].nama.toUpperCase() === n) return D.guru[i];
+  return null;
+}
+
+function suggest() {
+  var q = document.getElementById('q').value.trim().toUpperCase();
+  var box = document.getElementById('sug');
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  var hit = D.guru.filter(function (g) { return g.nama.toUpperCase().indexOf(q) >= 0; }).slice(0, 12);
+  if (!hit.length) { box.innerHTML = '<div class="none" style="padding:8px">Tiada nama ditemui. 找不到这个名字。</div>'; return; }
+  box.innerHTML = hit.map(function (g) {
+    return '<button onclick="pick(this)" data-n="' + esc(g.nama) + '">' + esc(g.nama) +
+           ' <span class="tag">' + esc(g.sesi) + '</span></button>';
+  }).join('');
+}
+
+function pick(btn) {
+  var n = btn.getAttribute('data-n');
+  document.getElementById('q').value = n;
+  document.getElementById('sug').innerHTML = '';
+  try { localStorage.setItem('kk_nama', n); } catch (e) {}
+  show(n, true);
+}
+
+function rakan(key, unit, self) {
+  var list = D.guru.filter(function (g) { return g[key] === unit; });
+  list.sort(function (a, b) {
+    var o = {K: 0, P: 1};
+    var x = o[a[key + 'J']] != null ? o[a[key + 'J']] : 2, y = o[b[key + 'J']] != null ? o[b[key + 'J']] : 2;
+    return x - y || a.nama.localeCompare(b.nama);
+  });
+  return list.map(function (g) {
+    var t = g[key + 'J'] ? ' <span class="tag">' + esc(jaw(g[key + 'J'])) + '</span>' : '';
+    var nm = g.nama === self ? '<b>' + esc(g.nama) + '</b>' : esc(g.nama);
+    return nm + t;
+  });
+}
+
+function unitCard(key, g) {
+  var unit = g[key];
+  var c = CAT[key];
+  var tp = D.tempat[unit] || {};
+  var team = rakan(key, unit, g.nama);
+  return '<div class="box card" style="--c:' + c.c + '">' +
+    '<div class="cat">' + c.nama + '</div>' +
+    '<div class="unit">' + esc(unit) + '</div>' +
+    '<div class="row"><b>Jawatan</b><span>' + esc(jaw(g[key + 'J'])) + '</span></div>' +
+    '<div class="row"><b>Masa</b><span>' + esc(tp.masa || '—') + '</span></div>' +
+    '<div class="row pre"><b>Tempat</b><span>' + esc(tp.tempat || 'Belum ditetapkan') + '</span></div>' +
+    '<div class="team">Guru unit ini (' + team.length + '): ' + team.join(' · ') + '</div>' +
+    '</div>';
+}
+
+function simpleCard(title, color, items, note) {
+  return '<div class="box card" style="--c:' + color + '"><div class="cat">' + title + '</div>' +
+    items.map(function (x) { return '<div class="unit" style="font-size:16px">' + esc(x) + '</div>'; }).join('') +
+    (note ? '<div class="row" style="color:var(--mut)">' + note + '</div>' : '') + '</div>';
+}
+
+function show(n, gulung) {
+  var g = findGuru(n);
+  var out = document.getElementById('out');
+  if (!g) { out.innerHTML = ''; return; }
+  if (AKT) {
+    out.innerHTML = showAkt(g);
+    if (gulung) { var i2 = document.querySelector('#info details'); if (i2) i2.open = false; document.getElementById('q').blur();
+      setTimeout(function () { out.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60); }
+    return;
+  }
+  var cls = 'ok', lbl = 'Jumlah mata tugasan: ' + (g.mata || 0);
+  if (g.status === 'Penyelaras') { cls = 'py'; lbl = g.catatan || 'Penyelaras'; }
+  var h = '<div class="box who"><h2>' + esc(g.nama) + '</h2>' +
+    '<div class="meta">Sesi ' + esc(g.sesi) + (g.jwt ? ' · ' + esc(g.jwt) : '') + '</div>' +
+    '<span class="pill ' + cls + '">' + esc(lbl) + '</span></div>';
+  var any = false;
+  ['sp', 'kp', 'bb'].forEach(function (k) { if (g[k]) { h += unitCard(k, g); any = true; } });
+  if (g.ps.length) { h += simpleCard('Pasukan Sekolah 校队', 'var(--ps)', g.ps, 'Latihan petang ikut jadual pasukan.'); any = true; }
+  if (g.kb.length) { h += simpleCard('Kelas Bakat 才艺班', 'var(--kb)', g.kb, ''); any = true; }
+  if (!any) h += '<div class="box none">Tiada tugasan kokurikulum direkodkan. 目前没有记录任何工作。<br>Sila rujuk PK Kokurikulum, En. Ching Zhi Hang · 请询问课外活动副校长 陈智航副校长</div>';
+  out.innerHTML = h;
+  if (gulung) {
+    var inf = document.querySelector('#info details'); if (inf) inf.open = false;
+    document.getElementById('q').blur();
+    setTimeout(function () { out.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60);
+  }
+}
+
+function buildUnits() {
+  var sel = document.getElementById('u');
+  var h = '<option value="">— pilih —</option>';
+  [['sp', 'Sukan & Permainan'], ['kp', 'Kelab & Persatuan'], ['bb', 'Badan Beruniform']].forEach(function (c) {
+    var seen = {};
+    D.guru.forEach(function (g) { if (g[c[0]]) seen[g[c[0]]] = 1; });
+    h += '<optgroup label="' + c[1] + '">' + Object.keys(seen).sort().map(function (u) {
+      return '<option value="' + c[0] + '|' + esc(u) + '">' + esc(u) + '</option>';
+    }).join('') + '</optgroup>';
+  });
+  sel.innerHTML = h;
+}
+
+function showUnit() {
+  var v = document.getElementById('u').value;
+  var out = document.getElementById('uout');
+  if (!v) { out.innerHTML = ''; return; }
+  var k = v.split('|')[0], unit = v.slice(k.length + 1);
+  var tp = D.tempat[unit] || {};
+  var list = D.guru.filter(function (g) { return g[k] === unit; });
+  var o = {K: 0, P: 1};
+  list.sort(function (a, b) {
+    var x = o[a[k + 'J']] != null ? o[a[k + 'J']] : 2, y = o[b[k + 'J']] != null ? o[b[k + 'J']] : 2;
+    return x - y || a.nama.localeCompare(b.nama);
+  });
+  out.innerHTML = '<div class="box card" style="--c:' + CAT[k].c + '"><div class="cat">' + CAT[k].nama + '</div>' +
+    '<div class="unit">' + esc(unit) + '</div>' +
+    '<div class="row"><b>Masa</b><span>' + esc(tp.masa || '—') + '</span></div>' +
+    '<div class="row pre"><b>Tempat</b><span>' + esc(tp.tempat || 'Belum ditetapkan') + '</span></div>' +
+    '<table class="u">' + list.map(function (g, i) {
+      return '<tr><td style="width:28px;color:var(--mut)">' + (i + 1) + '</td><td>' + esc(g.nama) +
+        (g.sesi === 'Petang' ? ' <span class="tag">Petang</span>' : '') + '</td><td style="text-align:right">' +
+        esc(g[k + 'J'] ? jaw(g[k + 'J']) : 'Guru') + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+
+function tab(n) {
+  document.getElementById('p1').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('p2').style.display = n === 2 ? 'block' : 'none';
+  document.getElementById('t1').className = n === 1 ? 'on' : '';
+  document.getElementById('t2').className = n === 2 ? 'on' : '';
+}
+
+function fail(e) {
+  document.getElementById('loading').textContent = 'Gagal memuatkan data: ' + (e && e.message ? e.message : e);
+}
+
+function gambar(g) {
+  if (!g) return;
+  if (g.foto) {
+    var f = document.getElementById('foto'); f.src = g.foto; f.hidden = false;
+    document.getElementById('hero').className = 'hero';
+  }
+  if (g.logo) { var l = document.getElementById('logo'); l.src = g.logo; l.hidden = false; }
+}
+
+var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec?api=data';
+gambar({foto: 'foto.jpg', logo: '../img/logo.png'});
+var mula = false;
+try {
+  var c = localStorage.getItem('kk_data');
+  if (c) { start(JSON.parse(c)); mula = true; }
+} catch (e) {}
+fetch(API, {credentials: 'omit'})
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(function (d) {
+    try { localStorage.setItem('kk_data', JSON.stringify(d)); } catch (e) {}
+    var akt = AKT, q = document.getElementById('q').value;
+    start(d);
+    if (akt) { AKT = akt; renderAkt(); }
+    if (q && findGuru(q)) { document.getElementById('q').value = q; show(q); }
+  })
+  .catch(function (e) { if (!mula) fail(e); });
+</script>
+</body>
+</html>
