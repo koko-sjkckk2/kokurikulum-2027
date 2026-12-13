@@ -386,7 +386,8 @@ declare
   best activities;
   summary jsonb := '[]'::jsonb;
   counts int[];
-  auto_n int; none_n int; need_n int; cap int; miss_n int;
+  auto_n int; none_n int; need_n int; cap int; miss_n int; mauto_n int;
+  auto_grades int[] := (select coalesce(array_agg(x::int), '{}') from regexp_split_to_table(setting('未提交自动安排年级'), '\D+') x where x <> '');
 begin
   if not is_admin() then raise exception '只有老师可以分配名额'; end if;
 
@@ -464,7 +465,30 @@ begin
       best := null;
     end loop;
 
-    -- 没提交的学生：留给老师安排
+    -- 没提交的学生：设置「未提交自动安排年级」里的年级 → 系统安排到剩余名额最多的活动
+    mauto_n := 0;
+    for r in
+      select s.* from students s
+      where c = any(required_cats(s))
+        and student_grade(s) = any(auto_grades)
+        and not exists (select 1 from submissions sub where sub.no = s.no)
+        and not exists (select 1 from allocations x where x.no = s.no and x.cat = c)
+      order by md5(seed || '|' || c || '|m|' || s.no)
+    loop
+      select a2.* into best from activities a2
+      where a2.cat = c and eligible(a2, r)
+        and a2.quota > (select count(*) from allocations x where x.cat = c and x.act_id = a2.id)
+      order by a2.quota - (select count(*) from allocations x where x.cat = c and x.act_id = a2.id) desc, a2.sort
+      limit 1;
+      if best.id is not null then
+        insert into allocations (no, cat, act_id, label, round, note)
+        values (r.no, c, best.id, act_label(best), 0, c || '：未提交，系统安排');
+        mauto_n := mauto_n + 1;
+      end if;
+      best := null;
+    end loop;
+
+    -- 其余没提交的学生：留给老师安排
     insert into allocations (no, cat, label, note)
     select s.no, c, '', c || '：未提交，请老师安排'
     from students s
@@ -474,7 +498,7 @@ begin
     get diagnostics miss_n = row_count;
 
     summary := summary || jsonb_build_object('cat', c, 'need', need_n, 'capacity', cap,
-      'round1', counts[1], 'round2', counts[2], 'round3', counts[3], 'auto', auto_n, 'unplaced', none_n, 'missing', miss_n);
+      'round1', counts[1], 'round2', counts[2], 'round3', counts[3], 'auto', auto_n, 'unplaced', none_n, 'missing', miss_n, 'missingAuto', mauto_n);
   end loop;
 
   return jsonb_build_object('seed', seed, 'summary', summary);
@@ -578,6 +602,7 @@ insert into settings (key, value, note) values
   ('抽签编号', '', '留空：第一次分配时随机产生。截止前不要填'),
   ('需要核对码', '否', '名单导入核对码后改成「是」，家长就要多填一项'),
   ('核对码名称', 'MyKid / 出生证号码最后 4 位', '显示给家长看，例如「MyKid 最后 4 位」'),
+  ('未提交自动安排年级', '2', '没提交的学生由系统安排到剩余名额最多的活动。填 2、3 或 2,3（2026 年级）；留空 = 全部留给老师安排'),
   ('显示第一志愿人数', '否', '「是」= 家长页显示每个活动有几人填第一志愿')
 on conflict (key) do nothing;
 

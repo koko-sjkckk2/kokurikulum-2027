@@ -46,6 +46,8 @@
 - 来源：Drive 文件夹 KK 2027（各活动子文件夹：RUKUN NEGARA、KOIR、PANCARAGAM、BOLA KERANJANG、KELAB PING PONG）
 - 已加入：二年级巡察员 15、篮球校队 2。三年级的（巡察员 14、篮球 12、合唱、乒乓）还没加入；乒乓和合唱名单多数没有学号
 - 学会、运动名额二、三年级共用：全部固定名单放好后才做最后一次分配
+- 未提交的学生：设置「未提交自动安排年级」（目前 2）里的年级由系统安排到剩余名额最多的活动（round 0，说明「未提交，系统安排」）；其他年级留给老师安排
+- Supabase 开了 safeupdate：`delete` 一定要有 `where`
 3. 若要启用核对码：名单 CSV 第 8 栏放 MyKid 末 4 码，管理页导入，再把设置「需要核对码」改「是」
 
 ## Semak Tugas guru（`tugas/`）

@@ -316,7 +316,7 @@
           var r = await sb.rpc('allocate', {});
           if (r.error) { b.disabled = false; b.textContent = '开始分配'; msg(box, '分配失败：' + r.error.message, true); return; }
           var lines = r.data.summary.map(function (x) {
-            return (x.capacity < x.need ? '⚠ ' : '') + x.cat + '：' + x.need + ' 人，总名额 ' + x.capacity + '。第一志愿 ' + x.round1 + '、第二 ' + x.round2 + '、第三 ' + x.round3 + '、系统安排 ' + x.auto + (x.unplaced ? '、名额不够待安排 ' + x.unplaced : '') + (x.missing ? '、未提交 ' + x.missing : '');
+            return (x.capacity < x.need ? '⚠ ' : '') + x.cat + '：' + x.need + ' 人，总名额 ' + x.capacity + '。第一志愿 ' + x.round1 + '、第二 ' + x.round2 + '、第三 ' + x.round3 + '、系统安排 ' + x.auto + (x.unplaced ? '、名额不够待安排 ' + x.unplaced : '') + (x.missingAuto ? '、未提交系统安排 ' + x.missingAuto : '') + (x.missing ? '、未提交待安排 ' + x.missing : '');
           });
           await refresh();
           msg($('v-alloc'), '分配完成（抽签编号 ' + r.data.seed + '）\n' + lines.join('\n'));
