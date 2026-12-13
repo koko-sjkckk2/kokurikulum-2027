@@ -522,6 +522,32 @@ $$;
 grant execute on function whoami() to anon, authenticated;
 
 -- ---------------------------------------------------------------------
+--  Semak Tugas「Pengurusan Murid」：各活动学生名单（公布结果后才显示，不用登入）
+-- ---------------------------------------------------------------------
+create or replace function pengurusan_murid(p_act text default null) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with p as (select lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') as pub)
+  select jsonb_build_object(
+    'published',  p.pub,
+    'resultDate', setting('公布结果日期'),
+    'activities', case when p.pub then coalesce((
+      select jsonb_agg(jsonb_build_object('id', a.id, 'cat', a.cat, 'zh', a.zh, 'bm', a.bm,
+               'n', (select count(*) from allocations x where x.act_id = a.id)) order by a.sort, a.id)
+      from activities a
+      where a.is_open or exists (select 1 from allocations x where x.act_id = a.id)
+    ), '[]'::jsonb) else '[]'::jsonb end,
+    'members', case when p.pub and p_act is not null then coalesce((
+      select jsonb_agg(jsonb_build_object('klass', s.klass, 'zh', s.zh, 'bm', s.bm, 'gender', s.gender,
+               'fixed', case when x.note like '固定名单：%' then substr(x.note, 6) else '' end) order by s.klass, s.bm, s.no)
+      from allocations x join students s using (no)
+      where x.act_id = p_act
+    ), '[]'::jsonb) end
+  )
+  from p;
+$$;
+grant execute on function pengurusan_murid(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
 --  函数权限
 -- ---------------------------------------------------------------------
 
@@ -630,6 +656,7 @@ revoke execute on all functions in schema public from public, anon, authenticate
 
 grant execute on function get_state(), lookup_student(text, text, text),
   submit_choice(text, text, jsonb, boolean, text) to anon, authenticated;
+grant execute on function pengurusan_murid(text) to anon, authenticated;
 grant execute on function whoami(), allocate(int), import_students(jsonb) to authenticated;
 -- RLS policy 里用到，登录的老师必须能执行
 grant execute on function is_admin(), is_reviewer() to authenticated;

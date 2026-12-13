@@ -53,3 +53,5 @@
 - 资料不在 repo：页面用 fetch 读 Apps Script「Semak Tugas Kokurikulum 2027」的 `exec?api=data`（JSON，资料来自 Google Sheet DATA KOKURIKULUM 2027）
 - 加活动 / 改工作：只改 Google Sheet（Aktiviti、Tugasan Aktiviti 等分页）。会议资料清单（BAHAN）在 Apps Script 的 Code.gs，改完要部署新版本
 - 改版面才需要改 `tugas/index.html`
+- 两个分页（2026-12-13）：**Pengurusan Guru 教师管理**（老师工作，之后老师相关的都放这里）、**Pengurusan Murid 学生管理**（原「Ikut Unit」已移除）
+- Pengurusan Murid：读 `../config.js`，用公开 key 调 RPC `pengurusan_murid(p_act)`；「公布结果」=是 之后才回传各活动学生名单（班级、姓名、性别、固定名单标签），之前只显示公布日期。不用登入（用户确认任何人可看）。可下载 CSV
