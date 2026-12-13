@@ -397,7 +397,7 @@ begin
     on conflict (key) do update set value = excluded.value;
   end if;
 
-  delete from allocations;
+  delete from allocations where true;  -- Supabase 要求 delete 一定要有 where
 
   -- 不用选的（全部学生，不管有没有提交）：三年级制服团体沿用、固定学会
   insert into allocations (no, cat, label, note)
