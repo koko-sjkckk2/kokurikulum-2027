@@ -69,6 +69,14 @@ create table if not exists allocations (
   primary key (no, cat)
 );
 
+-- 固定名单（巡察员、校队等）：分配时先放进去、占用名额、不参加抽签。学生资料只在资料库，不放进 repo
+create table if not exists fixed_members (
+  no      text not null references students(no) on delete cascade,
+  act_id  text not null references activities(id),
+  note    text not null default '',
+  primary key (no, act_id)
+);
+
 create table if not exists admins (
   email text primary key
 );
@@ -87,7 +95,7 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['settings','activities','students','submissions','allocations','admins'] loop
+  foreach t in array array['settings','activities','students','submissions','allocations','admins','fixed_members'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists admin_all on %I', t);
     execute format('create policy admin_all on %I for all to authenticated using (is_admin()) with check (is_admin())', t);
@@ -399,6 +407,14 @@ begin
   select s.no, '学会', s.fixed_club || '（固定）', ''
   from students s where s.fixed_club <> '';
 
+  -- 固定名单：先放进去，占用名额，不参加抽签（同一类别已有安排的不重复）
+  insert into allocations (no, cat, act_id, label, round, note)
+  select distinct on (f.no, fa.cat) f.no, fa.cat, fa.id, act_label(fa), null,
+         '固定名单' || case when f.note <> '' then '：' || f.note else '' end
+  from fixed_members f join activities fa on fa.id = f.act_id join students fs on fs.no = f.no
+  where not exists (select 1 from allocations x where x.no = f.no and x.cat = fa.cat)
+  order by f.no, fa.cat, fa.sort;
+
   foreach c in array array['制服团体','学会','运动与球类'] loop
     counts := array[0, 0, 0]; auto_n := 0; none_n := 0;
     select count(*) into need_n from submissions sub join students s using (no) where c = any(required_cats(s));
@@ -510,8 +526,8 @@ grant execute on function whoami() to anon, authenticated;
 -- ---------------------------------------------------------------------
 
 -- 资料表权限：老师（authenticated）可读写，但 RLS 只放行 admins 里的 email；家长（anon）完全不能直接读写
-grant select, insert, update, delete on settings, activities, students, submissions, allocations, admins to authenticated;
-revoke all on settings, activities, students, submissions, allocations, admins from anon;
+grant select, insert, update, delete on settings, activities, students, submissions, allocations, admins, fixed_members to authenticated;
+revoke all on settings, activities, students, submissions, allocations, admins, fixed_members from anon;
 
 revoke all on function allocate(int) from public, anon;
 grant execute on function allocate(int) to authenticated;
