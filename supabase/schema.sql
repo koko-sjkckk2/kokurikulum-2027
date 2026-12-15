@@ -400,12 +400,18 @@ begin
     on conflict (key) do update set value = excluded.value;
   end if;
 
+  -- 锁：已经有分配结果时，要先把设置「允许重新分配」改成「是」才可以重新分配（2026-12-15，负责老师要求）
+  if exists (select 1 from allocations) and lower(coalesce(setting('允许重新分配'), '')) not in ('是', 'yes', 'ya', 'true') then
+    raise exception '重新分配已锁定：要经课外活动负责老师同意，并先把设置「允许重新分配」改成「是」。Agihan semula dikunci.';
+  end if;
   delete from allocations where true;  -- Supabase 要求 delete 一定要有 where
 
   -- 不用选的（全部学生，不管有没有提交）：三年级制服团体沿用、固定学会
   insert into allocations (no, cat, label, note)
   select s.no, '制服团体', coalesce(nullif(s.uniform, ''), '2026 的制服团体') || '（沿用）', ''
-  from students s where student_grade(s) <> 2;
+  from students s where student_grade(s) <> 2
+    -- 固定名单里有制服团体（例如管乐团）的三年级学生不沿用 2026 制服团体
+    and not exists (select 1 from fixed_members f join activities fa on fa.id = f.act_id where f.no = s.no and fa.cat = '制服团体');
   insert into allocations (no, cat, label, note)
   select s.no, '学会', s.fixed_club || '（固定）', ''
   from students s where s.fixed_club <> '';
@@ -605,7 +611,8 @@ insert into settings (key, value, note) values
   ('需要核对码', '否', '名单导入核对码后改成「是」，家长就要多填一项'),
   ('核对码名称', 'MyKid / 出生证号码最后 4 位', '显示给家长看，例如「MyKid 最后 4 位」'),
   ('未提交自动安排年级', '2', '没提交的学生由系统安排到剩余名额最多的活动。填 2、3 或 2,3（2026 年级）；留空 = 全部留给老师安排'),
-  ('显示第一志愿人数', '否', '「是」= 家长页显示每个活动有几人填第一志愿')
+  ('显示第一志愿人数', '否', '「是」= 家长页显示每个活动有几人填第一志愿'),
+  ('允许重新分配', '否', '「否」= 锁住「重新分配」，避免洗掉手动调整。要重新分配须经课外活动负责老师同意，用完改回「否」')
 on conflict (key) do nothing;
 
 -- 2027 活动（依 TUGASAN_GURU_PENASIHAT_2027_MATA v4）
