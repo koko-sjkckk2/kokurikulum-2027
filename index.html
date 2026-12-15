@@ -311,6 +311,8 @@
     else if (btn.dataset.label) btn.textContent = btn.dataset.label;
   }
   function grade27(g) { return g === 2 ? '2027 三年级 Tahun 3' : '2027 四年级 Tahun 4'; }
+  // 2027 班级：有新班级就显示新班级，没有就照旧显示年级
+  function class27(st) { return st.klass2027 ? '2027 · ' + st.klass2027 : grade27(st.grade); }
   function fmt(ms) {
     var d = new Date(ms + 8 * 3600e3), H = d.getUTCHours();   // 一律显示马来西亚时间
     return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日（星期' + '日一二三四五六'[d.getUTCDay()] + '）' +
@@ -427,7 +429,7 @@
     card.appendChild(h('div', { class: 'muted', text: '请确认是您的孩子 Sila sahkan murid' }));
     card.appendChild(h('div', { class: 'name', text: student.zh || student.bm }));
     if (student.zh && student.bm) card.appendChild(h('div', { class: 'bm', text: student.bm }));
-    var chips = h('div', { class: 'chips' }, [h('span', { class: 'chip', text: '2026 · ' + student.klass }), h('span', { class: 'chip', text: grade27(student.grade) })]);
+    var chips = h('div', { class: 'chips' }, [h('span', { class: 'chip', text: '2026 · ' + student.klass }), h('span', { class: 'chip', text: class27(student) })]);
     if (student.uniform) chips.appendChild(h('span', { class: 'chip gold', text: '制服团体：' + student.uniform }));
     if (student.fixedClub) chips.appendChild(h('span', { class: 'chip gold', text: '学会：' + student.fixedClub }));
     card.appendChild(chips);
@@ -523,7 +525,7 @@
   function resultList(st, rec) {
     var dl = h('dl', { class: 'result' }, [
       h('dt', { text: '学生 Murid' }), h('dd', { text: [st.zh, st.bm].filter(Boolean).join(' ') }),
-      h('dt', { text: '班级 Kelas' }), h('dd', { text: st.klass + ' → ' + grade27(st.grade) })
+      h('dt', { text: '班级 Kelas' }), h('dd', { text: st.klass + ' → ' + class27(st) })
     ]);
     CATS.forEach(function (cat) {
       dl.appendChild(h('dt', { text: cat }));

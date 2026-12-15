@@ -51,6 +51,8 @@ create table if not exists students (
 create index if not exists students_klass_idx on students (klass);
 -- 第三核对项（例如 MyKid 末 4 码）只存哈希，不存原本的号码
 alter table students add column if not exists check_hash text;
+-- 2027 新班级（2026-12-15 加入；klass 保留 2026 班级，家长登入仍用 2026 班级）
+alter table students add column if not exists klass2027 text;
 
 create table if not exists submissions (
   no           text primary key references students(no) on delete cascade,
@@ -205,7 +207,7 @@ $$;
 create or replace function public_student(s students) returns jsonb
 language sql stable as $$
   select jsonb_build_object(
-    'zh', mask_zh(s.zh), 'bm', mask_bm(s.bm), 'klass', s.klass, 'grade', student_grade(s), 'gender', s.gender,
+    'zh', mask_zh(s.zh), 'bm', mask_bm(s.bm), 'klass', s.klass, 'klass2027', s.klass2027, 'grade', student_grade(s), 'gender', s.gender,
     'uniform', s.uniform, 'fixedClub', s.fixed_club, 'need', to_jsonb(required_cats(s)));
 $$;
 
