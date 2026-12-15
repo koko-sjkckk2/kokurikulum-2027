@@ -268,7 +268,16 @@
 
   /* 呼叫 Supabase 数据库函数：失败会自动重试两次 */
   var CFG = window.KK_CONFIG || {};
-  var sb = (window.supabase && CFG.url && CFG.anonKey) ? window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } }) : null;
+  // 老师预览：网址加 ?preview=1，并在同一个浏览器登入老师管理页，就能在公布前看到分配结果（只有管理员看得到）
+  var PREVIEW = /[?&]preview=1\b/.test(location.search);
+  var sb = (window.supabase && CFG.url && CFG.anonKey) ? window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: PREVIEW } }) : null;
+  if (PREVIEW) document.addEventListener('DOMContentLoaded', function () {
+    var m = document.querySelector('main'); if (!m) return;
+    var d = document.createElement('div');
+    d.setAttribute('style', 'background:#fff3cd;border:1px solid #e0b100;color:#5c4400;padding:10px 12px;border-radius:8px;margin:12px 0;font-size:14px');
+    d.textContent = '老师预览模式：只有已登入老师管理页的管理员，在公布前也看得到分配结果；家长看到的仍是「结果将于…公布」。';
+    m.insertBefore(d, m.firstChild);
+  });
   var RPC = {
     getState: function () { return ['get_state', {}]; },
     lookupStudent: function (no, k, code) { return ['lookup_student', { p_no: no, p_class: k, p_code: code || null }]; },

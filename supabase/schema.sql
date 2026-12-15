@@ -222,7 +222,7 @@ begin
   select * into sub from submissions where no = p_no;
   if not found then
     -- 没提交：公布后仍然显示老师安排的结果
-    if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') then
+    if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') or is_admin() then  -- 公布前管理员可预览
       select jsonb_object_agg(cat, label) into res from allocations where no = p_no;
       if res is not null then
         return jsonb_build_object('time', '', 'choices', '{}'::jsonb, 'ids', '{}'::jsonb, 'result', res, 'missing', true);
@@ -236,7 +236,7 @@ begin
       from jsonb_array_elements_text(coalesce(sub.choices -> c, '[]'::jsonb)) with ordinality e(id, ord)
       join activities a on a.id = e.id), '[]'::jsonb));
   end loop;
-  if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') then
+  if lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true') or is_admin() then  -- 公布前管理员可预览
     select jsonb_object_agg(cat, label) into res from allocations where no = p_no;
   end if;
   return jsonb_build_object(
