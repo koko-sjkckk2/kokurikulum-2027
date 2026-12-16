@@ -125,7 +125,7 @@ begin
   end if;
   select coalesce(jsonb_agg(x order by x->>'susunan', (x->>'no')::int), '[]'::jsonb) into res from (
     select jsonb_build_object('id', k.id, 'unit', u.id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'no', k.no,
-             'label', k.label, 'guru', k.guru, 'susunan', lpad(u.susunan::text, 3, '0'),
+             'label', k.label, 'lapor', k.lapor, 'guru', k.guru, 'susunan', lpad(u.susunan::text, 3, '0'),
              'jumlah', (select count(*) from kk_ahli a where a.kumpulan_id = k.id),
              'sendiri', k.guru = me or k.guru is null) as x
     from kk_kumpulan k join kk_unit u on u.id = k.unit_id
