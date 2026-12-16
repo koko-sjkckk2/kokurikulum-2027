@@ -112,7 +112,7 @@
   var KC = { '制服团体': '#2a6f97', '学会': '#7a4ea3', '运动与球类': '#d1661f' };
   var KBM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
   var HARI = ['Ahad 星期日', 'Isnin 星期一', 'Selasa 星期二', 'Rabu 星期三', 'Khamis 星期四', 'Jumaat 星期五', 'Sabtu 星期六'];
-  var ME = null, TARIKH = null, CUR = null, VIEW = 'saya';
+  var ME = null, TARIKH = null, CUR = null, VIEW = 'saya', LAPMAP = {};
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -204,9 +204,10 @@
     var pill = !s ? '<span class="pill p-no">Belum diambil 未点名</span>'
       : s.tiada ? '<span class="pill p-off">Tiada aktiviti 没有活动</span>'
       : '<span class="pill p-ok">✓ Hadir ' + s.hadir + ' / ' + s.jumlah + '</span>';
-    var pl = !lp ? '<span class="pill p-no">Laporan belum 报告未交</span>'
-      : lp.status === 'dihantar' ? '<span class="pill p-ok">✓ Laporan & OPR</span>'
-      : '<span class="pill p-off">Laporan draf 草稿</span>';
+    var pl = lp && lp.status === 'dihantar' ? '<span class="pill p-ok">✓ Laporan & OPR</span>'
+      : lp && lp.saya ? '<span class="pill p-no" style="background:#2e8b57;color:#fff">📝 Giliran anda · 轮到你写报告</span>'
+      : lp && lp.status === 'draf' ? '<span class="pill p-off">Laporan draf 草稿</span>'
+      : '<span class="pill p-off">Laporan: ' + esc(lp && lp.giliran || '—') + '</span>';
     var title = k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label);
     var guru = k.sendiri ? '' : ' · ' + esc(k.guru || '');
     return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
@@ -216,7 +217,7 @@
     $('foot').classList.add('hide'); showWho();
     main(tabsHtml() + dateBox() + '<div class="load">Memuatkan… 加载中…</div>');
     bindTabs(); bindDate(showHome);
-    var r = await rpc('kk_rumah', { p_tarikh: TARIKH });
+    var r = await rpc('kk_rumah', { p_tarikh: TARIKH }); LAPMAP = r.laporan;
     var t = r.takwim, ks = ME.kumpulan || [];
     var aktif = function (k) { return !t || !t.aktif || k.kat === t.slot1 || k.kat === t.slot2; };
     var html = takwimBox(t);
@@ -231,8 +232,18 @@
       html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排的组</summary><div class="cards" style="opacity:.7;margin-top:8px">' +
         off.map(function (k) { return cardHtml(k, r.sesi[k.id], r.laporan[k.id]); }).join('') + '</div></details>';
     }
-    main(tabsHtml() + dateBox() + '<div class="cards">' + html + '</div>');
+    main(tabsHtml() + dateBox() + '<div class="cards">' + html + '</div><div id="gil"></div>');
     bindTabs(); bindDate(showHome);
+    rpc('kk_giliran_saya').then(function (g) {
+      if (!g.length || !$('gil')) return;
+      var now = today();
+      $('gil').innerHTML = '<details class="box" style="margin-top:14px"' + '><summary><b>📝 Giliran laporan saya · 我的报告轮值（' + g.length + '）</b></summary>' +
+        '<table class="r" style="margin-top:8px">' + g.map(function (x) {
+          var st = x.status === 'dihantar' ? '<span class="pill p-ok">✓</span>' : x.tarikh < now ? '<span class="pill p-no">Belum 未交</span>' : '';
+          return '<tr' + (x.tarikh === TARIKH ? ' style="background:#eaf6ee"' : '') + '><td style="white-space:nowrap">' + esc(x.minggu || '') + ' · ' + x.tarikh.slice(8) + '/' + x.tarikh.slice(5, 7) +
+            '</td><td>' + esc(x.zh) + ' ' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + '</td></tr>';
+        }).join('') + '</table></details>';
+    }).catch(function () {});
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) {
       b.onclick = function () { CUR = ks.filter(function (k) { return String(k.id) === b.getAttribute('data-id'); })[0]; showGroup(); };
     });
@@ -269,9 +280,13 @@
         }
         return r;
       }).join('');
-      main(head + note + (d.sesi ? '<button class="btn full" id="tolap" style="margin-bottom:12px;background:#2e8b57">📝 Tulis Laporan & OPR · 写报告和 OPR ›</button>' : '') +
+      var lpk = (LAPMAP || {})[k.id] || {};
+      var lapBtn = !d.sesi ? '' : lpk.status === 'dihantar' ? '<button class="btn full ghost" id="tolap" style="margin-bottom:12px">✓ Laporan & OPR sudah dihantar · 查看报告 ›</button>'
+        : lpk.saya || !lpk.giliran ? '<button class="btn full" id="tolap" style="margin-bottom:12px;background:#2e8b57">📝 Tulis Laporan & OPR · 轮到你写报告 ›</button>'
+        : '<div class="mut" style="margin:0 2px 8px">Laporan minggu ini: giliran <b>' + esc(lpk.giliran) + '</b>. 本周报告由他写。 <a href="#" id="tolap">Bantu tulis 帮忙写 ›</a></div>';
+      main(head + note + lapBtn +
         '<div class="box" style="padding:4px 12px">' + (d.ahli.length ? rows : '<div class="mut" style="padding:12px">Tiada ahli 没有学生</div>') + '</div>');
-      if ($('tolap')) $('tolap').onclick = function () { $('foot').classList.add('hide'); showLaporan(); };
+      if ($('tolap')) $('tolap').onclick = function (e) { e.preventDefault(); $('foot').classList.add('hide'); showLaporan(); };
       $('bk').onclick = function () { $('foot').classList.add('hide'); route(); };
       Array.prototype.forEach.call(document.querySelectorAll('.tg'), function (b) {
         b.onclick = function () { var no = b.getAttribute('data-no'); open = (open === no ? null : no); draw(); };
@@ -335,7 +350,7 @@
     var k = CUR;
     main('<div class="load">Memuatkan laporan… 报告加载中…</div>');
     var c;
-    try { c = await rpc('kk_laporan_buka', { p_kumpulan: k.id, p_tarikh: TARIKH }); }
+    try { c = await rpc('kk_laporan_buka2', { p_kumpulan: k.id, p_tarikh: TARIKH }); }
     catch (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); return; }
     var l = c.laporan || {};
     var lg = l.langkah || [];
@@ -356,6 +371,8 @@
       '<div style="margin-top:8px;font-size:14px"><b>Kehadiran 出席：' + c.hadir + ' / ' + c.jumlah + '</b>' +
       (sudah < c.kumpulan.length ? ' <span class="pill p-no">' + sudah + '/' + c.kumpulan.length + ' kumpulan sudah ambil kehadiran 组已点名</span>' : '') + '</div>' +
       '<div class="mut" style="margin-top:6px">Guru petugas 老师：' + esc((c.guru || []).join(', ')) + '</div>' +
+      '<div style="margin-top:6px;font-size:14px">' + (c.giliran_saya ? '<span class="pill p-ok">📝 Giliran anda minggu ini · 这次轮到你写</span>'
+        : 'Giliran menulis 轮到：<b>' + esc(c.giliran || '—') + '</b> <span class="mut">(anda boleh bantu jika guru itu tidak hadir · 该老师请假时可以帮忙写)</span>') + '</div>' +
       (!c.masa && c.aktif ? '<div class="msg warn" style="margin:8px 0 0">Unit ini tiada dalam jadual hari ini. 这单位今天没有安排。</div>' : '') + '</div>';
     var done = '';
     if (l.status === 'dihantar' && l.fail && l.fail.pdf) {
@@ -401,7 +418,7 @@
         refleksi: $('l-ref').value.trim(), impak: $('l-imp').value };
     }
     function msg(t, cls) { $('l-msg').innerHTML = t ? '<div class="msg ' + (cls || 'warn') + '">' + t + '</div>' : ''; }
-    async function simpan() { c = await rpc('kk_laporan_simpan', { p_kumpulan: k.id, p_tarikh: TARIKH, p: data() }); }
+    async function simpan() { var g = { giliran: c.giliran, giliran_saya: c.giliran_saya }; c = await rpc('kk_laporan_simpan', { p_kumpulan: k.id, p_tarikh: TARIKH, p: data() }); c.giliran = g.giliran; c.giliran_saya = g.giliran_saya; }
     $('l-save').onclick = async function () {
       var b = this; b.disabled = true;
       try { await simpan(); msg('✓ Draf disimpan. 已保存。', 'ok'); } catch (e) { msg(esc(errText(e)), 'err'); }
@@ -469,7 +486,7 @@
         var st = x.status === 'dihantar' ? '<span class="pill p-ok">✓ ' + esc(x.masa || '') + '</span>' +
             (x.fail && x.fail.pdf ? ' <a href="https://drive.google.com/file/d/' + x.fail.pdf + '/view" target="_blank">PDF</a> · <a href="https://drive.google.com/file/d/' + x.fail.opr_png + '/view" target="_blank">OPR</a>' : '')
           : x.status === 'draf' ? '<span class="pill p-off">Draf</span>' : '<span class="pill p-no">Belum 未交</span>';
-        return '<tr><td>' + esc(x.zh) + ' ' + esc(x.bm) + '</td><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + (x.oleh ? '<br><span class="mut">' + esc(x.oleh) + '</span>' : '') + '</td></tr>';
+        return '<tr><td>' + esc(x.zh) + ' ' + esc(x.bm) + '</td><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + '<br><span class="mut">' + (x.oleh ? esc(x.oleh) : 'Giliran: ' + esc(x.giliran || '—')) + '</span></td></tr>';
       }).join('') + '</table></div>';
     main(tabsHtml() + dateBox() + html + lt + '<h2 style="margin:14px 2px 6px">Kehadiran · 点名</h2>' + t);
     bindTabs(); bindDate(showRingkasan);
