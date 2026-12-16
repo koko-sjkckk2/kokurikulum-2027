@@ -112,7 +112,7 @@
   var KC = { '制服团体': '#2a6f97', '学会': '#7a4ea3', '运动与球类': '#d1661f' };
   var KBM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
   var HARI = ['Ahad 星期日', 'Isnin 星期一', 'Selasa 星期二', 'Rabu 星期三', 'Khamis 星期四', 'Jumaat 星期五', 'Sabtu 星期六'];
-  var ME = null, TARIKH = null, CUR = null, VIEW = 'saya', LAPMAP = {};
+  var ME = null, TARIKH = null, CUR = null, VIEW = 'saya', LAPMAP = {}, SKIP = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -155,7 +155,9 @@
       '<p class="mut">Akaun <b>' + esc(ME.email) + '</b> belum dipadankan. Pilih nama anda sekali sahaja. ' +
       '这个帐号还没配对，请选你的名字（只需一次）。</p>' +
       '<input type="search" id="q" placeholder="Taip nama… 输入名字…" autocomplete="off"><div class="names" id="nl"></div>' +
-      '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。</p></div>');
+      '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。</p>' +
+      (ME.admin ? '<button class="btn ghost full" id="skip">Langkau — saya bukan guru penasihat · 跳过（我不是指导老师）</button>' : '') + '</div>');
+    if ($('skip')) $('skip').onclick = function () { try { localStorage.setItem('kk_skip_claim', ME.email); } catch (x) {} SKIP = true; route(); };
     function draw() {
       var q = $('q').value.trim().toUpperCase();
       var list = names.filter(function (n) { return !q || n.indexOf(q) >= 0; }).slice(0, 60);
@@ -560,7 +562,8 @@
 
   // ---------------- 流程 ----------------
   async function route() {
-    if (!ME.nama && !ME.admin) return showClaim();
+    var skipped = SKIP; try { skipped = skipped || localStorage.getItem('kk_skip_claim') === ME.email; } catch (x) {}
+    if (!ME.nama && (!ME.admin || !skipped)) return showClaim();
     if (VIEW === 'laporan') return showLapList();
     if (VIEW === 'ringkasan') return showRingkasan();
     if (VIEW === 'guru' && ME.admin) return showGuru();
