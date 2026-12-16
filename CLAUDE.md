@@ -78,7 +78,7 @@
 - 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/ （Semak Tugas「Pengurusan Murid」有入口按钮）
 - 登入：Supabase Google provider（Google Cloud 项目「KK 2027」，用个人 Gmail 建；OAuth client「KK 2027网站」，已 In production）。老师第一次登入选自己的名字 → `kk_guru.email` 固定；GPK KK 可在页面「Akaun guru」清除配对
 - 管理员 `admins`（也管选填系统）：zhihangching95@gmail.com、nyihsheng@gmail.com、g-01010802@moe-dl.edu.my
-- 点名/报告专用管理员 `kk_pentadbir`（Penyelaras、SU，**不能**动 admin.html 选填系统）：g-64010786、g-48010652、g-90010750 @moe-dl.edu.my；kk_ 函数一律用 `kk_admin()`
+- 点名/报告专用管理员 `kk_pentadbir`（Penyelaras、SU，**不能**动 admin.html 选填系统）：g-64010786、g-48010652、g-90010750 @moe-dl.edu.my、lowchinyee@moe-dl.edu.my（SU LOW CHIN YEE）；kk_ 函数一律用 `kk_admin()`
 - 结构在 `supabase/kehadiran.sql`（可重复运行）：kk_unit、kk_guru、kk_guru_unit（ketua/penolong/guru）、kk_kumpulan（每位老师一组；管乐 U5、合唱 C10 是 no=0 不分组）、kk_ahli（学生×单位×组）、kk_sesi、kk_hadir（只存缺席）
 - RPC：kk_saya、kk_guru_belum、kk_tuntut、kk_senarai、kk_hantar（当周星期五后锁定，管理员除外）、kk_status、kk_ringkasan（管理员全部 / 主任自己单位）、kk_guru_senarai、kk_set_email
 - 名单资料（学生姓名）由本机 /home/claude/kk/gen_kehadiran.py 产生 SQL，交给用户自己贴进 SQL Editor；**不放 repo、不放公开地方**（试过加密放 repo 被拦）
