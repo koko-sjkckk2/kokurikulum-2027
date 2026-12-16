@@ -199,7 +199,7 @@
 
   var SLOT_BM = { '运动与球类': 'Sukan & Permainan', '学会': 'Kelab & Persatuan', '制服团体': 'Badan Beruniform' };
   function takwimBox(t) {
-    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027. 这天不在课外活动日程里。</div>';
+    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027 — boleh digunakan untuk <b>ujian</b>. 这天不在课外活动日程里，可以拿来<b>测试</b>（所有单位都会列出）。</div>';
     if (!t.aktif) return '<div class="msg warn">Tiada aktiviti: ' + esc(t.catatan || '') + ' · 这天没有活动</div>';
     return '<div class="msg ok"><b>Minggu ' + esc(String(t.minggu).replace('M', '')) + '</b> · Slot 1 (7.10–8.10): ' + esc(SLOT_BM[t.slot1] || t.slot1) +
       ' · Slot 2 (8.10–9.10): ' + esc(SLOT_BM[t.slot2] || t.slot2) + (t.catatan ? ' · ' + esc(t.catatan) : '') + '</div>';
@@ -325,7 +325,7 @@
         '<div class="u">' + esc(k.bm) + '</div><div class="l">' + esc(k.lapor === 'Semua' ? 'Semua ahli 全体' : k.lapor) + '</div>' + gl + ' ' + st + '</button>';
     }
     var on = units.filter(aktif), off = units.filter(function (u) { return !aktif(u); });
-    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab <b>Ringkasan</b> (pilih tarikh dalam Takwim, contoh 03/02/2027). 管理员：请到「总览」选一个课外活动日期（例如 03/02/2027），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
+    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab <b>Ringkasan</b> (mana-mana tarikh, termasuk hari ini). 管理员：请到「总览」（任何日期都可以，包括今天），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
     if (off.length) html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排</summary><div class="cards" style="opacity:.7;margin-top:8px">' + off.map(card).join('') + '</div></details>';
     if (g.length) {
       var now = today();
