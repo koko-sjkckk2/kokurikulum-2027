@@ -247,3 +247,13 @@ revoke execute on function kk_email(), kk_nama_saya(), kk_boleh(int), kk_terkunc
 grant execute on function kk_saya(), kk_guru_belum(), kk_tuntut(text), kk_senarai(int, date),
   kk_hantar(int, date, boolean, jsonb), kk_ringkasan(date), kk_set_email(text, text), kk_guru_senarai(),
   kk_email(), kk_nama_saya(), kk_boleh(int), kk_terkunci(date) to authenticated;
+
+-- 老师首页：我的各组在某天交了没有
+create or replace function kk_status(p_tarikh date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(s.kumpulan_id, jsonb_build_object('hadir', s.hadir, 'jumlah', s.jumlah, 'tiada', s.tiada_aktiviti,
+           'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI'))), '{}'::jsonb)
+  from kk_sesi s where s.tarikh = p_tarikh and kk_boleh(s.kumpulan_id);
+$$;
+revoke execute on function kk_status(date) from public, anon;
+grant execute on function kk_status(date) to authenticated;
