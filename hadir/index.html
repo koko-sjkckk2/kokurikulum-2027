@@ -160,7 +160,7 @@
     if ($('skip')) $('skip').onclick = function () { try { localStorage.setItem('kk_skip_claim', ME.email); } catch (x) {} SKIP = true; route(); };
     function draw() {
       var q = $('q').value.trim().toUpperCase();
-      var list = names.filter(function (n) { return !q || n.indexOf(q) >= 0; }).slice(0, 60);
+      var list = names.filter(function (n) { return !q || n.indexOf(q) >= 0; });
       $('nl').innerHTML = list.map(function (n) { return '<button data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') ||
         '<div class="mut" style="padding:12px">Tiada padanan 没有符合的名字</div>';
       Array.prototype.forEach.call($('nl').querySelectorAll('button'), function (b) {
@@ -325,7 +325,7 @@
         '<div class="u">' + esc(k.bm) + '</div><div class="l">' + esc(k.lapor === 'Semua' ? 'Semua ahli 全体' : k.lapor) + '</div>' + gl + ' ' + st + '</button>';
     }
     var on = units.filter(aktif), off = units.filter(function (u) { return !aktif(u); });
-    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。</div>');
+    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab <b>Ringkasan</b> (pilih tarikh dalam Takwim, contoh 03/02/2027). 管理员：请到「总览」选一个课外活动日期（例如 03/02/2027），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
     if (off.length) html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排</summary><div class="cards" style="opacity:.7;margin-top:8px">' + off.map(card).join('') + '</div></details>';
     if (g.length) {
       var now = today();
