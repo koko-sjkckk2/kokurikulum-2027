@@ -128,7 +128,7 @@ create or replace function kk_laporan_buka(p_kumpulan int, p_tarikh date) return
 language plpgsql stable security definer set search_path = public as $$
 declare k kk_kumpulan; u kk_unit; t kk_takwim; l kk_laporan; ids int[];
 begin
-  if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
+  if not (kk_boleh(p_kumpulan) or kk_lihat()) then raise exception 'Tiada akses. 没有权限。'; end if;
   select * into k from kk_kumpulan where id = p_kumpulan;
   select * into u from kk_unit where id = k.unit_id;
   select * into t from kk_takwim where tarikh = p_tarikh;
@@ -151,7 +151,8 @@ begin
     'hadir', (select coalesce(sum(s.hadir), 0) from kk_sesi s where s.kumpulan_id = any(ids) and s.tarikh = p_tarikh and not s.tiada_aktiviti),
     'jumlah', (select count(*) from kk_ahli a where a.kumpulan_id = any(ids)),
     'laporan', case when l.id is null then null else to_jsonb(l) - 'oleh_email' end,
-    'kunci', kk_terkunci(p_tarikh) and not kk_admin(),
+    'kunci', (kk_terkunci(p_tarikh) and not kk_admin()) or not kk_boleh(p_kumpulan),
+    'lihat', not kk_boleh(p_kumpulan),
     'saya', coalesce(kk_nama_saya(), kk_email()));
 end $$;
 
@@ -217,7 +218,7 @@ language sql stable security definer set search_path = public as $$
   from (select distinct unit_id, lapor from kk_kumpulan) x
   join kk_unit u on u.id = x.unit_id
   left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = p_tarikh
-  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
+  where kk_lihat() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 
@@ -304,7 +305,7 @@ language sql stable security definer set search_path = public as $$
   from (select distinct unit_id, lapor from kk_kumpulan) x
   join kk_unit u on u.id = x.unit_id
   left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = p_tarikh
-  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
+  where kk_lihat() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 

@@ -185,7 +185,7 @@
   }
   function tabsHtml() {
     var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告']];
-    if (ME.admin || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
+    if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
       return '<button data-v="' + x[0] + '" class="' + (VIEW === x[0] ? 'on' : '') + '">' + x[1] + '<br><small>' + x[2] + '</small></button>';
@@ -253,7 +253,7 @@
       '<div class="box" style="border-left:6px solid ' + (KC[k.kat] || '#666') + '"><div class="mut">' + esc(k.zh) + ' · ' + (k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label)) + '</div>' +
       '<h2 style="margin-top:2px">' + esc(k.bm) + '</h2><div class="mut">' + dayName(TARIKH) + ' · ' + TARIKH + (k.guru ? ' · ' + esc(k.guru) : '') + '</div></div>';
     var note = '';
-    if (d.kunci) note = '<div class="msg warn">Sudah dikunci selepas Jumaat. Hanya GPK KK boleh ubah. 已过星期五，已锁定，只有 GPK KK 可以修改。</div>';
+    if (d.kunci) note = d.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. Hanya GPK KK boleh ubah. 已过星期五，已锁定，只有 GPK KK 可以修改。</div>';
     else if (d.sesi) note = '<div class="msg ok">✓ Sudah dihantar oleh ' + esc(d.sesi.oleh) + ' (' + esc(d.sesi.masa) + '). Boleh diubah hingga Jumaat. 已提交，星期五前可以修改。</div>';
     else note = '<div class="msg warn">Semua murid ditanda <b>Hadir</b>. Tekan nama murid yang tidak hadir sahaja. 全部预设出席，只点没来的学生。</div>';
 
@@ -425,7 +425,7 @@
       '<div class="fotos">' + FOTO_LBL.map(function (t, i) {
         return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + '</span><img id="fi' + i + '" alt=""></label>';
       }).join('') + '</div></div>' +
-      (c.kunci ? '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>' :
+      (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
         '<button class="btn full" id="l-send" style="background:#2e8b57">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
         (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">(Penjana PDF belum disambung — hanya boleh simpan draf.)</div>'));
@@ -578,7 +578,7 @@
     catch (e) { return showLogin('Ralat: ' + errText(e)); }
     if (!ME.login) return showLogin();
     if (/[?&]m=laporan\b/.test(location.search)) VIEW = 'laporan';
-    else if (ME.admin && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
+    else if ((ME.admin || ME.lihat) && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
     route();
   }
   if (/[?&]m=laporan\b/.test(location.search)) { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }

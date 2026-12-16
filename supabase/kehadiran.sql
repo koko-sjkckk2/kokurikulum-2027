@@ -110,6 +110,35 @@ language sql stable security definer set search_path = public as $$
   select nama from kk_guru where lower(email) = kk_email() and kk_email() <> '' limit 1;
 $$;
 
+-- ---------------------------------------------------------------------
+--  行政 / 协调老师（2026-12-16）：全部老师都可登入；校长、副校长只能看（kk_pemerhati）
+-- ---------------------------------------------------------------------
+insert into kk_guru (nama, petang) values
+  ('CHING ZHI HANG', false), ('LOW CHIN YEE', false), ('WONG SIEW JING', false), ('HO SUET LIAN', false),
+  ('SOH SHI PING', false), ('CHIONG SIE LEE', false),
+  ('PHANG OI MEI', false), ('TEO HUEY YUAN', false), ('ANG CHIN YEE', false), ('CHUNG LEI HUI', false)
+on conflict (nama) do nothing;
+
+create table if not exists kk_pemerhati (
+  nama text primary key references kk_guru(nama) on update cascade on delete cascade,
+  jawatan text
+);
+alter table kk_pemerhati enable row level security;
+revoke all on kk_pemerhati from anon, authenticated;
+insert into kk_pemerhati (nama, jawatan) values
+  ('PHANG OI MEI', 'GB'), ('TEO HUEY YUAN', 'PK 1'), ('ANG CHIN YEE', 'PK HEM'), ('CHUNG LEI HUI', 'P.PAGI')
+on conflict (nama) do update set jawatan = excluded.jawatan;
+
+-- 只能看（校长、副校长）
+create or replace function kk_pemerhati_saya() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from kk_pemerhati p where p.nama = kk_nama_saya());
+$$;
+create or replace function kk_lihat() returns boolean
+language sql stable security definer set search_path = public as $$
+  select kk_admin() or kk_pemerhati_saya();
+$$;
+
 -- 可以点这个组吗？自己那组 / 该单位主任 / 不分组单位的老师 / 管理员
 create or replace function kk_boleh(p_kumpulan int) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -148,7 +177,7 @@ begin
       and (k.guru = me or k.guru is null
            or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id and gu.nama = me and gu.peranan = 'ketua'))
   ) s;
-  return jsonb_build_object('login', true, 'email', kk_email(), 'nama', me, 'admin', kk_admin(), 'kumpulan', res,
+  return jsonb_build_object('login', true, 'email', kk_email(), 'nama', me, 'admin', kk_admin(), 'lihat', kk_pemerhati_saya(), 'kumpulan', res,
     'ketua', (select coalesce(jsonb_agg(unit_id), '[]'::jsonb) from kk_guru_unit where nama = me and peranan = 'ketua'));
 end $$;
 
@@ -176,7 +205,7 @@ create or replace function kk_senarai(p_kumpulan int, p_tarikh date) returns jso
 language plpgsql stable security definer set search_path = public as $$
 declare s kk_sesi; ab jsonb;
 begin
-  if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
+  if not (kk_boleh(p_kumpulan) or kk_lihat()) then raise exception 'Tiada akses. 没有权限。'; end if;
   select * into s from kk_sesi where kumpulan_id = p_kumpulan and tarikh = p_tarikh;
   if s.id is not null then
     select coalesce(jsonb_object_agg(no, sebab), '{}'::jsonb) into ab from kk_hadir where sesi_id = s.id;
@@ -188,7 +217,7 @@ begin
     'sesi', case when s.id is null then null else jsonb_build_object(
               'tiada', s.tiada_aktiviti, 'tidak_hadir', ab, 'hadir', s.hadir, 'jumlah', s.jumlah,
               'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')) end,
-    'kunci', kk_terkunci(p_tarikh) and not kk_admin());
+    'kunci', (kk_terkunci(p_tarikh) and not kk_admin()) or not kk_boleh(p_kumpulan), 'lihat', not kk_boleh(p_kumpulan));
 end $$;
 
 -- p_absen = {"学号": "Sakit / MC", ...}
@@ -234,7 +263,7 @@ language sql stable security definer set search_path = public as $$
     order by u.susunan, k.no), '[]'::jsonb)
   from kk_kumpulan k join kk_unit u on u.id = k.unit_id
   left join kk_sesi s on s.kumpulan_id = k.id and s.tarikh = p_tarikh
-  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id
+  where kk_lihat() or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 
@@ -258,10 +287,10 @@ $$;
 -- 权限：先收回，再开放给登入的人（函数内部自己检查身份）
 revoke execute on function kk_email(), kk_nama_saya(), kk_boleh(int), kk_terkunci(date), kk_saya(), kk_guru_belum(),
   kk_tuntut(text), kk_senarai(int, date), kk_hantar(int, date, boolean, jsonb), kk_ringkasan(date),
-  kk_set_email(text, text), kk_guru_senarai() from public, anon;
+  kk_set_email(text, text), kk_guru_senarai(), kk_pemerhati_saya(), kk_lihat() from public, anon;
 grant execute on function kk_saya(), kk_guru_belum(), kk_tuntut(text), kk_senarai(int, date),
   kk_hantar(int, date, boolean, jsonb), kk_ringkasan(date), kk_set_email(text, text), kk_guru_senarai(),
-  kk_email(), kk_nama_saya(), kk_boleh(int), kk_terkunci(date) to authenticated;
+  kk_email(), kk_nama_saya(), kk_boleh(int), kk_terkunci(date), kk_pemerhati_saya(), kk_lihat() to authenticated;
 
 -- 老师首页：我的各组在某天交了没有
 create or replace function kk_status(p_tarikh date) returns jsonb
