@@ -111,7 +111,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- ---------------------------------------------------------------------
---  行政 / 协调老师（2026-12-16）：全部老师都可登入；校长、副校长只能看（kk_pemerhati）
+--  行政 / 协调老师（2026-12-16）：全部老师都可登入；校长、副校长（kk_pemerhati）权限和 Penyelaras 一样（kk_admin）
 -- ---------------------------------------------------------------------
 insert into kk_guru (nama, petang) values
   ('CHING ZHI HANG', false), ('LOW CHIN YEE', false), ('WONG SIEW JING', false), ('HO SUET LIAN', false),
@@ -129,7 +129,15 @@ insert into kk_pemerhati (nama, jawatan) values
   ('PHANG OI MEI', 'GB'), ('TEO HUEY YUAN', 'PK 1'), ('ANG CHIN YEE', 'PK HEM'), ('CHUNG LEI HUI', 'P.PAGI')
 on conflict (nama) do update set jawatan = excluded.jawatan;
 
--- 只能看（校长、副校长）
+-- 校长、副校长：认领名字后 = KK 管理员（和 Penyelaras、SU 一样，不能动选填系统）
+create or replace function kk_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_admin()
+    or exists (select 1 from kk_pentadbir p where lower(p.email) = lower(coalesce(auth.jwt() ->> 'email', '')))
+    or exists (select 1 from kk_pemerhati m join kk_guru g on g.nama = m.nama
+               where lower(g.email) = lower(coalesce(auth.jwt() ->> 'email', '')) and coalesce(auth.jwt() ->> 'email', '') <> '');
+$$;
+
 create or replace function kk_pemerhati_saya() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from kk_pemerhati p where p.nama = kk_nama_saya());
