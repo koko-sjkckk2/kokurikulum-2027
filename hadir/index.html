@@ -288,7 +288,7 @@
       if (r.unit !== last) { t += '<tr class="uh"><td colspan="3">' + esc(r.zh) + ' ' + esc(r.bm) + '</td></tr>'; last = r.unit; }
       var s = !r.dihantar ? '<span class="pill p-no">未点名</span>' : r.tiada ? '<span class="pill p-off">Tiada</span>'
         : '<span class="pill p-ok">✓ ' + r.hadir + '/' + r.jumlah + '</span>';
-      t += '<tr class="rw' + (r.dihantar ? ' dn' : '') + '" data-i="' + rows.indexOf(r) + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua' : r.no + ' · ' + esc(r.label)) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + s + '</td></tr>';
+      t += '<tr class="rw' + (r.dihantar ? ' dn' : '') + '" data-i="' + rows.indexOf(r) + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua' : r.no + ' · ' + esc(r.label).replace('Tahun ', 'T')) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + s + '</td></tr>';
     });
     t += '</table></div>';
     main(tabsHtml() + dateBox() + html + t);
