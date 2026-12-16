@@ -514,10 +514,14 @@
         var st = x.status === 'dihantar' ? '<span class="pill p-ok">✓ ' + esc(x.masa || '') + '</span>' +
             (x.fail && x.fail.pdf ? ' <a href="https://drive.google.com/file/d/' + x.fail.pdf + '/view" target="_blank">PDF</a> · <a href="https://drive.google.com/file/d/' + x.fail.opr_png + '/view" target="_blank">OPR</a>' : '')
           : x.status === 'draf' ? '<span class="pill p-off">Draf</span>' : '<span class="pill p-no">Belum 未交</span>';
-        return '<tr><td>' + esc(x.zh) + ' ' + esc(x.bm) + '</td><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + '<br><span class="mut">' + (x.oleh ? esc(x.oleh) : 'Giliran: ' + esc(x.giliran || '—')) + '</span></td></tr>';
+        return '<tr class="lr" data-k="' + x.kid + '" style="cursor:pointer"><td>' + esc(x.zh) + ' ' + esc(x.bm) + '</td><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + '<br><span class="mut">' + (x.oleh ? esc(x.oleh) : 'Giliran: ' + esc(x.giliran || '—')) + '</span></td></tr>';
       }).join('') + '</table></div>';
     main(tabsHtml() + dateBox() + html + lt + '<h2 style="margin:14px 2px 6px">Kehadiran · 点名</h2>' + t);
     bindTabs(); bindDate(showRingkasan);
+    Array.prototype.forEach.call(document.querySelectorAll('tr.lr'), function (tr) {
+      tr.onclick = function (e) { if (e.target.tagName === 'A') return; var x = lsel.filter(function (y) { return String(y.kid) === tr.getAttribute('data-k'); })[0];
+        CUR = { id: x.kid, kat: x.kat, zh: x.zh, bm: x.bm, lapor: x.lapor }; showLaporan(); };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('tr.rw'), function (tr) {
       tr.onclick = function () { CUR = rows[+tr.getAttribute('data-i')]; CUR.sendiri = false; showGroup(); };
     });

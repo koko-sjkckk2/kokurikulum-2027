@@ -298,6 +298,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('unit', x.unit_id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'lapor', x.lapor,
       'jadual', kk_masa(u.kat, p_tarikh) is not null, 'status', l.status, 'oleh', l.oleh_nama, 'fail', l.fail,
       'giliran', kk_giliran(x.unit_id, x.lapor, p_tarikh),
+      'kid', (select min(k.id) from kk_kumpulan k where k.unit_id = x.unit_id and k.lapor = x.lapor),
       'masa', to_char(coalesce(l.dihantar, l.dikemas) at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI'))
     order by u.susunan, x.lapor), '[]'::jsonb)
   from (select distinct unit_id, lapor from kk_kumpulan) x
