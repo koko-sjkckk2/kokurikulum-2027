@@ -73,3 +73,14 @@
 ## 老师预览（2026-12-15）
 - 家长页加 `?preview=1`：用同一浏览器里老师管理页的登入身份查询；`public_record` 在「公布结果 = 是」**或 `is_admin()`** 时才传回结果，所以公布前只有管理员看得到，一般家长照旧看不到
 - 预览网址：https://koko-sjkckk2.github.io/kokurikulum-2027/?preview=1 （要先在同一浏览器登入 admin.html）
+
+## 点名系统 hadir/（2026-12-16）
+- 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/ （Semak Tugas「Pengurusan Murid」有入口按钮）
+- 登入：Supabase Google provider（Google Cloud 项目「KK 2027」，用个人 Gmail 建；OAuth client「KK 2027网站」，已 In production）。老师第一次登入选自己的名字 → `kk_guru.email` 固定；GPK KK 可在页面「Akaun guru」清除配对
+- 管理员 `admins`：zhihangching95@gmail.com、nyihsheng@gmail.com、g-01010802@moe-dl.edu.my
+- 结构在 `supabase/kehadiran.sql`（可重复运行）：kk_unit、kk_guru、kk_guru_unit（ketua/penolong/guru）、kk_kumpulan（每位老师一组；管乐 U5、合唱 C10 是 no=0 不分组）、kk_ahli（学生×单位×组）、kk_sesi、kk_hadir（只存缺席）
+- RPC：kk_saya、kk_guru_belum、kk_tuntut、kk_senarai、kk_hantar（当周星期五后锁定，管理员除外）、kk_status、kk_ringkasan（管理员全部 / 主任自己单位）、kk_guru_senarai、kk_set_email
+- 名单资料（学生姓名）由本机 /home/claude/kk/gen_kehadiran.py 产生 SQL，交给用户自己贴进 SQL Editor；**不放 repo、不放公开地方**（试过加密放 repo 被拦）
+- 分组规则（groups.py）：每组单一年级、同年级前后班配对（A+N、B+M…）；下午班（†）从低年级带起；副主任带最小组；圣约翰、乒乓平均分不分年级；同侪/SPBT/国家原则/电脑/美术/圣约翰/乒乓的 Ketua 也带组；国文 UMI↔DIYANAH、美术 TEOH↔LAM 手动对调
+- 2026-12-16 有一笔测试点名（红新月会第 1 组 28/30），用户说先留着
+- 下一步：模块四 Laporan + OPR（点名后当天交，出席人数自动带入）
