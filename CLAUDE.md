@@ -93,3 +93,8 @@
 - 产生 PDF/OPR：Apps Script「KK 2027 Laporan」（g-01010802 moe-dl 帐号，代码在 `apps-script/Laporan.gs`），Web app Anyone；网址在 config.js `laporanUrl`。用老师自己的 Supabase token 调 RPC（权限由数据库检查）。存进 Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)」/08 LAPORAN AKTIVITI|10 DOKUMENTASI DAN GAMBAR|11 OPR / M?；OPR 模板在「OPR TEMPLATE 2027」（图片 alt = FOTO1–4）
 - 改 Apps Script 后要在编辑器 Deploy → Manage deployments → 编辑 → New version，网址不变
 - ⚠️ SQL Editor 一次运行是一个交易：测试时**不要**写 begin … rollback，会把同一次运行的建表一起撤销
+
+## 行政登入（2026-12-16）
+- kk_guru 加了协调老师 6 位 + 行政 4 位（共 124）；认领名单不再只显示 60 个
+- `kk_pemerhati`（GB PHANG OI MEI、PK1 TEO HUEY YUAN、PK HEM ANG CHIN YEE、P.PAGI CHUNG LEI HUI）：认领名字后 `kk_admin()` = 真（和 Penyelaras 一样，不能动 admin.html 选填系统）
+- 测试：任何不是未来的日期都可以点名/写报告（不在 Takwim 的日期报告放 Drive「TANPA MINGGU」）
