@@ -227,3 +227,98 @@ grant execute on function kk_masa(text, date), kk_laporan_buka(int, date), kk_la
   kk_laporan_fail(int, date, jsonb, jsonb), kk_rumah(date), kk_ringkasan_laporan(date) to authenticated;
 
 select (select count(*) from kk_takwim) takwim, (select count(distinct (unit_id, lapor)) from kk_kumpulan) laporan_per_minggu;
+
+-- =====================================================================
+--  轮值：同单位同年级的老师按「这单位的第几次活动」轮流写报告（2026-12-16）
+-- =====================================================================
+-- 轮值名单：分组单位 = 各组老师（按组别）；不分组单位（管乐、合唱）= 主任以外的全部老师
+create or replace function kk_giliran_senarai(p_unit text, p_lapor text) returns text[]
+language sql stable security definer set search_path = public as $$
+  select case when u.tanpa_kumpulan then
+      (select array_agg(gu.nama order by case gu.peranan when 'penolong' then 0 else 1 end, gu.nama)
+         from kk_guru_unit gu where gu.unit_id = u.id and gu.peranan <> 'ketua')
+    else
+      (select array_agg(k.guru order by k.no) from kk_kumpulan k
+         where k.unit_id = u.id and k.lapor = p_lapor and k.guru is not null)
+    end
+  from kk_unit u where u.id = p_unit;
+$$;
+
+-- 这一天轮到谁（不在 Takwim 的日子，例如测试，就当第一次）
+create or replace function kk_giliran(p_unit text, p_lapor text, p_tarikh date) returns text
+language sql stable security definer set search_path = public as $$
+  with s as (select kk_giliran_senarai(p_unit, p_lapor) a),
+       n as (select count(*) c from kk_takwim t, kk_unit u
+             where u.id = p_unit and t.aktif and t.tarikh < p_tarikh and u.kat in (t.slot1, t.slot2))
+  select s.a[(n.c % greatest(cardinality(s.a), 1)) + 1] from s, n where cardinality(s.a) > 0;
+$$;
+
+-- 我整年的轮值
+create or replace function kk_giliran_saya() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('tarikh', t.tarikh, 'minggu', t.minggu, 'unit', x.unit_id, 'zh', u.zh, 'bm', u.bm, 'lapor', x.lapor,
+           'status', l.status) order by t.tarikh, u.susunan), '[]'::jsonb)
+  from (select distinct k.unit_id, k.lapor from kk_kumpulan k
+        where kk_nama_saya() = any(kk_giliran_senarai(k.unit_id, k.lapor))) x
+  join kk_unit u on u.id = x.unit_id
+  join kk_takwim t on t.aktif and u.kat in (t.slot1, t.slot2)
+  left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = t.tarikh
+  where kk_giliran(x.unit_id, x.lapor, t.tarikh) = kk_nama_saya();
+$$;
+
+-- 首页：加上每组的报告轮值
+create or replace function kk_rumah(p_tarikh date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'takwim', (select to_jsonb(t) from kk_takwim t where t.tarikh = p_tarikh),
+    'sesi', coalesce((select jsonb_object_agg(s.kumpulan_id, jsonb_build_object('hadir', s.hadir, 'jumlah', s.jumlah, 'tiada', s.tiada_aktiviti,
+               'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
+             from kk_sesi s where s.tarikh = p_tarikh and kk_boleh(s.kumpulan_id)), '{}'::jsonb),
+    'laporan', coalesce((select jsonb_object_agg(k.id, jsonb_build_object('status', l.status, 'oleh', l.oleh_nama,
+               'giliran', g.nama, 'saya', g.nama = kk_nama_saya(),
+               'masa', to_char(coalesce(l.dihantar, l.dikemas) at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
+             from kk_kumpulan k
+             cross join lateral (select kk_giliran(k.unit_id, k.lapor, p_tarikh) nama) g
+             left join kk_laporan l on l.unit_id = k.unit_id and l.lapor = k.lapor and l.tarikh = p_tarikh
+             where kk_boleh(k.id)), '{}'::jsonb));
+$$;
+
+-- 报告页：加上轮值
+create or replace function kk_laporan_buka2(p_kumpulan int, p_tarikh date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select kk_laporan_buka(p_kumpulan, p_tarikh) || jsonb_build_object(
+    'giliran', kk_giliran(k.unit_id, k.lapor, p_tarikh),
+    'giliran_saya', kk_giliran(k.unit_id, k.lapor, p_tarikh) = kk_nama_saya())
+  from kk_kumpulan k where k.id = p_kumpulan;
+$$;
+
+-- 总览：加上轮值
+create or replace function kk_ringkasan_laporan(p_tarikh date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('unit', x.unit_id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'lapor', x.lapor,
+      'jadual', kk_masa(u.kat, p_tarikh) is not null, 'status', l.status, 'oleh', l.oleh_nama, 'fail', l.fail,
+      'giliran', kk_giliran(x.unit_id, x.lapor, p_tarikh),
+      'masa', to_char(coalesce(l.dihantar, l.dikemas) at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI'))
+    order by u.susunan, x.lapor), '[]'::jsonb)
+  from (select distinct unit_id, lapor from kk_kumpulan) x
+  join kk_unit u on u.id = x.unit_id
+  left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = p_tarikh
+  where is_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
+                              and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
+$$;
+
+-- GPK KK：全年轮值表（导出用）
+create or replace function kk_giliran_jadual() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when not is_admin() then '[]'::jsonb else coalesce(jsonb_agg(jsonb_build_object(
+      'tarikh', t.tarikh, 'minggu', t.minggu, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'lapor', x.lapor,
+      'giliran', kk_giliran(x.unit_id, x.lapor, t.tarikh)) order by t.tarikh, u.susunan, x.lapor), '[]'::jsonb) end
+  from (select distinct unit_id, lapor from kk_kumpulan) x
+  join kk_unit u on u.id = x.unit_id
+  join kk_takwim t on t.aktif and u.kat in (t.slot1, t.slot2);
+$$;
+
+revoke execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_saya(),
+  kk_laporan_buka2(int, date), kk_giliran_jadual() from public, anon;
+grant execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_saya(),
+  kk_laporan_buka2(int, date), kk_giliran_jadual() to authenticated;
