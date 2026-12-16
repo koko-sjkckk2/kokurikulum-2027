@@ -73,6 +73,17 @@
   .uh td{background:#f3f6f9;font-weight:bold}
   .hide{display:none!important}
   .load{text-align:center;color:var(--mut);padding:30px}
+  .lf label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+  .lf textarea,.lf select,.lf input[type=number]{width:100%;padding:10px;font-size:16px;border:1px solid #cbd2d9;border-radius:10px;font-family:inherit;background:#fff}
+  .lf input[type=number]{width:110px}
+  .lf .two{display:flex;gap:8px}
+  .fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .foto{position:relative;display:flex;align-items:center;justify-content:center;min-height:110px;border:2px dashed #cbd2d9;border-radius:10px;text-align:center;font-size:12px;color:var(--mut);padding:6px;overflow:hidden;cursor:pointer}
+  .foto input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .foto img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .foto.ada img{display:block}
+  .foto.ada{border-style:solid;border-color:#2e8b57}
+  details summary{cursor:pointer;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -182,26 +193,44 @@
     if ($('tb3')) $('tb3').onclick = function () { VIEW = 'guru'; route(); };
   }
 
+  var SLOT_BM = { '运动与球类': 'Sukan & Permainan', '学会': 'Kelab & Persatuan', '制服团体': 'Badan Beruniform' };
+  function takwimBox(t) {
+    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027. 这天不在课外活动日程里。</div>';
+    if (!t.aktif) return '<div class="msg warn">Tiada aktiviti: ' + esc(t.catatan || '') + ' · 这天没有活动</div>';
+    return '<div class="msg ok"><b>Minggu ' + esc(String(t.minggu).replace('M', '')) + '</b> · Slot 1 (7.10–8.10): ' + esc(SLOT_BM[t.slot1] || t.slot1) +
+      ' · Slot 2 (8.10–9.10): ' + esc(SLOT_BM[t.slot2] || t.slot2) + (t.catatan ? ' · ' + esc(t.catatan) : '') + '</div>';
+  }
+  function cardHtml(k, s, lp) {
+    var pill = !s ? '<span class="pill p-no">Belum diambil 未点名</span>'
+      : s.tiada ? '<span class="pill p-off">Tiada aktiviti 没有活动</span>'
+      : '<span class="pill p-ok">✓ Hadir ' + s.hadir + ' / ' + s.jumlah + '</span>';
+    var pl = !lp ? '<span class="pill p-no">Laporan belum 报告未交</span>'
+      : lp.status === 'dihantar' ? '<span class="pill p-ok">✓ Laporan & OPR</span>'
+      : '<span class="pill p-off">Laporan draf 草稿</span>';
+    var title = k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label);
+    var guru = k.sendiri ? '' : ' · ' + esc(k.guru || '');
+    return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
+      '<div class="u">' + esc(k.bm) + '</div><div class="l">' + title + guru + ' · ' + k.jumlah + ' murid</div>' + pill + ' ' + pl + '</button>';
+  }
   async function showHome() {
     $('foot').classList.add('hide'); showWho();
     main(tabsHtml() + dateBox() + '<div class="load">Memuatkan… 加载中…</div>');
     bindTabs(); bindDate(showHome);
-    var st = await rpc('kk_status', { p_tarikh: TARIKH });
-    var ks = ME.kumpulan || [];
-    var html = '';
-    if (!ks.length) html = '<div class="box">Tiada kumpulan untuk anda. 你没有负责的组，请联络 GPK KK。</div>';
+    var r = await rpc('kk_rumah', { p_tarikh: TARIKH });
+    var t = r.takwim, ks = ME.kumpulan || [];
+    var aktif = function (k) { return !t || !t.aktif || k.kat === t.slot1 || k.kat === t.slot2; };
+    var html = takwimBox(t);
+    if (!ks.length) html += '<div class="box">Tiada kumpulan untuk anda. 你没有负责的组，请联络 GPK KK。</div>';
+    var on = ks.filter(aktif), off = ks.filter(function (k) { return !aktif(k); });
     var last = '';
-    ks.forEach(function (k) {
+    on.forEach(function (k) {
       if (k.kat !== last) { html += '<div class="mut" style="margin:10px 2px 6px">' + esc(KBM[k.kat] || k.kat) + ' · ' + esc(k.kat) + '</div>'; last = k.kat; }
-      var s = st[k.id];
-      var pill = !s ? '<span class="pill p-no">Belum diambil 未点名</span>'
-        : s.tiada ? '<span class="pill p-off">Tiada aktiviti 没有活动</span>'
-        : '<span class="pill p-ok">✓ Hadir ' + s.hadir + ' / ' + s.jumlah + ' · ' + esc(s.masa) + '</span>';
-      var title = k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label);
-      var guru = k.sendiri ? '' : ' · ' + esc(k.guru || '');
-      html += '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
-        '<div class="u">' + esc(k.bm) + '</div><div class="l">' + title + guru + ' · ' + k.jumlah + ' murid</div>' + pill + '</button>';
+      html += cardHtml(k, r.sesi[k.id], r.laporan[k.id]);
     });
+    if (off.length) {
+      html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排的组</summary><div class="cards" style="opacity:.7;margin-top:8px">' +
+        off.map(function (k) { return cardHtml(k, r.sesi[k.id], r.laporan[k.id]); }).join('') + '</div></details>';
+    }
     main(tabsHtml() + dateBox() + '<div class="cards">' + html + '</div>');
     bindTabs(); bindDate(showHome);
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) {
@@ -240,7 +269,9 @@
         }
         return r;
       }).join('');
-      main(head + note + '<div class="box" style="padding:4px 12px">' + (d.ahli.length ? rows : '<div class="mut" style="padding:12px">Tiada ahli 没有学生</div>') + '</div>');
+      main(head + note + (d.sesi ? '<button class="btn full" id="tolap" style="margin-bottom:12px;background:#2e8b57">📝 Tulis Laporan & OPR · 写报告和 OPR ›</button>' : '') +
+        '<div class="box" style="padding:4px 12px">' + (d.ahli.length ? rows : '<div class="mut" style="padding:12px">Tiada ahli 没有学生</div>') + '</div>');
+      if ($('tolap')) $('tolap').onclick = function () { $('foot').classList.add('hide'); showLaporan(); };
       $('bk').onclick = function () { $('foot').classList.add('hide'); route(); };
       Array.prototype.forEach.call(document.querySelectorAll('.tg'), function (b) {
         b.onclick = function () { var no = b.getAttribute('data-no'); open = (open === no ? null : no); draw(); };
@@ -270,12 +301,150 @@
     };
   }
 
+  // ---------------- Laporan + OPR ----------------
+  var PIKEBM = ['1. AKHBAR PEMBUKA MINDA','2. AKULAH JAGUH','3. BINA KATA','4. BISIK-BISIK SAYANG','5. BURUNG TIONG','6. CAKNA MATA','7. CEF CILIK',
+    '8. CUIT-CUIT FIKIR','9. JURUHEBAH HARI INI','10. FIKIR-FIKIRKAN','11. GETARAN BAHASA','12. HAI HAIKU','13. JIKA MAKA','14. JUALAN LANGSUNG',
+    '15. KUKUNCI','16. LANGKAH DEMI LANGKAH SAYANG','17. MADAH BERIRAMA','18. PENTAS AKSI','19. PINTAR BAHASA','20. PROFESOR SERBA TAHU',
+    '21. SAHUTLAH PANGGILANKU','22. SORAK BERENTAP','23. STESEN KE STESEN','24. SULUH PEDOMAN','25. TAK KENAL MAKA TAK CINTA',
+    '26. TEKA KATA PILIHAN','27. TELEFON CIKGU','28. TERAMPIL DAN TELADAN','29. TIGA PERKATAAN SAHAJA','30. USAHAWAN MUDA'];
+  var SIVIK = {
+    'KASIH SAYANG': ['Kenegaraan', 'Khidmat Masyarakat', 'Kerohanian', 'Kelestarian Alam'],
+    'HORMAT-MENGHORMATI': ['Jatidiri', 'Kepimpinan', 'Kebudayaan', 'Kepekaan'],
+    'TANGGUNGJAWAB': ['Pengurusan Diri', 'Tanggungjawab Sivik', 'Ekosistem', 'Pengurusan Masa'],
+    'KEGEMBIRAAN': ['Kestabilan Emosi', 'Kebudayaan', 'Kenegaraan', 'Alam Sekitar']
+  };
+  var FOTO_LBL = ['Gambar aktiviti 1 · 活动照 1', 'Gambar aktiviti 2 · 活动照 2', 'Gambar hasil murid 1 · 学生成果 1', 'Gambar hasil murid 2 · 学生成果 2'];
+  var LANGKAH_LBL = ['1. Set induksi', '2. Langkah 1', '3. Langkah 2', '4. Penutup'];
+  function opt(list, v) { return '<option value="">— pilih —</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+  function driveUrl(id) { return 'https://drive.google.com/file/d/' + id + '/view'; }
+  function kecil(file) {   // 缩小照片：长边 1280px，JPEG
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var m = 1280, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, m / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Gambar tidak dapat dibaca. 照片读不到。')); };
+      img.src = url;
+    });
+  }
+
+  async function showLaporan() {
+    var k = CUR;
+    main('<div class="load">Memuatkan laporan… 报告加载中…</div>');
+    var c;
+    try { c = await rpc('kk_laporan_buka', { p_kumpulan: k.id, p_tarikh: TARIKH }); }
+    catch (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); return; }
+    var l = c.laporan || {};
+    var lg = l.langkah || [];
+    var foto = [null, null, null, null];
+    var simpanFoto = (l.foto || []).length;
+    // 还没写过：从 Rancangan Tahunan 带出活动和 PIKeBM
+    if (!c.laporan && CFG.laporanUrl && c.minggu) {
+      try {
+        var rt = await fetch(CFG.laporanUrl + '?api=rt&unit=' + encodeURIComponent(c.unit) + '&minggu=' + encodeURIComponent(c.minggu)).then(function (r) { return r.json(); });
+        if (rt && rt.ok) { l.tajuk = rt.aktiviti || ''; l.pikebm = PIKEBM.filter(function (p) { return rt.pikebm && p.indexOf(String(rt.pikebm).replace(/^\d+\.\s*/, '').toUpperCase()) >= 0; })[0] || ''; }
+      } catch (x) {}
+    }
+    var sudah = c.kumpulan.filter(function (g) { return g.dihantar; }).length;
+    var info = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">Laporan Aktiviti · ' + esc(c.zh) + '</div>' +
+      '<h2 style="margin:2px 0">' + esc(c.bm) + ' · Tahun ' + esc(c.tahun || '') + '</h2>' +
+      '<div class="mut">' + (c.minggu ? 'Minggu ' + esc(c.minggu.replace('M', '')) + ' · ' : '') + dayName(TARIKH) + ' · ' + TARIKH + (c.masa ? ' · ' + esc(c.masa) : '') + '</div>' +
+      '<div style="margin-top:8px;font-size:14px"><b>Kehadiran 出席：' + c.hadir + ' / ' + c.jumlah + '</b>' +
+      (sudah < c.kumpulan.length ? ' <span class="pill p-no">' + sudah + '/' + c.kumpulan.length + ' kumpulan sudah ambil kehadiran 组已点名</span>' : '') + '</div>' +
+      '<div class="mut" style="margin-top:6px">Guru petugas 老师：' + esc((c.guru || []).join(', ')) + '</div>' +
+      (!c.masa && c.aktif ? '<div class="msg warn" style="margin:8px 0 0">Unit ini tiada dalam jadual hari ini. 这单位今天没有安排。</div>' : '') + '</div>';
+    var done = '';
+    if (l.status === 'dihantar' && l.fail && l.fail.pdf) {
+      done = '<div class="box msg ok">✓ Sudah dihantar oleh ' + esc(l.oleh_nama || '') + '. 已提交。<br>' +
+        '<a href="' + driveUrl(l.fail.pdf) + '" target="_blank">📄 Laporan PDF</a> · <a href="' + driveUrl(l.fail.opr_pdf) + '" target="_blank">🖼️ OPR PDF</a> · ' +
+        '<a href="' + driveUrl(l.fail.opr_png) + '" target="_blank">OPR PNG</a><br><span class="mut">Boleh ubah dan hantar semula hingga Jumaat. 星期五前可以修改再提交。</span></div>';
+    }
+    var ro = c.kunci ? ' disabled' : '';
+    var form = '<div class="box lf">' +
+      '<label>Tajuk aktiviti · 活动标题 *</label><input type="text" id="l-tajuk" value="' + esc(l.tajuk || '') + '"' + ro + '>' +
+      '<label>Objektif aktiviti · 目标 *</label><textarea id="l-obj" rows="2"' + ro + '>' + esc(l.objektif || '') + '</textarea>' +
+      LANGKAH_LBL.map(function (t, i) { return '<label>' + t + (i === 0 ? ' *' : '') + '</label><textarea id="l-lg' + i + '" rows="2"' + ro + '>' + esc(lg[i] || '') + '</textarea>'; }).join('') +
+      '<label>Jenis PIKeBM diterap</label><select id="l-pik"' + ro + '>' + opt(PIKEBM, l.pikebm) + '</select>' +
+      '<label>Amalan sivik · 公民价值</label><div class="two"><select id="l-sn"' + ro + '>' + opt(Object.keys(SIVIK), l.sivik_nilai) + '</select>' +
+      '<select id="l-se"' + ro + '></select></div>' +
+      '<label>Refleksi / impak · 反思</label><textarea id="l-ref" rows="3"' + ro + '>' + esc(l.refleksi || '') + '</textarea>' +
+      '<label>Bilangan ahli mencapai objektif · 达到目标人数</label><input type="number" id="l-imp" min="0" max="' + c.jumlah + '" value="' + (l.impak != null ? l.impak : c.hadir) + '"' + ro + '> <span class="mut">/ ' + c.hadir + ' hadir</span>' +
+      '</div><div class="box lf"><label style="margin-top:0">Gambar (4 keping) · 照片 4 张</label>' +
+      (simpanFoto ? '<div class="mut">' + simpanFoto + ' gambar sudah disimpan. Pilih baru hanya jika mahu tukar. 已有照片，要换才重新选。</div>' : '<div class="mut">Ambil gambar atau pilih dari galeri. 可以拍照或从相册选。</div>') +
+      '<div class="fotos">' + FOTO_LBL.map(function (t, i) {
+        return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + '</span><img id="fi' + i + '" alt=""></label>';
+      }).join('') + '</div></div>' +
+      (c.kunci ? '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>' :
+        '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
+        '<button class="btn full" id="l-send" style="background:#2e8b57">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
+        (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">(Penjana PDF belum disambung — hanya boleh simpan draf.)</div>'));
+    main(info + done + form + '<div id="l-hasil"></div>');
+    $('bk').onclick = function () { showGroup(); };
+    function drawSE() { $('l-se').innerHTML = opt(SIVIK[$('l-sn').value] || [], l.sivik_elemen); }
+    drawSE(); $('l-sn').onchange = function () { l.sivik_elemen = ''; drawSE(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.foto input'), function (inp) {
+      inp.onchange = async function () {
+        var i = +inp.getAttribute('data-i'), f = inp.files[0]; if (!f) return;
+        try { foto[i] = await kecil(f); $('fi' + i).src = foto[i]; $('fl' + i).classList.add('ada'); }
+        catch (e) { alert(errText(e)); }
+      };
+    });
+    if (c.kunci) return;
+    function data() {
+      return { tajuk: $('l-tajuk').value.trim(), objektif: $('l-obj').value.trim(),
+        langkah: [0, 1, 2, 3].map(function (i) { return $('l-lg' + i).value.trim(); }),
+        pikebm: $('l-pik').value, sivik_nilai: $('l-sn').value, sivik_elemen: $('l-se').value,
+        refleksi: $('l-ref').value.trim(), impak: $('l-imp').value };
+    }
+    function msg(t, cls) { $('l-msg').innerHTML = t ? '<div class="msg ' + (cls || 'warn') + '">' + t + '</div>' : ''; }
+    async function simpan() { c = await rpc('kk_laporan_simpan', { p_kumpulan: k.id, p_tarikh: TARIKH, p: data() }); }
+    $('l-save').onclick = async function () {
+      var b = this; b.disabled = true;
+      try { await simpan(); msg('✓ Draf disimpan. 已保存。', 'ok'); } catch (e) { msg(esc(errText(e)), 'err'); }
+      b.disabled = false;
+    };
+    $('l-send').onclick = async function () {
+      var d = data(), baru = foto.filter(Boolean);
+      if (!d.tajuk || !d.objektif || !d.langkah[0]) { msg('Sila isi tajuk, objektif dan langkah 1. 请填标题、目标和第 1 步。', 'err'); return; }
+      if (!baru.length && !simpanFoto) { msg('Sila pilih gambar. 请选照片。', 'err'); return; }
+      if (!CFG.laporanUrl) { msg('Penjana PDF belum disambung. 产生器还没连接。', 'err'); return; }
+      var b = this; b.disabled = true; $('l-save').disabled = true;
+      try {
+        msg('Menyimpan… 保存中…'); await simpan();
+        msg('Menjana Laporan PDF dan OPR (±30 saat)… 正在产生报告和 OPR，约 30 秒…');
+        var tok = (await sb.auth.getSession()).data.session.access_token;
+        var r = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: tok, kumpulan: k.id, tarikh: TARIKH, foto: baru.length ? foto.filter(Boolean) : [] }) }).then(function (x) { return x.json(); });
+        if (!r.ok) throw new Error(r.ralat || 'Gagal. 失败。');
+        msg('✓ Berjaya! Laporan dan OPR sudah disimpan dalam Drive. 成功！', 'ok');
+        $('l-hasil').innerHTML = '<div class="box"><h2>OPR</h2><img src="' + r.png_data + '" style="width:100%;border:1px solid var(--line);border-radius:8px">' +
+          '<button class="btn full" id="l-share" style="margin-top:10px;background:#25d366">Kongsi OPR (WhatsApp) · 分享</button>' +
+          '<p><a href="' + r.pdf + '" target="_blank">📄 Laporan PDF</a> · <a href="' + r.opr_pdf + '" target="_blank">🖼️ OPR PDF</a> · <a href="' + r.folder_foto + '" target="_blank">📁 Gambar</a></p></div>';
+        $('l-share').onclick = async function () {
+          try {
+            var blob = await (await fetch(r.png_data)).blob();
+            var file = new File([blob], r.nama + '.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'OPR ' + r.nama });
+            else { var a = document.createElement('a'); a.href = r.png_data; a.download = r.nama + '.png'; a.click(); }
+          } catch (x) {}
+        };
+        $('l-hasil').scrollIntoView({ behavior: 'smooth' });
+      } catch (e) { msg(esc(errText(e)), 'err'); }
+      b.disabled = false; $('l-save').disabled = false;
+    };
+  }
+
   // ---------------- 总览（GPK KK / 主任） ----------------
   async function showRingkasan() {
     $('foot').classList.add('hide'); showWho();
     main(tabsHtml() + dateBox() + '<div class="load">Memuatkan… 加载中…</div>');
     bindTabs(); bindDate(showRingkasan);
-    var rows = await rpc('kk_ringkasan', { p_tarikh: TARIKH });
+    var both = await Promise.all([rpc('kk_ringkasan', { p_tarikh: TARIKH }), rpc('kk_ringkasan_laporan', { p_tarikh: TARIKH })]);
+    var rows = both[0], laps = both[1];
     var done = rows.filter(function (r) { return r.dihantar; }).length;
     var hadir = 0, jumlah = 0;
     rows.forEach(function (r) { if (r.dihantar && !r.tiada) { hadir += r.hadir; jumlah += r.jumlah; } });
@@ -291,7 +460,18 @@
       t += '<tr class="rw' + (r.dihantar ? ' dn' : '') + '" data-i="' + rows.indexOf(r) + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua' : r.no + ' · ' + esc(r.label).replace('Tahun ', 'T')) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + s + '</td></tr>';
     });
     t += '</table></div>';
-    main(tabsHtml() + dateBox() + html + t);
+    var lj = laps.filter(function (x) { return x.jadual; });
+    var lsel = lj.length ? lj : laps;
+    var lsent = lsel.filter(function (x) { return x.status === 'dihantar'; }).length;
+    var lt = '<div class="box" style="padding:6px 10px"><h2 style="margin:6px 0">Laporan & OPR · 报告 ' + lsent + ' / ' + lsel.length + '</h2>' +
+      (lj.length ? '' : '<div class="mut">Tiada jadual dalam Takwim untuk tarikh ini; semua unit ditunjukkan. 这天不在日程里，列出全部。</div>') +
+      '<table class="r"><tr><th>Unit</th><th>Tahun</th><th>Status</th></tr>' + lsel.map(function (x) {
+        var st = x.status === 'dihantar' ? '<span class="pill p-ok">✓ ' + esc(x.masa || '') + '</span>' +
+            (x.fail && x.fail.pdf ? ' <a href="https://drive.google.com/file/d/' + x.fail.pdf + '/view" target="_blank">PDF</a> · <a href="https://drive.google.com/file/d/' + x.fail.opr_png + '/view" target="_blank">OPR</a>' : '')
+          : x.status === 'draf' ? '<span class="pill p-off">Draf</span>' : '<span class="pill p-no">Belum 未交</span>';
+        return '<tr><td>' + esc(x.zh) + ' ' + esc(x.bm) + '</td><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + (x.oleh ? '<br><span class="mut">' + esc(x.oleh) + '</span>' : '') + '</td></tr>';
+      }).join('') + '</table></div>';
+    main(tabsHtml() + dateBox() + html + lt + '<h2 style="margin:14px 2px 6px">Kehadiran · 点名</h2>' + t);
     bindTabs(); bindDate(showRingkasan);
     Array.prototype.forEach.call(document.querySelectorAll('tr.rw'), function (tr) {
       tr.onclick = function () { CUR = rows[+tr.getAttribute('data-i')]; CUR.sendiri = false; showGroup(); };

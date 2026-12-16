@@ -1,0 +1,300 @@
+/**
+ * KK 2027 · Laporan Aktiviti + OPR（模块四）
+ * ------------------------------------------------------------
+ * 放在 GPK KK 的 moe-dl 帐号的 Apps Script 项目「KK 2027 Laporan」里，
+ * 部署为 Web app：Execute as = Me，Who has access = Anyone。
+ *
+ * 老师在 KK 2027 网站（hadir/）写好报告、选 4 张照片 → 网站把老师自己的 Supabase 登入凭证 + 照片 POST 到这里 →
+ *   1. 用老师的凭证向 Supabase 读报告（Supabase 会检查他是否有权限）
+ *   2. 照片存进 10 DOKUMENTASI DAN GAMBAR / M? / 单位 年级
+ *   3. 产生 Laporan PDF → 08 LAPORAN AKTIVITI / M? / 领域
+ *   4. 用单位的 OPR 模板产生 OPR（PDF + PNG）→ 11 OPR / M?
+ *   5. 把档案编号写回 Supabase（同样用老师的凭证）
+ * 这里不存任何密钥：Supabase 的 publishable key 本来就是公开的。
+ */
+
+var SB_URL = 'https://hqldgeijhocmizqwvmwd.supabase.co';
+var SB_KEY = 'sb_publishable_vUvkGr1Z6E1ub3kNBpS90g_hd5n39hs';
+var ROOT_NAME = 'KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)';
+var RT_SHEET = '1a0OvvosKZjQZevqalqKL80GFFWnUk_y715JftDL1BAA';   // RANCANGAN TAHUNAN KOKURIKULUM 2027
+
+// 各单位的 OPR 模板（Drive「OPR TEMPLATE 2027」）
+var OPR_TPL = {
+  U1: '1NYKzCfgO9DCpWzzBccgrfb2374kJZ7Vd6UfRSz7nxzc', U2: '1zKS8vGChe0rHz5zk59VXGqfbfclcGXbQRY4A2cXEDms',
+  U3: '10Eh0YZigDC6MDy3BswkBmbdTokLRLGb4D5THwMpfXps', U4: '1M6Jy_FBnmlKOO06Wnj_bnCP9PvqCz8RA-eCoLyUdK00',
+  U5: '1QzpYLc1Lty1yzDDsR06y0qKRKcLcPcygUZghZyG8kYk',
+  C1: '1BCNJ33QJ0Yg90Gc14UggNRz9r72J7bk_eN6oKbKvhgA', C2: '1DkHnKCeLp93ha3UeeLbzHhR0tXTiw4v2uQoR_Ai0mXk',
+  C3: '1LdQHlKEpwSA8G46cb0TgS123RogrUQli6GEfye2C5KQ', C4: '1vJXC4XKfokq4cfIx2u04hrPKlR6rHwGaAcaGsa1kPro',
+  C5: '1B2gGSJYQNZ0IjMIGvXBbcHFd3cwqnPNHkpnP7mxjmwk', C6: '1dbbS7eEEf0I7xJ7VU_dLG3HdQsGu3LjalzhWOO1fSkA',
+  C7: '1eg6LBswRLZdcq5ApOYbNEbinxfjFatF7lkhhJdlNDmY', C8: '11scEC7CZd_9qJRhlXUv_xG0Lqf66cpg3dCVcbCdsIM8',
+  C9: '1T7e2tpKwTVEdY7_gur-fXWWQ6NWMxHRuGqquuXWCrX8', C10: '1FoZG66WxaCofwCX1l_BtY6b8WCV2bPP6goPlILFl79w',
+  S1: '1h5Qlwyu2m2D9AbqgBTBhn_qgUho1rIm96dyl6ZUv2Tk', S2: '1x3twk-Iz_U81zcQn-HWGyRKVUeYbfEoWcB-uIvx9dQo',
+  S3: '1Odsq3DPi20k9qrf5-95GduOh8SYRoTW4HLz0Z-FpWO4', S4: '1ABX_r02MVM64eZvm9wgILO_KeB5z-tPDNZrgs-q-6Kg',
+  S5: '1Qtq7jlB31GdO2vqsJi-07ofjZuBPUtp4E-yCmxsTaSw', S6: '1vWv6HcWXx8JKjGcntEA0h3o_hfZXIbqFeDxHObZbYu0',
+  S7: '1oviEcBJHSKZ6EzAGJG129qzWzDE4nr7oACCmFz-E0IM'
+};
+// Rancangan Tahunan：每个单位一个分页
+var RT_TAB = {
+  U1: 'BSMM', U2: 'Pengakap', U3: 'Tunas Kadet Remaja Sekolah', U4: 'St. John', U5: 'Pancaragam',
+  C1: 'P. Bahasa Cina', C2: 'P. Bahasa Melayu', C3: 'P. Bahasa Inggeris', C4: 'STEM', C5: 'Kelab Seni Kreatif',
+  C6: 'Kelab Pembimbing Rakan Sebaya', C7: 'Kelab SPBT', C8: 'Kelab Komputer', C9: 'Kelab Rukun Negara & Pencegah J',
+  C10: 'Kelab Koir', S1: 'Bola Keranjang', S2: 'Ping Pong', S3: 'Bola Tampar', S4: 'Badminton', S5: 'Bola Sepak',
+  S6: 'Bola Jaring', S7: 'Olahraga'
+};
+var KAT_BM = { '制服团体': 'BADAN BERUNIFORM', '学会': 'KELAB & PERSATUAN', '运动与球类': 'SUKAN & PERMAINAN' };
+var BULAN = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'];
+
+// ------------------------------------------------------------------
+//  入口
+// ------------------------------------------------------------------
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
+  return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    var body = JSON.parse(e.postData.contents);
+    lock.waitLock(120000);   // 一次只做一份，避免同时建同名文件夹
+    return json_(jana_(body));
+  } catch (err) {
+    return json_({ ok: false, ralat: String(err && err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+// ------------------------------------------------------------------
+//  产生报告
+// ------------------------------------------------------------------
+function jana_(b) {
+  if (!b.token || !b.kumpulan || !b.tarikh) throw new Error('Data tidak lengkap.');
+  var c = rpc_('kk_laporan_buka', { p_kumpulan: b.kumpulan, p_tarikh: b.tarikh }, b.token);
+  var l = c.laporan;
+  if (!l) throw new Error('Sila simpan laporan dahulu. 请先保存报告。');
+  var mg = (c.minggu || '').replace(/^M/, '') || '-';
+  var tahun = c.tahun || '';
+  var unitPendek = c.bm.replace(/\s*\(.*\)\s*/, '').trim();
+  var asas = (c.minggu || 'M-') + '_' + c.tarikh + '_' + unitPendek + '_TAHUN ' + tahun.replace(/ & /g, '-');
+
+  var root = root_();
+  var fLap = sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), c.minggu || 'TANPA MINGGU'), KAT_BM[c.kat] || c.kat);
+  var fFoto = sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), c.minggu || 'TANPA MINGGU'), unitPendek + ' TAHUN ' + tahun);
+  var fOpr = sub_(sub_(root, '11 OPR'), c.minggu || 'TANPA MINGGU');
+
+  // 1) 照片：新上载的就存，没有就用之前存的
+  var fotoIds = [];
+  var blobs = [];
+  if (b.foto && b.foto.length) {
+    b.foto.slice(0, 4).forEach(function (d, i) {
+      var m = String(d).match(/^data:(image\/\w+);base64,(.+)$/);
+      if (!m) return;
+      var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_FOTO' + (i + 1) + '.jpg');
+      var f = fFoto.createFile(blob);
+      kongsi_(f);
+      fotoIds.push(f.getId());
+      blobs.push(f.getBlob());
+    });
+  } else {
+    (l.foto || []).forEach(function (id) {
+      try { var f = DriveApp.getFileById(id); fotoIds.push(id); blobs.push(f.getBlob()); } catch (x) {}
+    });
+  }
+  if (!blobs.length) throw new Error('Sila pilih sekurang-kurangnya 1 gambar. 请至少选 1 张照片。');
+
+  // 2) Laporan PDF
+  buang_(fLap, asas + '.pdf');
+  var pdf = fLap.createFile(laporanPdf_(c, l, blobs).setName(asas + '.pdf'));
+  kongsi_(pdf);
+
+  // 3) OPR
+  buang_(fOpr, 'OPR_' + asas + '.pdf');
+  buang_(fOpr, 'OPR_' + asas + '.png');
+  var opr = oprJana_(c, l, blobs, fOpr, 'OPR_' + asas);
+
+  var fail = { pdf: pdf.getId(), opr_pdf: opr.pdf.getId(), opr_png: opr.png.getId(),
+               folder_laporan: fLap.getId(), folder_foto: fFoto.getId(), folder_opr: fOpr.getId() };
+  rpc_('kk_laporan_fail', { p_kumpulan: b.kumpulan, p_tarikh: b.tarikh, p_foto: fotoIds, p_fail: fail }, b.token);
+
+  return {
+    ok: true,
+    pdf: pdf.getUrl(), opr_pdf: opr.pdf.getUrl(), opr_png: opr.png.getUrl(),
+    folder_laporan: fLap.getUrl(), folder_foto: fFoto.getUrl(),
+    png_data: 'data:image/png;base64,' + Utilities.base64Encode(opr.png.getBlob().getBytes()),
+    nama: asas
+  };
+}
+
+// ------------------------------------------------------------------
+//  Laporan（照旧格式）→ PDF
+// ------------------------------------------------------------------
+function laporanPdf_(c, l, blobs) {
+  var doc = DocumentApp.create('tmp ' + Date.now());
+  var body = doc.getBody();
+  body.setMarginTop(36).setMarginBottom(36).setMarginLeft(42).setMarginRight(42);
+  var mg = (c.minggu || '').replace(/^M/, '');
+  var t = body.appendParagraph('LAPORAN AKTIVITI PERJUMPAAN MINGGU ' + mg);
+  t.setHeading(DocumentApp.ParagraphHeading.NORMAL).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  t.editAsText().setBold(true).setFontSize(13).setFontFamily('Arial');
+  body.appendParagraph('SJK (C) KUO KUANG 2 · UNIT KOKURIKULUM 2027').setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+    .editAsText().setFontSize(9).setFontFamily('Arial');
+
+  var lg = l.langkah || [];
+  var guru = (c.guru || []).slice(0, 8);
+  var rows = [
+    ['TARIKH', tarikhPanjang_(c.tarikh) + ' (RABU)          MASA: ' + (c.masa || '')],
+    ['NAMA UNIT', c.bm],
+    ['DARJAH', 'TAHUN ' + (c.tahun || '') + '          KEHADIRAN: ' + c.hadir + ' / ' + c.jumlah],
+    ['GURU PETUGAS', guru.map(function (g, i) { return (i + 1) + '. ' + g; }).join('\n')],
+    ['TAJUK AKTIVITI', l.tajuk],
+    ['OBJEKTIF AKTIVITI', l.objektif],
+    ['LANGKAH AKTIVITI', [0, 1, 2, 3].map(function (i) { return (i + 1) + '. ' + (lg[i] || ''); }).join('\n')],
+    ['JENIS PIKeBM DITERAP', l.pikebm],
+    ['AMALAN SIVIK DITERAP', [l.sivik_nilai, l.sivik_elemen].filter(String).join(' – ')],
+    ['GAMBAR AKTIVITI', ''],
+    ['GAMBAR HASIL MURID', ''],
+    ['REFLEKSI / IMPAK', (l.refleksi || '') + (l.impak != null ? '\n' + l.impak + ' / ' + c.hadir + ' ahli mencapai objektif aktiviti.' : '')]
+  ];
+  var table = body.appendTable(rows.map(function (r) { return [r[0], String(r[1] == null ? '' : r[1])]; }));
+  table.setBorderWidth(0.75);
+  for (var r = 0; r < table.getNumRows(); r++) {
+    var row = table.getRow(r);
+    for (var k = 0; k < 2; k++) {
+      var cell = row.getCell(k);
+      cell.setWidth(k === 0 ? 120 : 390).setPaddingTop(4).setPaddingBottom(4).setPaddingLeft(6).setPaddingRight(6);
+      cell.editAsText().setFontSize(10).setFontFamily('Arial').setBold(k === 0);
+    }
+  }
+  // 照片：每行两张并排
+  function fotoRow(r, pair) {
+    var p = table.getCell(r, 1).getChild(0).asParagraph();
+    pair.forEach(function (b, i) {
+      if (!b) return;
+      if (i) p.appendText('  ');
+      var img = p.appendInlineImage(b.copyBlob());
+      var w = 180, h = Math.round(img.getHeight() * w / img.getWidth());
+      if (h > 150) { w = Math.round(w * 150 / h); h = 150; }
+      img.setWidth(w).setHeight(h);
+    });
+  }
+  fotoRow(9, [blobs[0], blobs[1]]);
+  fotoRow(10, [blobs[2] || blobs[0], blobs[3] || blobs[1]]);
+
+  body.appendParagraph('');
+  body.appendParagraph('DISEDIAKAN OLEH').editAsText().setBold(true).setFontSize(10);
+  body.appendParagraph('\n\n____________________').editAsText().setFontSize(10);
+  body.appendParagraph('(' + (l.oleh_nama || c.saya || '') + ')').editAsText().setFontSize(10);
+  body.appendParagraph('GURU PENASIHAT').editAsText().setFontSize(10);
+  body.appendParagraph(c.bm).editAsText().setFontSize(10);
+  var first = body.getChild(0);
+  if (first.getType() === DocumentApp.ElementType.PARAGRAPH && first.asParagraph().getText() === '') body.removeChild(first);
+  doc.saveAndClose();
+  var f = DriveApp.getFileById(doc.getId());
+  var pdf = f.getAs('application/pdf');
+  f.setTrashed(true);
+  return pdf;
+}
+
+// ------------------------------------------------------------------
+//  OPR：复制单位模板 → 换文字和照片 → PDF + PNG
+// ------------------------------------------------------------------
+function oprJana_(c, l, blobs, folder, nama) {
+  var tpl = OPR_TPL[c.unit];
+  if (!tpl) throw new Error('Tiada templat OPR untuk ' + c.unit);
+  var copy = DriveApp.getFileById(tpl).makeCopy('tmp ' + nama, folder);
+  var pres = SlidesApp.openById(copy.getId());
+  pres.replaceAllText('{{MINGGU}}', (c.minggu || '').replace(/^M/, ''));
+  pres.replaceAllText('{{TARIKH}}', tarikhPanjang_(c.tarikh));
+  pres.replaceAllText('{{TAHUN}}', c.tahun || '');
+  pres.replaceAllText('{{TAJUK}}', (l.tajuk || '').toUpperCase());
+  var slide = pres.getSlides()[0];
+  slide.getImages().forEach(function (img) {
+    var m = String(img.getDescription() || '').match(/^FOTO(\d)$/);
+    if (!m) return;
+    var b = blobs[(+m[1] - 1) % blobs.length];
+    img.replace(b.copyBlob(), true);   // true = 裁切填满原本的框
+  });
+  pres.saveAndClose();
+  var pdf = folder.createFile(copy.getAs('application/pdf').setName(nama + '.pdf'));
+  var png = UrlFetchApp.fetch('https://docs.google.com/presentation/d/' + copy.getId() + '/export/png',
+    { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getBlob().setName(nama + '.png');
+  var pngF = folder.createFile(png);
+  kongsi_(pdf); kongsi_(pngF);
+  copy.setTrashed(true);
+  return { pdf: pdf, png: pngF };
+}
+
+// ------------------------------------------------------------------
+//  Rancangan Tahunan：某单位某周的活动和 PIKeBM（不用登入，内容不敏感）
+// ------------------------------------------------------------------
+function rancangan_(unit, minggu) {
+  var tab = RT_TAB[unit];
+  if (!tab || !minggu) return { ok: false };
+  var sh = SpreadsheetApp.openById(RT_SHEET).getSheetByName(tab);
+  if (!sh) return { ok: false };
+  var v = sh.getRange(5, 1, Math.max(sh.getLastRow() - 4, 1), 5).getDisplayValues();
+  for (var i = 0; i < v.length; i++) {
+    if (String(v[i][0]).trim() === minggu) return { ok: true, aktiviti: v[i][2], pikebm: v[i][3], catatan: v[i][4] };
+  }
+  return { ok: true, aktiviti: '', pikebm: '', catatan: '' };
+}
+
+// ------------------------------------------------------------------
+//  小工具
+// ------------------------------------------------------------------
+function rpc_(fn, args, token) {
+  var r = UrlFetchApp.fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(args), muteHttpExceptions: true,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token }
+  });
+  var txt = r.getContentText();
+  if (r.getResponseCode() >= 300) {
+    var msg = txt; try { msg = JSON.parse(txt).message || txt; } catch (x) {}
+    if (r.getResponseCode() === 401) msg = 'Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。';
+    throw new Error(msg);
+  }
+  return JSON.parse(txt);
+}
+
+function root_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var it = DriveApp.getRootFolder().getFoldersByName(ROOT_NAME);
+  var root = it.hasNext() ? it.next() : DriveApp.getRootFolder().createFolder(ROOT_NAME);
+  kongsi_(root);
+  props.setProperty('ROOT', root.getId());
+  return root;
+}
+
+function sub_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function buang_(folder, name) {   // 重新提交时，旧的同名档案移到垃圾桶
+  var it = folder.getFilesByName(name);
+  while (it.hasNext()) it.next().setTrashed(true);
+}
+
+function kongsi_(f) {   // 同一个 moe-dl 网域的老师有连结就能看
+  try { f.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
+}
+
+function tarikhPanjang_(iso) {
+  var p = String(iso).split('-');
+  return (+p[2]) + ' ' + BULAN[+p[1] - 1] + ' ' + p[0];
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// 部署前先在编辑器运行一次这个，让 Google 要求授权（Drive、Docs、Slides、Sheets、外部连线）
+function uji() {
+  Logger.log(root_().getUrl());
+  Logger.log(JSON.stringify(rancangan_('U1', 'M2')));
+  Logger.log(DriveApp.getFileById(OPR_TPL.U1).getName());
+}
