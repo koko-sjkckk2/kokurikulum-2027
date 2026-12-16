@@ -40,6 +40,27 @@
   .tabs button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer}
   .tabs button.on{background:#1f3b57;color:#fff;border-color:#1f3b57}
   .tabs button small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+  .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+  .mut2{font-size:12px;color:var(--mut);margin-top:8px}
+  .mr{border-top:1px solid var(--line);padding:10px 0}
+  .mn{margin-bottom:6px}
+  .ma{border-left:4px solid var(--c);padding:3px 8px;margin:4px 0;font-size:14px}
+  .ma span{display:block;font-size:11px;color:var(--c);font-weight:bold}
+  #print{display:none}
+  @media print{
+    body > *:not(#print){display:none !important}
+    #print{display:block}
+    #print section{page-break-after:always;font-family:Arial,sans-serif;color:#000}
+    #print .ph1{font-size:10px;color:#555}
+    #print h1{font-size:16px;margin:4px 0}
+    #print .ph2{font-size:12px;margin-bottom:6px}
+    #print table{width:100%;border-collapse:collapse;font-size:11px}
+    #print th,#print td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top}
+    #print th{background:#eee}
+    #print tr{page-break-inside:avoid}
+    #print .pf{font-size:11px;margin-top:6px}
+    @page{size:A4;margin:12mm}
+  }
   table.m{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
   table.m th{text-align:left;font-size:12px;color:var(--mut);font-weight:normal;padding:6px 4px;border-bottom:2px solid var(--line)}
   table.m td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -138,12 +159,26 @@
     <div id="p2" style="display:none">
       <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
-      <div id="mload" class="box load">Memuatkan senarai murid… 学生名单加载中…</div>
-      <div id="mpick" class="box" style="display:none">
-        <label for="m">Pilih unit 选择活动</label>
-        <select id="m" onchange="showMurid()"></select>
+      <div id="mload" class="box load">Memuatkan… 加载中…</div>
+      <div id="mlock" class="box none" style="display:none"></div>
+      <div id="mcari" class="box" style="display:none">
+        <label for="mq">🔍 Cari murid 查询学生课外活动</label>
+        <input id="mq" autocomplete="off" placeholder="Nama / 中文名 / kelas (contoh: 3B)…" oninput="cariMurid()">
+        <div id="mres"></div>
       </div>
-      <div id="mout"></div>
+      <div id="mcetak" class="box" style="display:none">
+        <label>🖨 Cetak senarai 打印名单（PDF）</label>
+        <div class="two2">
+          <select id="pjenis" onchange="pilihCetak()">
+            <option value="kelas">Ikut kelas 按班级</option>
+            <option value="unit">Ikut unit 按团体（每组一页）</option>
+          </select>
+          <select id="pmana"></select>
+        </div>
+        <button class="dl" onclick="cetak()">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>
+        <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
+      </div>
+      <div id="print"></div>
     </div>
     <div class="foot" id="foot"></div>
   </div>
@@ -348,84 +383,120 @@ function show(n, gulung) {
   }
 }
 
-/* ---------- Pengurusan Murid：名单来自课外活动选填系统（公布后才显示） ---------- */
+/* ---------- Pengurusan Murid：查询学生 + 全校名单打印（资料：点名系统 kk_ahli） ---------- */
 var CFG = window.KK_CONFIG || {};
-var KAT = {
-  '制服团体': {nama: 'Badan Beruniform', c: 'var(--bb)'},
-  '学会': {nama: 'Kelab & Persatuan', c: 'var(--kp)'},
-  '运动与球类': {nama: 'Sukan & Permainan', c: 'var(--sp)'}
-};
-var M = null, MB = {};
-function rpcMurid(act) {
-  return fetch(CFG.url + '/rest/v1/rpc/pengurusan_murid', {
-    method: 'POST', credentials: 'omit',
-    headers: {apikey: CFG.anonKey, 'Content-Type': 'application/json'},
-    body: JSON.stringify({p_act: act || null})
-  }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+var KATS = [['制服团体', 'Badan Beruniform', 'var(--bb)'], ['学会', 'Kelab & Persatuan', 'var(--kp)'], ['运动与球类', 'Sukan & Permainan', 'var(--sp)']];
+var KAT = {}; KATS.forEach(function (k) { KAT[k[0]] = {nama: k[1], c: k[2]}; });
+var P = null, U = {}, CT = null;
+function token() {   // 同一浏览器已登入点名系统的老师：用他的登入身份（公布前也可以看）
+  try {
+    var ref = CFG.url.replace(/^https:\/\//, '').split('.')[0];
+    var t = JSON.parse(localStorage.getItem('sb-' + ref + '-auth-token') || 'null');
+    if (t && t.access_token && (!t.expires_at || t.expires_at * 1000 > Date.now() + 30000)) return t.access_token;
+  } catch (e) {}
+  return null;
+}
+function rpc(fn, body) {
+  var h = {apikey: CFG.anonKey, 'Content-Type': 'application/json'}, t = token();
+  if (t) h.Authorization = 'Bearer ' + t;
+  return fetch(CFG.url + '/rest/v1/rpc/' + fn, {method: 'POST', credentials: 'omit', headers: h, body: JSON.stringify(body || {})})
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
 }
 function loadMurid() {
-  if (M) return;
-  M = {};
-  rpcMurid(null).then(function (d) {
-    M = d;
+  if (P) return;
+  P = {};
+  rpc('kk_senarai_penuh').then(function (d) {
+    P = d;
     document.getElementById('mload').style.display = 'none';
-    if (!d.published) {
-      document.getElementById('mout').innerHTML = '<div class="box none">Senarai murid akan dipaparkan selepas keputusan diumumkan' +
-        (d.resultDate ? ' pada <b>' + esc(d.resultDate) + '</b>' : '') + '.<br>学生名单将于' + (d.resultDate ? ' <b>' + esc(d.resultDate) + '</b> ' : '') + '公布后显示。</div>';
+    if (!d.boleh) {
+      var el = document.getElementById('mlock'); el.style.display = 'block';
+      el.innerHTML = 'Senarai murid akan dipaparkan selepas keputusan diumumkan' + (d.tarikh ? ' pada <b>' + esc(d.tarikh) + '</b>' : '') +
+        '.<br>学生名单将于' + (d.tarikh ? ' <b>' + esc(d.tarikh) + '</b> ' : '') + '公布后显示。<br><span style="font-size:13px">Guru yang sudah log masuk <a href="../hadir/">Kehadiran</a> dalam pelayar ini boleh lihat sekarang. 已在本浏览器登入点名系统的老师现在就可以看（登入后回来刷新）。</span>';
       return;
     }
-    var h = '<option value="">— pilih —</option>';
-    Object.keys(KAT).forEach(function (k) {
-      var l = (d.activities || []).filter(function (a) { return a.cat === k; });
-      if (!l.length) return;
-      h += '<optgroup label="' + KAT[k].nama + '">' + l.map(function (a) {
-        return '<option value="' + esc(a.id) + '">' + esc(a.bm || a.zh) + ' ' + esc(a.zh) + ' (' + (a.n || 0) + ')</option>';
-      }).join('') + '</optgroup>';
-    });
-    document.getElementById('m').innerHTML = h;
-    document.getElementById('mpick').style.display = 'block';
+    (d.unit || []).forEach(function (u) { U[u.id] = u; });
+    document.getElementById('mcari').style.display = 'block';
+    document.getElementById('mcetak').style.display = 'block';
+    pilihCetak();
   }).catch(function (e) {
-    M = null;
-    document.getElementById('mload').textContent = 'Gagal memuatkan senarai murid 学生名单加载失败: ' + (e && e.message ? e.message : e);
+    P = null;
+    document.getElementById('mload').textContent = 'Gagal memuatkan 加载失败: ' + (e && e.message ? e.message : e);
   });
 }
-function getMAkt(id) {
-  var l = (M && M.activities) || [];
-  for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
-  return {id: id, zh: id};
+function kelasList() {
+  var o = {}; (P.murid || []).forEach(function (m) { o[m.k] = 1; });
+  return Object.keys(o).sort(function (a, b) { return (parseInt(a, 10) - parseInt(b, 10)) || (a < b ? -1 : a > b ? 1 : 0); });
 }
-function showMurid() {
-  var id = document.getElementById('m').value, out = document.getElementById('mout');
-  if (!id) { out.innerHTML = ''; return; }
-  if (MB[id]) { drawMurid(id); return; }
-  out.innerHTML = '<div class="box load">Memuatkan… 加载中…</div>';
-  rpcMurid(id).then(function (d) { MB[id] = d.members || []; if (document.getElementById('m').value === id) drawMurid(id); })
-    .catch(function (e) { out.innerHTML = '<div class="box none">Gagal 加载失败: ' + esc(e.message || e) + '</div>'; });
+function pilihCetak() {
+  var j = document.getElementById('pjenis').value, h = '';
+  if (j === 'kelas') {
+    var ks = kelasList(), th = {};
+    ks.forEach(function (k) { th[parseInt(k, 10)] = 1; });
+    h = '<option value="*">Semua kelas 全部班级 (' + ks.length + ')</option>' +
+      Object.keys(th).map(function (t) { return '<option value="T' + t + '">Tahun ' + t + ' 全年级</option>'; }).join('') +
+      ks.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('');
+  } else {
+    h = '<option value="*">Semua unit 全部团体</option>' + KATS.map(function (k) {
+      return '<optgroup label="' + k[1] + '">' + (P.unit || []).filter(function (u) { return u.kat === k[0]; })
+        .map(function (u) { return '<option value="' + esc(u.id) + '">' + esc(u.bm) + ' ' + esc(u.zh) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+  }
+  document.getElementById('pmana').innerHTML = h;
 }
-function drawMurid(id) {
-  var a = getMAkt(id), l = MB[id], k = KAT[a.cat] || {nama: a.cat, c: '#1f3b57'};
-  var L = l.filter(function (x) { return x.gender === '男'; }).length, P = l.filter(function (x) { return x.gender === '女'; }).length;
-  var tahun = {};
-  l.forEach(function (x) { var t = parseInt(x.klass, 10) + 1; if (t) tahun[t] = (tahun[t] || 0) + 1; });
-  var th = Object.keys(tahun).sort().map(function (t) { return 'Tahun ' + t + ': ' + tahun[t]; }).join(' · ');
-  document.getElementById('mout').innerHTML = '<div class="box card" style="--c:' + k.c + '"><div class="cat">' + k.nama + '</div>' +
-    '<div class="unit">' + esc(a.bm || a.zh) + ' <span style="font-weight:normal;font-size:14px">' + esc(a.zh) + '</span></div>' +
-    '<div class="row"><b>Jumlah</b><span><b>' + l.length + '</b> murid（L ' + L + ' · P ' + P + '）' + (th ? '<br>' + th + '（2027）' : '') + '</span></div>' +
-    (l.length ? '<table class="m"><tr><th>#</th><th>Kelas 2026</th><th>Nama</th><th></th></tr>' + l.map(function (x, i) {
-      return '<tr><td class="k">' + (i + 1) + '</td><td class="k">' + esc(x.klass) + '</td><td>' + esc(x.bm) +
-        (x.zh ? '<br><span style="color:var(--mut)">' + esc(x.zh) + '</span>' : '') + '</td><td style="text-align:right">' +
-        (x.fixed ? '<span class="tag">' + esc(x.fixed) + '</span>' : '') + '</td></tr>';
-    }).join('') + '</table><button class="dl" onclick="csvMurid(\'' + esc(id) + '\')">⬇ Muat turun senarai (CSV) 下载名单</button>'
-      : '<div class="none">Tiada murid. 没有学生。</div>') + '</div>';
+function aktKat(m, kat) {
+  return m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === kat; })
+    .map(function (x) { return U[x[0]].bm + (x[1] ? ' (' + x[1] + ')' : ''); }).join(', ');
 }
-function csvMurid(id) {
-  var a = getMAkt(id), rows = [['Bil', 'Kelas 2026', 'Nama', '中文名', 'Jantina', 'Catatan']];
-  MB[id].forEach(function (x, i) { rows.push([i + 1, x.klass, x.bm, x.zh, x.gender === '男' ? 'L' : x.gender === '女' ? 'P' : '', x.fixed || '']); });
-  var csv = '﻿' + rows.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
-  var el = document.createElement('a');
-  el.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
-  el.download = 'Senarai murid 2027 - ' + (a.bm || a.zh) + '.csv';
-  document.body.appendChild(el); el.click(); el.remove();
+function cariMurid() {
+  clearTimeout(CT);
+  var q = document.getElementById('mq').value.trim(), out = document.getElementById('mres');
+  if (q.length < 2) { out.innerHTML = ''; return; }
+  CT = setTimeout(function () {
+    var Q = q.toUpperCase(), r = (P.murid || []).filter(function (m) {
+      return m.n.toUpperCase().indexOf(Q) >= 0 || (m.z && m.z.indexOf(q) >= 0) || m.k.toUpperCase() === Q;
+    });
+    if (!r.length) { out.innerHTML = '<div class="none">Tiada padanan 没有符合的学生</div>'; return; }
+    var more = r.length > 60 ? '<div class="mut2">' + r.length + ' murid; 60 pertama ditunjukkan. 只显示前 60 位，请输入更完整的名字。</div>' : '';
+    out.innerHTML = more + r.slice(0, 60).map(function (m) {
+      return '<div class="mr"><div class="mn"><b>' + esc(m.n) + '</b>' + (m.z ? ' ' + esc(m.z) : '') + ' <span class="tag">' + esc(m.k) + '</span></div>' +
+        KATS.map(function (k) {
+          var l = m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === k[0]; });
+          return '<div class="ma" style="--c:' + k[2] + '"><span>' + k[1] + '</span>' + (l.length ? l.map(function (x) {
+            var u = U[x[0]]; return '<b>' + esc(u.bm) + '</b> ' + esc(u.zh) + (x[1] ? ' · Kumpulan ' + x[1] : '') + (x[2] ? ' · ' + esc(x[2]) : '');
+          }).join('<br>') : '<i>—</i>') + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+  }, 200);
+}
+function cetak() {
+  var j = document.getElementById('pjenis').value, v = document.getElementById('pmana').value, h = '', sek = 'SJK(C) KUO KUANG 2 · KOKURIKULUM 2027';
+  if (j === 'kelas') {
+    var ks = kelasList().filter(function (k) { return v === '*' || k === v || (v[0] === 'T' && String(parseInt(k, 10)) === v.slice(1)); });
+    ks.forEach(function (k) {
+      var l = P.murid.filter(function (m) { return m.k === k; });
+      h += '<section><div class="ph1">' + sek + '</div><h1>Senarai Kokurikulum Kelas ' + esc(k) + ' · ' + esc(k) + ' 班课外活动名单</h1>' +
+        '<table><tr><th>Bil</th><th>Nama</th><th>J</th><th>Badan Beruniform<br>制服团体</th><th>Kelab & Persatuan<br>学会</th><th>Sukan & Permainan<br>运动</th></tr>' +
+        l.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.n) + (m.z ? '<br>' + esc(m.z) : '') + '</td><td>' + esc(m.j) + '</td><td>' +
+          esc(aktKat(m, '制服团体')) + '</td><td>' + esc(aktKat(m, '学会')) + '</td><td>' + esc(aktKat(m, '运动与球类')) + '</td></tr>'; }).join('') +
+        '</table><div class="pf">Jumlah ' + l.length + ' murid · L ' + l.filter(function (m) { return m.j === 'L'; }).length + ' · P ' + l.filter(function (m) { return m.j === 'P'; }).length + '</div></section>';
+    });
+  } else {
+    (P.unit || []).filter(function (u) { return v === '*' || u.id === v; }).forEach(function (u) {
+      (u.kumpulan || []).forEach(function (g) {
+        var l = P.murid.filter(function (m) { return m.a.some(function (x) { return x[0] === u.id && x[1] === g.no; }); });
+        if (!l.length) return;
+        h += '<section><div class="ph1">' + sek + '</div><h1>' + esc(u.bm) + ' · ' + esc(u.zh) + '</h1>' +
+          '<div class="ph2">' + (g.no ? 'Kumpulan ' + g.no + ' · ' + esc(g.label || '') + ' · ' : '') + 'Guru: ' + esc(g.guru || u.ketua || '—') + '</div>' +
+          '<table><tr><th>Bil</th><th>Kelas</th><th>Nama</th><th>J</th><th>Catatan</th></tr>' +
+          l.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.k) + '</td><td>' + esc(m.n) + (m.z ? ' ' + esc(m.z) : '') + '</td><td>' + esc(m.j) + '</td><td></td></tr>'; }).join('') +
+          '</table><div class="pf">Jumlah ' + l.length + ' murid · L ' + l.filter(function (m) { return m.j === 'L'; }).length + ' · P ' + l.filter(function (m) { return m.j === 'P'; }).length + '</div></section>';
+      });
+    });
+  }
+  var pr = document.getElementById('print'); if (pr.parentNode !== document.body) document.body.appendChild(pr);
+  pr.innerHTML = h;
+  document.title = 'Senarai Kokurikulum 2027 - ' + (v === '*' ? (j === 'kelas' ? 'Semua kelas' : 'Semua unit') : (j === 'unit' && U[v] ? U[v].bm : v));
+  setTimeout(function () { window.print(); }, 100);
 }
 
 function tab(n) {
