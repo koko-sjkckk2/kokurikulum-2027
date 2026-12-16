@@ -56,7 +56,7 @@
 - 加活动 / 改工作：只改 Google Sheet（Aktiviti、Tugasan Aktiviti 等分页）。会议资料清单（BAHAN）在 Apps Script 的 Code.gs，改完要部署新版本
 - 改版面才需要改 `tugas/index.html`
 - 两个分页（2026-12-13）：**Pengurusan Guru 教师管理**（老师工作，之后老师相关的都放这里）、**Pengurusan Murid 学生管理**（原「Ikut Unit」已移除）
-- Pengurusan Murid：读 `../config.js`，用公开 key 调 RPC `pengurusan_murid(p_act)`；「公布结果」=是 之后才回传各活动学生名单（班级、姓名、性别、固定名单标签），之前只显示公布日期。不用登入（用户确认任何人可看）。可下载 CSV
+- Pengurusan Murid（2026-12-16 改版）：原「选择活动」下拉已移除。现在 = 🔍 查询学生（姓名/中文名/2027 班级）+ 🖨 打印名单（按班级 50 页 / 按团体每组一页 177 页，浏览器打印 → 存 PDF）。资料来自点名系统 kk_ahli（全校 3–6 年级），RPC `kk_senarai_penuh()`、`kk_murid_cari()`（supabase/carian.sql）；「公布结果」=是（目前已是）任何人可看，否则只限在同浏览器登入 hadir/ 的老师（读 localStorage 的 Supabase token）。旧 `pengurusan_murid` 函数还在但页面不再用
 
 ## 2027 新班级（2026-12-15）
 - `students.klass2027`：2027 新班级（来源 Drive「SENARAI NAM MURID (KELAS)」升班名单）。`klass` 仍是 2026 班级，家长登入照旧用 2026 班级
