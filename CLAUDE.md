@@ -77,10 +77,19 @@
 ## 点名系统 hadir/（2026-12-16）
 - 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/ （Semak Tugas「Pengurusan Murid」有入口按钮）
 - 登入：Supabase Google provider（Google Cloud 项目「KK 2027」，用个人 Gmail 建；OAuth client「KK 2027网站」，已 In production）。老师第一次登入选自己的名字 → `kk_guru.email` 固定；GPK KK 可在页面「Akaun guru」清除配对
-- 管理员 `admins`：zhihangching95@gmail.com、nyihsheng@gmail.com、g-01010802@moe-dl.edu.my
+- 管理员 `admins`（也管选填系统）：zhihangching95@gmail.com、nyihsheng@gmail.com、g-01010802@moe-dl.edu.my
+- 点名/报告专用管理员 `kk_pentadbir`（Penyelaras、SU，**不能**动 admin.html 选填系统）：g-64010786、g-48010652、g-90010750 @moe-dl.edu.my；kk_ 函数一律用 `kk_admin()`
 - 结构在 `supabase/kehadiran.sql`（可重复运行）：kk_unit、kk_guru、kk_guru_unit（ketua/penolong/guru）、kk_kumpulan（每位老师一组；管乐 U5、合唱 C10 是 no=0 不分组）、kk_ahli（学生×单位×组）、kk_sesi、kk_hadir（只存缺席）
 - RPC：kk_saya、kk_guru_belum、kk_tuntut、kk_senarai、kk_hantar（当周星期五后锁定，管理员除外）、kk_status、kk_ringkasan（管理员全部 / 主任自己单位）、kk_guru_senarai、kk_set_email
 - 名单资料（学生姓名）由本机 /home/claude/kk/gen_kehadiran.py 产生 SQL，交给用户自己贴进 SQL Editor；**不放 repo、不放公开地方**（试过加密放 repo 被拦）
 - 分组规则（groups.py）：每组单一年级、同年级前后班配对（A+N、B+M…）；下午班（†）从低年级带起；副主任带最小组；圣约翰、乒乓平均分不分年级；同侪/SPBT/国家原则/电脑/美术/圣约翰/乒乓的 Ketua 也带组；国文 UMI↔DIYANAH、美术 TEOH↔LAM 手动对调
 - 2026-12-16 有一笔测试点名（红新月会第 1 组 28/30），用户说先留着
 - 下一步：模块四 Laporan + OPR（点名后当天交，出席人数自动带入）
+
+## Laporan + OPR（2026-12-16）
+- 入口：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/?m=laporan （和点名分开；Semak Tugas「Pengurusan Murid」有两个按钮）
+- `supabase/laporan.sql`：kk_takwim（2027 Takwim，45 个星期三）、kk_kumpulan.lapor（同单位同年级合一份；U4、S2、U5、C10 = Semua）、kk_laporan、kk_laporan_buka/buka2/simpan/fail、kk_rumah、kk_ringkasan_laporan
+- **轮值**：kk_giliran(unit, lapor, tarikh) 按「这单位第几次活动」轮流（分组单位按组别老师；管乐/合唱 = 主任以外老师）；kk_giliran_saya、kk_giliran_jadual
+- 产生 PDF/OPR：Apps Script「KK 2027 Laporan」（g-01010802 moe-dl 帐号，代码在 `apps-script/Laporan.gs`），Web app Anyone；网址在 config.js `laporanUrl`。用老师自己的 Supabase token 调 RPC（权限由数据库检查）。存进 Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)」/08 LAPORAN AKTIVITI|10 DOKUMENTASI DAN GAMBAR|11 OPR / M?；OPR 模板在「OPR TEMPLATE 2027」（图片 alt = FOTO1–4）
+- 改 Apps Script 后要在编辑器 Deploy → Manage deployments → 编辑 → New version，网址不变
+- ⚠️ SQL Editor 一次运行是一个交易：测试时**不要**写 begin … rollback，会把同一次运行的建表一起撤销
