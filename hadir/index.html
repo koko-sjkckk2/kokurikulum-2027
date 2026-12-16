@@ -68,6 +68,8 @@
   table.r{width:100%;border-collapse:collapse;font-size:13px}
   table.r td,table.r th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   table.r th{color:var(--mut);font-weight:normal;font-size:12px}
+  table.r .pill{white-space:nowrap;margin-top:0}
+  table.r td:first-child{white-space:nowrap}
   .uh td{background:#f3f6f9;font-weight:bold}
   .hide{display:none!important}
   .load{text-align:center;color:var(--mut);padding:30px}
@@ -284,8 +286,8 @@
     var last = '';
     rows.forEach(function (r) {
       if (r.unit !== last) { t += '<tr class="uh"><td colspan="3">' + esc(r.zh) + ' ' + esc(r.bm) + '</td></tr>'; last = r.unit; }
-      var s = !r.dihantar ? '<span class="pill p-no">Belum 未点名</span>' : r.tiada ? '<span class="pill p-off">Tiada aktiviti</span>'
-        : '<span class="pill p-ok">' + r.hadir + '/' + r.jumlah + '</span>';
+      var s = !r.dihantar ? '<span class="pill p-no">未点名</span>' : r.tiada ? '<span class="pill p-off">Tiada</span>'
+        : '<span class="pill p-ok">✓ ' + r.hadir + '/' + r.jumlah + '</span>';
       t += '<tr class="rw' + (r.dihantar ? ' dn' : '') + '" data-i="' + rows.indexOf(r) + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua' : r.no + ' · ' + esc(r.label)) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + s + '</td></tr>';
     });
     t += '</table></div>';
