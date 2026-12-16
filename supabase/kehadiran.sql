@@ -70,6 +70,21 @@ create table if not exists kk_hadir (
   primary key (sesi_id, no)
 );
 
+-- 点名 / 报告系统的管理员（Penyelaras、SU）：只管 KK 2027 点名和报告，**不能**动选填系统（admin.html）
+create table if not exists kk_pentadbir (
+  email text primary key,
+  catatan text
+);
+alter table kk_pentadbir enable row level security;
+revoke all on kk_pentadbir from anon, authenticated;
+
+create or replace function kk_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_admin() or exists (select 1 from kk_pentadbir p where lower(p.email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+revoke execute on function kk_admin() from public, anon;
+grant execute on function kk_admin() to authenticated;
+
 -- 资料只经由下面的函数读写；表本身不开放
 do $$
 declare t text;
@@ -78,7 +93,7 @@ begin
     execute format('alter table %I enable row level security', t);
     execute format('revoke all on %I from anon, authenticated', t);
     execute format('drop policy if exists admin_all on %I', t);
-    execute format('create policy admin_all on %I for all to authenticated using (is_admin()) with check (is_admin())', t);
+    execute format('create policy admin_all on %I for all to authenticated using (kk_admin()) with check (kk_admin())', t);
     execute format('grant select, insert, update, delete on %I to authenticated', t);
   end loop;
 end $$;
@@ -98,7 +113,7 @@ $$;
 -- 可以点这个组吗？自己那组 / 该单位主任 / 不分组单位的老师 / 管理员
 create or replace function kk_boleh(p_kumpulan int) returns boolean
 language sql stable security definer set search_path = public as $$
-  select is_admin() or exists (
+  select kk_admin() or exists (
     select 1 from kk_kumpulan k
     where k.id = p_kumpulan and kk_nama_saya() is not null and (
       k.guru = kk_nama_saya()
@@ -133,7 +148,7 @@ begin
       and (k.guru = me or k.guru is null
            or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id and gu.nama = me and gu.peranan = 'ketua'))
   ) s;
-  return jsonb_build_object('login', true, 'email', kk_email(), 'nama', me, 'admin', is_admin(), 'kumpulan', res,
+  return jsonb_build_object('login', true, 'email', kk_email(), 'nama', me, 'admin', kk_admin(), 'kumpulan', res,
     'ketua', (select coalesce(jsonb_agg(unit_id), '[]'::jsonb) from kk_guru_unit where nama = me and peranan = 'ketua'));
 end $$;
 
@@ -173,7 +188,7 @@ begin
     'sesi', case when s.id is null then null else jsonb_build_object(
               'tiada', s.tiada_aktiviti, 'tidak_hadir', ab, 'hadir', s.hadir, 'jumlah', s.jumlah,
               'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')) end,
-    'kunci', kk_terkunci(p_tarikh) and not is_admin());
+    'kunci', kk_terkunci(p_tarikh) and not kk_admin());
 end $$;
 
 -- p_absen = {"学号": "Sakit / MC", ...}
@@ -184,7 +199,7 @@ declare sid int; n int; nab int := 0; k text; v text;
 begin
   if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
   if p_tarikh > (now() at time zone 'Asia/Kuala_Lumpur')::date then raise exception 'Tarikh belum tiba. 日期还没到。'; end if;
-  if kk_terkunci(p_tarikh) and not is_admin() then
+  if kk_terkunci(p_tarikh) and not kk_admin() then
     raise exception 'Sudah dikunci (selepas Jumaat). Sila hubungi GPK KK. 已过星期五，已锁定，请联络 GPK KK。';
   end if;
   select count(*) into n from kk_ahli where kumpulan_id = p_kumpulan;
@@ -219,7 +234,7 @@ language sql stable security definer set search_path = public as $$
     order by u.susunan, k.no), '[]'::jsonb)
   from kk_kumpulan k join kk_unit u on u.id = k.unit_id
   left join kk_sesi s on s.kumpulan_id = k.id and s.tarikh = p_tarikh
-  where is_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id
+  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 
@@ -227,14 +242,14 @@ $$;
 create or replace function kk_set_email(p_nama text, p_email text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not is_admin() then raise exception 'Hanya GPK KK. 只限管理员。'; end if;
+  if not kk_admin() then raise exception 'Hanya GPK KK. 只限管理员。'; end if;
   update kk_guru set email = nullif(lower(trim(p_email)), ''), dituntut_pada = case when nullif(trim(p_email), '') is null then null else now() end
   where nama = p_nama;
 end $$;
 
 create or replace function kk_guru_senarai() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when not is_admin() then '[]'::jsonb else coalesce(jsonb_agg(jsonb_build_object(
+  select case when not kk_admin() then '[]'::jsonb else coalesce(jsonb_agg(jsonb_build_object(
     'nama', nama, 'email', email, 'petang', petang,
     'masa', to_char(dituntut_pada at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')) order by nama), '[]'::jsonb) end
   from kk_guru;

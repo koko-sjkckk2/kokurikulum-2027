@@ -23,7 +23,7 @@ grant select on kk_takwim to authenticated;
 drop policy if exists baca on kk_takwim;
 create policy baca on kk_takwim for select to authenticated using (true);
 drop policy if exists admin_all on kk_takwim;
-create policy admin_all on kk_takwim for all to authenticated using (is_admin()) with check (is_admin());
+create policy admin_all on kk_takwim for all to authenticated using (kk_admin()) with check (kk_admin());
 
 insert into kk_takwim (tarikh, minggu, minggu_sekolah, slot1, slot2, aktif, catatan) values
 ('2027-01-27','M1',4,'运动与球类','学会',true,'Aktiviti kokurikulum bermula'),
@@ -110,7 +110,7 @@ alter table kk_laporan enable row level security;
 revoke all on kk_laporan from anon, authenticated;
 grant select, insert, update, delete on kk_laporan to authenticated;
 drop policy if exists admin_all on kk_laporan;
-create policy admin_all on kk_laporan for all to authenticated using (is_admin()) with check (is_admin());
+create policy admin_all on kk_laporan for all to authenticated using (kk_admin()) with check (kk_admin());
 grant usage, select on sequence kk_laporan_id_seq to authenticated;
 
 -- 某天某单位在哪个时段（null = 这天没有安排）
@@ -151,7 +151,7 @@ begin
     'hadir', (select coalesce(sum(s.hadir), 0) from kk_sesi s where s.kumpulan_id = any(ids) and s.tarikh = p_tarikh and not s.tiada_aktiviti),
     'jumlah', (select count(*) from kk_ahli a where a.kumpulan_id = any(ids)),
     'laporan', case when l.id is null then null else to_jsonb(l) - 'oleh_email' end,
-    'kunci', kk_terkunci(p_tarikh) and not is_admin(),
+    'kunci', kk_terkunci(p_tarikh) and not kk_admin(),
     'saya', coalesce(kk_nama_saya(), kk_email()));
 end $$;
 
@@ -162,7 +162,7 @@ declare k kk_kumpulan;
 begin
   if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
   if p_tarikh > (now() at time zone 'Asia/Kuala_Lumpur')::date then raise exception 'Tarikh belum tiba. 日期还没到。'; end if;
-  if kk_terkunci(p_tarikh) and not is_admin() then
+  if kk_terkunci(p_tarikh) and not kk_admin() then
     raise exception 'Sudah dikunci (selepas Jumaat). Sila hubungi GPK KK. 已过星期五，已锁定，请联络 GPK KK。';
   end if;
   select * into k from kk_kumpulan where id = p_kumpulan;
@@ -217,7 +217,7 @@ language sql stable security definer set search_path = public as $$
   from (select distinct unit_id, lapor from kk_kumpulan) x
   join kk_unit u on u.id = x.unit_id
   left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = p_tarikh
-  where is_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
+  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 
@@ -304,14 +304,14 @@ language sql stable security definer set search_path = public as $$
   from (select distinct unit_id, lapor from kk_kumpulan) x
   join kk_unit u on u.id = x.unit_id
   left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = p_tarikh
-  where is_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
+  where kk_admin() or exists (select 1 from kk_guru_unit gu where gu.unit_id = x.unit_id
                               and gu.nama = kk_nama_saya() and gu.peranan = 'ketua');
 $$;
 
 -- GPK KK：全年轮值表（导出用）
 create or replace function kk_giliran_jadual() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when not is_admin() then '[]'::jsonb else coalesce(jsonb_agg(jsonb_build_object(
+  select case when not kk_admin() then '[]'::jsonb else coalesce(jsonb_agg(jsonb_build_object(
       'tarikh', t.tarikh, 'minggu', t.minggu, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'lapor', x.lapor,
       'giliran', kk_giliran(x.unit_id, x.lapor, t.tarikh)) order by t.tarikh, u.susunan, x.lapor), '[]'::jsonb) end
   from (select distinct unit_id, lapor from kk_kumpulan) x
