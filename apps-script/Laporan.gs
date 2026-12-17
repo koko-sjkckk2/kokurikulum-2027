@@ -50,14 +50,14 @@ var BULAN = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
-  if (p.api === 'bakat') return json_(bakat_());
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
 // ------------------------------------------------------------------
 //  才艺班 2027：教练是否交了学生名单 / 回馈金收据（Semak Tugas「Kelas Bakat」分页）
 //  资料 = Google 表格「2027 才艺班学生名单 & 回馈金收据」的回复 Sheet。
-//  网页是公开的：只传回班级、教练名字、日期、人数、月份、金额、文件数量；不传电话和文件链接。
+//  2026-12-17：要登入才看得到（hadir/?m=bakat）。网站把老师的 Supabase 凭证 POST 过来，先用 kk_saya 确认是已配对的老师或管理员。
+//  只传回班级、教练名字、日期、人数、月份、金额、文件数量；不传电话和文件链接。
 // ------------------------------------------------------------------
 var BAKAT_SHEET = '1FPrxRATjGTsipeuOymn_RHO6CJIyiAjAT6npa99OFxc';
 var BAKAT_BORANG = 'https://docs.google.com/forms/d/e/1FAIpQLSfAUZd96CTUgISNzXMGis8Y2T6sAsDYmWbOKrPTZZ8pNDAjuw/viewform';
@@ -66,7 +66,14 @@ var BAKAT_KELAS = ['龙狮团 Tarian Singa & Naga', '二十四节令鼓 Gendang 
   '国标舞 Tarian Ballroom', '拉丁舞 Tarian Latin', '舞蹈班 Kelas Tarian', '街舞 Hip Hop', '啦啦队 Sorak',
   '大鱼口才与戏剧班 Pidato & Drama', '古筝 Guzheng', '乌克丽丽 Ukulele', '书法 Kaligrafi', '中国象棋 Catur Cina',
   '国际象棋 Catur', '奥数班 Matematik Olimpiad', '开脑班 Kelas Minda', '魔术科学 Sains Silap Mata', 'ROBOTIC 机械人班',
-  'STEM & CODING', '无人机 Dron', 'CPS 羽球 Badminton', '扯铃 Diabolo', '竞技叠杯 Sport Stacking', '和撒那基督教学会 Hosanna'];
+  'STEM & CODING', '无人机 Dron', 'CPS 羽球 Badminton', '扯铃 Diabolo', '竞技叠杯 Sport Stacking', '和撒那基督教学会 Hosanna', '三好'];
+
+function bakatSemak_(b) {
+  if (!b.token) throw new Error('Sila log masuk. 请先登入。');
+  var me = rpc_('kk_saya', {}, b.token);   // Supabase 检查凭证；过期会丢错误
+  if (!me || !me.login || !(me.nama || me.admin)) throw new Error('Tiada akses. 没有权限（请先选自己的名字）。');
+  return bakat_();
+}
 
 function bakat_() {
   var cache = CacheService.getScriptCache(), c = cache.get('bakat');
@@ -101,6 +108,7 @@ function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents);
     if (body.jenis === 'ajk') return json_(janaAjk_(body));
+    if (body.jenis === 'bakat') return json_(bakatSemak_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
