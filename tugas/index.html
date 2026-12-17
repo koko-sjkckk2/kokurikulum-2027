@@ -104,11 +104,13 @@
   .none{color:var(--mut);font-size:14px}
   .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
   .load{text-align:center;color:var(--mut);padding:30px}
-  .akt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .akt button{padding:9px 12px;border:1px solid #cbd2d9;border-radius:99px;background:#fff;font-size:14px;cursor:pointer;line-height:1.2;text-align:left}
-  .akt button small{display:block;font-size:11px;color:var(--mut)}
+  .akt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  @media (max-width:520px){.akt{grid-template-columns:1fr}}
+  .akt button{display:flex;flex-direction:column;justify-content:center;min-height:66px;padding:10px 12px 10px 14px;border:1px solid #d9dee4;border-left:5px solid #9b2335;border-radius:12px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;line-height:1.25;text-align:left;color:var(--ink)}
+  .akt button .z{display:block;font-size:12px;font-weight:normal;color:var(--mut);margin-top:2px}
+  .akt button .d{display:block;font-size:12px;font-weight:normal;color:#9b2335;margin-top:3px}
   .akt button.on{background:#9b2335;border-color:#9b2335;color:#fff}
-  .akt button.on small{color:#f6dede}
+  .akt button.on .z,.akt button.on .d{color:#f6dede}
   .ev{border-left:5px solid #9b2335}
   .ev .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
   .ev .doc{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:8px;background:#9b2335;color:#fff;text-decoration:none;font-size:13px}
@@ -223,10 +225,11 @@ function start(data) {
 
 var AKT = '';
 function renderAkt() {
-  var list = [{nama: '', zh: 'Kokurikulum Rabu 每周三课外活动', label: 'Tugas Kokurikulum'}].concat(D.aktiviti || []);
+  var list = [{nama: '', zh: '每周三课外活动', label: 'Tugas Kokurikulum'}].concat(D.aktiviti || []);
   document.getElementById('akt').innerHTML = list.map(function (a) {
     return '<button class="' + (a.nama === AKT ? 'on' : '') + '" data-a="' + esc(a.nama) + '" onclick="pilihAkt(this)">' +
-      esc(a.label || a.nama) + '<small>' + esc(a.label ? a.zh : (a.zh || '') + (a.tarikh ? ' · ' + a.tarikh : '')) + '</small></button>';
+      esc(a.label || a.nama) + '<span class="z">' + esc(a.label ? a.zh : (a.zh || '')) + '</span>' +
+      (a.label ? '<span class="d">Setiap Rabu 7.10–9.10 pagi</span>' : (a.tarikh ? '<span class="d">📅 ' + esc(a.tarikh) + '</span>' : '')) + '</button>';
   }).join('');
 }
 function pilihAkt(btn) {
