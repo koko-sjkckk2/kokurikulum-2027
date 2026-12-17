@@ -172,11 +172,14 @@ begin
   values (k.unit_id, k.lapor, p_tarikh, (select minggu from kk_takwim where tarikh = p_tarikh),
           coalesce(p->>'tajuk', ''), coalesce(p->>'objektif', ''), coalesce(p->'langkah', '[]'::jsonb), coalesce(p->>'pikebm', ''),
           coalesce(p->>'sivik_nilai', ''), coalesce(p->>'sivik_elemen', ''), coalesce(p->>'refleksi', ''), nullif(p->>'impak', '')::int,
-          kk_email(), coalesce(kk_nama_saya(), kk_email()), now())
+          kk_email(), coalesce(kk_nama_saya(), kk_giliran(k.unit_id, k.lapor, p_tarikh), kk_email()), now())
   on conflict (unit_id, lapor, tarikh) do update set
     tajuk = excluded.tajuk, objektif = excluded.objektif, langkah = excluded.langkah, pikebm = excluded.pikebm,
     sivik_nilai = excluded.sivik_nilai, sivik_elemen = excluded.sivik_elemen, refleksi = excluded.refleksi, impak = excluded.impak,
-    oleh_email = excluded.oleh_email, oleh_nama = excluded.oleh_nama, dikemas = now();
+    oleh_email = excluded.oleh_email,
+    -- 管理员（没有老师名字）代改：保留原本写的老师名字，PDF「Disediakan oleh」不出现电邮
+    oleh_nama = case when kk_nama_saya() is null and l.oleh_nama not like '%@%' then l.oleh_nama else excluded.oleh_nama end,
+    dikemas = now();
   return kk_laporan_buka(p_kumpulan, p_tarikh);
 end $$;
 
@@ -188,7 +191,8 @@ begin
   if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
   select * into k from kk_kumpulan where id = p_kumpulan;
   update kk_laporan set foto = coalesce(p_foto, foto), fail = coalesce(p_fail, fail), status = 'dihantar',
-    dihantar = now(), oleh_email = kk_email(), oleh_nama = coalesce(kk_nama_saya(), kk_email())
+    dihantar = now(), oleh_email = kk_email(),
+    oleh_nama = coalesce(kk_nama_saya(), case when oleh_nama not like '%@%' then oleh_nama end, kk_giliran(k.unit_id, k.lapor, p_tarikh), kk_email())
   where unit_id = k.unit_id and lapor = k.lapor and tarikh = p_tarikh;
   if not found then raise exception 'Laporan belum disimpan. 报告还没保存。'; end if;
   return kk_laporan_buka(p_kumpulan, p_tarikh);
@@ -324,3 +328,7 @@ revoke execute on function kk_giliran_senarai(text, text), kk_giliran(text, text
   kk_laporan_buka2(int, date), kk_giliran_jadual() from public, anon;
 grant execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_saya(),
   kk_laporan_buka2(int, date), kk_giliran_jadual() to authenticated;
+
+-- 2026-12-17：以前管理员提交的报告「Disediakan oleh」是电邮 → 改成轮值老师名字
+update kk_laporan set oleh_nama = kk_giliran(unit_id, lapor, tarikh)
+where oleh_nama like '%@%' and kk_giliran(unit_id, lapor, tarikh) is not null;
