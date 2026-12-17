@@ -141,4 +141,8 @@
   - 老师填：比赛名称、级别（Zon/Daerah/Negeri/Kebangsaan/Antarabangsa）、日期、地点、学生（从 kk_ahli 搜索选，多人）、成绩（Johan/Naib Johan/Ketiga/Saguhati/Penyertaan…）、负责老师、证书/照片上载（Drive，可选）
   - 周会：按周（kk_takwim 或日期）自动列出「本周要颁奖的成绩」，可打印/存 PDF 给司仪；颁完打勾
   - 资料放 Supabase 新表（kk_pertandingan、kk_pertandingan_murid），照片放 Drive（Apps Script KK 2027 Laporan 加 jenis）
-- 待问用户：谁可以填（指导老师登入 moe-dl？还是谁都可以填、GPK 审核）；要不要上载证书照片；周会颁奖名单的格式（有 2026 旧格式吗）；每月模范生怎么选
+- 用户的回答（2026-12-17 14:58）：
+  - **任何人都可以填**（不用登入）
+  - **要上载证书**
+  - 周会颁奖名单：没有旧格式，自己设计；用户提到可以参考某个 link（语音输入不清楚，下次先问是哪个 link）
+  - 不是「每月模范生」，是**每月「课外活动组杰出学生」**：依 **KPM 和 BJSK 认可的比赛**，看哪个成绩最高来选；遴选制度文件在 **2026 年的 Drive**（下次先在 Drive 搜「遴选」/「PEMILIHAN」/「MURID CEMERLANG」/「BJSK」找到它再设计）
