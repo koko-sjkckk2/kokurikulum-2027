@@ -57,15 +57,15 @@ end $$;
 -- 保存：p = {"PENGERUSI":"学号", …}（空白 = 不填）
 create or replace function kk_ajk_simpan(p_kumpulan int, p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare j text; n text; i int; dup text;
+declare j text; n text; i int; dup text; jw text[] := kk_ajk_jawatan();
 begin
   if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
   select x.value #>> '{}' into dup from jsonb_each(coalesce(p, '{}'::jsonb)) x
     where coalesce(x.value #>> '{}', '') <> '' group by x.value #>> '{}' having count(*) > 1 limit 1;
   if dup is not null then raise exception 'Seorang murid hanya satu jawatan. 一个学生只能担任一个职位。'; end if;
   delete from kk_ajk where kumpulan_id = p_kumpulan;
-  for i in 1 .. array_length(kk_ajk_jawatan(), 1) loop
-    j := kk_ajk_jawatan()[i];
+  for i in 1 .. array_length(jw, 1) loop
+    j := jw[i];
     n := nullif(trim(coalesce(p ->> j, '')), '');
     if n is null then continue; end if;
     if not exists (select 1 from kk_ahli where kumpulan_id = p_kumpulan and no = n) then
