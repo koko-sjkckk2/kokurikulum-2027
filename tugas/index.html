@@ -164,35 +164,45 @@
       <div id="bahan"></div>
     </div>
     <div id="p2" style="display:none">
+      <div id="mmenu">
       <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
-      <a class="box hadir-go" href="#" onclick="bukaBakat();return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Pilih kelas bakat anda untuk semak senarai murid & resit wang sumbangan · 选您负责的才艺班，查看教练是否已交名单和回馈金收据</small></span><span class="go" id="bgo" style="color:#b8860b">Buka ›</span></a>
-      <div id="bakat" class="box" style="display:none">
-        <label>① Pilih kelas bakat anda 选择您负责的才艺班</label>
-        <input id="bq" autocomplete="off" placeholder="Cari 搜索…" oninput="bSenarai()">
-        <div id="bkl" class="akt"></div>
-        <div id="bout" style="margin-top:12px"></div>
+        <a class="box hadir-go" href="#" onclick="masuk('bakat');return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Semak jurulatih hantar senarai murid & resit wang sumbangan · 查看教练是否已交名单和回馈金收据</small></span><span class="go" style="color:#b8860b">Buka ›</span></a>
+        <a class="box hadir-go" href="#" onclick="masuk('cari');return false" style="border-left-color:#2a6f97"><span class="ic">🔍</span><span class="t">Cari Murid · 查询学生<small>Cari aktiviti kokurikulum murid ikut nama atau kelas · 按姓名或班级查询学生课外活动</small></span><span class="go" style="color:#2a6f97">Buka ›</span></a>
+        <a class="box hadir-go" href="#" onclick="masuk('cetak');return false" style="border-left-color:#7a4ea3"><span class="ic">🖨</span><span class="t">Cetak Senarai · 打印名单<small>Senarai murid ikut kelas / unit / AJK (PDF) · 按班级、团体或学生职位打印</small></span><span class="go" style="color:#7a4ea3">Buka ›</span></a>
       </div>
-      <div id="mload" class="box load">Memuatkan… 加载中…</div>
-      <div id="mlock" class="box none" style="display:none"></div>
-      <div id="mcari" class="box" style="display:none">
-        <label for="mq">🔍 Cari murid 查询学生课外活动</label>
-        <input id="mq" autocomplete="off" placeholder="Nama / 中文名 / kelas (contoh: 3B)…" oninput="cariMurid()">
-        <div id="mres"></div>
-      </div>
-      <div id="mcetak" class="box" style="display:none">
-        <label>🖨 Cetak senarai 打印名单（PDF）</label>
-        <div class="two2">
-          <select id="pjenis" onchange="pilihCetak()">
-            <option value="kelas">Ikut kelas 按班级</option>
-            <option value="unit">Ikut unit 按团体（每组一页）</option>
-            <option value="ajk">Senarai AJK 学生职位（每组一页）</option>
-          </select>
-          <select id="pmana"></select>
+      <div id="mview" style="display:none">
+        <button class="dl" style="margin:0 0 10px" onclick="kembali()">‹ Kembali 返回</button>
+        <div id="vbakat" class="box" style="display:none">
+          <b>🎨 Kelas Bakat 2027 · 才艺班</b>
+          <label style="display:block;margin-top:8px">Pilih kelas bakat anda 选择您负责的才艺班</label>
+          <input id="bq" autocomplete="off" placeholder="Cari 搜索…" oninput="bSenarai()">
+          <div id="bkl" class="akt"></div>
+          <div id="bout" style="margin-top:12px"></div>
         </div>
-        <button class="dl" onclick="cetak()">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>
-        <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
+        <div id="vmurid" style="display:none">
+        <div id="mload" class="box load">Memuatkan… 加载中…</div>
+        <div id="mlock" class="box none" style="display:none"></div>
+        <div id="mcari" class="box" style="display:none">
+          <label for="mq">🔍 Cari murid 查询学生课外活动</label>
+          <input id="mq" autocomplete="off" placeholder="Nama / 中文名 / kelas (contoh: 3B)…" oninput="cariMurid()">
+          <div id="mres"></div>
+        </div>
+        <div id="mcetak" class="box" style="display:none">
+          <label>🖨 Cetak senarai 打印名单（PDF）</label>
+          <div class="two2">
+            <select id="pjenis" onchange="pilihCetak()">
+              <option value="kelas">Ikut kelas 按班级</option>
+              <option value="unit">Ikut unit 按团体（每组一页）</option>
+              <option value="ajk">Senarai AJK 学生职位（每组一页）</option>
+            </select>
+            <select id="pmana"></select>
+          </div>
+          <button class="dl" onclick="cetak()">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>
+          <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
+        </div>
+        </div>
       </div>
       <div id="print"></div>
     </div>
@@ -433,8 +443,7 @@ function loadMurid() {
       return;
     }
     (d.unit || []).forEach(function (u) { U[u.id] = u; });
-    document.getElementById('mcari').style.display = 'block';
-    document.getElementById('mcetak').style.display = 'block';
+    MSIAP = true; mTunjuk();
     pilihCetak();
   }).catch(function (e) {
     P = null;
@@ -538,7 +547,7 @@ function tab(n) {
     document.getElementById('p' + i).style.display = n === i ? 'block' : 'none';
     document.getElementById('t' + i).className = n === i ? 'on' : '';
   });
-  if (n === 2) loadMurid();
+  if (n === 2) kembali();
 }
 
 
@@ -549,12 +558,27 @@ function bApi(q) {
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); return d; });
 }
+var MV = '', MSIAP = false;
+function mTunjuk() {   // 查询学生 / 打印名单：只显示按进去的那一个
+  document.getElementById('mcari').style.display = MSIAP && MV === 'cari' ? 'block' : 'none';
+  document.getElementById('mcetak').style.display = MSIAP && MV === 'cetak' ? 'block' : 'none';
+}
+function masuk(v) {   // Pengurusan Murid：外面只有大标题，按进去才显示内容
+  MV = v;
+  document.getElementById('mmenu').style.display = 'none';
+  document.getElementById('mview').style.display = 'block';
+  document.getElementById('vbakat').style.display = v === 'bakat' ? 'block' : 'none';
+  document.getElementById('vmurid').style.display = v === 'bakat' ? 'none' : 'block';
+  window.scrollTo(0, document.querySelector('.tabs').offsetTop - 8);
+  if (v === 'bakat') return bukaBakat();
+  mTunjuk(); loadMurid();
+}
+function kembali() {
+  MV = '';
+  document.getElementById('mmenu').style.display = 'block';
+  document.getElementById('mview').style.display = 'none';
+}
 function bukaBakat() {
-  var el = document.getElementById('bakat'), buka = el.style.display === 'none';
-  el.style.display = buka ? 'block' : 'none';
-  document.getElementById('bgo').textContent = buka ? 'Tutup ‹' : 'Buka ›';
-  if (!buka) return;
-  el.scrollIntoView({behavior: 'smooth', block: 'start'});
   if (BK) return bSenarai();
   document.getElementById('bkl').innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
   bApi().then(function (d) { BK = d; bSenarai(); })
