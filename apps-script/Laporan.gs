@@ -54,15 +54,44 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
+  // 2026-12-17：不再整份排队。只有「建文件夹」那一两秒排队，产生 PDF / OPR 大家可以同时做。
   try {
     var body = JSON.parse(e.postData.contents);
-    lock.waitLock(120000);   // 一次只做一份，避免同时建同名文件夹
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
+  }
+}
+
+// 建文件夹时短暂排队，避免两个人同时建出两个同名文件夹
+function folders_(c, unitPendek, tahun) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  try {
+    var root = root_();
+    var mg = c.minggu || 'TANPA MINGGU';
+    return {
+      lap: sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), mg), KAT_BM[c.kat] || c.kat),
+      foto: sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), mg), unitPendek + ' TAHUN ' + tahun),
+      opr: sub_(sub_(root, '11 OPR'), mg)
+    };
   } finally {
     try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+// 同一份报告（同单位同年级同日期）同时被按两次：第二次请稍等
+function sedang_(key, mula) {
+  var cache = CacheService.getScriptCache();
+  if (mula) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      if (cache.get(key)) throw new Error('Laporan ini sedang dijana oleh pengguna lain. Sila tunggu 1 minit. 这份报告正在产生中，请等 1 分钟再看。');
+      cache.put(key, '1', 300);
+    } finally { try { lock.releaseLock(); } catch (x) {} }
+  } else {
+    cache.remove(key);
   }
 }
 
@@ -79,10 +108,18 @@ function jana_(b) {
   var unitPendek = c.bm.replace(/\s*\(.*\)\s*/, '').trim();
   var asas = (c.minggu || 'M-') + '_' + c.tarikh + '_' + unitPendek + '_TAHUN ' + tahun.replace(/ & /g, '-');
 
-  var root = root_();
-  var fLap = sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), c.minggu || 'TANPA MINGGU'), KAT_BM[c.kat] || c.kat);
-  var fFoto = sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), c.minggu || 'TANPA MINGGU'), unitPendek + ' TAHUN ' + tahun);
-  var fOpr = sub_(sub_(root, '11 OPR'), c.minggu || 'TANPA MINGGU');
+  var kunci = 'jana_' + c.unit + '_' + c.lapor + '_' + c.tarikh;
+  sedang_(kunci, true);
+  try {
+    return janaIsi_(b, c, l, asas, unitPendek, tahun);
+  } finally {
+    sedang_(kunci, false);
+  }
+}
+
+function janaIsi_(b, c, l, asas, unitPendek, tahun) {
+  var F = folders_(c, unitPendek, tahun);
+  var fLap = F.lap, fFoto = F.foto, fOpr = F.opr;
 
   // 1) 照片：新上载的就存，没有就用之前存的
   var fotoIds = [];
