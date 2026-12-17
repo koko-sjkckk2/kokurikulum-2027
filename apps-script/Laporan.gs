@@ -50,7 +50,50 @@ var BULAN = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
+  if (p.api === 'bakat') return json_(bakat_());
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
+}
+
+// ------------------------------------------------------------------
+//  才艺班 2027：教练是否交了学生名单 / 回馈金收据（Semak Tugas「Kelas Bakat」分页）
+//  资料 = Google 表格「2027 才艺班学生名单 & 回馈金收据」的回复 Sheet。
+//  网页是公开的：只传回班级、教练名字、日期、人数、月份、金额、文件数量；不传电话和文件链接。
+// ------------------------------------------------------------------
+var BAKAT_SHEET = '1FPrxRATjGTsipeuOymn_RHO6CJIyiAjAT6npa99OFxc';
+var BAKAT_BORANG = 'https://docs.google.com/forms/d/e/1FAIpQLSfAUZd96CTUgISNzXMGis8Y2T6sAsDYmWbOKrPTZZ8pNDAjuw/viewform';
+// 和表格下拉选单一样（改表格选项时这里也要改）；回复里出现的其他班名也会自动显示
+var BAKAT_KELAS = ['龙狮团 Tarian Singa & Naga', '二十四节令鼓 Gendang 24 Musim', '武术 Wushu', '散打 Sanda', '跆拳道 Taekwondo',
+  '国标舞 Tarian Ballroom', '拉丁舞 Tarian Latin', '舞蹈班 Kelas Tarian', '街舞 Hip Hop', '啦啦队 Sorak',
+  '大鱼口才与戏剧班 Pidato & Drama', '古筝 Guzheng', '乌克丽丽 Ukulele', '书法 Kaligrafi', '中国象棋 Catur Cina',
+  '国际象棋 Catur', '奥数班 Matematik Olimpiad', '开脑班 Kelas Minda', '魔术科学 Sains Silap Mata', 'ROBOTIC 机械人班',
+  'STEM & CODING', '无人机 Dron', 'CPS 羽球 Badminton', '扯铃 Diabolo', '竞技叠杯 Sport Stacking', '和撒那基督教学会 Hosanna'];
+
+function bakat_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('bakat');
+  if (c) return JSON.parse(c);
+  var sh = SpreadsheetApp.openById(BAKAT_SHEET).getSheets()[0];
+  var v = sh.getDataRange().getValues(), hd = v[0].map(String);
+  function col(re) { for (var i = 0; i < hd.length; i++) if (re.test(hd[i])) return i; return -1; }
+  var C = { t: col(/^Timestamp|时间戳记|Cap masa/i), zh: col(/教练姓名（中）/), en: col(/教练姓名（英）/), k: col(/才艺班 Kelas Bakat/),
+            sn: col(/学生名单/), bil: col(/学生人数/), rs: col(/回馈金收据/), bl: col(/回馈金月份/), rm: col(/回馈金额/) };
+  var tz = Session.getScriptTimeZone(), by = {};
+  BAKAT_KELAS.forEach(function (k) { by[k] = { kelas: k, jurulatih: [], senarai: [], resit: [] }; });
+  function n(x) { return String(x || '').split(',').filter(function (s) { return s.trim(); }).length; }
+  for (var r = 1; r < v.length; r++) {
+    var row = v[r], k = C.k >= 0 ? String(row[C.k] || '').trim() : '';
+    if (!k) continue;
+    var o = by[k] || (by[k] = { kelas: k, jurulatih: [], senarai: [], resit: [], lain: true });
+    var t = row[C.t] instanceof Date ? Utilities.formatDate(row[C.t], tz, 'dd/MM/yyyy') : String(row[C.t] || '');
+    var nama = [C.zh >= 0 ? row[C.zh] : '', C.en >= 0 ? row[C.en] : ''].map(String).filter(function (s) { return s.trim(); }).join(' ');
+    if (nama && o.jurulatih.indexOf(nama) < 0) o.jurulatih.push(nama);
+    var fs = C.sn >= 0 ? n(row[C.sn]) : 0, fr = C.rs >= 0 ? n(row[C.rs]) : 0;
+    if (fs) o.senarai.push({ t: t, bil: C.bil >= 0 ? String(row[C.bil] || '') : '', fail: fs });
+    if (fr) o.resit.push({ t: t, bulan: C.bl >= 0 ? String(row[C.bl] || '') : '', rm: C.rm >= 0 ? String(row[C.rm] || '') : '', fail: fr });
+  }
+  var out = { ok: true, borang: BAKAT_BORANG, dikemaskini: Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm'),
+              kelas: Object.keys(by).map(function (k) { return by[k]; }) };
+  cache.put('bakat', JSON.stringify(out), 120);   // 2 分钟缓存
+  return out;
 }
 
 function doPost(e) {

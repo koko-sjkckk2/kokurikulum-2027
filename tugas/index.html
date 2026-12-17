@@ -120,6 +120,11 @@
   .dt .t + .t{border-top:1px dashed var(--line);padding-top:6px}
   table.u{width:100%;border-collapse:collapse;font-size:14px}
   table.u td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  .bk{border-left:5px solid #b8860b}
+  .bk .unit{font-size:16px;font-weight:bold}
+  .bk .st{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .bk .ln{font-size:13px;margin-top:4px}
+  .bk .jl{font-size:12px;color:var(--mut);margin-top:2px}
   .hadir-go{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border-left:5px solid #2e8b57}
   .hadir-go .ic{font-size:24px}
   .hadir-go .t{flex:1;font-size:16px;font-weight:bold;line-height:1.3}
@@ -144,6 +149,7 @@
     <div class="tabs">
       <button id="t1" class="on" onclick="tab(1)">Pengurusan Guru<small>教师管理</small></button>
       <button id="t2" onclick="tab(2)">Pengurusan Murid<small>学生管理</small></button>
+      <button id="t3" onclick="tab(3)">Kelas Bakat<small>才艺班</small></button>
     </div>
     <div id="p1">
       <div class="box">
@@ -184,6 +190,24 @@
         <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
       </div>
       <div id="print"></div>
+    </div>
+    <div id="p3" style="display:none">
+      <div class="box">
+        <b>🎨 Kelas Bakat 2027 · 才艺班</b>
+        <div class="mut2" style="margin-top:4px">Semak sama ada jurulatih sudah hantar <b>senarai murid</b> dan <b>resit wang sumbangan</b>. 检查教练是否已交学生名单和回馈金收据。</div>
+        <div id="bsum" class="mut2"></div>
+        <input id="bq" autocomplete="off" placeholder="Cari kelas / jurulatih 搜索才艺班或教练…" oninput="renderBakat()">
+        <div class="two2" style="margin-top:8px">
+          <select id="bf" onchange="renderBakat()">
+            <option value="">Semua kelas 全部</option>
+            <option value="xs">Belum hantar senarai 未交名单</option>
+            <option value="xr">Belum hantar resit 未交收据</option>
+          </select>
+          <button class="dl" style="margin-top:6px" onclick="loadBakat(true)">↻ Muat semula 重新加载</button>
+        </div>
+      </div>
+      <div id="bout"><div class="box load">Memuatkan… 加载中…</div></div>
+      <div id="bborang"></div>
     </div>
     <div class="foot" id="foot"></div>
   </div>
@@ -523,11 +547,52 @@ function cetak() {
 }
 
 function tab(n) {
-  document.getElementById('p1').style.display = n === 1 ? 'block' : 'none';
-  document.getElementById('p2').style.display = n === 2 ? 'block' : 'none';
-  document.getElementById('t1').className = n === 1 ? 'on' : '';
-  document.getElementById('t2').className = n === 2 ? 'on' : '';
+  [1, 2, 3].forEach(function (i) {
+    document.getElementById('p' + i).style.display = n === i ? 'block' : 'none';
+    document.getElementById('t' + i).className = n === i ? 'on' : '';
+  });
   if (n === 2) loadMurid();
+  if (n === 3) loadBakat();
+}
+
+/* ---------- Kelas Bakat 才艺班：教练是否交了名单 / 回馈金收据（资料：Apps Script KK 2027 Laporan ?api=bakat，读表格回复 Sheet） ---------- */
+var B = null, bMuat = false;
+function loadBakat(paksa) {
+  if (bMuat || (B && !paksa)) return;
+  bMuat = true;
+  if (paksa) document.getElementById('bout').innerHTML = '<div class="box load">Memuatkan… 加载中…</div>';
+  fetch(CFG.laporanUrl + '?api=bakat&_=' + Date.now(), {credentials: 'omit'})
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); B = d; bMuat = false; renderBakat(); })
+    .catch(function (e) { bMuat = false; document.getElementById('bout').innerHTML = '<div class="box none">Gagal memuatkan 加载失败：' + esc(e.message || e) + '</div>'; });
+}
+function renderBakat() {
+  if (!B) return;
+  var q = document.getElementById('bq').value.trim().toUpperCase(), f = document.getElementById('bf').value;
+  var all = B.kelas || [];
+  var adaS = all.filter(function (k) { return k.senarai.length; }).length, adaR = all.filter(function (k) { return k.resit.length; }).length;
+  document.getElementById('bsum').innerHTML = '<span class="pill ok">📋 Senarai 名单 ' + adaS + '/' + all.length + '</span> ' +
+    '<span class="pill py">🧾 Resit 收据 ' + adaR + '/' + all.length + '</span>' +
+    '<div style="margin-top:4px">Dikemaskini 更新 ' + esc(B.dikemaskini) + '</div>';
+  var l = all.filter(function (k) {
+    if (f === 'xs' && k.senarai.length) return false;
+    if (f === 'xr' && k.resit.length) return false;
+    return !q || (k.kelas + ' ' + k.jurulatih.join(' ')).toUpperCase().indexOf(q) >= 0;
+  });
+  document.getElementById('bout').innerHTML = l.length ? l.map(function (k) {
+    var s = k.senarai[k.senarai.length - 1];
+    return '<div class="box card bk"><div class="unit">' + esc(k.kelas) + (k.lain ? ' <span class="tag">lain-lain</span>' : '') + '</div>' +
+      (k.jurulatih.length ? '<div class="jl">Jurulatih 教练：' + esc(k.jurulatih.join(' · ')) + '</div>' : '') +
+      '<div class="st">' + (s ? '<span class="pill ok">✓ Senarai 名单 · ' + esc(s.t) + (s.bil ? ' · ' + esc(s.bil) + ' murid 人' : '') + '</span>'
+                                : '<span class="pill hi">✗ Belum hantar senarai 未交名单</span>') +
+      (k.resit.length ? '<span class="pill py">✓ Resit 收据 × ' + k.resit.length + '</span>' : '<span class="pill lo">✗ Belum ada resit 未交收据</span>') + '</div>' +
+      (k.senarai.length > 1 ? '<div class="ln mut2">Senarai dihantar ' + k.senarai.length + ' kali 名单交了 ' + k.senarai.length + ' 次（terkini 最新 ' + esc(s.t) + '）</div>' : '') +
+      k.resit.map(function (r) {
+        return '<div class="ln">🧾 ' + esc(r.t) + (r.bulan ? ' · ' + esc(r.bulan) : '') + (r.rm ? ' · RM ' + esc(r.rm) : '') + '</div>';
+      }).join('') + '</div>';
+  }).join('') : '<div class="box none">Tiada kelas. 没有符合的才艺班。</div>';
+  document.getElementById('bborang').innerHTML = B.borang ?
+    '<div class="box mut2" style="margin-top:0">Pautan borang untuk jurulatih 教练填写链接：<br><a href="' + esc(B.borang) + '" target="_blank" rel="noopener">' + esc(B.borang) + '</a></div>' : '';
 }
 
 function fail(e) {
