@@ -106,10 +106,11 @@
   .load{text-align:center;color:var(--mut);padding:30px}
   .akt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   @media (max-width:520px){.akt{grid-template-columns:1fr}}
-  .akt button{display:flex;flex-direction:column;justify-content:center;min-height:66px;padding:10px 12px 10px 14px;border:1px solid #d9dee4;border-left:5px solid #9b2335;border-radius:12px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;line-height:1.25;text-align:left;color:var(--ink)}
+  .akt button{display:flex;flex-direction:column;justify-content:center;min-height:66px;padding:10px 12px 10px 14px;border:1px solid #d9dee4;border-left:5px solid var(--c,#9b2335);border-radius:12px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;line-height:1.25;text-align:left;color:var(--ink)}
   .akt button .z{display:block;font-size:12px;font-weight:normal;color:var(--mut);margin-top:2px}
-  .akt button .d{display:block;font-size:12px;font-weight:normal;color:#9b2335;margin-top:3px}
-  .akt button.on{background:#9b2335;border-color:#9b2335;color:#fff}
+  .akt button .d{display:block;font-size:12px;font-weight:normal;color:var(--c,#9b2335);margin-top:3px}
+  .akt button.on{background:var(--c,#9b2335);border-color:var(--c,#9b2335);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .akt button.on::after{content:'✓ Dipilih 已选';font-size:11px;font-weight:bold;margin-top:4px}
   .akt button.on .z,.akt button.on .d{color:#f6dede}
   .ev{border-left:5px solid #9b2335}
   .ev .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
@@ -224,10 +225,11 @@ function start(data) {
 }
 
 var AKT = '';
+var WARNA = ['#9b2335', '#d1661f', '#2e8b57', '#2a6f97', '#7a4ea3', '#b8860b'];
 function renderAkt() {
   var list = [{nama: '', zh: '每周三课外活动', label: 'Tugas Kokurikulum'}].concat(D.aktiviti || []);
   document.getElementById('akt').innerHTML = list.map(function (a) {
-    return '<button class="' + (a.nama === AKT ? 'on' : '') + '" data-a="' + esc(a.nama) + '" onclick="pilihAkt(this)">' +
+    return '<button style="--c:' + WARNA[list.indexOf(a) % WARNA.length] + '" class="' + (a.nama === AKT ? 'on' : '') + '" data-a="' + esc(a.nama) + '" onclick="pilihAkt(this)">' +
       esc(a.label || a.nama) + '<span class="z">' + esc(a.label ? a.zh : (a.zh || '')) + '</span>' +
       (a.label ? '<span class="d">Setiap Rabu 7.10–9.10 pagi</span>' : (a.tarikh ? '<span class="d">📅 ' + esc(a.tarikh) + '</span>' : '')) + '</button>';
   }).join('');
