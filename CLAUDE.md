@@ -127,6 +127,6 @@
   - 表格「2027 才艺班学生名单 & 回馈金收据 …」（编辑 id 1fSyjqubr40m1oHpA38Cxp34yQkfN1X2zwL6bz01Zys0，由 2026 教练准证表复制改成）已发布，知道链接的人可填（教练要登入任何 Google 帐号才能上载）
   - 填写链接：https://docs.google.com/forms/d/e/1FAIpQLSfAUZd96CTUgISNzXMGis8Y2T6sAsDYmWbOKrPTZZ8pNDAjuw/viewform （用户发进才艺班 Telegram 群）
   - 回复 Sheet「…(Responses)」id 1FPrxRATjGTsipeuOymn_RHO6CJIyiAjAT6npa99OFxc；上载文件在「上载文件 Fail Muat Naik (学生名单 & 回馈金收据)」（里面有一个空的重复「① 学生名单」文件夹，无影响）
-- 题目：教练姓名中/英、电话、才艺班（下拉 27 项：2026 准证表名单 + 散打 + 其他）、① 学生名单上载、② 回馈金收据上载（各最多 5 个）、学生人数、回馈金月份/期数、回馈金额 RM、备注、声明
+- 题目：教练姓名中/英、电话、才艺班（下拉 27 项：2026 准证表名单 + 散打 + 大鱼口才与戏剧班 + 其他；**小树合唱团 2027 已不算才艺班，不要再加回**）、① 学生名单上载、② 回馈金收据上载（各最多 5 个）、学生人数、回馈金月份/期数、回馈金额 RM、备注、声明
 - 收据 = 教练缴给学校的**回馈金**收据
 - 改下拉班级：直接在表格编辑页改（Forms 选项框贴多行文字会自动拆成多项）
