@@ -98,3 +98,10 @@
 - kk_guru 加了协调老师 6 位 + 行政 4 位（共 124）；认领名单不再只显示 60 个
 - `kk_pemerhati`（GB PHANG OI MEI、PK1 TEO HUEY YUAN、PK HEM ANG CHIN YEE、P.PAGI CHUNG LEI HUI）：认领名字后 `kk_admin()` = 真（和 Penyelaras 一样，不能动 admin.html 选填系统）
 - 测试：任何不是未来的日期都可以点名/写报告（不在 Takwim 的日期报告放 Drive「TANPA MINGGU」）
+
+## AJK 学生职位 · Mesyuarat Agung（2026-12-17）
+- 27/01/2027 Mesyuarat Agung：每组（kk_kumpulan，177 组）选出 PENGERUSI、N. PENGERUSI、SETIAUSAHA、P. SETIAUSAHA、BENDAHARI、P. BENDAHARI + AJK 1–10（格式依 2026 Drive「02 SENARAI NAMA AHLI JAWATANKUASA」）
+- `supabase/ajk.sql`：kk_ajk（kumpulan_id, jawatan, susunan, no）、kk_ajk_rekod（谁更新、pdf）；RPC kk_ajk_buka / kk_ajk_simpan / kk_ajk_pdf / kk_ajk_ringkasan；kk_senarai_penuh 的每个活动多带职位（第 4 个值）
+- 老师入口：hadir/?m=ajk（分页「AJK 学生职位」）；Semak Tugas「Pengurusan Murid」有绿色按钮。Pengurusan Murid 查询会显示职位，打印多了「Senarai AJK」
+- PDF：Apps Script `janaAjk_`（body.jenis = 'ajk'，Version 3）→ Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)」/02 SENARAI NAMA AHLI JAWATANKUASA/领域/单位/
+- 2026-12-17 测试资料已清除（kk_sesi/kk_hadir/kk_laporan 全空；Drive 08/10/11 测试文件夹已移到垃圾桶，系统会自动重建）；「Laporan + OPR」的系统文件夹已移进 KK2 › 03 兼修课程 KOKURIKULUM › 2027
