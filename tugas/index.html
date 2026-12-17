@@ -149,7 +149,6 @@
     <div class="tabs">
       <button id="t1" class="on" onclick="tab(1)">Pengurusan Guru<small>教师管理</small></button>
       <button id="t2" onclick="tab(2)">Pengurusan Murid<small>学生管理</small></button>
-      <button id="t3" onclick="tab(3)">Kelas Bakat<small>才艺班</small></button>
     </div>
     <div id="p1">
       <div class="box">
@@ -169,6 +168,25 @@
       <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
+      <a class="box hadir-go" href="#" onclick="bukaBakat();return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Semak jurulatih hantar senarai murid & resit wang sumbangan · 检查教练是否已交名单和回馈金收据</small></span><span class="go" id="bgo" style="color:#b8860b">Buka ›</span></a>
+      <div id="bakat" style="display:none">
+        <div class="box">
+          <b>🎨 Kelas Bakat 2027 · 才艺班</b>
+          <div class="mut2" style="margin-top:4px">Semak sama ada jurulatih sudah hantar <b>senarai murid</b> dan <b>resit wang sumbangan</b>. 检查教练是否已交学生名单和回馈金收据。</div>
+          <div id="bsum" class="mut2"></div>
+          <input id="bq" autocomplete="off" placeholder="Cari kelas / jurulatih 搜索才艺班或教练…" oninput="renderBakat()">
+          <div class="two2" style="margin-top:8px">
+            <select id="bf" onchange="renderBakat()">
+              <option value="">Semua kelas 全部</option>
+              <option value="xs">Belum hantar senarai 未交名单</option>
+              <option value="xr">Belum hantar resit 未交收据</option>
+            </select>
+            <button class="dl" style="margin-top:6px" onclick="loadBakat(true)">↻ Muat semula 重新加载</button>
+          </div>
+        </div>
+        <div id="bout"><div class="box load">Memuatkan… 加载中…</div></div>
+        <div id="bborang"></div>
+      </div>
       <div id="mload" class="box load">Memuatkan… 加载中…</div>
       <div id="mlock" class="box none" style="display:none"></div>
       <div id="mcari" class="box" style="display:none">
@@ -190,24 +208,6 @@
         <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
       </div>
       <div id="print"></div>
-    </div>
-    <div id="p3" style="display:none">
-      <div class="box">
-        <b>🎨 Kelas Bakat 2027 · 才艺班</b>
-        <div class="mut2" style="margin-top:4px">Semak sama ada jurulatih sudah hantar <b>senarai murid</b> dan <b>resit wang sumbangan</b>. 检查教练是否已交学生名单和回馈金收据。</div>
-        <div id="bsum" class="mut2"></div>
-        <input id="bq" autocomplete="off" placeholder="Cari kelas / jurulatih 搜索才艺班或教练…" oninput="renderBakat()">
-        <div class="two2" style="margin-top:8px">
-          <select id="bf" onchange="renderBakat()">
-            <option value="">Semua kelas 全部</option>
-            <option value="xs">Belum hantar senarai 未交名单</option>
-            <option value="xr">Belum hantar resit 未交收据</option>
-          </select>
-          <button class="dl" style="margin-top:6px" onclick="loadBakat(true)">↻ Muat semula 重新加载</button>
-        </div>
-      </div>
-      <div id="bout"><div class="box load">Memuatkan… 加载中…</div></div>
-      <div id="bborang"></div>
     </div>
     <div class="foot" id="foot"></div>
   </div>
@@ -547,16 +547,21 @@ function cetak() {
 }
 
 function tab(n) {
-  [1, 2, 3].forEach(function (i) {
+  [1, 2].forEach(function (i) {
     document.getElementById('p' + i).style.display = n === i ? 'block' : 'none';
     document.getElementById('t' + i).className = n === i ? 'on' : '';
   });
   if (n === 2) loadMurid();
-  if (n === 3) loadBakat();
 }
 
 /* ---------- Kelas Bakat 才艺班：教练是否交了名单 / 回馈金收据（资料：Apps Script KK 2027 Laporan ?api=bakat，读表格回复 Sheet） ---------- */
 var B = null, bMuat = false;
+function bukaBakat() {
+  var el = document.getElementById('bakat'), buka = el.style.display === 'none';
+  el.style.display = buka ? 'block' : 'none';
+  document.getElementById('bgo').textContent = buka ? 'Tutup ‹' : 'Buka ›';
+  if (buka) { loadBakat(); el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+}
 function loadBakat(paksa) {
   if (bMuat || (B && !paksa)) return;
   bMuat = true;
