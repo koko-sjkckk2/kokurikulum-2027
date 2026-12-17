@@ -113,7 +113,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 7；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 8；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -130,5 +130,5 @@
 - 题目：教练姓名中/英、电话、才艺班（下拉 28 项：2026 准证表名单 + 散打 + 大鱼口才与戏剧班 + 三好 + 其他；**小树合唱团 2027 已不算才艺班，不要再加回**）、① 学生名单上载、② 回馈金收据上载（各最多 5 个）、学生人数、回馈金月份/期数、回馈金额 RM、备注、声明
 - 收据 = 教练缴给学校的**回馈金**收据
 - 改下拉班级：直接在表格编辑页改（Forms 选项框贴多行文字会自动拆成多项）
-- **才艺班检查要登入**（2026-12-17，用户要求不能公开）：入口 hadir/?m=bakat（hadir 多一个分页「Kelas Bakat 才艺班」）；Semak Tugas「Pengurusan Murid」只有一个金色链接按钮，**页面上不放任何才艺班资料**。hadir 把老师的 Supabase token POST 给 Apps Script「KK 2027 Laporan」（`jenis: 'bakat'` → `bakatSemak_` 先用 `kk_saya` 确认已配对名字或管理员 → `bakat_()` 读回复 Sheet，缓存 2 分钟；Version 7）。旧的公开 `?api=bakat` 已移除。只显示班级、教练名字、日期、人数、月份、金额；不显示电话和文件链接
+- **才艺班检查（2026-12-17 定案，用户要求）：不用登入，但外面不显示资料**。Semak Tugas「Pengurusan Murid」金色按钮「🎨 Kelas Bakat · 才艺班」→ 展开只列班名按钮（可搜索）→ 老师按自己负责的班才读那一班：名单是否已交（日期、人数）、每次回馈金收据（日期、月份、金额）、教练名字、表格链接。Apps Script「KK 2027 Laporan」GET `?api=bakat` 只回班名；`?api=bakat&kelas=班名` 只回那一班（`bakatKelas_` → `bakat_()` 读回复 Sheet，缓存 2 分钟；Version 8）。不显示电话和文件链接。hadir/ **没有**才艺班分页（试过要登入的版本，用户不要）
 - ⚠️ 改表格的才艺班下拉时，`apps-script/Laporan.gs` 的 `BAKAT_KELAS` 也要改，再部署新版本（回复里出现的新班名会自动多显示一张卡，标 lain-lain）

@@ -120,6 +120,10 @@
   .dt .t + .t{border-top:1px dashed var(--line);padding-top:6px}
   table.u{width:100%;border-collapse:collapse;font-size:14px}
   table.u td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  .bkst{border-left:5px solid #b8860b;padding:12px 14px;border-radius:10px;background:#fffaf0}
+  .bkst .u{font-size:17px;font-weight:bold;margin-bottom:6px}
+  .bkst .r{font-size:14px;margin:8px 0 2px;font-weight:bold}
+  .bkst .ln{font-size:14px;margin:3px 0}
   .hadir-go{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border-left:5px solid #2e8b57}
   .hadir-go .ic{font-size:24px}
   .hadir-go .t{flex:1;font-size:16px;font-weight:bold;line-height:1.3}
@@ -163,7 +167,13 @@
       <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
-      <a class="box hadir-go" href="../hadir/?m=bakat" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Log masuk untuk semak senarai murid & resit wang sumbangan jurulatih · 登入后检查教练是否已交名单和回馈金收据</small></span><span class="go" style="color:#b8860b">Buka ›</span></a>
+      <a class="box hadir-go" href="#" onclick="bukaBakat();return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Pilih kelas bakat anda untuk semak senarai murid & resit wang sumbangan · 选您负责的才艺班，查看教练是否已交名单和回馈金收据</small></span><span class="go" id="bgo" style="color:#b8860b">Buka ›</span></a>
+      <div id="bakat" class="box" style="display:none">
+        <label>① Pilih kelas bakat anda 选择您负责的才艺班</label>
+        <input id="bq" autocomplete="off" placeholder="Cari 搜索…" oninput="bSenarai()">
+        <div id="bkl" class="akt"></div>
+        <div id="bout" style="margin-top:12px"></div>
+      </div>
       <div id="mload" class="box load">Memuatkan… 加载中…</div>
       <div id="mlock" class="box none" style="display:none"></div>
       <div id="mcari" class="box" style="display:none">
@@ -531,6 +541,55 @@ function tab(n) {
   if (n === 2) loadMurid();
 }
 
+
+/* ---------- Kelas Bakat 才艺班：先只列班名，老师按自己的班才读那一班的资料（Apps Script KK 2027 Laporan ?api=bakat） ---------- */
+var BK = null, BKSEL = '';
+function bApi(q) {
+  return fetch(CFG.laporanUrl + '?api=bakat' + (q || '') + '&_=' + Date.now(), {credentials: 'omit'})
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); return d; });
+}
+function bukaBakat() {
+  var el = document.getElementById('bakat'), buka = el.style.display === 'none';
+  el.style.display = buka ? 'block' : 'none';
+  document.getElementById('bgo').textContent = buka ? 'Tutup ‹' : 'Buka ›';
+  if (!buka) return;
+  el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (BK) return bSenarai();
+  document.getElementById('bkl').innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+  bApi().then(function (d) { BK = d; bSenarai(); })
+    .catch(function (e) { document.getElementById('bkl').innerHTML = '<div class="none">Gagal memuatkan 加载失败：' + esc(e.message || e) + '</div>'; });
+}
+function bSenarai() {
+  if (!BK) return;
+  var q = document.getElementById('bq').value.trim().toUpperCase();
+  document.getElementById('bkl').innerHTML = BK.kelas.filter(function (k) { return !q || k.toUpperCase().indexOf(q) >= 0; }).map(function (k, i) {
+    var p = k.match(/^(\S+)\s+(.+)$/);
+    return '<button style="--c:#b8860b" class="' + (k === BKSEL ? 'on' : '') + '" data-k="' + esc(k) + '" onclick="bPilih(this)">' +
+      esc(p ? p[1] : k) + (p ? '<span class="z">' + esc(p[2]) + '</span>' : '') + '</button>';
+  }).join('') || '<div class="none">Tiada padanan 没有符合的才艺班</div>';
+}
+function bPilih(btn) {
+  BKSEL = btn.getAttribute('data-k'); bSenarai();
+  var out = document.getElementById('bout');
+  out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+  bApi('&kelas=' + encodeURIComponent(BKSEL)).then(function (d) {
+    var k = d.data, s = k.senarai[k.senarai.length - 1];
+    out.innerHTML = '<div class="bkst"><div class="u">' + esc(k.kelas) + '</div>' +
+      (k.jurulatih.length ? '<div class="ln" style="color:var(--mut)">Jurulatih 教练：' + esc(k.jurulatih.join(' · ')) + '</div>' : '') +
+      '<div class="r">📋 Senarai murid 学生名单</div>' +
+      (s ? '<span class="pill ok">✓ Sudah hantar 已交 · ' + esc(s.t) + (s.bil ? ' · ' + esc(s.bil) + ' murid 人' : '') + '</span>' +
+           (k.senarai.length > 1 ? '<div class="ln" style="color:var(--mut)">Dihantar ' + k.senarai.length + ' kali 共交了 ' + k.senarai.length + ' 次</div>' : '')
+        : '<span class="pill hi">✗ Belum hantar 未交</span>') +
+      '<div class="r">🧾 Resit wang sumbangan 回馈金收据</div>' +
+      (k.resit.length ? k.resit.map(function (r) { return '<div class="ln">✓ ' + esc(r.t) + (r.bulan ? ' · ' + esc(r.bulan) : '') + (r.rm ? ' · RM ' + esc(r.rm) : '') + '</div>'; }).join('')
+        : '<span class="pill lo">✗ Belum ada resit 未交</span>') +
+      '<div class="ln" style="color:var(--mut);margin-top:10px;font-size:12px">Dikemaskini 更新 ' + esc(d.dikemaskini) + '</div>' +
+      (d.borang ? '<div class="ln" style="font-size:12px;margin-top:6px">Pautan borang untuk jurulatih 教练填写链接：<br><a href="' + esc(d.borang) + '" target="_blank" rel="noopener">' + esc(d.borang) + '</a></div>' : '') +
+      '</div>';
+    out.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }).catch(function (e) { out.innerHTML = '<div class="none">Gagal memuatkan 加载失败：' + esc(e.message || e) + '</div>'; });
+}
 
 function fail(e) {
   document.getElementById('loading').textContent = 'Gagal memuatkan data: ' + (e && e.message ? e.message : e);

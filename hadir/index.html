@@ -188,7 +188,7 @@
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };
   }
   function tabsHtml() {
-    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位'], ['bakat', 'Kelas Bakat', '才艺班']];
+    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位']];
     if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
@@ -584,55 +584,6 @@
     draw();
   }
 
-  // ---------------- 才艺班：教练是否交了名单 / 回馈金收据（要登入；资料由 Apps Script 读表格回复，凭证在那边检查） ----------------
-  var BK = null, BKQ = '', BKF = '';
-  async function showBakat(paksa) {
-    $('foot').classList.add('hide'); showWho();
-    if (!BK || paksa) {
-      main(tabsHtml() + '<div class="load">Memuatkan… 加载中…</div>'); bindTabs();
-      if (!CFG.laporanUrl) { main(tabsHtml() + '<div class="box msg err">Penjana belum disambung.</div>'); bindTabs(); return; }
-      try {
-        var tok = (await sb.auth.getSession()).data.session.access_token;
-        BK = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ jenis: 'bakat', token: tok }) }).then(function (x) { return x.json(); });
-        if (!BK.ok) throw new Error(BK.ralat || 'Gagal. 失败。');
-      } catch (e) { BK = null; main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
-    }
-    var all = BK.kelas || [];
-    var adaS = all.filter(function (k) { return k.senarai.length; }).length, adaR = all.filter(function (k) { return k.resit.length; }).length;
-    var head = '<div class="box"><h2 style="margin:0 0 4px">Kelas Bakat 2027 · 才艺班</h2>' +
-      '<div class="mut">Semak sama ada jurulatih sudah hantar senarai murid dan resit wang sumbangan. 检查教练是否已交学生名单和回馈金收据。</div>' +
-      '<span class="pill p-ok">📋 Senarai 名单 ' + adaS + '/' + all.length + '</span> <span class="pill p-off">🧾 Resit 收据 ' + adaR + '/' + all.length + '</span>' +
-      '<div class="mut" style="margin-top:4px">Dikemaskini 更新 ' + esc(BK.dikemaskini) + '</div>' +
-      '<input type="search" id="bq" placeholder="Cari kelas / jurulatih 搜索才艺班或教练…" value="' + esc(BKQ) + '" style="margin-top:10px">' +
-      '<div style="display:flex;gap:8px;margin-top:8px"><select id="bf" style="flex:1">' +
-      [['', 'Semua kelas 全部'], ['xs', 'Belum hantar senarai 未交名单'], ['xr', 'Belum hantar resit 未交收据']].map(function (o) {
-        return '<option value="' + o[0] + '"' + (BKF === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
-      '</select><button class="btn ghost" id="br" style="padding:8px 12px;font-size:14px">↻</button></div></div>';
-    var q = BKQ.trim().toUpperCase();
-    var l = all.filter(function (k) {
-      if (BKF === 'xs' && k.senarai.length) return false;
-      if (BKF === 'xr' && k.resit.length) return false;
-      return !q || (k.kelas + ' ' + k.jurulatih.join(' ')).toUpperCase().indexOf(q) >= 0;
-    });
-    var cards = l.length ? l.map(function (k) {
-      var s = k.senarai[k.senarai.length - 1];
-      return '<div class="box" style="border-left:6px solid #b8860b"><b style="font-size:16px">' + esc(k.kelas) + '</b>' + (k.lain ? ' <span class="pill p-off">lain-lain</span>' : '') +
-        (k.jurulatih.length ? '<div class="mut">Jurulatih 教练：' + esc(k.jurulatih.join(' · ')) + '</div>' : '') +
-        '<div>' + (s ? '<span class="pill p-ok">✓ Senarai 名单 · ' + esc(s.t) + (s.bil ? ' · ' + esc(s.bil) + ' murid 人' : '') + '</span>'
-                     : '<span class="pill p-no">✗ Belum hantar senarai 未交名单</span>') + ' ' +
-        (k.resit.length ? '<span class="pill p-ok">✓ Resit 收据 × ' + k.resit.length + '</span>' : '<span class="pill p-off">✗ Belum ada resit 未交收据</span>') + '</div>' +
-        (k.senarai.length > 1 ? '<div class="mut" style="margin-top:4px">Senarai dihantar ' + k.senarai.length + ' kali 名单交了 ' + k.senarai.length + ' 次</div>' : '') +
-        k.resit.map(function (r) { return '<div style="font-size:13px;margin-top:4px">🧾 ' + esc(r.t) + (r.bulan ? ' · ' + esc(r.bulan) : '') + (r.rm ? ' · RM ' + esc(r.rm) : '') + '</div>'; }).join('') +
-        '</div>';
-    }).join('') : '<div class="box mut">Tiada kelas. 没有符合的才艺班。</div>';
-    var borang = BK.borang ? '<div class="box mut">Pautan borang untuk jurulatih 教练填写链接：<br><a href="' + esc(BK.borang) + '" target="_blank" rel="noopener">' + esc(BK.borang) + '</a></div>' : '';
-    main(tabsHtml() + head + cards + borang); bindTabs();
-    $('bq').oninput = function () { BKQ = this.value; var p = this.selectionStart; showBakat(); var n = $('bq'); n.focus(); n.setSelectionRange(p, p); };
-    $('bf').onchange = function () { BKF = this.value; showBakat(); };
-    $('br').onclick = function () { showBakat(true); };
-  }
-
   // ---------------- 总览（GPK KK / 主任） ----------------
   async function showRingkasan() {
     $('foot').classList.add('hide'); showWho();
@@ -714,7 +665,6 @@
     if (!ME.nama && (!ME.admin || !skipped)) return showClaim();
     if (VIEW === 'laporan') return showLapList();
     if (VIEW === 'ajk') return showAjkList();
-    if (VIEW === 'bakat') return showBakat();
     if (VIEW === 'ringkasan') return showRingkasan();
     if (VIEW === 'guru' && ME.admin) return showGuru();
     return showHome();
@@ -729,12 +679,10 @@
     if (!ME.login) return showLogin();
     if (MODE === 'laporan') VIEW = 'laporan';
     else if (MODE === 'ajk') VIEW = 'ajk';
-    else if (MODE === 'bakat') VIEW = 'bakat';
     else if ((ME.admin || ME.lihat) && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
     route();
   }
   if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
-  if (MODE === 'bakat') { document.querySelector('header h1').textContent = 'Kelas Bakat 2027'; document.querySelector('header .s').textContent = '才艺班 · 名单与回馈金收据 · SJK (C) Kuo Kuang 2'; document.title = 'Kelas Bakat · Kokurikulum 2027'; }
   if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
   var qs = new URLSearchParams(location.search);
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }
