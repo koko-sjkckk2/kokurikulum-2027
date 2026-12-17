@@ -62,7 +62,10 @@
   .chk input{width:20px;height:20px}
   .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:10px}
   .msg.ok{background:var(--okb);color:var(--ok)} .msg.err{background:var(--nob);color:var(--no)} .msg.warn{background:var(--warnb);color:var(--warn)}
-  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs button{min-width:22%}
+  .ajk-r{margin:8px 0}.ajk-r label{display:block;font-size:13px;font-weight:bold;margin-bottom:3px}.ajk-r select{width:100%;padding:9px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .ajk-s label{font-weight:normal;color:var(--mut)}
   .tabs button{flex:1;padding:8px 4px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer}
   .tabs button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
   table.r{width:100%;border-collapse:collapse;font-size:13px}
@@ -115,6 +118,7 @@
   var ME = null, TARIKH = null, CUR = null, VIEW = 'saya', LAPMAP = {}, SKIP = false;
 
   function $(id) { return document.getElementById(id); }
+  var MODE = (new URLSearchParams(location.search).get('m') || '').toLowerCase();
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function main(html) { $('main').innerHTML = html; }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -138,7 +142,7 @@
       (note ? '<div class="msg err">' + esc(note) + '</div>' : '') +
       '<button class="g-btn" id="g"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Log masuk dengan Google</button></div>');
     $('g').onclick = function () {
-      sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + (/[?&]m=laporan\b/.test(location.search) ? '?m=laporan' : ''), queryParams: { prompt: 'select_account' } } });
+      sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + (MODE ? '?m=' + MODE : ''), queryParams: { prompt: 'select_account' } } });
     };
   }
 
@@ -184,7 +188,7 @@
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };
   }
   function tabsHtml() {
-    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告']];
+    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位']];
     if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
@@ -485,6 +489,101 @@
     };
   }
 
+  // ---------------- AJK 学生职位（Mesyuarat Agung 27/01/2027） ----------------
+  var AJK_FILTER = false;
+  async function showAjkList() {
+    $('foot').classList.add('hide'); showWho();
+    main(tabsHtml() + '<div class="load">Memuatkan… 加载中…</div>'); bindTabs();
+    var l;
+    try { l = await rpc('kk_ajk_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
+    var siap = l.filter(function (x) { return x.teras >= 6; }).length;
+    var html = '<div class="box"><b>Mesyuarat Agung · 27/01/2027</b><div class="mut" style="margin-top:4px">Pilih AJK murid bagi setiap kumpulan: Pengerusi, Naib Pengerusi, Setiausaha, Penolong Setiausaha, Bendahari, Penolong Bendahari dan AJK. ' +
+      '每组选出学生职位，保存后按「产生 PDF」就会存进 Drive。</div>' +
+      '<div style="margin-top:8px"><b>' + siap + ' / ' + l.length + '</b> kumpulan lengkap 组已完成</div>' +
+      (l.length > 8 ? '<label class="chk" style="margin-top:6px;display:block"><input type="checkbox" id="af"' + (AJK_FILTER ? ' checked' : '') + '> Tunjuk yang belum lengkap sahaja 只看未完成</label>' : '') + '</div>';
+    if (!l.length) html += '<div class="box">Tiada kumpulan. 你没有负责的组。</div>';
+    var last = '';
+    html += '<div class="cards">' + l.filter(function (x) { return !AJK_FILTER || x.teras < 6; }).map(function (x) {
+      var h = '';
+      if (x.unit !== last) { last = x.unit; }
+      var st = x.teras >= 6 ? '<span class="pill p-ok">✓ ' + x.isi + ' jawatan' + (x.pdf ? ' · PDF' : '') + '</span>'
+        : x.isi ? '<span class="pill p-off">' + x.isi + ' jawatan · belum lengkap 未完成</span>' : '<span class="pill p-no">Belum 未填</span>';
+      return h + '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k">' + esc(x.zh) + '</div>' +
+        '<div class="u">' + esc(x.bm) + '</div><div class="l">' + (x.no ? 'Kumpulan ' + x.no + ' · ' + esc(x.label || '') + ' · ' : 'Semua ahli 全体 · ') + esc(x.guru || '') + '</div>' + st +
+        (x.masa ? ' <span class="mut" style="font-size:12px">' + esc(x.masa) + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    main(tabsHtml() + html); bindTabs();
+    if ($('af')) $('af').onchange = function () { AJK_FILTER = this.checked; showAjkList(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) {
+      b.onclick = function () { showAjk(+b.getAttribute('data-id')); };
+    });
+  }
+
+  async function showAjk(id) {
+    main('<div class="load">Memuatkan… 加载中…</div>');
+    var c;
+    try { c = await rpc('kk_ajk_buka', { p_kumpulan: id }); } catch (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); return; }
+    var pilih = JSON.parse(JSON.stringify(c.ajk || {}));
+    var ro = c.boleh ? '' : ' disabled';
+    var LBL = { 'PENGERUSI': 'Pengerusi 主席', 'N. PENGERUSI': 'Naib Pengerusi 副主席', 'SETIAUSAHA': 'Setiausaha 秘书', 'P. SETIAUSAHA': 'Penolong Setiausaha 副秘书',
+      'BENDAHARI': 'Bendahari 财政', 'P. BENDAHARI': 'Penolong Bendahari 副财政' };
+    var head = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">AJK Murid 2027 · ' + esc(c.zh) + '</div>' +
+      '<h2 style="margin:2px 0">' + esc(c.bm) + (c.tahun ? ' · Tahun ' + esc(c.tahun) : '') + '</h2>' +
+      '<div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' : 'Semua ahli 全体 · ') + c.ahli.length + ' murid · Guru penasihat: ' + esc((c.penasihat || []).join(', ')) + '</div>' +
+      (c.oleh ? '<div class="mut" style="margin-top:4px">Dikemas kini 更新：' + esc(c.oleh) + ' (' + esc(c.masa || '') + ')</div>' : '') + '</div>';
+    function opsi(j) {
+      var dipakai = {}; Object.keys(pilih).forEach(function (k) { if (k !== j && pilih[k]) dipakai[pilih[k]] = 1; });
+      return '<option value="">— Pilih murid 选学生 —</option>' + c.ahli.filter(function (a) { return !dipakai[a.no]; }).map(function (a) {
+        return '<option value="' + esc(a.no) + '"' + (pilih[j] === a.no ? ' selected' : '') + '>' + esc(a.kelas) + ' · ' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</option>';
+      }).join('');
+    }
+    function draw() {
+      var rows = c.jawatan.map(function (j, i) {
+        var isAjk = /^AJK /.test(j);
+        return '<div class="ajk-r' + (isAjk ? ' ajk-s' : '') + '"><label>' + (LBL[j] || ('AJK ' + j.replace('AJK ', ''))) + (i < 6 ? ' *' : '') + '</label>' +
+          '<select data-j="' + esc(j) + '"' + ro + '>' + opsi(j) + '</select></div>';
+      });
+      var form = '<div class="box"><h2 style="margin:0 0 6px">Jawatankuasa 职位</h2>' + rows.slice(0, 6).join('') +
+        '<div class="mut" style="margin:10px 0 4px">AJK (pilihan, maksimum 10) · 委员（可选，最多 10 位）</div>' + rows.slice(6).join('') + '</div>' +
+        (c.boleh ? '<div id="a-msg"></div><button class="btn full ghost" id="a-save" style="margin-bottom:8px">Simpan · 保存</button>' +
+          '<button class="btn full" id="a-pdf" style="background:#2e8b57">Simpan & jana PDF ke Drive · 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
+        (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 PDF AJK (Drive)</a></p>' : '');
+      main(head + form);
+      $('bk').onclick = function () { showAjkList(); };
+      Array.prototype.forEach.call(document.querySelectorAll('select[data-j]'), function (sel) {
+        sel.onchange = function () {
+          pilih[sel.getAttribute('data-j')] = sel.value; if (!sel.value) delete pilih[sel.getAttribute('data-j')];
+          Array.prototype.forEach.call(document.querySelectorAll('select[data-j]'), function (o) { o.innerHTML = opsi(o.getAttribute('data-j')); });
+        };
+      });
+      if (!c.boleh) return;
+      function msg(t, k) { $('a-msg').innerHTML = '<div class="msg ' + (k || '') + '">' + t + '</div>'; }
+      async function simpan() { c = await rpc('kk_ajk_simpan', { p_kumpulan: id, p: pilih }); pilih = JSON.parse(JSON.stringify(c.ajk || {})); }
+      $('a-save').onclick = async function () {
+        this.disabled = true;
+        try { await simpan(); draw(); msg('✓ Disimpan. 已保存。', 'ok'); } catch (e) { msg(esc(errText(e)), 'err'); this.disabled = false; }
+      };
+      $('a-pdf').onclick = async function () {
+        var kurang = c.jawatan.slice(0, 6).filter(function (j) { return !pilih[j]; });
+        if (kurang.length && !confirm('Jawatan belum diisi 还没填：' + kurang.join(', ') + '\nTeruskan? 继续？')) return;
+        if (!CFG.laporanUrl) { msg('Penjana PDF belum disambung. 产生器还没连接。', 'err'); return; }
+        var b = this; b.disabled = true; $('a-save').disabled = true;
+        try {
+          msg('Menyimpan… 保存中…'); await simpan();
+          msg('Menjana PDF (±15 saat)… 正在产生 PDF…');
+          var tok = (await sb.auth.getSession()).data.session.access_token;
+          var r = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ jenis: 'ajk', token: tok, kumpulan: id }) }).then(function (x) { return x.json(); });
+          if (!r.ok) throw new Error(r.ralat || 'Gagal. 失败。');
+          c = await rpc('kk_ajk_buka', { p_kumpulan: id }); draw();
+          msg('✓ PDF disimpan dalam Drive. 已存进 Drive。 <a href="' + r.pdf + '" target="_blank">Buka PDF 打开</a>', 'ok');
+        } catch (e) { msg(esc(errText(e)), 'err'); b.disabled = false; $('a-save').disabled = false; }
+      };
+    }
+    draw();
+  }
+
   // ---------------- 总览（GPK KK / 主任） ----------------
   async function showRingkasan() {
     $('foot').classList.add('hide'); showWho();
@@ -565,6 +664,7 @@
     var skipped = SKIP; try { skipped = skipped || localStorage.getItem('kk_skip_claim') === ME.email; } catch (x) {}
     if (!ME.nama && (!ME.admin || !skipped)) return showClaim();
     if (VIEW === 'laporan') return showLapList();
+    if (VIEW === 'ajk') return showAjkList();
     if (VIEW === 'ringkasan') return showRingkasan();
     if (VIEW === 'guru' && ME.admin) return showGuru();
     return showHome();
@@ -577,11 +677,13 @@
     try { ME = await rpc('kk_saya'); }
     catch (e) { return showLogin('Ralat: ' + errText(e)); }
     if (!ME.login) return showLogin();
-    if (/[?&]m=laporan\b/.test(location.search)) VIEW = 'laporan';
+    if (MODE === 'laporan') VIEW = 'laporan';
+    else if (MODE === 'ajk') VIEW = 'ajk';
     else if ((ME.admin || ME.lihat) && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
     route();
   }
-  if (/[?&]m=laporan\b/.test(location.search)) { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
+  if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
+  if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
   var qs = new URLSearchParams(location.search);
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }
   else start().catch(function (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); });

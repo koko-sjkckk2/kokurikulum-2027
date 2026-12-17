@@ -34,6 +34,7 @@ begin
 end $$;
 
 -- 全校名单（打印用）：单位 + 每个学生的活动 [单位, 组别, 老师]
+-- 2026-12-17：加上 AJK 职位（kk_ajk 表在 ajk.sql）
 create or replace function kk_senarai_penuh() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -41,13 +42,15 @@ begin
     return jsonb_build_object('boleh', false, 'tarikh', setting('公布结果日期'));
   end if;
   return jsonb_build_object('boleh', true,
+    'jawatan', to_jsonb(kk_ajk_jawatan()),
     'unit', (select jsonb_agg(jsonb_build_object('id', u.id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm, 'ketua', u.ketua,
                'kumpulan', (select jsonb_agg(jsonb_build_object('no', k.no, 'guru', k.guru, 'label', k.label) order by k.no)
                             from kk_kumpulan k where k.unit_id = u.id)) order by u.susunan) from kk_unit u),
     'murid', (select jsonb_agg(m order by m->>'k', m->>'n') from (
                select jsonb_build_object('k', min(a.kelas), 'n', min(a.nama), 'z', min(a.zh), 'j', min(a.j),
-                        'a', jsonb_agg(jsonb_build_array(a.unit_id, k.no, k.guru))) m
+                        'a', jsonb_agg(jsonb_build_array(a.unit_id, k.no, k.guru, j.jawatan))) m
                from kk_ahli a join kk_kumpulan k on k.id = a.kumpulan_id
+               left join kk_ajk j on j.kumpulan_id = a.kumpulan_id and j.no = a.no
                group by a.no) s));
 end $$;
 

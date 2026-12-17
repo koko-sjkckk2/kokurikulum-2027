@@ -57,6 +57,7 @@ function doPost(e) {
   // 2026-12-17：不再整份排队。只有「建文件夹」那一两秒排队，产生 PDF / OPR 大家可以同时做。
   try {
     var body = JSON.parse(e.postData.contents);
+    if (body.jenis === 'ajk') return json_(janaAjk_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
@@ -162,6 +163,65 @@ function janaIsi_(b, c, l, asas, unitPendek, tahun) {
     png_data: 'data:image/png;base64,' + Utilities.base64Encode(opr.png.getBlob().getBytes()),
     nama: asas
   };
+}
+
+// ------------------------------------------------------------------
+//  Senarai AJK（Mesyuarat Agung）→ PDF，格式依 2026「02 SENARAI NAMA AHLI JAWATANKUASA」
+// ------------------------------------------------------------------
+function janaAjk_(b) {
+  if (!b.token || !b.kumpulan) throw new Error('Data tidak lengkap.');
+  var c = rpc_('kk_ajk_buka', { p_kumpulan: b.kumpulan }, b.token);
+  var unitPendek = c.bm.replace(/\s*\(.*\)\s*/, '').trim();
+  var tajuk = c.bm + (c.tahun ? ' (TAHUN ' + c.tahun + ')' : '') + (c.no ? ' KUMPULAN ' + c.no : '');
+  var nama = 'AJK 2027_' + unitPendek + (c.tahun ? '_TAHUN ' + c.tahun.replace(/ & /g, '-') : '') + (c.no ? '_KUMPULAN ' + c.no : '');
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  var folder;
+  try {
+    folder = sub_(sub_(sub_(root_(), '02 SENARAI NAMA AHLI JAWATANKUASA'), KAT_BM[c.kat] || c.kat), unitPendek);
+  } finally { try { lock.releaseLock(); } catch (x) {} }
+
+  var byNo = {};
+  (c.ahli || []).forEach(function (a) { byNo[a.no] = a; });
+  var doc = DocumentApp.create('tmp ajk ' + Date.now());
+  var body = doc.getBody();
+  body.setMarginTop(36).setMarginBottom(36).setMarginLeft(42).setMarginRight(42);
+  [['国光第二华文小学', 12], ['SJK ( C ) KUO KUANG 2', 12], ['SENARAI AHLI JAWATANKUASA 2027', 13], [tajuk, 12]].forEach(function (x, i) {
+    var p = i === 0 ? body.getChild(0).asParagraph().setText(x[0]) : body.appendParagraph(x[0]);
+    p.setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(x[1]).setFontFamily('Arial');
+  });
+  body.appendParagraph('');
+  var g = c.penasihat || [];
+  var tg = body.appendTable([['NAMA GURU PENASIHAT', g.map(function (n, i) { return (i + 1) + '. ' + n; }).join('\n')]]);
+  tg.setBorderWidth(0.75);
+  tg.getCell(0, 0).setWidth(150).editAsText().setBold(true).setFontSize(10).setFontFamily('Arial');
+  tg.getCell(0, 1).setWidth(360).editAsText().setFontSize(10).setFontFamily('Arial');
+  body.appendParagraph('');
+  var rows = [['JAWATAN', 'NAMA', '姓名', 'DARJAH', 'CATATAN']];
+  (c.jawatan || []).forEach(function (j) {
+    var no = c.ajk[j], a = no ? byNo[no] : null;
+    if (!a && /^AJK /.test(j)) return;            // 没填的 AJK 不印
+    rows.push([/^AJK /.test(j) ? 'AJK ' + j.replace('AJK ', '') : j, a ? a.nama : '', a ? (a.zh || '') : '', a ? a.kelas : '', '']);
+  });
+  var t = body.appendTable(rows);
+  t.setBorderWidth(0.75);
+  var w = [100, 190, 80, 60, 80];
+  for (var r = 0; r < t.getNumRows(); r++) for (var k = 0; k < 5; k++) {
+    var cell = t.getCell(r, k);
+    cell.setWidth(w[k]).setPaddingTop(4).setPaddingBottom(4);
+    cell.editAsText().setFontSize(10).setFontFamily('Arial').setBold(r === 0 || k === 0);
+  }
+  body.appendParagraph('');
+  body.appendParagraph('Disediakan oleh: ' + (c.oleh || '') + (c.masa ? '   (' + c.masa + ')' : '')).editAsText().setFontSize(9).setFontFamily('Arial');
+  doc.saveAndClose();
+  var f = DriveApp.getFileById(doc.getId());
+  buang_(folder, nama + '.pdf');
+  var pdf = folder.createFile(f.getAs('application/pdf').setName(nama + '.pdf'));
+  kongsi_(pdf);
+  f.setTrashed(true);
+  rpc_('kk_ajk_pdf', { p_kumpulan: b.kumpulan, p_pdf: pdf.getId() }, b.token);
+  return { ok: true, pdf: pdf.getUrl(), folder: folder.getUrl(), nama: nama };
 }
 
 // ------------------------------------------------------------------

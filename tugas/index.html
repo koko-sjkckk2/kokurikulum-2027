@@ -161,6 +161,7 @@
     </div>
     <div id="p2" style="display:none">
       <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
+      <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
       <div id="mload" class="box load">Memuatkan… 加载中…</div>
       <div id="mlock" class="box none" style="display:none"></div>
@@ -175,6 +176,7 @@
           <select id="pjenis" onchange="pilihCetak()">
             <option value="kelas">Ikut kelas 按班级</option>
             <option value="unit">Ikut unit 按团体（每组一页）</option>
+            <option value="ajk">Senarai AJK 学生职位（每组一页）</option>
           </select>
           <select id="pmana"></select>
         </div>
@@ -450,7 +452,7 @@ function pilihCetak() {
 }
 function aktKat(m, kat) {
   return m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === kat; })
-    .map(function (x) { return U[x[0]].bm + (x[1] ? ' (' + x[1] + ')' : ''); }).join(', ');
+    .map(function (x) { return U[x[0]].bm + (x[1] ? ' (' + x[1] + ')' : '') + (x[3] ? ' – ' + x[3] : ''); }).join(', ');
 }
 function cariMurid() {
   clearTimeout(CT);
@@ -467,7 +469,7 @@ function cariMurid() {
         KATS.map(function (k) {
           var l = m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === k[0]; });
           return '<div class="ma" style="--c:' + k[2] + '"><span>' + k[1] + '</span>' + (l.length ? l.map(function (x) {
-            var u = U[x[0]]; return '<b>' + esc(u.bm) + '</b> ' + esc(u.zh) + (x[1] ? ' · Kumpulan ' + x[1] : '') + (x[2] ? ' · ' + esc(x[2]) : '');
+            var u = U[x[0]]; return '<b>' + esc(u.bm) + '</b> ' + esc(u.zh) + (x[1] ? ' · Kumpulan ' + x[1] : '') + (x[2] ? ' · ' + esc(x[2]) : '') + (x[3] ? ' <span class="tag">' + esc(x[3]) + '</span>' : '');
           }).join('<br>') : '<i>—</i>') + '</div>';
         }).join('') + '</div>';
     }).join('');
@@ -485,6 +487,22 @@ function cetak() {
           esc(aktKat(m, '制服团体')) + '</td><td>' + esc(aktKat(m, '学会')) + '</td><td>' + esc(aktKat(m, '运动与球类')) + '</td></tr>'; }).join('') +
         '</table><div class="pf">Jumlah ' + l.length + ' murid · L ' + l.filter(function (m) { return m.j === 'L'; }).length + ' · P ' + l.filter(function (m) { return m.j === 'P'; }).length + '</div></section>';
     });
+  } else if (j === 'ajk') {
+    var JW = P.jawatan || [];
+    (P.unit || []).filter(function (u) { return v === '*' || u.id === v; }).forEach(function (u) {
+      (u.kumpulan || []).forEach(function (g) {
+        var by = {};
+        P.murid.forEach(function (m) { m.a.forEach(function (x) { if (x[0] === u.id && x[1] === g.no && x[3]) by[x[3]] = m; }); });
+        if (!Object.keys(by).length) return;
+        h += '<section><div class="ph1">' + sek + '</div><h1>Senarai Ahli Jawatankuasa 2027 · ' + esc(u.bm) + '</h1>' +
+          '<div class="ph2">' + esc(u.zh) + (g.no ? ' · Kumpulan ' + g.no + ' · ' + esc(g.label || '') : '') + ' · Guru: ' + esc(g.guru || u.ketua || '—') + '</div>' +
+          '<table><tr><th>Jawatan</th><th>Nama</th><th>Kelas</th><th>Catatan</th></tr>' +
+          JW.filter(function (jw) { return by[jw]; }).map(function (jw) { var m = by[jw];
+            return '<tr><td>' + esc(jw) + '</td><td>' + esc(m.n) + (m.z ? ' ' + esc(m.z) : '') + '</td><td>' + esc(m.k) + '</td><td></td></tr>'; }).join('') +
+          '</table></section>';
+      });
+    });
+    if (!h) h = '<section><h1>Belum ada AJK direkodkan. 还没有记录学生职位。</h1></section>';
   } else {
     (P.unit || []).filter(function (u) { return v === '*' || u.id === v; }).forEach(function (u) {
       (u.kumpulan || []).forEach(function (g) {
@@ -500,7 +518,7 @@ function cetak() {
   }
   var pr = document.getElementById('print'); if (pr.parentNode !== document.body) document.body.appendChild(pr);
   pr.innerHTML = h;
-  document.title = 'Senarai Kokurikulum 2027 - ' + (v === '*' ? (j === 'kelas' ? 'Semua kelas' : 'Semua unit') : (j === 'unit' && U[v] ? U[v].bm : v));
+  document.title = 'Senarai Kokurikulum 2027 - ' + (v === '*' ? (j === 'kelas' ? 'Semua kelas' : j === 'ajk' ? 'AJK semua unit' : 'Semua unit') : (j !== 'kelas' && U[v] ? (j === 'ajk' ? 'AJK ' : '') + U[v].bm : v));
   setTimeout(function () { window.print(); }, 100);
 }
 
