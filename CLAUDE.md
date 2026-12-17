@@ -133,3 +133,12 @@
 - 改下拉班级：直接在表格编辑页改（Forms 选项框贴多行文字会自动拆成多项）
 - **才艺班检查（2026-12-17 定案，用户要求）：不用登入，但外面不显示资料**。Semak Tugas「Pengurusan Murid」金色按钮「🎨 Kelas Bakat · 才艺班」→ 展开只列班名按钮（可搜索）→ 老师按自己负责的班才读那一班：名单是否已交（日期、人数）、每次回馈金收据（日期、月份、金额）、教练名字、表格链接。Apps Script「KK 2027 Laporan」GET `?api=bakat` 只回班名；`?api=bakat&kelas=班名` 只回那一班（`bakatKelas_` → `bakat_()` 读回复 Sheet，缓存 2 分钟；Version 8）。不显示电话和文件链接。hadir/ **没有**才艺班分页（试过要登入的版本，用户不要）
 - ⚠️ 改表格的才艺班下拉时，`apps-script/Laporan.gs` 的 `BAKAT_KELAS` 也要改，再部署新版本（回复里出现的新班名会自动多显示一张卡，标 lain-lain）
+
+## 下一个模块：校外比赛 + 周会颁奖（2026-12-17 开始讨论，还没写代码）
+- 用户要的：老师记录校外比赛成绩 → 周会颁奖名单 → 每月模范生（之前列的扩展计划）
+- 初步设计（待用户确认）：
+  - 入口照规则做成 Semak Tugas「Pengurusan Murid」的大标题按钮「🏆 Pertandingan & Perhimpunan · 校外比赛与周会」
+  - 老师填：比赛名称、级别（Zon/Daerah/Negeri/Kebangsaan/Antarabangsa）、日期、地点、学生（从 kk_ahli 搜索选，多人）、成绩（Johan/Naib Johan/Ketiga/Saguhati/Penyertaan…）、负责老师、证书/照片上载（Drive，可选）
+  - 周会：按周（kk_takwim 或日期）自动列出「本周要颁奖的成绩」，可打印/存 PDF 给司仪；颁完打勾
+  - 资料放 Supabase 新表（kk_pertandingan、kk_pertandingan_murid），照片放 Drive（Apps Script KK 2027 Laporan 加 jenis）
+- 待问用户：谁可以填（指导老师登入 moe-dl？还是谁都可以填、GPK 审核）；要不要上载证书照片；周会颁奖名单的格式（有 2026 旧格式吗）；每月模范生怎么选
