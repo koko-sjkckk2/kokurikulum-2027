@@ -103,5 +103,6 @@
 - 27/01/2027 Mesyuarat Agung：每组（kk_kumpulan，177 组）选出 PENGERUSI、N. PENGERUSI、SETIAUSAHA、P. SETIAUSAHA、BENDAHARI、P. BENDAHARI + AJK 1–10（格式依 2026 Drive「02 SENARAI NAMA AHLI JAWATANKUASA」）
 - `supabase/ajk.sql`：kk_ajk（kumpulan_id, jawatan, susunan, no）、kk_ajk_rekod（谁更新、pdf）；RPC kk_ajk_buka / kk_ajk_simpan / kk_ajk_pdf / kk_ajk_ringkasan；kk_senarai_penuh 的每个活动多带职位（第 4 个值）
 - 老师入口：hadir/?m=ajk（分页「AJK 学生职位」）；Semak Tugas「Pengurusan Murid」有绿色按钮。Pengurusan Murid 查询会显示职位，打印多了「Senarai AJK」
-- PDF：Apps Script `janaAjk_`（body.jenis = 'ajk'，Version 3）→ Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)」/02 SENARAI NAMA AHLI JAWATANKUASA/领域/单位/
+- PDF：Apps Script `janaAjk_`（body.jenis = 'ajk'）→ **另开的文件夹** KK2 › 03 兼修课程 KOKURIKULUM › 2027 › 「02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)」/领域/单位/（脚本属性 ROOT_AJK；第一份 PDF 产生时才建立）
+- Laporan 文件分类（Version 4）：08 LAPORAN AKTIVITI / M? / 团体、10 DOKUMENTASI DAN GAMBAR / M? / 团体、11 OPR / M? / 团体（文件名带年级）
 - 2026-12-17 测试资料已清除（kk_sesi/kk_hadir/kk_laporan 全空；Drive 08/10/11 测试文件夹已移到垃圾桶，系统会自动重建）；「Laporan + OPR」的系统文件夹已移进 KK2 › 03 兼修课程 KOKURIKULUM › 2027
