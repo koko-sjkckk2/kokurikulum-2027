@@ -71,10 +71,11 @@ function folders_(c, unitPendek, tahun) {
   try {
     var root = root_();
     var mg = c.minggu || 'TANPA MINGGU';
+    // 2026-12-17：按「周次 M? → 团体」分类
     return {
-      lap: sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), mg), KAT_BM[c.kat] || c.kat),
-      foto: sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), mg), unitPendek + ' TAHUN ' + tahun),
-      opr: sub_(sub_(root, '11 OPR'), mg)
+      lap: sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), mg), unitPendek),
+      foto: sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), mg), unitPendek),
+      opr: sub_(sub_(sub_(root, '11 OPR'), mg), unitPendek)
     };
   } finally {
     try { lock.releaseLock(); } catch (x) {}
@@ -179,7 +180,7 @@ function janaAjk_(b) {
   lock.waitLock(60000);
   var folder;
   try {
-    folder = sub_(sub_(sub_(root_(), '02 SENARAI NAMA AHLI JAWATANKUASA'), KAT_BM[c.kat] || c.kat), unitPendek);
+    folder = sub_(sub_(ajkRoot_(), KAT_BM[c.kat] || c.kat), unitPendek);
   } finally { try { lock.releaseLock(); } catch (x) {} }
 
   var byNo = {};
@@ -363,6 +364,22 @@ function root_() {
   var root = it.hasNext() ? it.next() : DriveApp.getRootFolder().createFolder(ROOT_NAME);
   kongsi_(root);
   props.setProperty('ROOT', root.getId());
+  return root;
+}
+
+// AJK 名单另开文件夹（不放在 Laporan 里）：放在 KK2 › 03 兼修课程 KOKURIKULUM › 2027
+var AJK_PARENT = '1FVJz7EtYVFKIpB05m87YGUaArMCy7JTv';
+var AJK_NAME = '02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)';
+function ajkRoot_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT_AJK');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent;
+  try { parent = DriveApp.getFolderById(AJK_PARENT); } catch (x) { parent = DriveApp.getRootFolder(); }
+  var it = parent.getFoldersByName(AJK_NAME);
+  var root = it.hasNext() ? it.next() : parent.createFolder(AJK_NAME);
+  kongsi_(root);
+  props.setProperty('ROOT_AJK', root.getId());
   return root;
 }
 
