@@ -71,11 +71,12 @@ function folders_(c, unitPendek, tahun) {
   try {
     var root = root_();
     var mg = c.minggu || 'TANPA MINGGU';
-    // 2026-12-17：按「周次 M? → 团体」分类
+    // 2026-12-17：按「周次 M? → 三大领域 → 团体」分类
+    var kat = KAT_BM[c.kat] || c.kat;
     return {
-      lap: sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), mg), unitPendek),
-      foto: sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), mg), unitPendek),
-      opr: sub_(sub_(sub_(root, '11 OPR'), mg), unitPendek)
+      lap: sub_(sub_(sub_(sub_(root, '08 LAPORAN AKTIVITI'), mg), kat), unitPendek),
+      foto: sub_(sub_(sub_(sub_(root, '10 DOKUMENTASI DAN GAMBAR'), mg), kat), unitPendek),
+      opr: sub_(sub_(sub_(sub_(root, '11 OPR'), mg), kat), unitPendek)
     };
   } finally {
     try { lock.releaseLock(); } catch (x) {}

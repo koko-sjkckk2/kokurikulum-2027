@@ -104,7 +104,7 @@
 - `supabase/ajk.sql`：kk_ajk（kumpulan_id, jawatan, susunan, no）、kk_ajk_rekod（谁更新、pdf）；RPC kk_ajk_buka / kk_ajk_simpan / kk_ajk_pdf / kk_ajk_ringkasan；kk_senarai_penuh 的每个活动多带职位（第 4 个值）
 - 老师入口：hadir/?m=ajk（分页「AJK 学生职位」）；Semak Tugas「Pengurusan Murid」有绿色按钮。Pengurusan Murid 查询会显示职位，打印多了「Senarai AJK」
 - PDF：Apps Script `janaAjk_`（body.jenis = 'ajk'）→ **另开的文件夹** KK2 › 03 兼修课程 KOKURIKULUM › 2027 › 「02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)」/领域/单位/（脚本属性 ROOT_AJK；第一份 PDF 产生时才建立）
-- Laporan 文件分类（Version 4）：08 LAPORAN AKTIVITI / M? / 团体、10 DOKUMENTASI DAN GAMBAR / M? / 团体、11 OPR / M? / 团体（文件名带年级）
+- Laporan 文件分类（Version 5）：08 LAPORAN AKTIVITI | 10 DOKUMENTASI DAN GAMBAR | 11 OPR / M? / 三大领域（BADAN BERUNIFORM、KELAB & PERSATUAN、SUKAN & PERMAINAN）/ 团体（文件名带年级）
 - 2026-12-17 测试资料已清除（kk_sesi/kk_hadir/kk_laporan 全空；Drive 08/10/11 测试文件夹已移到垃圾桶，系统会自动重建）；「Laporan + OPR」的系统文件夹已移进 KK2 › 03 兼修课程 KOKURIKULUM › 2027
 
 ## Drive 整理（2026-12-17）
@@ -113,11 +113,10 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 4）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 5）
 
 ## 待办（2026-12-17）
-- AJK：用户要用真实帐号测试「保存并产生 PDF」，确认 PDF 进新 AJK 文件夹；测完清掉测试 AJK（kk_ajk / kk_ajk_rekod 和 Drive PDF）
-- Laporan Version 4（按 M?/团体分类）还没用真实报告测过
-- 可选：总览加「已检查 ✓ / 退回」给 Penyelaras（等用户决定）；PWA「加到主屏幕」（提过，未决定）
+- AJK、Laporan 用户说不用测试
+- 用户**不要**：总览「已检查 ✓ / 退回」按钮、PWA「加到主屏幕」——不要再提
 - Supabase 是免费版：长假一星期没人用会暂停，要到 Dashboard 按 Restore；没有可下载备份，建议定期导出
-- 通告仍然**不要发**；24457 班级待定；圣约翰自愿名单待补
+- 通告仍然**不要发**（还要继续开发）；24457 班级待定；圣约翰自愿名单待补
