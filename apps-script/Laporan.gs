@@ -426,7 +426,7 @@ function rpc_(fn, args, token) {
     if (r.getResponseCode() === 401) msg = 'Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。';
     throw new Error(msg);
   }
-  return JSON.parse(txt);
+  return txt ? JSON.parse(txt) : null;   // 回传 void 的函数（如 kk_ajk_pdf）是空白内容
 }
 
 function root_() {
