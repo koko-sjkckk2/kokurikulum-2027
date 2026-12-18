@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 10；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 11；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -140,9 +140,10 @@
 ## 校外比赛 · 周会颁奖 · 每月杰出学生（2026-12-18 完成）
 - 入口：Semak Tugas「Pengurusan Murid」红色按钮「🏆 Pertandingan Luar · 校外比赛」（`masuk('pt')`），里面三个分页：✏️ 填成绩 / 📣 周会颁奖 / ⭐ 每月杰出
 - **任何人都可以填，不用登入**；必须上载证书（图片自动压到 1600px JPEG；PDF ≤ 4 MB；最多 5 个）。一个比赛可填多位学生，每位学生各自名次
-- 后端：Apps Script「KK 2027 Laporan」`doPost` jenis 'pt' → `ptHantar_`（类别个人/团体用 `jenisP`，因为 `jenis` 已用来分流）；GET `?api=pt&dari=&hingga=`（周会：按**提交日期**）/ `?api=pt&bulan=YYYY-MM`（每月：按**比赛日期**）。Version 10
+- 后端：Apps Script「KK 2027 Laporan」`doPost` jenis 'pt' → `ptHantar_`（类别个人/团体用 `jenisP`，因为 `jenis` 已用来分流）；GET `?api=pt&dari=&hingga=`（周会：按**提交日期**）/ `?api=pt&bulan=YYYY-MM`（每月：按**比赛日期**）。Version 11
 - Drive：KK2 › 03 兼修课程 KOKURIKULUM › 2027 ›「07 PERTANDINGAN LUAR 2027 (SISTEM)」（脚本属性 ROOT_PT）里有 Sheet「DATA PERTANDINGAN LUAR 2027」（id 1gGj6zHXoxYHDn4tYakj6VHyuhlLbSYEqDlr4qnIATPY，属性 PT_SHEET）+ SIJIL/YYYY-MM/ 证书。**改错或删除：直接改 Sheet**（缓存 2 分钟）
-- **分数照 2026《国光二校课外活动卓越奖评分制度》**（Drive 1M4Td5p-yH5lU3Oj6s1LTlCjk7ui4qqYk；2026-12-18 用户更正，**不要再用 2025 遴选表**）：每月杰出 = 比赛成绩（最高 60）+ 参与程度（最高 20），只算 KPM/BJSK 认可（「Ya」）的比赛。成绩：国际 35/30/25/15/10/8/金15/银10/铜5、全国 25/22/18/10/7/6/10/7/4、州 15/12/10/7/5/4/7/5/3、县 8/6/4/3/2/1/4/3/2（冠/亚/季/四/五/特优·安慰/金/银/铜），校级、参与 = 0；参与分每项 国际5 全国4 州3 县2 校1。个人/团体同分。级别选项：国际、全国、州、县、校（没有区级）。同分显示「请评审委员会参考特别奖项决定」
+- **分数照《2027 国光二校课外活动卓越奖评分制度》**（Google Doc 1_zSFigzZ1eN82viqAWEOoCdHtnIq-CGDzZ20x9JgADI，放在 07 PERTANDINGAN LUAR 2027 (SISTEM)；由 2026 制度 1M4Td5p-yH5lU3Oj6s1LTlCjk7ui4qqYk 改成；**不要再用 2025 遴选表**）。只算受 KPM / JPN / PPD、PAJSK、MSSD/MSSJ/MSSM、Majlis Sukan Negeri Johor / Negara 认可（表格选「Ya」）的比赛。每月杰出 = 比赛成绩（最高 60）+ 参与程度（最高 20）。成绩：国际 35/30/25/15/10/8/金15/银10/铜5、全国 25/22/18/10/7/6/10/7/4、州 15/12/10/7/5/4/7/5/3、县 8/6/4/3/2/1/4/3/2、**区级 Zon（用户要保留，2027 新增）5/4/3/2/1/1/3/2/1**（冠/亚/季/四/五/特优·安慰/金/银/铜），校级、参与 = 0；参与分每项 国际5 全国4 州3 县2 区1.5 校1。个人/团体同分
+- **同分规则（用户定）**：① 单项成绩最高 ② 特别奖（Anugerah Khas，每位学生可填，Sheet 第 18 栏）较多 ③ 评审委员会决定。Version 11
 - 周会每个**星期一**，但有时停办（假期/活动）：「这次周会」默认下一个星期一；「上一次周会」默认一星期前，可改（停办时改成真正的上一次）。名单 = 上一次周会起到这次前一天提交的成绩，按级别排序，可打印/存 PDF（有 ✓ 栏给司仪打勾）；颁奖打勾没有存进系统
 - 公开读取不传回证书链接、「填写者」
 - 待问用户：用户提过参考某个 link（语音不清楚）
