@@ -55,6 +55,8 @@
   .rs button{padding:8px 10px;border-radius:99px;border:1px solid #cbd2d9;background:#fff;font-size:13px;cursor:pointer}
   .rs button.on{background:var(--no);border-color:var(--no);color:#fff}
   .stu.isab{background:#fff8f6}
+  .tg.tl{border-color:#7fd1c7;background:#e3f7f4;color:#0f7b6c}
+  .stu.istl{background:#f3fbfa}
   .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.06)}
   .foot .in{max-width:720px;margin:0 auto}
   .foot .sum{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
@@ -111,6 +113,7 @@
   var CFG = window.KK_CONFIG || {};
   var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
   var SEBAB = ['Sakit / MC', 'Cuti', 'Wakil sekolah', 'Tugasan rasmi', 'Latihan pasukan sekolah', 'Tanpa sebab'];
+  var SAH_HADIR = ['Wakil sekolah', 'Tugasan rasmi', 'Latihan pasukan sekolah'];   // 2026-12-18 用户：这三种算出席（青色）
   var SEBAB_ZH = { 'Sakit / MC': '病假', 'Cuti': '请假', 'Wakil sekolah': '代表学校', 'Tugasan rasmi': '公务', 'Latihan pasukan sekolah': '校队训练', 'Tanpa sebab': '无故' };
   var KC = { '制服团体': '#2a6f97', '学会': '#7a4ea3', '运动与球类': '#d1661f' };
   var KBM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
@@ -265,13 +268,14 @@
 
     function draw() {
       var rows = d.ahli.map(function (s, i) {
-        var isAb = !!ab[s.no];
-        var r = '<div class="stu' + (isAb ? ' isab' : '') + '"><div class="n"><b>' + (i + 1) + '. ' + esc(s.nama) + '</b><span>' + esc(s.zh) + ' · ' + esc(s.kelas) + ' · ' + esc(s.j) + '</span></div>' +
-          '<button class="tg' + (isAb ? ' ab' : '') + '" data-no="' + esc(s.no) + '"' + (d.kunci || tiada ? ' disabled' : '') + '>' +
-          (isAb ? '✗ ' + esc(ab[s.no]) : '✓ Hadir') + '</button></div>';
+        var isTl = !!ab[s.no] && SAH_HADIR.indexOf(ab[s.no]) >= 0, isAb = !!ab[s.no] && !isTl;
+        var r = '<div class="stu' + (isAb ? ' isab' : isTl ? ' istl' : '') + '"><div class="n"><b>' + (i + 1) + '. ' + esc(s.nama) + '</b><span>' + esc(s.zh) + ' · ' + esc(s.kelas) + ' · ' + esc(s.j) + '</span></div>' +
+          '<button class="tg' + (isAb ? ' ab' : isTl ? ' tl' : '') + '" data-no="' + esc(s.no) + '"' + (d.kunci || tiada ? ' disabled' : '') + '>' +
+          (isAb ? '✗ ' + esc(ab[s.no]) : isTl ? '✓ ' + esc(ab[s.no]) : '✓ Hadir') + '</button></div>';
         if (open === s.no && !d.kunci && !tiada) {
           r += '<div class="rs">' + SEBAB.map(function (x) {
-            return '<button data-s="' + esc(x) + '" class="' + (ab[s.no] === x ? 'on' : '') + '">' + esc(x) + ' ' + SEBAB_ZH[x] + '</button>';
+            var t = SAH_HADIR.indexOf(x) >= 0;
+            return '<button data-s="' + esc(x) + '" class="' + (ab[s.no] === x ? 'on' : '') + '"' + (t ? ' style="border-color:#7fd1c7;' + (ab[s.no] === x ? 'background:#0f7b6c;color:#fff' : 'color:#0f7b6c') + '"' : '') + '>' + (t ? '✓ ' : '') + esc(x) + ' ' + SEBAB_ZH[x] + '</button>';
           }).join('') + '<button data-s="">✓ Hadir 出席</button></div>';
         }
         return r;
@@ -285,8 +289,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.rs button'), function (b) {
         b.onclick = function () { var v = b.getAttribute('data-s'); if (v) ab[open] = v; else delete ab[open]; open = null; draw(); };
       });
-      var n = d.ahli.length, a = Object.keys(ab).length;
-      $('f-sum').innerHTML = tiada ? '<b>Tiada aktiviti</b> 没有活动' : 'Hadir 出席 <b>' + (n - a) + '</b> / ' + n + ' · Tidak hadir 缺席 <b>' + a + '</b>';
+      var n = d.ahli.length, tl = Object.keys(ab).filter(function (x) { return SAH_HADIR.indexOf(ab[x]) >= 0; }).length, a = Object.keys(ab).length - tl;
+      $('f-sum').innerHTML = tiada ? '<b>Tiada aktiviti</b> 没有活动' : 'Hadir 出席 <b>' + (n - a) + '</b> / ' + n + (tl ? ' <span style="color:#0f7b6c">(' + tl + ' tugas luar 校外任务)</span>' : '') + ' · Tidak hadir 缺席 <b>' + a + '</b>';
       $('f-st').textContent = d.sesi ? 'Dihantar ' + d.sesi.masa : 'Belum dihantar 未提交';
     }
     draw();
@@ -433,6 +437,7 @@
       }).join('') + '</div></div>' +
       (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
+        '<label style="display:flex;gap:10px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d58c;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-weight:600;cursor:pointer"><input type="checkbox" id="l-semak" style="width:22px;height:22px;flex:none;margin-top:2px"> <span>Saya telah menyemak laporan ini (tajuk, langkah, gambar, kehadiran) dan semuanya betul. 我已检查报告（标题、步骤、照片、出席）全部正确。</span></label>' +
         '<button class="btn full" id="l-send" style="background:#2e8b57">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
         (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">(Penjana PDF belum disambung — hanya boleh simpan draf.)</div>'));
     main(info + done + form + '<div id="l-hasil"></div>');
@@ -465,6 +470,7 @@
       if (!d.tajuk || !d.objektif || !d.langkah[0]) { msg('Sila isi tajuk, objektif dan langkah 1. 请填标题、目标和第 1 步。', 'err'); return; }
       if (!baru.length && !simpanFoto) { msg('Sila pilih gambar. 请选照片。', 'err'); return; }
       if (!CFG.laporanUrl) { msg('Penjana PDF belum disambung. 产生器还没连接。', 'err'); return; }
+      if (!$('l-semak').checked) { msg('Sila tanda ✔ semakan dahulu. 请先打勾确认已检查报告。', 'err'); return; }
       var b = this; b.disabled = true; $('l-save').disabled = true;
       try {
         msg('Menyimpan… 保存中…'); await simpan();

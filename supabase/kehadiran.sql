@@ -253,7 +253,8 @@ begin
       if not (v = any(sebab_sah)) then raise exception 'Sebab tidak sah: %', v; end if;
       if not exists (select 1 from kk_ahli where kumpulan_id = p_kumpulan and no = k) then continue; end if;
       insert into kk_hadir (sesi_id, no, sebab) values (sid, k, v);
-      nab := nab + 1;
+      -- 2026-12-18：代表学校 / 公务 / 校队训练 算出席（不扣出席人数）
+      if not (v = any(array['Wakil sekolah','Tugasan rasmi','Latihan pasukan sekolah'])) then nab := nab + 1; end if;
     end loop;
   end if;
   update kk_sesi set hadir = case when tiada_aktiviti then 0 else n - nab end where id = sid;
