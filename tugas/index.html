@@ -807,31 +807,95 @@ function ptNamaSedia() {   // 学生名单（点名系统 kk_senarai_penuh，3�
     var n = 0, t = setInterval(function () { if ((P && P.murid) || ++n > 40) { clearInterval(t); ok((P && P.murid) || []); } }, 250);
   });
 }
-var PT_PEN_CARI = [   // 先找较长 / 较特定的字
-  ['Naib Johan 亚军', /NAIB\s*JOHAN|RUNNER[\s-]*UP|亚军|第二名|TEMPAT\s*KE-?\s*2\b|TEMPAT\s*KEDUA/],
-  ['Ketiga 季军', /KETIGA|TEMPAT\s*KE-?\s*3\b|THIRD|季军|第三名/],
-  ['Keempat 第四', /KEEMPAT|TEMPAT\s*KE-?\s*4\b|FOURTH|第四/],
-  ['Kelima 第五', /KELIMA|TEMPAT\s*KE-?\s*5\b|FIFTH|第五/],
-  ['Johan 冠军', /JOHAN|CHAMPION|冠军|第一名|TEMPAT\s*PERTAMA/],
-  ['Pingat Emas 金奖', /EMAS|GOLD|金奖|金牌/],
-  ['Pingat Perak 银奖', /PERAK|SILVER|银奖|银牌/],
-  ['Pingat Gangsa 铜奖', /GANGSA|BRONZE|铜奖|铜牌/],
-  ['Cemerlang / Saguhati 特优/安慰', /CEMERLANG|SAGUHATI|KONSOLASI|CONSOLATION|特优|安慰/],
-  ['Penyertaan 参与', /PENYERTAAN|PARTICIPATION|参与|参赛证书/]
+var PT_PEN_CARI = [   // 先找较长 / 较特定的字（注意：DIPERAKUI、Negeri Perak 不是银奖）
+  ['Ketiga 季军', /2ND\s*RUNNER|SECOND\s*RUNNER|KE\s?TIGA|TEMPAT\s*KE-?\s*3\b|\b3RD\s*(PLACE|PRIZE)|\bTHIRD\b|季军|第三名/],
+  ['Naib Johan 亚军', /NAIB\s*JOHAN|RUNNER[\s-]*UP|亚军|第二名|TEMPAT\s*KE-?\s*2\b|TEMPAT\s*KEDUA|\b2ND\s*(PLACE|PRIZE)/],
+  ['Keempat 第四', /KE\s?EMPAT|TEMPAT\s*KE-?\s*4\b|\b4TH\s*(PLACE|PRIZE)|\bFOURTH\b|第四/],
+  ['Kelima 第五', /KE\s?LI\s?MA|TEMPAT\s*KE-?\s*5\b|\b5TH\s*(PLACE|PRIZE)|\bFIFTH\b|第五/],
+  ['Johan 冠军', /\bJOHAN\b(?!\s*BAHRU)|CHAMPION(?!SHIP)|冠军|第一名|TEMPAT\s*PERTAMA|\b1ST\s*(PLACE|PRIZE)/],
+  ['Pingat Emas 金奖', /(PINGAT|ANUGERAH)\s*EMAS|\bGOLD\b|金奖|金牌/],
+  ['Pingat Perak 银奖', /(PINGAT|ANUGERAH)\s*PERAK|\bSILVER\b|银奖|银牌/],
+  ['Pingat Gangsa 铜奖', /(PINGAT|ANUGERAH)\s*GANGSA|\bBRONZE\b|铜奖|铜牌/],
+  ['Cemerlang / Saguhati 特优/安慰', /CEMERLANG|SAGU\s*HATI|KONSOLASI|CONSOLATION|DISTINCTION|\bMERIT\b|\bCREDIT\b|HONOU?RABLE|特优|安慰|优异/],
+  ['Penyertaan 参与', /PENYERTAAN|PARTICIPATION|参与|参赛证书|PESERTA/]
 ];
 var PT_PER_CARI = [
   ['Antarabangsa 国际赛', /ANTARABANGSA|INTERNATIONAL|国际/], ['Kebangsaan 全国赛', /KEBANGSAAN|NATIONAL|全国/],
   ['Negeri 州级赛', /PERINGKAT\s*NEGERI|NEGERI\s*JOHOR|STATE|州级|州赛|柔佛州/], ['Daerah 县级赛', /DAERAH|DISTRICT|县级|县赛/],
   ['Zon 区级赛', /\bZON\b|\bZONE\b|区级|区域/]
 ];
-var BLN = { JANUARI: 1, JANUARY: 1, FEBRUARI: 2, FEBRUARY: 2, MAC: 3, MARCH: 3, APRIL: 4, MEI: 5, MAY: 5, JUN: 6, JUNE: 6, JULAI: 7, JULY: 7,
-  OGOS: 8, AUGUST: 8, SEPTEMBER: 9, OKTOBER: 10, OCTOBER: 10, NOVEMBER: 11, DISEMBER: 12, DECEMBER: 12 };
+var BLN = { JANUARI: 1, JANUARY: 1, JAN: 1, FEBRUARI: 2, FEBRUARY: 2, FEB: 2, MAC: 3, MARCH: 3, MAR: 3, APRIL: 4, APR: 4, MEI: 5, MAY: 5, JUN: 6, JUNE: 6,
+  JULAI: 7, JULY: 7, JUL: 7, OGOS: 8, AUGUST: 8, AUG: 8, SEPTEMBER: 9, SEPT: 9, SEP: 9, OKTOBER: 10, OCTOBER: 10, OKT: 10, OCT: 10, NOVEMBER: 11, NOV: 11,
+  DISEMBER: 12, DECEMBER: 12, DIS: 12, DEC: 12 };
 function ptTarikhCari(t) {
-  var p2 = function (x) { return ('0' + x).slice(-2); }, m;
+  var p2 = function (x) { return ('0' + x).slice(-2); }, m, re;
   if ((m = t.match(/(20\d\d)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/))) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
-  if ((m = t.match(/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(20\d\d)\b/))) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
-  if ((m = t.match(/\b(\d{1,2})(?:\s*(?:-|HINGGA|&|DAN)\s*\d{1,2})?\s+([A-Z]+)\s+(20\d\d)\b/)) && BLN[m[2]]) return m[3] + '-' + p2(BLN[m[2]]) + '-' + p2(m[1]);
+  if ((m = t.match(/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(20\d\d)\b/)) && +m[2] <= 12) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
+  re = /\b(\d{1,2})(?:ST|ND|RD|TH)?(?:\s*(?:-|–|HINGGA|&|DAN|TO|UNTIL)\s*\d{1,2}(?:ST|ND|RD|TH)?)?\s+([A-Z]+)\.?\s*,?\s+(20\d\d)\b/g;
+  while ((m = re.exec(t))) if (BLN[m[2]] && +m[1] >= 1 && +m[1] <= 31) return m[3] + '-' + p2(BLN[m[2]]) + '-' + p2(m[1]);
+  re = /\b([A-Z]+)\s+(\d{1,2})(?:ST|ND|RD|TH)?\s*,?\s+(20\d\d)\b/g;   // August 22, 2026
+  while ((m = re.exec(t))) if (BLN[m[1]]) return m[3] + '-' + p2(BLN[m[1]]) + '-' + p2(m[2]);
   return '';
+}
+// 纯解析（不碰表格）：传回各栏位的猜测，方便批量测试
+function ptUrai(raw, murid) {
+  raw = String(raw || ''); var T = raw.toUpperCase(), o = {};
+  var baris = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
+  // 比赛名称：几种来源给分，取最高分
+  var KW = /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|SAYEMBARA|TOURNAMENT|INVITATIONAL|OLYMPIAD|\bCUP\b|PIALA|\bMEET\b|LARIAN|MARATHON|RUN\b|DEBAT|PIDATO|BERCERITA|DEKLAMASI|KUIZ|QUIZ|CABARAN|CHALLENGE/i;
+  var JANGAN = /^(SIJIL|CERTIFICATE|THIS IS|DENGAN INI|AWARD CERTIFICATE|EVENT NAME|赛事名称)|CERTIFICATE OF|SIJIL (PENCAPAIAN|PENYERTAAN|PENGHARGAAN)|PARTNER|SPONSOR|SUPPORTED BY|ORGANI[SZ]ED/i;
+  var kand = [], tambah = function (v, skor) {
+    v = String(v || '').replace(/^.*\b(?:OF|IN|AT|FOR)\s+THE\s+(?=\S)/i, '').replace(/\s+(yang|which|that)\s+.*$/i, '').replace(/\s+(at|di|bertempat)\s+[A-Z].*$/i, '')
+      .replace(/[\s,.:;•]+$/, '').trim();
+    if (v.length >= 6) kand.push([skor, v]);
+  };
+  baris.forEach(function (x, i) {
+    if (/^(EVENT NAME|赛事名称|NAMA (PERTANDINGAN|ACARA|PROGRAM))\s*[:：]?\s*$/i.test(x)) { var y = baris.slice(i + 1).filter(function (z) { return !/^(EVENT NAME|赛事名称|NAMA)/i.test(z); })[0]; tambah(y, 100); }
+    var k = x.match(/[「『《]([^」』》]{3,40})[」』》]/); if (k && /赛|賽|杯|节|節/.test(k[1])) tambah(k[1], 90);
+    var e = x.match(/(?:IN|OF|AT|FOR)\s+THE\s+([A-Z0-9][A-Z0-9 &'\-]*(?:COMPETITION|CHAMPIONSHIPS?|OLYMPIAD|INVITATIONAL|TOURNAMENT|CONTEST|FESTIVAL|CUP)(?:\s*\([^)]{1,30}\))?(?:\s+20\d\d)?)/i); if (e) tambah(e[1], 85);
+    if (JANGAN.test(x)) return;
+    var kp = x.search(/PERTANDINGAN|KEJOHANAN|KARNIVAL/i);
+    if (kp >= 0 && x.length >= 15) tambah(/^(PROGRAM|SIRI|\(SIRI)/i.test(x) ? x : x.slice(kp), 75 - i * 0.1);
+    else if (KW.test(x) && x.length >= 14 && x.length <= 120 && !/\b(THIS|HAS|THAT|YOUR)\b/i.test(x)) tambah(x, 60 - i * 0.1);
+    else if (KW.test(x) && x.length < 25 && i > 0 && /^[A-Z][A-Z &'\-]{2,22}$/.test(baris[i - 1]) && !JANGAN.test(baris[i - 1])) tambah(baris[i - 1] + ' ' + x, 58 - i * 0.1);   // EUROASIA + COMPETITION
+    else if (/[\u4e00-\u9fff]/.test(x) && /比赛|比賽|赛|賽|杯|路跑/.test(x) && x.length >= 6 && x.length <= 30 && !/表现|荣获|证明|名次|姓名|主席|协会|協會/.test(x)) tambah(x, 65 - i * 0.1);
+  });
+  if (!kand.length) { var ix = -1; baris.some(function (x, i) { if (/ATAS\s+(PENCAPAIAN|KEJAYAAN|SUMBANGAN|PENYERTAAN)|^SEMPENA\b|^DALAM\b|^KERANA\b/i.test(x)) { ix = i; return true; } }); if (ix >= 0) tambah(baris[ix + 1], 40); }
+  kand.sort(function (p, q) { return q[0] - p[0]; });
+  var nm = kand.length ? kand[0][1] : '';
+  if (nm && kand[0][0] < 85) {   // 中文名 + 附近的英文/马来文名（或反过来）合在一起，例如「全民復蔬公益路跑 / VEGRUN」
+    var ni = baris.findIndex(function (x) { return x.indexOf(nm) >= 0; }), cn = /[\u4e00-\u9fff]/.test(nm);
+    var pasangan = baris.slice(Math.max(0, ni - 3), ni + 4).filter(function (x) {
+      if (x.indexOf(nm) >= 0 || nm.indexOf(x) >= 0 || JANGAN.test(x) || /SJK|KUO KUANG|JOHOR BAHRU|@/i.test(x)) return false;
+      return cn ? (/^[A-Za-z0-9 &'.\-]{5,70}$/.test(x) && KW.test(x)) : (/[\u4e00-\u9fff]{6,}/.test(x) && /赛|賽|跑|杯/.test(x) && x.length <= 30 && !/主席|协会|協會|证明/.test(x));
+    })[0];
+    if (pasangan) nm = cn ? nm + ' / ' + pasangan : pasangan + ' / ' + nm;
+  }
+  o.nama = nm ? nm.slice(0, 200) : '';
+  o.tarikh = ptTarikhCari(T);
+  var TP = T.replace(/SEKOLAH\s+KEBANGSAAN|\bS\.?K\.?\s|PLATFORM\s+(ANTARABANGSA|KEBANGSAAN|NEGERI)[^\n]*/g, ' ');   // 学校名、平台说明不算级别
+  var LV = { ANTARABANGSA: 0, INTERNATIONAL: 0, KEBANGSAAN: 1, NATIONAL: 1, NEGERI: 2, STATE: 2, DAERAH: 3, DISTRICT: 3, ZON: 4, ZONE: 4 };
+  var ex = TP.match(/PERINGKAT\s+(ANTARABANGSA|KEBANGSAAN|NEGERI|DAERAH|ZON)\b|\b(INTERNATIONAL|NATIONAL|STATE|DISTRICT|ZONE)\s+LEVEL\b/);
+  var per = ex ? [PT_PER[LV[ex[1] || ex[2]]]] :
+    /MSSM|MAJLIS SUKAN SEKOLAH-SEKOLAH MALAYSIA/.test(TP) ? ['Kebangsaan 全国赛'] : /MSSJ|MAJLIS SUKAN SEKOLAH-SEKOLAH JOHOR|JABATAN PENDIDIKAN NEGERI/.test(TP) ? ['Negeri 州级赛'] :
+    /MSSD|PEJABAT PENDIDIKAN DAERAH|\bPPD\b/.test(TP) ? ['Daerah 县级赛'] : PT_PER_CARI.filter(function (x) { return x[1].test(TP); })[0];
+  o.peringkat = per ? per[0] : '';
+  var pj = '';
+  baris.some(function (x, i) {
+    var m = x.match(/(?:^|\b)(?:ANJURAN|DIANJURKAN OLEH|ORGANI[SZ]ED BY|DI BAWAH KELOLAAN|KELOLAAN|主办单位|主办)\s*[:：]?\s*(.*)$/i);
+    if (!m || /CONJUNCTION/i.test(x)) return false;
+    pj = m[1].trim().length >= 3 ? m[1].trim() : (baris[i + 1] || ''); return !!pj;
+  });
+  o.penganjur = (pj || [/PEJABAT PENDIDIKAN DAERAH[A-Z ]*/, /MAJLIS SUKAN SEKOLAH[A-Z\- ]*/, /JABATAN PENDIDIKAN NEGERI [A-Z]+/, /KEMENTERIAN PENDIDIKAN( MALAYSIA)?/]
+    .map(function (re) { return (T.match(re) || [''])[0].trim(); }).filter(String)[0] || '').replace(/^[:：\s]+/, '').slice(0, 150);
+  o.iktiraf = /KEMENTERIAN PENDIDIKAN|JABATAN PENDIDIKAN|PEJABAT PENDIDIKAN|\bPPD\b|MAJLIS SUKAN|MSSD|MSSJ|MSSM|PAJSK|教育部|教育局/.test(T) ? 'Ya' : '';
+  o.untukSekolah = /KUO\s*KUANG\s*(2|II)/.test(T);
+  var pen = PT_PEN_CARI.filter(function (x) { return x[1].test(T); })[0];
+  o.pencapaian = pen ? pen[0] : '';
+  o.tajuk = (raw.match(/SIJIL\s+[A-Z]+/i) || [''])[0];
+  var bersih = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fff]/g, ''); }, TB = bersih(raw);
+  o.murid = (murid || []).filter(function (m) { var n = bersih(m.n); return (n.length >= 8 && TB.indexOf(n) >= 0) || (m.z && m.z.length >= 2 && raw.indexOf(m.z) >= 0); });
+  return o;
 }
 function ptBacaSijil() {
   var f = document.getElementById('f-sijil').files[0], st = document.getElementById('f-ocr');
@@ -843,59 +907,33 @@ function ptBacaSijil() {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) })
       .then(function (r) { return r.json(); });
   }), PT_REKOD === 'murid' ? ptNamaSedia() : Promise.resolve([])]).then(function (h) {
-    var d = h[0], murid = h[1];
+    var d = h[0];
     if (!d.ok) throw new Error(d.ralat || 'Gagal');
-    var raw = d.teks || '', T = raw.toUpperCase(), isi = [];
-    var baris = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
-    // 比赛名称：含「PERTANDINGAN / KEJOHANAN / 比赛…」的第一行
-    var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|SAYEMBARA|比赛|比賽|大赛|锦标赛|錦標賽|路跑|马拉松|馬拉松|赛|賽/i.test(x); })[0] ||
-      baris.filter(function (x) { return x.length <= 45 && !/\b(TO|WITH|THE|HAS|THAT|THIS|OF)\b/i.test(x) && /\bRUN\b|LARIAN|MARATHON|MARATON|DEBAT|PIDATO|BERCERITA|DEKLAMASI|KUIZ|QUIZ|OLYMPIAD/i.test(x); })[0];
-    if (!nm) { var ix = -1; baris.some(function (x, i) { if (/ATAS\s+(PENCAPAIAN|KEJAYAAN|SUMBANGAN|PENYERTAAN)|^SEMPENA\b|^DALAM\b|^KERANA\b|荣获|表现/i.test(x)) { ix = i; return true; } }); if (ix >= 0 && baris[ix + 1]) nm = baris[ix + 1]; }
-    if (nm) {   // 中文名 + 附近的英文/马来文名（或反过来）合在一起，例如「全民復蔬公益路跑 / VEGRUN」
-      var ni = baris.indexOf(nm), cn = /[\u4e00-\u9fff]/.test(nm), BUANG = /SIJIL|CERTIFICATE|PARTICIPATION|APPRECIATION|ACHIEVEMENT|PENGHARGAAN|PENYERTAAN|PENGIKTIRAFAN|JOHOR|BAHRU|FINISHER|NAME|NAMA|SERIAL|^\d|@|KM\b|SJK|KUO KUANG/i;
-      var pasangan = baris.slice(Math.max(0, ni - 3), ni + 4).filter(function (x) {
-        if (x === nm || BUANG.test(x)) return false;
-        return cn ? (/^[A-Z0-9 &'.\-]{4,60}$/.test(x) && /[A-Z]{3}/.test(x)) : (/[\u4e00-\u9fff]{3,}/.test(x) && /赛|賽|跑|比|杯|节|節|营|營|展|会|會/.test(x) && x.length <= 30);
-      })[0];
-      if (pasangan) nm = cn ? nm + ' / ' + pasangan : pasangan + ' / ' + nm;
-    }
-    if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama 名称');
-    var tk = ptTarikhCari(T);
-    if (ptAuto(document.getElementById('f-tarikh'), tk)) isi.push('tarikh 日期');
-    var per = /MSSM|MAJLIS SUKAN SEKOLAH-SEKOLAH MALAYSIA/.test(T) ? ['Kebangsaan 全国赛'] : /MSSJ|MAJLIS SUKAN SEKOLAH-SEKOLAH JOHOR|JABATAN PENDIDIKAN NEGERI/.test(T) ? ['Negeri 州级赛'] :
-      /MSSD|PEJABAT PENDIDIKAN DAERAH|\bPPD\b/.test(T) ? ['Daerah 县级赛'] : PT_PER_CARI.filter(function (x) { return x[1].test(T); })[0];
-    if (per && ptAuto(document.getElementById('f-per'), per[0])) isi.push('peringkat 级别');
-    var pj = raw.match(/(?:ANJURAN|DIANJURKAN OLEH|ORGANI[SZ]ED BY|主办)\s*[:：]?\s*([^\n]{3,120})/i);
-    var pjb = pj ? pj[1].trim() : [/PEJABAT PENDIDIKAN DAERAH[A-Z ]*/, /MAJLIS SUKAN SEKOLAH[A-Z\- ]*/, /JABATAN PENDIDIKAN NEGERI [A-Z]+/, /KEMENTERIAN PENDIDIKAN( MALAYSIA)?/]
-      .map(function (re) { return (T.match(re) || [''])[0].trim(); }).filter(String)[0] || '';
-    if (ptAuto(document.getElementById('f-penganjur'), pjb.slice(0, 150))) isi.push('penganjur 主办单位');
-    if (/KEMENTERIAN PENDIDIKAN|JABATAN PENDIDIKAN|PEJABAT PENDIDIKAN|\bPPD\b|MAJLIS SUKAN|MSSD|MSSJ|MSSM|PAJSK|教育部|教育局/.test(T) && ptAuto(document.getElementById('f-iktiraf'), 'Ya')) isi.push('diiktiraf 受认可（教育部/教育局颁发）');
-    var untukSekolah = /KUO\s*KUANG\s*(2|II)/.test(T);
-    var pen = PT_PEN_CARI.filter(function (x) { return x[1].test(T); })[0];
+    var raw = d.teks || '', o = ptUrai(raw, h[1]), isi = [], cadang = '', $ = function (id) { return document.getElementById(id); };
+    if (ptAuto($('f-nama'), o.nama)) isi.push('nama 名称');
+    if (ptAuto($('f-tarikh'), o.tarikh)) isi.push('tarikh 日期');
+    if (ptAuto($('f-per'), o.peringkat)) isi.push('peringkat 级别');
+    if (ptAuto($('f-penganjur'), o.penganjur)) isi.push('penganjur 主办单位');
+    if (ptAuto($('f-iktiraf'), o.iktiraf)) isi.push('diiktiraf 受认可（教育部/教育局颁发）');
     if (PT_REKOD !== 'murid') {
-      var tajuk = (raw.match(/SIJIL\s+[A-Z]+/i) || [''])[0];
-      if (ptAuto(document.getElementById('f-capai'), pen ? pen[0] : tajuk)) isi.push('pencapaian 成绩');
-      if (PT_REKOD === 'sekolah' && untukSekolah && ptAuto(document.getElementById('f-siapa'), 'SJKC KUO KUANG 2')) isi.push('unit 单位');
+      if (ptAuto($('f-capai'), o.pencapaian || o.tajuk)) isi.push('pencapaian 成绩');
+      if (PT_REKOD === 'sekolah' && o.untukSekolah && ptAuto($('f-siapa'), 'SJKC KUO KUANG 2')) isi.push('unit 单位');
     } else {
-      // 学生：对照名单（姓名去空格比对；中文名也比对）
-      var bersih = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fff]/g, ''); }, TB = bersih(raw);
-      var jumpa = murid.filter(function (m) { var n = bersih(m.n); return (n.length >= 8 && TB.indexOf(n) >= 0) || (m.z && m.z.length >= 2 && raw.indexOf(m.z) >= 0); });
-      jumpa.slice(0, 20).forEach(function (m) {
+      o.murid.slice(0, 20).forEach(function (m) {
         var ada = [].some.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return r.querySelectorAll('input')[0].value.toUpperCase() === m.n.toUpperCase(); });
         if (ada) return;
         var row = [].filter.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return !r.querySelectorAll('input')[0].value; })[0];
         if (!row) { ptMuridBaru(); row = [].slice.call(document.querySelectorAll('#f-murid .ptm')).pop(); }
         var x = row.querySelectorAll('input,select');
-        ptAuto(x[0], m.n); ptAuto(x[1], m.k); if (pen) ptAuto(x[2], pen[0]);
+        ptAuto(x[0], m.n); ptAuto(x[1], m.k); ptAuto(x[2], o.pencapaian);
       });
-      if (jumpa.length) isi.push(jumpa.length + ' murid 学生（姓名、班级' + (pen ? '、名次' : '') + '）');
-      else if (untukSekolah) var cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
+      if (o.murid.length) isi.push(o.murid.length + ' murid 学生（姓名、班级' + (o.pencapaian ? '、名次' : '') + '）');
+      else if (o.untukSekolah) cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
     }
-    st.innerHTML = isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
+    st.innerHTML = (isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
       (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
-      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。'
-    if (typeof cadang !== 'undefined' && cadang) st.innerHTML += cadang;
-    st.innerHTML += '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' + (esc(raw) || '（没有读到任何文字 tiada teks）') + '</pre></details>';
+      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。') + cadang +
+      '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' + (esc(raw) || '（没有读到任何文字 tiada teks）') + '</pre></details>';
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
 function ptHantarLain() {
