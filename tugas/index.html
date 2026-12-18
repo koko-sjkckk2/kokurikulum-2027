@@ -217,10 +217,7 @@
               <div><label>Diiktiraf KPM / JPN / PPD? 是否受教育部、教育局认可 *<br><span class="mut2" style="font-weight:normal">PAJSK · MSSD / MSSJ / MSSM · Majlis Sukan Negeri Johor / Majlis Sukan Negara</span></label><select id="f-iktiraf"><option value="">— Pilih 选择 —</option><option value="Ya">Ya 是</option><option value="Tidak">Tidak 不是</option><option value="Tidak pasti">Tidak pasti 不确定</option></select></div>
             </div>
             <div class="om"><label>Acara / kategori 项目（如有）</label><input id="f-acara" maxlength="150"></div>
-            <div class="two2">
-              <div><label>Penganjur 主办单位</label><input id="f-penganjur" maxlength="150"></div>
-              <div class="om"><label>Tempat 地点</label><input id="f-tempat" maxlength="150"></div>
-            </div>
+            <label>Penganjur 主办单位</label><input id="f-penganjur" maxlength="150">
             <div class="om">
             <label style="display:block;margin-top:6px">Murid & pencapaian 学生与名次 *</label>
             <div id="f-murid"></div>
@@ -776,12 +773,12 @@ function ptHantar() {
   Promise.all(files.map(ptFail)).then(function (sijil) {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
       jenis: 'pt', jenisP: g('f-jenis'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'), diiktiraf: g('f-iktiraf'),
-      acara: g('f-acara'), penganjur: g('f-penganjur'), tempat: g('f-tempat'), guru: g('f-guru'), oleh: g('f-oleh'),
+      acara: g('f-acara'), penganjur: g('f-penganjur'), guru: g('f-guru'), oleh: g('f-oleh'),
       murid: murid, sijil: sijil }) }).then(function (r) { return r.json(); });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
-    ['f-nama', 'f-acara', 'f-penganjur', 'f-tempat'].forEach(function (id) { document.getElementById(id).value = ''; });
+    ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
   }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
