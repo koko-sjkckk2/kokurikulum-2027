@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 12；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 13；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -147,5 +147,7 @@
 - 周会每个**星期一**，**星期五晚上 11:59 截止**（用户定，2026-12-18）：名单 = 上一次周会后的星期六 ~ 这次周会前的星期五提交的学生成绩；「上一次周会」可改（停办时）。提交成功会显示「将在 X 月 X 日周会颁奖」（`ptPerhimpunanUntuk_`）。规则「没填进系统，周会不颁奖」写在表格顶上。可打印/存 PDF（✓ 栏）
 - **每月之星分上午班（4–6 年级）/ 下午班（1–3 年级）**（按班级第一个数字 `ptSesi`），各显示前十名横条图，每分钟自动更新（条会从旧长度动到新长度）
 - **教师成绩 / 学校成绩**（用户要收集，年尾填 S@KS）：填成绩页顶上选「学生 / 教师 / 学校」。教师类别：参赛得奖、裁判·评审·主持·讲师、教练·领导课程（用户选的）。存在同一 Sheet 的分页「Guru & Sekolah」；证书 SIJIL GURU / SIJIL SEKOLAH /YYYY-MM。学生个人赛证书 → SIJIL MURID，**团体赛证书 → SIJIL SEKOLAH 并算学校成绩**（用户说团体成绩 = 学校成绩）。第 4 分页「📁 S@KS 年尾汇总」GET `?api=pt&saks=年份`（不传证书链接，只给 Sheet / 文件夹链接）。Version 12
+- **证书自动读取（2026-12-18，用户选方法 C）**：选证书后 `ptBacaSijil()` → POST jenis 'ptocr' → `ptOcr_`（Drive v3 multipart 上载成 Google 文档 = Drive OCR，读文字后立刻永久删除暂存文件；**不用 Gemini/AI**：免费版条款不准传学生个人资料，用户同意不用）。网页解析：比赛名称、日期、级别、主办单位、名次（正则），学生姓名对照点名系统名单 `P.murid`（目前只有 3–6 年级；**用户之后会给 1、2 年级名单**，要加进对照）。只填空格，自动填的格子变黄色
+- **提交前必须打勾**「我已检查所有资料，与证书相符」（`f-semak`，三种记录都要）。「地点」栏已拿掉（用户说不重要）。Version 13
 - 公开读取不传回证书链接、「填写者」
 - 待问用户：用户提过参考某个 link（语音不清楚）
