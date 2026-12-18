@@ -836,6 +836,8 @@ function ptTarikhCari(t) {
 function ptBacaSijil() {
   var f = document.getElementById('f-sijil').files[0], st = document.getElementById('f-ocr');
   if (!f) return;
+  // 换证书：先清掉上一张证书自动填的黄色格子，再重新填
+  [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.value = ''; e.classList.remove('auto'); e.style.background = ''; });
   st.innerHTML = '🔎 Membaca sijil… 正在读取证书文字（约 5–15 秒）…';
   Promise.all([ptFail(f).then(function (x) {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) })
@@ -846,7 +848,8 @@ function ptBacaSijil() {
     var raw = d.teks || '', T = raw.toUpperCase(), isi = [];
     var baris = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
     // 比赛名称：含「PERTANDINGAN / KEJOHANAN / 比赛…」的第一行
-    var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|比赛|大赛|锦标赛|赛/i.test(x); })[0];
+    var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|SAYEMBARA|比赛|比賽|大赛|锦标赛|錦標賽|路跑|马拉松|馬拉松|赛|賽/i.test(x); })[0] ||
+      baris.filter(function (x) { return x.length <= 45 && !/\b(TO|WITH|THE|HAS|THAT|THIS|OF)\b/i.test(x) && /\bRUN\b|LARIAN|MARATHON|MARATON|DEBAT|PIDATO|BERCERITA|DEKLAMASI|KUIZ|QUIZ|OLYMPIAD/i.test(x); })[0];
     if (!nm) { var ix = -1; baris.some(function (x, i) { if (/ATAS\s+(PENCAPAIAN|KEJAYAAN|SUMBANGAN|PENYERTAAN)|^SEMPENA\b|^DALAM\b|^KERANA\b|荣获|表现/i.test(x)) { ix = i; return true; } }); if (ix >= 0 && baris[ix + 1]) nm = baris[ix + 1]; }
     if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama 名称');
     var tk = ptTarikhCari(T);
