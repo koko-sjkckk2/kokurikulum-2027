@@ -540,15 +540,18 @@ function ptHantar_(b) {
 
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), jenis === 'Berpasukan' ? 'SIJIL SEKOLAH' : 'SIJIL MURID'), tarikh.slice(0, 7));   // 团体成绩 = 学校成绩（S@KS）
-  var asas = tarikh + '_' + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
   if (jenis === 'Berpasukan')   // 团体赛：每次提交另开一个文件夹「PASUKAN 比赛 · 项目」（2026-12-18 用户要求）
     folder = folder.createFolder(('PASUKAN ' + nama + (t(b.acara) ? ' · ' + t(b.acara) : '') + ' (' + tarikh + ')').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 120));
   var kunci = Utilities.getUuid();
+  var dipakai = {};
   var pautan = fail.map(function (f, i) {
     var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
     if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
     var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
-    var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_SIJIL' + (i + 1) + ext));
+    var milik = murid.filter(function (x) { return x.sj === i + 1; });   // 这张证书是哪几位学生的
+    if (!milik.length) milik = fail.length === 1 ? murid : murid.filter(function (x) { return !x.sj; });
+    var siapa = ptSenaraiNama_((milik.length ? milik : murid).map(function (x) { return x.nama; }));
+    var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], ptNamaFail_(nama, siapa, tarikh, dipakai) + ext));
     return file.getUrl();
   });
 
@@ -629,12 +632,12 @@ function ptHantarLain_(b) {
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), guru ? 'SIJIL GURU' : 'SIJIL SEKOLAH'), tarikh.slice(0, 7));
   var kunci = Utilities.getUuid();
-  var asas = tarikh + '_' + (guru ? siapa.split(/[,，、\n]/)[0] + '_' : '') + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
+  var dipakai = {}, siapaFail = ptSenaraiNama_(siapa.split(/\s*[,，、\n]\s*/).filter(String));
   var pautan = fail.map(function (f, i) {
     var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
     if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
     var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
-    return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas.replace(/[\\/:*?"<>|]/g, ' ') + '_SIJIL' + (i + 1) + ext)).getUrl();
+    return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], ptNamaFail_(nama, siapaFail, tarikh, dipakai) + ext)).getUrl();
   }).join('\n');
   var row = [id, Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), guru ? 'Guru' : 'Sekolah', kat, nama, per, tarikh,
              t(b.penganjur), siapa, capai, b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'), t(b.oleh), pautan, ptHash_(kunci)];
@@ -647,6 +650,14 @@ function ptHantarLain_(b) {
   CacheService.getScriptCache().remove('ptl');
   return { ok: true, id: id, bil: 1, kunci: kunci, tutup: ptTutup_(new Date()) };
 }
+
+// 证书文件名：比赛名称_学生名字_日期（2026-12-18 用户要求）。多位学生：最多列 3 个名字 + 「dll (N orang)」
+function ptNamaFail_(pertandingan, nama, tarikh, dipakai) {
+  var b = (pertandingan.slice(0, 80) + '_' + nama + '_' + tarikh).replace(/[\\/:*?"<>|\n]/g, ' ').replace(/\s+/g, ' ').trim(), n = b, i = 2;
+  while (dipakai[n]) n = b + ' (' + (i++) + ')';
+  dipakai[n] = 1; return n;
+}
+function ptSenaraiNama_(l) { return l.length <= 3 ? l.join(', ') : l.slice(0, 3).join(', ') + ' dll (' + l.length + ' orang)'; }
 
 // ---------- 删除填错的记录（2026-12-18 用户定）----------
 // 填写人：同一浏览器（提交时拿到的 kunci），在「这份成绩的周会前星期五 23:59」前可删除。
