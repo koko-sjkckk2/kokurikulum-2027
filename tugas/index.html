@@ -669,8 +669,9 @@ function bPilih(btn) {
 }
 
 /* ---------- 校外比赛（Apps Script KK 2027 Laporan：POST jenis 'pt'；GET ?api=pt） ---------- */
-var PT_PER = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Zon 区级赛'];
-var PT_PEN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga / Cemerlang 季军/特优奖', 'Kepujian / Saguhati 优秀奖/安慰奖', 'Penyertaan 参与'];
+var PT_PER = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Sekolah 校级'];
+var PT_PEN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga 季军', 'Keempat 第四', 'Kelima 第五', 'Cemerlang / Saguhati 特优/安慰',
+  'Pingat Emas 金奖', 'Pingat Perak 银奖', 'Pingat Gangsa 铜奖', 'Penyertaan 参与'];
 var ptSiap = false;
 function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function ptBuka() {
@@ -780,13 +781,13 @@ function ptCemerlang() {
     var l = r.senarai;
     if (!l.length) { out.innerHTML = '<div class="none">Tiada pertandingan pada bulan ini. 这个月没有比赛记录。</div>'; return; }
     var top = l[0].mata > 0 ? l.filter(function (x) { return x.mata === l[0].mata; }) : [];
-    var row = function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td><b>' + x.mata + '</b></td><td style="font-size:12px">' +
-      x.rekod.map(function (k) { return esc(k.pertandingan) + ' (' + esc(k.peringkat.split(' ')[0]) + ', ' + esc(k.pencapaian.split(' ')[0]) + ', ' + (k.kira ? k.mata : '<i>tidak dikira 不算</i>') + ')'; }).join('<br>') + '</td></tr>'; };
-    var tb = '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Markah</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>';
+    var row = function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td>' + x.capai + '</td><td>' + x.sertai + '</td><td><b>' + x.mata + '</b></td><td style="font-size:12px">' +
+      x.rekod.map(function (k) { return esc(k.pertandingan) + ' (' + esc(k.peringkat.split(' ').pop()) + '，' + esc(k.pencapaian.split(' ').pop()) + '，' + (k.kira ? '成绩 ' + k.capai + ' + 参与 ' + k.sertai : '<i>tidak dikira 不算</i>') + ')'; }).join('<br>') + '</td></tr>'; };
+    var tb = '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>成绩<br>(≤60)</th><th>参与<br>(≤20)</th><th>Jumlah<br>总分</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>';
     PTC = '<section><div class="ph1">SJK(C) KUO KUANG 2 · KOKURIKULUM 2027</div><h1>Murid Cemerlang Kokurikulum Bulan ' + esc(bl) + ' · 课外活动组每月杰出学生</h1>' +
-      '<div class="ph2">Hanya pertandingan diiktiraf KPM / BJSK dikira.</div>' + tb + '</section>';
+      '<div class="ph2">Hanya pertandingan diiktiraf KPM / BJSK dikira. 评分：2026 国光二校课外活动卓越奖评分制度（比赛成绩最高 60 + 参与程度最高 20）。</div>' + tb + '</section>';
     out.innerHTML = (top.length ? '<div class="box" style="background:#fff8e6;border-left:5px solid #d4a017;margin:0 0 10px"><b>⭐ ' + top.map(function (x) { return esc(x.nama) + ' (' + esc(x.kelas) + ')'; }).join(', ') +
-      '</b><div class="mut2">Markah tertinggi 最高分：' + l[0].mata + (top.length > 1 ? ' · seri 同分，sila pilih 请遴选小组决定' : '') + '</div></div>' : '<div class="none">Belum ada markah dikira (pertandingan diiktiraf). 还没有认可比赛的分数。</div>') +
+      '</b><div class="mut2">Markah tertinggi 最高分：' + l[0].mata + (top.length > 1 ? ' · seri 同分，请评审委员会参考特别奖项（最佳球员、最佳表现等）决定' : '') + '</div></div>' : '<div class="none">Belum ada markah dikira (pertandingan diiktiraf). 还没有认可比赛的分数。</div>') +
       '<button class="dl" onclick="ptCetak(PTC)">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>' + tb;
   }).catch(function (e) { out.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
 }

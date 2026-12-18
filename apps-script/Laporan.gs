@@ -474,20 +474,24 @@ function uji() {
 //  校外比赛 2027（2026-12-18）：任何人都可以填（不用登入），要上载证书
 //  → Drive「07 PERTANDINGAN LUAR 2027 (SISTEM)」/ 资料 Sheet + SIJIL/月份/
 //  周会颁奖名单：?api=pt&dari=YYYY-MM-DD&hingga=YYYY-MM-DD（按提交日期）
-//  每月课外活动组杰出学生：?api=pt&bulan=YYYY-MM（按比赛日期；只算 KPM/BJSK 认可的比赛；分数照 2025 校外课外活动卓越表现奖遴选表）
+//  每月课外活动组杰出学生：?api=pt&bulan=YYYY-MM（按比赛日期；只算 KPM/BJSK 认可的比赛；分数照 2026《国光二校课外活动卓越奖评分制度》比赛成绩(60)+参与程度(20)）
 // ==================================================================
 var PT_NAME = '07 PERTANDINGAN LUAR 2027 (SISTEM)';
-var PT_PERINGKAT = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Zon 区级赛'];
-var PT_ASAS = [24, 20, 16, 12, 8];
-var PT_PENCAPAIAN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga / Cemerlang 季军/特优奖', 'Kepujian / Saguhati 优秀奖/安慰奖', 'Penyertaan 参与'];
+var PT_PERINGKAT = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Sekolah 校级'];
+var PT_PENCAPAIAN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga 季军', 'Keempat 第四', 'Kelima 第五', 'Cemerlang / Saguhati 特优/安慰',
+                     'Pingat Emas 金奖', 'Pingat Perak 银奖', 'Pingat Gangsa 铜奖', 'Penyertaan 参与'];
+// 2026《国光二校课外活动卓越奖评分制度》3.3 比赛成绩（列：冠 亚 季 四 五 特优/安慰 金 银 铜）；校级没有成绩分
+var PT_CAPAI = [[35, 30, 25, 15, 10, 8, 15, 10, 5], [25, 22, 18, 10, 7, 6, 10, 7, 4], [15, 12, 10, 7, 5, 4, 7, 5, 3], [8, 6, 4, 3, 2, 1, 4, 3, 2], []];
+// 3.2 参与程度：每项参与 国际 5、全国 4、州 3、县 2、校 1
+var PT_SERTAI = [5, 4, 3, 2, 1];
 var PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas',
                'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring', 'Diisi oleh', 'Sijil'];
 
-function ptMata_(peringkat, pencapaian, jenis) {   // 个人赛 / 团体赛（团体少 4 分）；参与 = 0
+function ptMata_(peringkat, pencapaian) {   // 成绩分（个人/团体相同）
   var a = PT_PERINGKAT.indexOf(peringkat), b = PT_PENCAPAIAN.indexOf(pencapaian);
-  if (a < 0 || b < 0 || b > 3) return 0;
-  return PT_ASAS[a] - b - (jenis === 'Berpasukan' ? 4 : 0);
+  return a < 0 || b < 0 ? 0 : (PT_CAPAI[a][b] || 0);
 }
+function ptSertai_(peringkat) { var a = PT_PERINGKAT.indexOf(peringkat); return a < 0 ? 0 : PT_SERTAI[a]; }
 
 function ptRoot_() {
   var props = PropertiesService.getScriptProperties();
@@ -544,7 +548,7 @@ function ptHantar_(b) {
   var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
   var rows = murid.map(function (m) {
     return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
-            ptMata_(per, m.pen, jenis), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
+            ptMata_(per, m.pen), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
             t(b.guru), t(b.oleh), pautan];
   });
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -574,12 +578,14 @@ function ptBaca_(p) {
   if (p.bulan) {
     var bl = String(p.bulan).slice(0, 7), by = {};
     all.filter(function (r) { return r.tarikh.slice(0, 7) === bl; }).forEach(function (r) {
-      var k = r.nama + '|' + r.kelas, o = by[k] || (by[k] = { nama: r.nama, kelas: r.kelas, mata: 0, rekod: [] });
-      var kira = r.iktiraf === 'Ya';
-      if (kira) o.mata += r.mata;
-      o.rekod.push({ pertandingan: r.pertandingan, peringkat: r.peringkat, pencapaian: r.pencapaian, jenis: r.jenis, mata: r.mata, kira: kira, tarikh: r.tarikh });
+      var k = r.nama + '|' + r.kelas, o = by[k] || (by[k] = { nama: r.nama, kelas: r.kelas, capai: 0, sertai: 0, mata: 0, rekod: [] });
+      var kira = r.iktiraf === 'Ya', c = ptMata_(r.peringkat, r.pencapaian), s = ptSertai_(r.peringkat);
+      if (kira) { o.capai += c; o.sertai += s; }
+      o.rekod.push({ pertandingan: r.pertandingan, peringkat: r.peringkat, pencapaian: r.pencapaian, jenis: r.jenis, capai: c, sertai: s, kira: kira, tarikh: r.tarikh });
     });
-    var l = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.mata - a.mata || a.nama.localeCompare(b.nama); });
+    var l = Object.keys(by).map(function (k) {   // 成绩最高 60、参与最高 20
+      var o = by[k]; o.capai = Math.min(60, o.capai); o.sertai = Math.min(20, o.sertai); o.mata = o.capai + o.sertai; return o;
+    }).sort(function (a, b) { return b.mata - a.mata || b.capai - a.capai || a.nama.localeCompare(b.nama); });
     return { ok: true, bulan: bl, senarai: l };
   }
   var dari = String(p.dari || '0000'), hingga = String(p.hingga || '9999');
