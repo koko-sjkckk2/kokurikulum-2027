@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 13；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 14；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -150,6 +150,7 @@
 - **证书自动读取（2026-12-18，用户选方法 C）**：选证书后 `ptBacaSijil()` → POST jenis 'ptocr' → `ptOcr_`（Drive v3 multipart 上载成 Google 文档 = Drive OCR，读文字后立刻永久删除暂存文件；**不用 Gemini/AI**：免费版条款不准传学生个人资料，用户同意不用）。网页解析：比赛名称、日期、级别、主办单位、名次（正则），学生姓名对照点名系统名单 `P.murid`（目前只有 3–6 年级；**用户之后会给 1、2 年级名单**，要加进对照）。只填空格，自动填的格子变黄色；**换证书时先清掉上一张自动填的黄色格子**（用户测试时旧资料残留，2026-12-18 修好）。颁发单位 KPM/JPN/PPD/MSSD/MSSJ/MSSM → 自动填主办单位（优先最具体的）+「受认可=是」+ 级别；颁给学校又没学生名字 → 提示改「学校成绩」。下面有「查看系统读到的文字」方便调关键字。用户测试证书：Khatam Al-Quran（JPN 学校证书）、VEGRUN 路跑（参与证书，非 KPM 认可）
 - **2026-12-18 用 44 张真实证书调规则**（用户 Drive 文件夹 1ntUG4gmE0jpeGqCGqZO-hCQqqCCIWidc，200+ 张 2026 证书，可再拿来测试）：解析抽成纯函数 `ptUrai(teks, murid)`（可用 node 测：从 index.html 取 `var PT_PER` + `var PT_PEN_CARI`…`function ptBacaSijil` 之间）。结果：学生名 23/23、名次约 38/39、比赛名称约 35/39；4 张扫描 PDF 读不到字（Drive OCR 限制）。规则要点：DIPERAKUI / Negeri Perak 不是银奖（只认 PINGAT/ANUGERAH EMAS·PERAK·GANGSA 或 GOLD/SILVER/BRONZE）；2ND RUNNER-UP = 季军；「PERINGKAT X / X LEVEL」优先，SEKOLAH KEBANGSAAN、PLATFORM ANTARABANGSA 不算级别；比赛名称打分（EVENT NAME 下一行 > 「」里 > in the … Competition > PERTANDINGAN 行 …）。批量测试方法：Apps Script 编辑器临时加函数用 Drive v3 copy→Google Doc 取文字写进临时 Sheet，测完删函数、Sheet 移垃圾桶
 - **证书先上载、一边看一边填**（2026-12-18 用户的点子）：表格最上面是「① 先上载证书」，上载后 `ptPratonton()` 把证书（图片或 PDF iframe）显示在 `#f-lihat`，`position:sticky` 固定在画面顶部，可放大/缩小、多张可切换；自动读取照样进行。手机上学生那一行（`.ptm`）改成多行
+- **一次多张证书（2026-12-18，Version 14）**：最多 30 张；`ptBacaSijil` 每张都读（同时 3 张），比赛资料取第一张读得到的，每张证书对到的学生各加一行（名次照那一张；最多 60 人）。学生行多了「证书编号」选单 `.ps`（`ptSijilPilih`），选了会切换上方显示；提交时 murid.sijil = 编号，后端每人 Sijil 栏只放自己那张的链接（没选编号就放全部）。读不到字 / 没对到名字的证书编号会列出来提醒。学生行改用 class（pn/pk/pp/pa/ps/px，`ptBaris()`）
 - **提交前必须打勾**「我已检查所有资料，与证书相符」（`f-semak`，三种记录都要）。「地点」栏已拿掉（用户说不重要）。Version 13
 - 公开读取不传回证书链接、「填写者」
 - 待问用户：用户提过参考某个 link（语音不清楚）
