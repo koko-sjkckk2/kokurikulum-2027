@@ -137,6 +137,16 @@
 - **才艺班检查（2026-12-17 定案，用户要求）：不用登入，但外面不显示资料**。Semak Tugas「Pengurusan Murid」金色按钮「🎨 Kelas Bakat · 才艺班」→ 展开只列班名按钮（可搜索）→ 老师按自己负责的班才读那一班：名单是否已交（日期、人数）、每次回馈金收据（日期、月份、金额）、教练名字、表格链接。Apps Script「KK 2027 Laporan」GET `?api=bakat` 只回班名；`?api=bakat&kelas=班名` 只回那一班（`bakatKelas_` → `bakat_()` 读回复 Sheet，缓存 2 分钟；Version 8）。不显示电话和文件链接。hadir/ **没有**才艺班分页（试过要登入的版本，用户不要）
 - ⚠️ 改表格的才艺班下拉时，`apps-script/Laporan.gs` 的 `BAKAT_KELAS` 也要改，再部署新版本（回复里出现的新班名会自动多显示一张卡，标 lain-lain）
 
+## 校外比赛 · 周会颁奖 · 每月杰出学生（2026-12-18 完成）
+- 入口：Semak Tugas「Pengurusan Murid」红色按钮「🏆 Pertandingan Luar · 校外比赛」（`masuk('pt')`），里面三个分页：✏️ 填成绩 / 📣 周会颁奖 / ⭐ 每月杰出
+- **任何人都可以填，不用登入**；必须上载证书（图片自动压到 1600px JPEG；PDF ≤ 4 MB；最多 5 个）。一个比赛可填多位学生，每位学生各自名次
+- 后端：Apps Script「KK 2027 Laporan」`doPost` jenis 'pt' → `ptHantar_`（类别个人/团体用 `jenisP`，因为 `jenis` 已用来分流）；GET `?api=pt&dari=&hingga=`（周会：按**提交日期**）/ `?api=pt&bulan=YYYY-MM`（每月：按**比赛日期**）。Version 9
+- Drive：KK2 › 03 兼修课程 KOKURIKULUM › 2027 ›「07 PERTANDINGAN LUAR 2027 (SISTEM)」（脚本属性 ROOT_PT）里有 Sheet「DATA PERTANDINGAN LUAR 2027」（id 1gGj6zHXoxYHDn4tYakj6VHyuhlLbSYEqDlr4qnIATPY，属性 PT_SHEET）+ SIJIL/YYYY-MM/ 证书。**改错或删除：直接改 Sheet**（缓存 2 分钟）
+- 分数照 2025「校外课外活动卓越表现奖遴选表格」（Drive 2025年-校外课外活动卓越表现奖(TEMPLET).xlsx）：国际 24/20、全国 20/16、州 16/12、县 12/8、区 8/4（个人/团体）为冠军，亚军 −1、季军/特优 −2、优秀/安慰 −3；参与 0。每月杰出 = 该月 KPM/BJSK 认可（填「Ya」）比赛的分数总和最高；同分显示「请遴选小组决定」。还有一份「校内」遴选表（1XWQaoSoivDIIQHLpWdoU31VJcd6i62wX）没有用到
+- 周会颁奖名单 = 周会日期前 7 天内提交的成绩，按级别排序，可打印/存 PDF（有 ✓ 栏给司仪打勾）；颁奖打勾没有存进系统
+- 公开读取不传回证书链接、「填写者」
+- 待问用户：周会是星期几（目前让老师自己选日期）；用户提过参考某个 link（语音不清楚）
+
 ## 下一个模块：校外比赛 + 周会颁奖（2026-12-17 开始讨论，还没写代码）
 - 用户要的：老师记录校外比赛成绩 → 周会颁奖名单 → 每月模范生（之前列的扩展计划）
 - 初步设计（待用户确认）：

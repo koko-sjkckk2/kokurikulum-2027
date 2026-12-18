@@ -51,6 +51,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
   if (p.api === 'bakat') return json_(bakatKelas_(p.kelas));
+  if (p.api === 'pt') return json_(ptBaca_(p));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -112,6 +113,7 @@ function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents);
     if (body.jenis === 'ajk') return json_(janaAjk_(body));
+    if (body.jenis === 'pt') return json_(ptHantar_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
@@ -467,3 +469,122 @@ function uji() {
   Logger.log(JSON.stringify(rancangan_('U1', 'M2')));
   Logger.log(DriveApp.getFileById(OPR_TPL.U1).getName());
 }
+
+// ==================================================================
+//  校外比赛 2027（2026-12-18）：任何人都可以填（不用登入），要上载证书
+//  → Drive「07 PERTANDINGAN LUAR 2027 (SISTEM)」/ 资料 Sheet + SIJIL/月份/
+//  周会颁奖名单：?api=pt&dari=YYYY-MM-DD&hingga=YYYY-MM-DD（按提交日期）
+//  每月课外活动组杰出学生：?api=pt&bulan=YYYY-MM（按比赛日期；只算 KPM/BJSK 认可的比赛；分数照 2025 校外课外活动卓越表现奖遴选表）
+// ==================================================================
+var PT_NAME = '07 PERTANDINGAN LUAR 2027 (SISTEM)';
+var PT_PERINGKAT = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Zon 区级赛'];
+var PT_ASAS = [24, 20, 16, 12, 8];
+var PT_PENCAPAIAN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga / Cemerlang 季军/特优奖', 'Kepujian / Saguhati 优秀奖/安慰奖', 'Penyertaan 参与'];
+var PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas',
+               'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring', 'Diisi oleh', 'Sijil'];
+
+function ptMata_(peringkat, pencapaian, jenis) {   // 个人赛 / 团体赛（团体少 4 分）；参与 = 0
+  var a = PT_PERINGKAT.indexOf(peringkat), b = PT_PENCAPAIAN.indexOf(pencapaian);
+  if (a < 0 || b < 0 || b > 3) return 0;
+  return PT_ASAS[a] - b - (jenis === 'Berpasukan' ? 4 : 0);
+}
+
+function ptRoot_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT_PT');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent;
+  try { parent = DriveApp.getFolderById(AJK_PARENT); } catch (x) { parent = DriveApp.getRootFolder(); }
+  var it = parent.getFoldersByName(PT_NAME);
+  var root = it.hasNext() ? it.next() : parent.createFolder(PT_NAME);
+  kongsi_(root);
+  props.setProperty('ROOT_PT', root.getId());
+  return root;
+}
+
+function ptSheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('PT_SHEET');
+  if (id) { try { var ss = SpreadsheetApp.openById(id); return ss.getSheets()[0]; } catch (x) {} }
+  var ss = SpreadsheetApp.create('DATA PERTANDINGAN LUAR 2027');
+  DriveApp.getFileById(ss.getId()).moveTo(ptRoot_());
+  var sh = ss.getSheets()[0];
+  sh.setName('Pertandingan');
+  sh.getRange(1, 1, 1, PT_HEAD.length).setValues([PT_HEAD]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  props.setProperty('PT_SHEET', ss.getId());
+  return sh;
+}
+
+function ptHantar_(b) {
+  function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
+  var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
+  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian) }; })
+    .filter(function (m) { return m.nama && m.kelas; }).slice(0, 60);
+  if (!nama) throw new Error('Sila isi nama pertandingan. 请填写比赛名称。');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
+  if (PT_PERINGKAT.indexOf(per) < 0) throw new Error('Sila pilih peringkat. 请选择比赛级别。');
+  if (!murid.length) throw new Error('Sila isi sekurang-kurangnya seorang murid. 请至少填一位学生。');
+  murid.forEach(function (m) { if (PT_PENCAPAIAN.indexOf(m.pen) < 0) throw new Error('Sila pilih pencapaian untuk ' + m.nama + '. 请选择名次。'); });
+  var fail = (b.sijil || []).slice(0, 5);
+  if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
+  if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
+
+  var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+  var folder = sub_(sub_(ptRoot_(), 'SIJIL'), tarikh.slice(0, 7));
+  var asas = tarikh + '_' + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
+  var pautan = fail.map(function (f, i) {
+    var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
+    var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
+    var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_SIJIL' + (i + 1) + ext));
+    return file.getUrl();
+  }).join('\n');
+
+  var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
+  var rows = murid.map(function (m) {
+    return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
+            ptMata_(per, m.pen, jenis), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
+            t(b.guru), t(b.oleh), pautan];
+  });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = ptSheet_();
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length).setNumberFormat('@').setValues(rows);
+  } finally { lock.releaseLock(); }
+  CacheService.getScriptCache().remove('pt');
+  return { ok: true, id: id, bil: rows.length };
+}
+
+function ptSemua_() {
+  var c = CacheService.getScriptCache().get('pt');
+  if (c) return JSON.parse(c);
+  var v = ptSheet_().getDataRange().getDisplayValues();
+  var out = v.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+    return { id: r[0], dihantar: r[1], pertandingan: r[2], peringkat: r[3], tarikh: r[4], penganjur: r[5], tempat: r[6], jenis: r[7],
+             acara: r[8], nama: r[9], kelas: r[10], pencapaian: r[11], mata: +r[12] || 0, iktiraf: r[13], guru: r[14] };
+  });
+  try { CacheService.getScriptCache().put('pt', JSON.stringify(out), 120); } catch (x) {}
+  return out;
+}
+
+// 公开读取：不传回证书链接和「填写者」
+function ptBaca_(p) {
+  var all = ptSemua_();
+  if (p.bulan) {
+    var bl = String(p.bulan).slice(0, 7), by = {};
+    all.filter(function (r) { return r.tarikh.slice(0, 7) === bl; }).forEach(function (r) {
+      var k = r.nama + '|' + r.kelas, o = by[k] || (by[k] = { nama: r.nama, kelas: r.kelas, mata: 0, rekod: [] });
+      var kira = r.iktiraf === 'Ya';
+      if (kira) o.mata += r.mata;
+      o.rekod.push({ pertandingan: r.pertandingan, peringkat: r.peringkat, pencapaian: r.pencapaian, jenis: r.jenis, mata: r.mata, kira: kira, tarikh: r.tarikh });
+    });
+    var l = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.mata - a.mata || a.nama.localeCompare(b.nama); });
+    return { ok: true, bulan: bl, senarai: l };
+  }
+  var dari = String(p.dari || '0000'), hingga = String(p.hingga || '9999');
+  return { ok: true, senarai: all.filter(function (r) { var d = r.dihantar.slice(0, 10); return d >= dari && d <= hingga; }) };
+}
+
+// 部署前在编辑器运行一次：建好文件夹和 Sheet
+function ujiPt() { Logger.log(ptSheet_().getParent().getUrl()); }
