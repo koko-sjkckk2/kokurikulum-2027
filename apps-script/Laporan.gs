@@ -791,7 +791,8 @@ var SURAT_NAME = '08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)';
 var SURAT_T = { penubuhan: '1j22o0dz7gS5133H5AO4BfO-xqKOfi2_MJeLMi0Qkjzs', guru: '1V9oXaJPf829NcUa2ASoC3pjW6_VwTToD5oNbBw7QZyE',
                 ajk: '11L87ERVZMqCxKo4A0h5JCBnLLw0FDe8vcZ_5G_4YP2c' };
 var SURAT_GANTI = {   // 模板里写死的旧日期 → 2027（正则）
-  penubuhan: [['17\\s+FEB\\s+2025', '4 JANUARI 2027'], ['20\\s+Februari\\s+2025', '13 Januari 2027'], ['<<NO RUJUKAN>>\\s+', '<<NO RUJUKAN>>']],
+  penubuhan: [['17\\s+FEB\\s+2025', '4 JANUARI 2027'], ['20\\s+Februari\\s+2025', '13 Januari 2027'], ['<<NO RUJUKAN>>\\s+', '<<NO RUJUKAN>>'],
+              ['^\\s+Rujukan Kami:', '\t\t\t\t\tRujukan Kami:']],   // 编号较长：少一个 tab 才不会断行
   guru: [['19\\s+JANUARI\\s+2026', '4 JANUARI 2027'], ['20\\s+JANUARI\\s+2026', '4 JANUARI 2027'], ['31\\s+DISEMBER\\s+2026', '31 DISEMBER 2027']],
   ajk: [['28\\s+JANUARI\\s+2026', '27 JANUARI 2027'], ['1\\s+Februari\\s+2026', '27 Januari 2027'], ['31\\s+Disember\\s+2026', '31 Disember 2027'],
         ['BADAN BERUNIFORM/\\s*KELAB PERSATUAN/\\s*SUKAN PERMAINAN', '<<KATEGORI>>']]
