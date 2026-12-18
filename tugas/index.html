@@ -847,16 +847,23 @@ function ptBacaSijil() {
     var baris = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
     // 比赛名称：含「PERTANDINGAN / KEJOHANAN / 比赛…」的第一行
     var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|比赛|大赛|锦标赛|赛/i.test(x); })[0];
-    if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama pertandingan 比赛名称');
+    if (!nm) { var ix = -1; baris.some(function (x, i) { if (/ATAS\s+(PENCAPAIAN|KEJAYAAN|SUMBANGAN|PENYERTAAN)|^SEMPENA\b|^DALAM\b|^KERANA\b|荣获|表现/i.test(x)) { ix = i; return true; } }); if (ix >= 0 && baris[ix + 1]) nm = baris[ix + 1]; }
+    if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama 名称');
     var tk = ptTarikhCari(T);
     if (ptAuto(document.getElementById('f-tarikh'), tk)) isi.push('tarikh 日期');
-    var per = PT_PER_CARI.filter(function (x) { return x[1].test(T); })[0];
+    var per = /MSSM|MAJLIS SUKAN SEKOLAH-SEKOLAH MALAYSIA/.test(T) ? ['Kebangsaan 全国赛'] : /MSSJ|MAJLIS SUKAN SEKOLAH-SEKOLAH JOHOR|JABATAN PENDIDIKAN NEGERI/.test(T) ? ['Negeri 州级赛'] :
+      /MSSD|PEJABAT PENDIDIKAN DAERAH|\bPPD\b/.test(T) ? ['Daerah 县级赛'] : PT_PER_CARI.filter(function (x) { return x[1].test(T); })[0];
     if (per && ptAuto(document.getElementById('f-per'), per[0])) isi.push('peringkat 级别');
     var pj = raw.match(/(?:ANJURAN|DIANJURKAN OLEH|ORGANI[SZ]ED BY|主办)\s*[:：]?\s*([^\n]{3,120})/i);
-    if (pj && ptAuto(document.getElementById('f-penganjur'), pj[1].trim())) isi.push('penganjur 主办单位');
+    var pjb = pj ? pj[1].trim() : (T.match(/PEJABAT PENDIDIKAN DAERAH[A-Z ]*|MAJLIS SUKAN SEKOLAH[A-Z\- ]*|JABATAN PENDIDIKAN NEGERI[A-Z ]*|KEMENTERIAN PENDIDIKAN( MALAYSIA)?/) || [''])[0].trim();
+    if (ptAuto(document.getElementById('f-penganjur'), pjb.slice(0, 150))) isi.push('penganjur 主办单位');
+    if (/KEMENTERIAN PENDIDIKAN|JABATAN PENDIDIKAN|PEJABAT PENDIDIKAN|\bPPD\b|MAJLIS SUKAN|MSSD|MSSJ|MSSM|PAJSK|教育部|教育局/.test(T) && ptAuto(document.getElementById('f-iktiraf'), 'Ya')) isi.push('diiktiraf 受认可（教育部/教育局颁发）');
+    var untukSekolah = /KUO\s*KUANG\s*(2|II)/.test(T);
     var pen = PT_PEN_CARI.filter(function (x) { return x[1].test(T); })[0];
     if (PT_REKOD !== 'murid') {
-      if (pen && ptAuto(document.getElementById('f-capai'), pen[0])) isi.push('pencapaian 成绩');
+      var tajuk = (raw.match(/SIJIL\s+[A-Z]+/i) || [''])[0];
+      if (ptAuto(document.getElementById('f-capai'), pen ? pen[0] : tajuk)) isi.push('pencapaian 成绩');
+      if (PT_REKOD === 'sekolah' && untukSekolah && ptAuto(document.getElementById('f-siapa'), 'SJKC KUO KUANG 2')) isi.push('unit 单位');
     } else {
       // 学生：对照名单（姓名去空格比对；中文名也比对）
       var bersih = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fff]/g, ''); }, TB = bersih(raw);
@@ -870,10 +877,12 @@ function ptBacaSijil() {
         ptAuto(x[0], m.n); ptAuto(x[1], m.k); if (pen) ptAuto(x[2], pen[0]);
       });
       if (jumpa.length) isi.push(jumpa.length + ' murid 学生（姓名、班级' + (pen ? '、名次' : '') + '）');
+      else if (untukSekolah) var cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
     }
     st.innerHTML = isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
       (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
       : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。'
+    if (typeof cadang !== 'undefined' && cadang) st.innerHTML += cadang;
     st.innerHTML += '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' + (esc(raw) || '（没有读到任何文字 tiada teks）') + '</pre></details>';
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
