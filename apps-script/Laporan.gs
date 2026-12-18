@@ -52,6 +52,7 @@ function doGet(e) {
   if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
   if (p.api === 'bakat') return json_(bakatKelas_(p.kelas));
   if (p.api === 'pt') return json_(ptBaca_(p));
+  if (p.api === 'surat') return json_(suratSenarai_());
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -116,6 +117,7 @@ function doPost(e) {
     if (body.jenis === 'pt') return json_(ptHantar_(body));
     if (body.jenis === 'ptocr') return json_(ptOcr_(body));
     if (body.jenis === 'ptpadam') return json_(ptPadam_(body));
+    if (body.jenis === 'surat') return json_(janaSurat_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
@@ -282,7 +284,18 @@ function janaAjk_(b) {
   kongsi_(pdf);
   f.setTrashed(true);
   rpc_('kk_ajk_pdf', { p_kumpulan: b.kumpulan, p_pdf: pdf.getId() }, b.token);
-  return { ok: true, pdf: pdf.getUrl(), folder: folder.getUrl(), nama: nama };
+  // 2026-12-18：同时产生每位 AJK 的 Surat Penurunan Kuasa（一组一份 PDF，每人一页），放同一个文件夹
+  var surat = null, senarai = [];
+  (c.jawatan || []).forEach(function (j) {
+    var no = c.ajk[j], a = no ? byNo[no] : null;
+    if (!a) return;
+    senarai.push({ 'NAMA MURID': a.nama, KELAS: a.kelas, JAWATAN: /^AJK /.test(j) ? 'AHLI JAWATANKUASA' : (SURAT_JAWATAN[j] || j),
+                   UNIT: String(c.bm).toUpperCase(), KATEGORI: KAT_BM[c.kat] || '' });
+  });
+  var namaS = nama.replace(/^AJK 2027_/, 'SURAT AJK 2027_');
+  buang_(folder, namaS + '.pdf');
+  if (senarai.length) { surat = folder.createFile(suratPdf_('ajk', senarai, namaS)); kongsi_(surat); }
+  return { ok: true, pdf: pdf.getUrl(), surat: surat ? surat.getUrl() : null, folder: folder.getUrl(), nama: nama };
 }
 
 // ------------------------------------------------------------------
@@ -762,3 +775,110 @@ function ptBaca_(p) {
 
 // 部署前在编辑器运行一次：建好文件夹和 Sheet
 function ujiPt() { Logger.log(ptSheet_().getParent().getUrl()); }
+
+// ==================================================================
+//  2027 Surat Penurunan Kuasa（2026-12-18 用户要求）
+//  模板在用户 Drive 文件夹 1uxLamQcIzrEVF0lWMozmkA1ncCiY8uFI（拥有者 g-64010786）
+//  · 成立信 Permohonan Penubuhan：每个团体一份（申请人 = 主任）
+//  · 委任信 Lantikan Guru Penasihat：每位老师 × 团体一份
+//    → 2027 ›「08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)」/01 PERMOHONAN PENUBUHAN | 02 LANTIKAN GURU PENASIHAT/单位/
+//    管理员用 POST jenis 'surat'（token + unit）一个团体一个团体产生；Semak Tugas「Pengurusan Guru」GET ?api=surat 列出下载
+//  · AJK 学生信：janaAjk_ 产生 AJK 名单 PDF 时一起产生（一组一份，多页），放在同一个文件夹
+//  日期（用户定）：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)；
+//                  AJK 信 27/1/2027（生效 27/1–31/12/2027）
+// ==================================================================
+var SURAT_NAME = '08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)';
+var SURAT_T = { penubuhan: '1j22o0dz7gS5133H5AO4BfO-xqKOfi2_MJeLMi0Qkjzs', guru: '1V9oXaJPf829NcUa2ASoC3pjW6_VwTToD5oNbBw7QZyE',
+                ajk: '11L87ERVZMqCxKo4A0h5JCBnLLw0FDe8vcZ_5G_4YP2c' };
+var SURAT_GANTI = {   // 模板里写死的旧日期 → 2027（正则）
+  penubuhan: [['17\\s+FEB\\s+2025', '4 JANUARI 2027'], ['20\\s+Februari\\s+2025', '13 Januari 2027']],
+  guru: [['19\\s+JANUARI\\s+2026', '4 JANUARI 2027'], ['20\\s+JANUARI\\s+2026', '4 JANUARI 2027'], ['31\\s+DISEMBER\\s+2026', '31 DISEMBER 2027']],
+  ajk: [['28\\s+JANUARI\\s+2026', '27 JANUARI 2027'], ['1\\s+Februari\\s+2026', '27 Januari 2027'], ['31\\s+Disember\\s+2026', '31 Disember 2027'],
+        ['BADAN BERUNIFORM/\\s*KELAB PERSATUAN/\\s*SUKAN PERMAINAN', '<<KATEGORI>>']]
+};
+var SURAT_JAWATAN = { 'N. PENGERUSI': 'NAIB PENGERUSI', 'P. SETIAUSAHA': 'PENOLONG SETIAUSAHA', 'P. BENDAHARI': 'PENOLONG BENDAHARI' };
+
+function suratRoot_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT_SURAT');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent;
+  try { parent = DriveApp.getFolderById(AJK_PARENT); } catch (x) { parent = DriveApp.getRootFolder(); }
+  var it = parent.getFoldersByName(SURAT_NAME);
+  var root = it.hasNext() ? it.next() : parent.createFolder(SURAT_NAME);
+  kongsi_(root);
+  props.setProperty('ROOT_SURAT', root.getId());
+  return root;
+}
+
+// 用模板产生 PDF：senarai 每一项 = 一页信（{占位名: 值}），多项接在同一份 PDF
+function suratPdf_(jenis, senarai, nama) {
+  var tmp = DriveApp.getFileById(SURAT_T[jenis]).makeCopy('tmp surat ' + Date.now());
+  try {
+    var doc = DocumentApp.openById(tmp.getId()), body = doc.getBody();
+    SURAT_GANTI[jenis].forEach(function (g) { body.replaceText(g[0], g[1]); });
+    var asal = [];
+    for (var i = 0; i < body.getNumChildren(); i++) asal.push(body.getChild(i).copy());
+    var T = DocumentApp.ElementType;
+    senarai.forEach(function (m, n) {
+      if (n) {
+        body.appendPageBreak();
+        asal.forEach(function (e) {
+          var c = e.copy(), t = c.getType();
+          if (t === T.PARAGRAPH) body.appendParagraph(c); else if (t === T.TABLE) body.appendTable(c); else if (t === T.LIST_ITEM) body.appendListItem(c);
+        });
+      }
+      Object.keys(m).forEach(function (k) { body.replaceText('<<' + k + '>>', String(m[k] == null ? '' : m[k]).replace(/[\\$]/g, '\\$&')); });
+    });
+    doc.saveAndClose();
+    return tmp.getAs('application/pdf').setName(nama + '.pdf');
+  } finally { tmp.setTrashed(true); }
+}
+
+function suratUnit_(bm) { return String(bm).replace(/\s*\(.*\)\s*/, '').trim(); }
+
+function janaSurat_(b) {
+  if (!b.token) throw new Error('Sila log masuk. 请先登入。');
+  var data = rpc_('kk_surat_data', {}, b.token);   // 资料库检查 kk_admin()
+  if (!b.unit) return { ok: true, unit: data.map(function (u) { return { id: u.id, bm: u.bm, zh: u.zh, ketua: u.ketua, guru: u.guru.length }; }) };
+  var u = data.filter(function (x) { return x.id === b.unit; })[0];
+  if (!u) throw new Error('Unit tidak dijumpai. 找不到这个团体。');
+  var root = suratRoot_(), pendek = suratUnit_(u.bm), unit = String(u.bm).toUpperCase(), hasil = [];
+  var fP = sub_(root, '01 PERMOHONAN PENUBUHAN'), fG = sub_(sub_(root, '02 LANTIKAN GURU PENASIHAT'), pendek);
+  if (b.penubuhan !== false) {
+    var n1 = 'PENUBUHAN 2027_' + pendek;
+    buang_(fP, n1 + '.pdf');
+    var p1 = fP.createFile(suratPdf_('penubuhan', [{ 'NO RUJUKAN': 'SJKCKK2.600-3/1/1(2)', UNIT: unit, 'NAMA PEMOHON': u.ketua || '', JAWATAN: 'Ketua Guru Penasihat' }], n1));
+    kongsi_(p1); hasil.push(n1);
+  }
+  (u.guru || []).forEach(function (g) {
+    var n2 = 'LANTIKAN 2027_' + g.nama + '_' + pendek;
+    buang_(fG, n2 + '.pdf');
+    kongsi_(fG.createFile(suratPdf_('guru', [{ 'NAMA GURU': g.nama, UNIT: unit }], n2)));
+    hasil.push(n2);
+  });
+  CacheService.getScriptCache().remove('surat');
+  return { ok: true, unit: u.id, fail: hasil };
+}
+
+// Semak Tugas「Pengurusan Guru」：列出全部信（不用登入；只有老师名字和团体）
+function suratSenarai_() {
+  var c = CacheService.getScriptCache().get('surat');
+  if (c) return JSON.parse(c);
+  var root = suratRoot_(), out = { ok: true, penubuhan: [], guru: [] };
+  function fail_(f, fn) { var it = f.getFiles(); while (it.hasNext()) { var x = it.next(); if (/\.pdf$/i.test(x.getName())) fn(x); } }
+  var iP = root.getFoldersByName('01 PERMOHONAN PENUBUHAN');
+  if (iP.hasNext()) fail_(iP.next(), function (x) { out.penubuhan.push({ unit: x.getName().replace(/^PENUBUHAN 2027_|\.pdf$/g, ''), url: x.getUrl() }); });
+  var iG = root.getFoldersByName('02 LANTIKAN GURU PENASIHAT');
+  if (iG.hasNext()) {
+    var fs = iG.next().getFolders();
+    while (fs.hasNext()) {
+      var f = fs.next();
+      fail_(f, function (x) { var p = x.getName().replace(/\.pdf$/i, '').split('_'); out.guru.push({ nama: p[1] || '', unit: f.getName(), url: x.getUrl() }); });
+    }
+  }
+  out.penubuhan.sort(function (a, b) { return a.unit.localeCompare(b.unit); });
+  out.guru.sort(function (a, b) { return a.nama.localeCompare(b.nama) || a.unit.localeCompare(b.unit); });
+  try { CacheService.getScriptCache().put('surat', JSON.stringify(out), 300); } catch (x) {}
+  return out;
+}

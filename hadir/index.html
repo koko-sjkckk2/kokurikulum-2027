@@ -579,13 +579,14 @@
         var b = this; b.disabled = true; $('a-save').disabled = true;
         try {
           msg('Menyimpan… 保存中…'); await simpan();
-          msg('Menjana PDF (±15 saat)… 正在产生 PDF…');
+          msg('Menjana PDF + surat AJK (±40 saat)… 正在产生 AJK 名单和学生委任信，约 40 秒…');
           var tok = (await sb.auth.getSession()).data.session.access_token;
           var r = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ jenis: 'ajk', token: tok, kumpulan: id }) }).then(function (x) { return x.json(); });
           if (!r.ok) throw new Error(r.ralat || 'Gagal. 失败。');
           c = await rpc('kk_ajk_buka', { p_kumpulan: id }); draw();
-          msg('✓ PDF disimpan dalam Drive. 已存进 Drive。 <a href="' + r.pdf + '" target="_blank">Buka PDF 打开</a>', 'ok');
+          msg('✓ PDF disimpan dalam Drive. 已存进 Drive。 <a href="' + r.pdf + '" target="_blank">Senarai AJK 名单</a>' +
+            (r.surat ? ' · <a href="' + r.surat + '" target="_blank">Surat AJK 学生委任信</a>' : '') + ' · <a href="' + r.folder + '" target="_blank">Folder 文件夹</a>', 'ok');
         } catch (e) { msg(esc(errText(e)), 'err'); b.disabled = false; $('a-save').disabled = false; }
       };
     }
