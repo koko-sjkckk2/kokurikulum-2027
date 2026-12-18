@@ -236,12 +236,12 @@ select (select count(*) from kk_takwim) takwim, (select count(distinct (unit_id,
 -- =====================================================================
 --  轮值：同单位同年级的老师按「这单位的第几次活动」轮流写报告（2026-12-16）
 -- =====================================================================
--- 轮值名单：分组单位 = 各组老师（按组别）；不分组单位（管乐、合唱）= 主任以外的全部老师
+-- 轮值名单：分组单位 = 各组老师（按组别）；不分组单位（管乐、合唱）= 全部老师（含主任）
 create or replace function kk_giliran_senarai(p_unit text, p_lapor text) returns text[]
 language sql stable security definer set search_path = public as $$
   select case when u.tanpa_kumpulan then
-      (select array_agg(gu.nama order by case gu.peranan when 'penolong' then 0 else 1 end, gu.nama)
-         from kk_guru_unit gu where gu.unit_id = u.id and gu.peranan <> 'ketua')
+      (select array_agg(gu.nama order by case gu.peranan when 'ketua' then 0 when 'penolong' then 1 else 2 end, gu.nama)
+         from kk_guru_unit gu where gu.unit_id = u.id)
     else
       (select array_agg(k.guru order by k.no) from kk_kumpulan k
          where k.unit_id = u.id and k.lapor = p_lapor and k.guru is not null)
@@ -250,12 +250,21 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- 这一天轮到谁（不在 Takwim 的日子，例如测试，就当第一次）
+-- 2026-12-18：不分组单位（管乐 U5、合唱 C10）老师自己安排谁写 → 不轮值，传回全部名字（用 ' · ' 隔开），谁写都算
 create or replace function kk_giliran(p_unit text, p_lapor text, p_tarikh date) returns text
 language sql stable security definer set search_path = public as $$
   with s as (select kk_giliran_senarai(p_unit, p_lapor) a),
        n as (select count(*) c from kk_takwim t, kk_unit u
              where u.id = p_unit and t.aktif and t.tarikh < p_tarikh and u.kat in (t.slot1, t.slot2))
-  select s.a[(n.c % greatest(cardinality(s.a), 1)) + 1] from s, n where cardinality(s.a) > 0;
+  select case when (select tanpa_kumpulan from kk_unit where id = p_unit) then array_to_string(s.a, ' · ')
+              else s.a[(n.c % greatest(cardinality(s.a), 1)) + 1] end
+  from s, n where cardinality(s.a) > 0;
+$$;
+
+-- 我是不是这一天的轮值（不分组单位：名单里任何一位都是）
+create or replace function kk_giliran_ok(p_unit text, p_lapor text, p_tarikh date) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(kk_nama_saya() = any(string_to_array(kk_giliran(p_unit, p_lapor, p_tarikh), ' · ')), false);
 $$;
 
 -- 我整年的轮值
@@ -268,7 +277,7 @@ language sql stable security definer set search_path = public as $$
   join kk_unit u on u.id = x.unit_id
   join kk_takwim t on t.aktif and u.kat in (t.slot1, t.slot2)
   left join kk_laporan l on l.unit_id = x.unit_id and l.lapor = x.lapor and l.tarikh = t.tarikh
-  where kk_giliran(x.unit_id, x.lapor, t.tarikh) = kk_nama_saya();
+  where kk_giliran_ok(x.unit_id, x.lapor, t.tarikh);
 $$;
 
 -- 首页：加上每组的报告轮值
@@ -280,7 +289,7 @@ language sql stable security definer set search_path = public as $$
                'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
              from kk_sesi s where s.tarikh = p_tarikh and kk_boleh(s.kumpulan_id)), '{}'::jsonb),
     'laporan', coalesce((select jsonb_object_agg(k.id, jsonb_build_object('status', l.status, 'oleh', l.oleh_nama,
-               'giliran', g.nama, 'saya', g.nama = kk_nama_saya(),
+               'giliran', g.nama, 'saya', kk_giliran_ok(k.unit_id, k.lapor, p_tarikh),
                'masa', to_char(coalesce(l.dihantar, l.dikemas) at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
              from kk_kumpulan k
              cross join lateral (select kk_giliran(k.unit_id, k.lapor, p_tarikh) nama) g
@@ -293,7 +302,7 @@ create or replace function kk_laporan_buka2(p_kumpulan int, p_tarikh date) retur
 language sql stable security definer set search_path = public as $$
   select kk_laporan_buka(p_kumpulan, p_tarikh) || jsonb_build_object(
     'giliran', kk_giliran(k.unit_id, k.lapor, p_tarikh),
-    'giliran_saya', kk_giliran(k.unit_id, k.lapor, p_tarikh) = kk_nama_saya())
+    'giliran_saya', kk_giliran_ok(k.unit_id, k.lapor, p_tarikh))
   from kk_kumpulan k where k.id = p_kumpulan;
 $$;
 
@@ -324,9 +333,9 @@ language sql stable security definer set search_path = public as $$
   join kk_takwim t on t.aktif and u.kat in (t.slot1, t.slot2);
 $$;
 
-revoke execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_saya(),
+revoke execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_ok(text, text, date), kk_giliran_saya(),
   kk_laporan_buka2(int, date), kk_giliran_jadual() from public, anon;
-grant execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_saya(),
+grant execute on function kk_giliran_senarai(text, text), kk_giliran(text, text, date), kk_giliran_ok(text, text, date), kk_giliran_saya(),
   kk_laporan_buka2(int, date), kk_giliran_jadual() to authenticated;
 
 -- 2026-12-17：以前管理员提交的报告「Disediakan oleh」是电邮 → 改成轮值老师名字

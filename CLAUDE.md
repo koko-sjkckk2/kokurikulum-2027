@@ -90,7 +90,8 @@
 ## Laporan + OPR（2026-12-16）
 - 入口：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/?m=laporan （和点名分开；Semak Tugas「Pengurusan Murid」有两个按钮）
 - `supabase/laporan.sql`：kk_takwim（2027 Takwim，45 个星期三）、kk_kumpulan.lapor（同单位同年级合一份；U4、S2、U5、C10 = Semua）、kk_laporan、kk_laporan_buka/buka2/simpan/fail、kk_rumah、kk_ringkasan_laporan
-- **轮值**：kk_giliran(unit, lapor, tarikh) 按「这单位第几次活动」轮流（分组单位按组别老师；管乐/合唱 = 主任以外老师）；kk_giliran_saya、kk_giliran_jadual
+- **轮值**：kk_giliran(unit, lapor, tarikh) 按「这单位第几次活动」轮流（分组单位按组别老师）；kk_giliran_saya、kk_giliran_jadual
+- **管乐团 U5、合唱团 C10 不轮值**（2026-12-18 用户要求：这两团老师自己分工写报告）：kk_giliran 传回全部老师名字（含主任，用「 · 」隔开），`kk_giliran_ok()` = 名单里任何一位都算「轮到你」
 - 产生 PDF/OPR：Apps Script「KK 2027 Laporan」（g-01010802 moe-dl 帐号，代码在 `apps-script/Laporan.gs`），Web app Anyone；网址在 config.js `laporanUrl`。用老师自己的 Supabase token 调 RPC（权限由数据库检查）。存进 Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)」/08 LAPORAN AKTIVITI|10 DOKUMENTASI DAN GAMBAR|11 OPR / M?；OPR 模板在「OPR TEMPLATE 2027」（图片 alt = FOTO1–4）
 - 改 Apps Script 后要在编辑器 Deploy → Manage deployments → 编辑 → New version，网址不变（2026-12-17 Version 2：只有建文件夹时排队，PDF/OPR 可同时产生；同一份报告同时按两次会请第二个人等）
 - ⚠️ SQL Editor 一次运行是一个交易：测试时**不要**写 begin … rollback，会把同一次运行的建表一起撤销
