@@ -205,6 +205,19 @@
               <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<br>学校成绩</button>
             </div>
             <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
+            <div style="background:#eef5fb;border:2px dashed #2e86c1;border-radius:8px;padding:10px;margin:4px 0 10px">
+              <label style="display:block;font-weight:bold">① Muat naik sijil dahulu 先上载证书 *（gambar / PDF, maks 5）</label>
+              <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptPratonton();ptBacaSijil()">
+              <div id="f-ocr" class="mut2" style="margin-top:4px">💡 Sijil akan dipaparkan di atas semasa anda mengisi. 证书会固定显示在上方，一边看一边填；系统也会自动读取，黄色格子 = 自动填，请检查。</div>
+            </div>
+            <div id="f-lihat" style="display:none;position:sticky;top:0;z-index:20;background:#fff;border:1px solid #ccd;border-radius:8px;padding:6px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+                <span id="f-lihat-kecil" style="display:flex;gap:4px;flex-wrap:wrap"></span>
+                <button class="dl" style="margin:0 0 0 auto;padding:4px 10px" onclick="ptSaiz()" id="f-lihat-btn">🔍 Besarkan 放大</button>
+              </div>
+              <div id="f-lihat-isi" style="height:32vh;overflow:auto;text-align:center;background:#f6f6f6;border-radius:6px"></div>
+            </div>
+            <div style="font-weight:bold;margin:2px 0 4px">② Isi maklumat 填写资料</div>
             <div class="ol" style="display:none"><div id="fg-kat"><label>Kategori 类别 *</label><select id="f-kat">
               <option value="">— Pilih 选择 —</option><option>Pertandingan 参赛得奖</option><option>Hakim / Penilai / Pengacara / Penceramah 裁判·评审·主持·讲师</option><option>Kursus / Kejurulatihan 教练·领导课程</option></select></div></div>
             <label id="fl-nama">Nama pertandingan 比赛名称 *</label><input id="f-nama" maxlength="200">
@@ -227,9 +240,6 @@
               <label id="fl-siapa">Nama guru 老师姓名 *</label><input id="f-siapa" maxlength="300">
               <label id="fl-capai">Pencapaian / peranan 成绩或职务 *</label><input id="f-capai" maxlength="200">
             </div>
-            <label style="display:block;margin-top:12px">Sijil 证书（gambar / PDF, maks 5）*</label>
-            <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptBacaSijil()">
-            <div id="f-ocr" class="mut2" style="margin-top:4px">💡 Pilih sijil dahulu — sistem akan cuba isi maklumat secara automatik. 先选证书，系统会自动读取并帮您填资料（黄色格子 = 自动填，请检查）。</div>
             <div class="two2">
               <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
               <div><label>Diisi oleh 填写者 *</label><input id="f-oleh" maxlength="120"></div>
@@ -789,7 +799,30 @@ function ptHantar() {
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
 }
 /* ---------- 证书自动读取（Google Drive 文字识别 + 对照 3–6 年级学生名单）---------- */
+var PT_URL = [];
+function ptPratonton() {   // 上载后显示证书，固定在上方，一边看一边填
+  PT_URL.forEach(function (u) { URL.revokeObjectURL(u); });
+  var fs = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5), box = document.getElementById('f-lihat');
+  PT_URL = fs.map(function (f) { return URL.createObjectURL(f); });
+  if (!fs.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  document.getElementById('f-lihat-kecil').innerHTML = fs.length > 1 ? fs.map(function (f, i) {
+    return '<button class="dl" style="margin:0;padding:3px 8px" onclick="ptLihat(' + i + ')">' + (i + 1) + (f.type === 'application/pdf' ? ' 📄' : ' 🖼') + '</button>'; }).join('') : '';
+  ptLihat(0);
+}
+function ptLihat(i) {
+  var f = document.getElementById('f-sijil').files[i], u = PT_URL[i], isi = document.getElementById('f-lihat-isi');
+  if (!f || !u) return;
+  isi.innerHTML = f.type === 'application/pdf'
+    ? '<iframe src="' + u + '#toolbar=0&view=FitH" style="width:100%;height:100%;border:0"></iframe>'
+    : '<img src="' + u + '" style="max-width:100%;height:auto;display:block;margin:0 auto">';
+}
+function ptSaiz() {
+  var isi = document.getElementById('f-lihat-isi'), b = document.getElementById('f-lihat-btn'), besar = isi.style.height !== '70vh';
+  isi.style.height = besar ? '70vh' : '32vh'; b.textContent = besar ? '🔍 Kecilkan 缩小' : '🔍 Besarkan 放大';
+}
 function ptLepasHantar() {
+  document.getElementById('f-lihat').style.display = 'none'; document.getElementById('f-lihat-isi').innerHTML = '';
   document.getElementById('f-semak').checked = false;
   [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.classList.remove('auto'); e.style.background = ''; });
   document.getElementById('f-ocr').innerHTML = '💡 Pilih sijil dahulu — sistem akan cuba isi maklumat secara automatik. 先选证书，系统会自动读取并帮您填资料（黄色格子 = 自动填，请检查）。';
