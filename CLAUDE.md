@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 14；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 15；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -154,3 +154,5 @@
 - **提交前必须打勾**「我已检查所有资料，与证书相符」（`f-semak`，三种记录都要）。「地点」栏已拿掉（用户说不重要）。Version 13
 - 公开读取不传回证书链接、「填写者」
 - 待问用户：用户提过参考某个 link（语音不清楚）
+- **照片转 PDF · 团体文件夹 · 删除（2026-12-18，Version 15）**：提交时照片在网页上各包成一页 A4 PDF（`ptPdf`，横/直照图片方向；OCR 仍用 JPEG），Drive 只存 PDF。团体赛（学生 Berpasukan）和「学校成绩」的证书放 SIJIL SEKOLAH/YYYY-MM/「PASUKAN 比赛 · 项目 (日期)」（学校成绩用单位名），一次提交一个文件夹。删除：资料表最后一栏「Kunci (hash)」；提交成功传回 kunci（存在浏览器 localStorage `pt_saya`），表格下方「🗂 我提交的记录」可在**这份成绩周会前的星期五 23:59** 前自己删除；管理员（同浏览器已登入 hadir/、`kk_admin()`）在周会颁奖 / S@KS 分页有 🗑 随时可删。POST jenis 'ptpadam' → `ptPadam_`：整笔（同 ID 全部学生）删掉、证书移到垃圾桶（PASUKAN 文件夹空了也一起）、记在分页「Log Padam」
+- ⚠️ 部署小技巧：Apps Script 编辑器页面可以 `fetch('https://raw.githubusercontent.com/koko-sjkckk2/kokurikulum-2027/<commit>/apps-script/Laporan.gs')` 再 `setValue`，不用贴长字串
