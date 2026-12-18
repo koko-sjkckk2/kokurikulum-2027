@@ -165,6 +165,14 @@
       </div>
       <div id="info"></div>
       <div id="out"></div>
+      <div class="box">
+        <details id="srt" ontoggle="if(this.open)suratBuka()">
+          <summary style="cursor:pointer;font-weight:700;font-size:16px">📄 Surat Lantikan & Penubuhan 2027 · 委任信 / 成立信（下载打印）</summary>
+          <div class="mut2" style="margin:8px 0">Taip nama anda, tekan untuk buka PDF, kemudian cetak. 输入名字，按开 PDF 后打印。（Perlu log masuk akaun moe-dl untuk buka. 要用 moe-dl 帐号才能打开）</div>
+          <input id="srtq" autocomplete="off" placeholder="Nama guru / unit…" oninput="suratPapar()">
+          <div id="srtout" style="margin-top:8px"></div>
+        </details>
+      </div>
       <div id="bahan"></div>
     </div>
     <div id="p2" style="display:none">
@@ -638,6 +646,27 @@ function cetak() {
   pr.innerHTML = h;
   document.title = 'Senarai Kokurikulum 2027 - ' + (v === '*' ? (j === 'kelas' ? 'Semua kelas' : j === 'ajk' ? 'AJK semua unit' : 'Semua unit') : (j !== 'kelas' && U[v] ? (j === 'ajk' ? 'AJK ' : '') + U[v].bm : v));
   setTimeout(function () { window.print(); }, 100);
+}
+
+/* ---------- Surat Lantikan Guru Penasihat & Permohonan Penubuhan 2027（Apps Script ?api=surat）---------- */
+var SRT = null;
+function suratBuka() {
+  if (SRT) return suratPapar();
+  document.getElementById('srtout').innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+  fetch(CFG.laporanUrl + '?api=surat&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); })
+    .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); SRT = d; suratPapar(); })
+    .catch(function (e) { document.getElementById('srtout').innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
+}
+function suratPapar() {
+  if (!SRT) return;
+  var q = document.getElementById('srtq').value.trim().toUpperCase(), out = document.getElementById('srtout');
+  if (q.length < 2) { out.innerHTML = '<div class="mut2">Sila taip sekurang-kurangnya 2 huruf. 请输入至少 2 个字母。（' + SRT.guru.length + ' surat lantikan · ' + SRT.penubuhan.length + ' surat penubuhan）</div>'; return; }
+  var g = SRT.guru.filter(function (x) { return x.nama.indexOf(q) >= 0 || x.unit.toUpperCase().indexOf(q) >= 0; });
+  var p = SRT.penubuhan.filter(function (x) { return x.unit.toUpperCase().indexOf(q) >= 0; });
+  var btn = function (url, t, s) { return '<a class="dl" style="display:flex;justify-content:space-between;gap:8px;margin:6px 0;text-decoration:none" target="_blank" href="' + esc(url) + '"><span><b>' + esc(t) + '</b><br><span class="mut2">' + esc(s) + '</span></span><span>📄 PDF ›</span></a>'; };
+  out.innerHTML = (g.length ? '<b>Surat Lantikan Guru Penasihat 委任信</b>' + g.map(function (x) { return btn(x.url, x.nama, x.unit); }).join('') : '') +
+    (p.length ? '<div style="margin-top:10px"><b>Permohonan Penubuhan 成立信</b></div>' + p.map(function (x) { return btn(x.url, x.unit, 'Permohonan Penubuhan 2027'); }).join('') : '') +
+    (!g.length && !p.length ? '<div class="none">Tiada surat dijumpai. 找不到。</div>' : '');
 }
 
 function tab(n) {

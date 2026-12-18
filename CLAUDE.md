@@ -157,3 +157,15 @@
 - **照片转 PDF · 团体文件夹 · 删除（2026-12-18，Version 15）**：提交时照片在网页上各包成一页 A4 PDF（`ptPdf`，横/直照图片方向；OCR 仍用 JPEG），Drive 只存 PDF。只有学生团体赛（Berpasukan）的证书放 SIJIL SEKOLAH/YYYY-MM/「PASUKAN 比赛 · 项目 (日期)」，一次提交一个文件夹（「学校成绩」不开文件夹，用户 2026-12-18 说不用）。删除：资料表最后一栏「Kunci (hash)」；提交成功传回 kunci（存在浏览器 localStorage `pt_saya`），表格下方「🗂 我提交的记录」可在**这份成绩周会前的星期五 23:59** 前自己删除；管理员（同浏览器已登入 hadir/、`kk_admin()`）在周会颁奖 / S@KS 分页有 🗑 随时可删。POST jenis 'ptpadam' → `ptPadam_`：整笔（同 ID 全部学生）删掉、证书移到垃圾桶（PASUKAN 文件夹空了也一起）、记在分页「Log Padam」
 - ⚠️ 部署小技巧：Apps Script 编辑器页面可以 `fetch('https://raw.githubusercontent.com/koko-sjkckk2/kokurikulum-2027/<commit>/apps-script/Laporan.gs')` 再 `setValue`，不用贴长字串
 - **证书文件名（2026-12-18 用户要求，Version 18）**：「比赛名称_学生名字_日期.pdf」（`ptNamaFail_`；每张证书用对应编号的学生，多人最多列 3 个名字 +「dll (N orang)」；同名加 (2)）。教师/学校成绩用老师名或单位名
+
+## 点名 · 报告小改（2026-12-18 晚）
+- 点名「Wakil sekolah / Tugasan rasmi / Latihan pasukan sekolah」**算出席**（用户要求）：网页青色 ✓（`SAH_HADIR`），出席人数不扣；资料库 `kk_hantar` 的 nab 不算这三种（kehadiran.sql 已改、线上已跑，并重新计算已提交的 kk_sesi.hadir）。kk_hadir 仍记录原因
+- Laporan：每个单位（同年级合一份 lapor）每次活动一份，星期五前可以重复修改再提交（PDF/OPR 会覆盖旧的）；提交前必须打勾 `l-semak`
+
+## Surat Penurunan Kuasa 2027（2026-12-18 晚）
+- 模板（用户 Drive 1uxLamQcIzrEVF0lWMozmkA1ncCiY8uFI，拥有者 g-64010786）：成立信 1j22o0dz…、老师委任信 1V9oXaJP…、AJK 学生信 11L87ERV…（`SURAT_T`）；占位 <<UNIT>> 等，旧日期用 `SURAT_GANTI` 正则换掉
+- **用户定的日期**：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)、申请人 = 主任（Ketua Guru Penasihat）；AJK 信 27/1/2027（生效 27/1–31/12/2027）
+- 成立信 + 委任信 → 2027 ›「08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)」（脚本属性 ROOT_SURAT）/01 PERMOHONAN PENUBUHAN（22 份）| 02 LANTIKAN GURU PENASIHAT/单位/（每位老师 × 团体一份，共 202）。资料 = supabase/surat.sql `kk_surat_data()`（只限管理员）
+- 产生方式：POST jenis 'surat'（管理员 token + unit）→ `suratJanaUnit_`；或在 Apps Script 编辑器临时函数跑（2026-12-18 第一次就是用编辑器临时函数 + SQL 导出的名单分批产生，约 12 秒一份，一次最多 6 分钟）。老师名单改了要重新产生那个单位
+- Semak Tugas「Pengurusan Guru」最下面「📄 Surat Lantikan & Penubuhan 2027」：输入名字列出 PDF（GET ?api=surat，缓存 5 分钟；PDF 分享 = moe-dl 网域有链接可看）
+- AJK 学生信：`janaAjk_` 产生 AJK 名单 PDF 时同时产生「SURAT AJK 2027_单位_TAHUN x_KUMPULAN n.pdf」（一组一份，每位 AJK 一页），放同一个文件夹（02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)/领域/单位/）
