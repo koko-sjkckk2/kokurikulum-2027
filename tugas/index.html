@@ -169,7 +169,7 @@
       <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
       <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
         <a class="box hadir-go" href="#" onclick="masuk('bakat');return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Semak jurulatih hantar senarai murid & resit wang sumbangan · 查看教练是否已交名单和回馈金收据</small></span><span class="go" style="color:#b8860b">Buka ›</span></a>
-        <a class="box hadir-go" href="#" onclick="masuk('pt');return false" style="border-left-color:#c0392b"><span class="ic">🏆</span><span class="t">Pertandingan Luar · 校外比赛<small>Isi keputusan & sijil · senarai perhimpunan mingguan · murid cemerlang bulanan · 填比赛成绩、周会颁奖名单、每月杰出学生</small></span><span class="go" style="color:#c0392b">Buka ›</span></a>
+        <a class="box hadir-go" href="#" onclick="masuk('pt');return false" style="border-left-color:#c0392b"><span class="ic">🏆</span><span class="t">Pertandingan Luar · 校外比赛<small>Isi keputusan & sijil · senarai perhimpunan mingguan · bintang bulanan · S@KS · 填比赛成绩、周会颁奖、每月之星、教师/学校成绩</small></span><span class="go" style="color:#c0392b">Buka ›</span></a>
         <a class="box hadir-go" href="#" onclick="masuk('cari');return false" style="border-left-color:#2a6f97"><span class="ic">🔍</span><span class="t">Cari Murid · 查询学生<small>Cari aktiviti kokurikulum murid ikut nama atau kelas · 按姓名或班级查询学生课外活动</small></span><span class="go" style="color:#2a6f97">Buka ›</span></a>
         <a class="box hadir-go" href="#" onclick="masuk('cetak');return false" style="border-left-color:#7a4ea3"><span class="ic">🖨</span><span class="t">Cetak Senarai · 打印名单<small>Senarai murid ikut kelas / unit / AJK (PDF) · 按班级、团体或学生职位打印</small></span><span class="go" style="color:#7a4ea3">Buka ›</span></a>
       </div>
@@ -185,34 +185,55 @@
         <div id="vpt" style="display:none">
           <div class="box">
             <b>🏆 Pertandingan Luar 2027 · 校外比赛</b>
-            <div class="ptab" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
+            <div class="ptab" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
               <button class="dl" id="pt1" onclick="ptTab(1)">✏️ Isi keputusan<br>填成绩</button>
               <button class="dl" id="pt2" onclick="ptTab(2)">📣 Perhimpunan<br>周会颁奖</button>
-              <button class="dl" id="pt3" onclick="ptTab(3)">⭐ Cemerlang bulanan<br>每月杰出</button>
+              <button class="dl" id="pt3" onclick="ptTab(3)">⭐ Cemerlang bulanan<br>每月之星</button>
+              <button class="dl" id="pt4" onclick="ptTab(4)">📁 S@KS<br>年尾汇总</button>
             </div>
           </div>
           <div id="ptv1" class="box" style="display:none">
-            <label>Nama pertandingan 比赛名称 *</label><input id="f-nama" maxlength="200">
+            <div style="background:#fdecea;border-left:5px solid #c0392b;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
+              <b>📣 Peraturan perhimpunan 周会规则</b><br>
+              Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.<br>
+              <b>星期五晚上 11:59 前</b>提交 → 下星期一周会颁奖；星期六、日提交的留到再下一次。<b>没有填进系统，周会不颁奖。</b>
+            </div>
+            <label>Jenis rekod 记录类型 *</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">
+              <button class="dl" id="fr-murid" onclick="ptRekod('murid')">🎓 Murid<br>学生成绩</button>
+              <button class="dl" id="fr-guru" onclick="ptRekod('guru')">👩‍🏫 Guru<br>教师成绩</button>
+              <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<br>学校成绩</button>
+            </div>
+            <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
+            <div class="ol" style="display:none"><div id="fg-kat"><label>Kategori 类别 *</label><select id="f-kat">
+              <option value="">— Pilih 选择 —</option><option>Pertandingan 参赛得奖</option><option>Hakim / Penilai / Pengacara / Penceramah 裁判·评审·主持·讲师</option><option>Kursus / Kejurulatihan 教练·领导课程</option></select></div></div>
+            <label id="fl-nama">Nama pertandingan 比赛名称 *</label><input id="f-nama" maxlength="200">
             <div class="two2">
               <div><label>Tarikh pertandingan 比赛日期 *</label><input id="f-tarikh" type="date"></div>
               <div><label>Peringkat 级别 *</label><select id="f-per"></select></div>
             </div>
             <div class="two2">
-              <div><label>Jenis 类别 *</label><select id="f-jenis"><option value="Individu">Individu 个人赛</option><option value="Berpasukan">Berpasukan 团体赛</option></select></div>
+              <div class="om"><label>Jenis 类别 *</label><select id="f-jenis"><option value="Individu">Individu 个人赛</option><option value="Berpasukan">Berpasukan 团体赛</option></select></div>
               <div><label>Diiktiraf KPM / JPN / PPD? 是否受教育部、教育局认可 *<br><span class="mut2" style="font-weight:normal">PAJSK · MSSD / MSSJ / MSSM · Majlis Sukan Negeri Johor / Majlis Sukan Negara</span></label><select id="f-iktiraf"><option value="">— Pilih 选择 —</option><option value="Ya">Ya 是</option><option value="Tidak">Tidak 不是</option><option value="Tidak pasti">Tidak pasti 不确定</option></select></div>
             </div>
-            <label>Acara / kategori 项目（如有）</label><input id="f-acara" maxlength="150">
+            <div class="om"><label>Acara / kategori 项目（如有）</label><input id="f-acara" maxlength="150"></div>
             <div class="two2">
               <div><label>Penganjur 主办单位</label><input id="f-penganjur" maxlength="150"></div>
-              <div><label>Tempat 地点</label><input id="f-tempat" maxlength="150"></div>
+              <div class="om"><label>Tempat 地点</label><input id="f-tempat" maxlength="150"></div>
             </div>
+            <div class="om">
             <label style="display:block;margin-top:6px">Murid & pencapaian 学生与名次 *</label>
             <div id="f-murid"></div>
             <button class="dl" onclick="ptMuridBaru()">＋ Tambah murid 加学生</button>
+            </div>
+            <div class="ol" style="display:none">
+              <label id="fl-siapa">Nama guru 老师姓名 *</label><input id="f-siapa" maxlength="300">
+              <label id="fl-capai">Pencapaian / peranan 成绩或职务 *</label><input id="f-capai" maxlength="200">
+            </div>
             <label style="display:block;margin-top:12px">Sijil 证书（gambar / PDF, maks 5）*</label>
             <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple>
             <div class="two2">
-              <div><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
+              <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
               <div><label>Diisi oleh 填写者 *</label><input id="f-oleh" maxlength="120"></div>
             </div>
             <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
@@ -223,13 +244,21 @@
               <div><label>Tarikh perhimpunan 这次周会（Isnin 星期一）</label><input id="p-tarikh" type="date" onchange="ptDariAuto();ptPerhimpunan()"></div>
               <div><label>Perhimpunan lepas 上一次周会</label><input id="p-dari" type="date" onchange="ptPerhimpunan()"></div>
             </div>
-            <div class="mut2">Senarai = keputusan dihantar dari perhimpunan lepas hingga sehari sebelum perhimpunan ini. Jika minggu lepas tiada perhimpunan (cuti / aktiviti), ubah「上一次周会」ke tarikh yang betul supaya tiada yang tertinggal. 名单 = 上一次周会起、到这次周会前一天提交的成绩。上星期没有周会（假期或活动）的话，把「上一次周会」改成真正的那一天，就不会漏掉。</div>
+            <div class="mut2">Senarai = keputusan dihantar <b>Sabtu selepas perhimpunan lepas – Jumaat sebelum perhimpunan ini</b>. Jika ada perhimpunan dibatalkan (cuti / aktiviti), ubah「上一次周会」ke perhimpunan sebenar supaya tiada yang tertinggal. 名单 = 上一次周会后的<b>星期六</b>起、到这次周会前的<b>星期五</b>（截止）提交的学生成绩。有周会停办的话，把「上一次周会」改成真正的上一次，就不会漏掉。</div>
             <div id="p-out" style="margin-top:10px"></div>
           </div>
           <div id="ptv3" class="box" style="display:none">
             <label>Bulan 月份</label><input id="c-bulan" type="month" onchange="ptCemerlang()">
             <div class="mut2">Hanya pertandingan diiktiraf KPM / JPN / PPD dikira. 只算受教育部、教育局认可的比赛（PAJSK、MSSD/MSSJ/MSSM、柔佛州/国家体育理事会）。分数照 2027 国光二校课外活动卓越奖评分制度。</div>
             <div id="c-out" style="margin-top:10px"></div>
+          </div>
+          <div id="ptv4" class="box" style="display:none">
+            <div class="two2">
+              <div><label>Tahun 年份</label><select id="s-tahun" onchange="ptSaks()"><option>2027</option><option>2028</option></select></div>
+              <div><label>Papar 显示</label><select id="s-jenis" onchange="ptSaksPapar()"><option value="murid">Pencapaian Murid 学生成绩</option><option value="guru">Pencapaian Guru 教师成绩</option><option value="sekolah">Pencapaian Sekolah 学校成绩（含团体赛）</option></select></div>
+            </div>
+            <div class="mut2">Untuk isi S@KS hujung tahun. Sijil tersimpan dalam folder SIJIL MURID / SIJIL GURU / SIJIL SEKOLAH (ikut bulan); pautan sijil ada dalam Sheet. 年尾填 S@KS 用：证书按月份放在 SIJIL MURID / SIJIL GURU / SIJIL SEKOLAH 文件夹；每张证书的链接在资料表里。</div>
+            <div id="s-out" style="margin-top:10px"></div>
           </div>
         </div>
         <div id="vmurid" style="display:none">
@@ -678,19 +707,35 @@ function ptBuka() {
   if (!ptSiap) {
     ptSiap = true;
     document.getElementById('f-per').innerHTML = '<option value="">— Pilih 选择 —</option>' + PT_PER.map(function (x) { return '<option>' + x + '</option>'; }).join('');
-    ptMuridBaru();
+    ptMuridBaru(); ptRekod('murid');
     var d = new Date(), isn = new Date(d); isn.setDate(d.getDate() + (8 - d.getDay()) % 7);   // 下一个星期一（今天是星期一就今天）
     document.getElementById('p-tarikh').value = iso(isn); ptDariAuto(); document.getElementById('c-bulan').value = iso(d).slice(0, 7);
   }
   ptTab(1);
 }
 function ptTab(n) {
-  [1, 2, 3].forEach(function (i) {
+  if (n !== 3) clearInterval(PT_TIMER);
+  [1, 2, 3, 4].forEach(function (i) {
     document.getElementById('ptv' + i).style.display = i === n ? 'block' : 'none';
     var b = document.getElementById('pt' + i); b.style.background = i === n ? '#c0392b' : '#fff'; b.style.color = i === n ? '#fff' : '#1f3b57';
   });
   if (n === 2) ptPerhimpunan();
-  if (n === 3) ptCemerlang();
+  if (n === 3) { ptCemerlang(); clearInterval(PT_TIMER); PT_TIMER = setInterval(function () { if (document.getElementById('ptv3').offsetParent) ptCemerlang(true); else clearInterval(PT_TIMER); }, 60000); }
+  if (n === 4) ptSaks();
+}
+var PT_TIMER = null, PT_REKOD = 'murid';
+function ptRekod(r) {
+  PT_REKOD = r;
+  ['murid', 'guru', 'sekolah'].forEach(function (x) { var b = document.getElementById('fr-' + x); b.style.background = x === r ? '#1f3b57' : '#fff'; b.style.color = x === r ? '#fff' : '#1f3b57'; });
+  [].forEach.call(document.querySelectorAll('#ptv1 .om'), function (e) { e.style.display = r === 'murid' ? '' : 'none'; });
+  [].forEach.call(document.querySelectorAll('#ptv1 .ol'), function (e) { e.style.display = r === 'murid' ? 'none' : ''; });
+  document.getElementById('fg-kat').style.display = r === 'guru' ? '' : 'none';
+  document.getElementById('fl-nama').textContent = r === 'murid' ? 'Nama pertandingan 比赛名称 *' : 'Nama program / pertandingan 活动或比赛名称 *';
+  document.getElementById('fl-siapa').textContent = r === 'guru' ? 'Nama guru 老师姓名（lebih dari seorang: pisahkan dengan koma 多位用逗号）*' : 'Unit / pasukan 单位或队伍 *';
+  document.getElementById('fl-capai').textContent = r === 'guru' ? 'Pencapaian / peranan 成绩或职务（如 Johan、Hakim、Penceramah、Sijil Kejurulatihan Tahap 1）*' : 'Pencapaian 成绩（如 Johan Keseluruhan、Anugerah Sekolah Lestari）*';
+  document.getElementById('fr-nota').innerHTML = r === 'murid' ? 'Pertandingan berpasukan juga dikira sebagai Pencapaian Sekolah (S@KS). 团体赛也会自动算进学校成绩。' :
+    r === 'guru' ? 'Pencapaian guru: menang pertandingan, hakim / penilai / pengacara / penceramah, kursus / kejurulatihan. 教师成绩：参赛得奖、裁判评审主持讲师、教练与领导课程证书。' :
+    'Anugerah untuk sekolah (bukan murid tertentu). Keputusan berpasukan murid isi di「学生成绩」. 颁给学校的奖项；学生团体赛请在「学生成绩」填写。';
 }
 function ptMuridBaru() {
   var d = document.createElement('div'); d.className = 'two2 ptm'; d.style.gridTemplateColumns = '2fr 1fr 2fr 2fr auto';
@@ -717,6 +762,7 @@ function ptFail(f) {   // 图片压到 1600px JPEG；PDF 原样（最多 4 MB）
   });
 }
 function ptHantar() {
+  if (PT_REKOD !== 'murid') return ptHantarLain();
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var murid = [].slice.call(document.querySelectorAll('#f-murid .ptm')).map(function (r) {
     var x = r.querySelectorAll('input,select'); return { nama: x[0].value.trim(), kelas: x[1].value.trim(), pencapaian: x[2].value, anugerah: x[3].value.trim() };
@@ -734,11 +780,61 @@ function ptHantar() {
       murid: murid, sijil: sijil }) }).then(function (r) { return r.json(); });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
-    msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>';
+    msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur', 'f-tempat'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
   }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
+}
+function ptHantarLain() {
+  var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
+  var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5);
+  var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
+    !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
+    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : '';
+  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
+  btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
+  Promise.all(files.map(ptFail)).then(function (sijil) {
+    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+      jenis: 'pt', rekod: PT_REKOD, kategori: g('f-kat'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'),
+      diiktiraf: g('f-iktiraf'), penganjur: g('f-penganjur'), siapa: g('f-siapa'), pencapaian: g('f-capai'), oleh: g('f-oleh'), sijil: sijil }) })
+      .then(function (r) { return r.json(); });
+  }).then(function (d) {
+    if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
+    msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar. 提交成功！</span>';
+    ['f-nama', 'f-penganjur', 'f-siapa', 'f-capai'].forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('f-sijil').value = '';
+  }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
+    .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
+}
+var PTS = null;
+function ptSaks() {
+  var out = document.getElementById('s-out'); out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+  ptGet('&saks=' + document.getElementById('s-tahun').value).then(function (r) { PTS = r; ptSaksPapar(); })
+    .catch(function (e) { out.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
+}
+function ptSaksPapar() {
+  var r = PTS, out = document.getElementById('s-out'); if (!r) return;
+  var j = document.getElementById('s-jenis').value, rows = [], head = [];
+  var lnk = '<div style="margin-bottom:8px"><a class="dl" target="_blank" href="' + esc(r.pautan.sheet) + '">📊 Buka Sheet (pautan sijil) 打开资料表（有证书链接）</a> <a class="dl" target="_blank" href="' + esc(r.pautan.folder) + '">📁 Buka folder sijil 打开证书文件夹</a></div>';
+  var tk = function (x) { return x.split(' ')[0]; };
+  if (j === 'murid') {
+    head = ['Tarikh', 'Pertandingan', 'Peringkat', 'Nama', 'Kelas', 'Pencapaian', 'Jenis'];
+    rows = r.murid.map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), x.nama, x.kelas, x.pencapaian, x.jenis]; });
+  } else if (j === 'guru') {
+    head = ['Tarikh', 'Program', 'Peringkat', 'Guru', 'Kategori', 'Pencapaian / Peranan'];
+    rows = r.lain.filter(function (x) { return x.jenis === 'Guru'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.kategori, x.pencapaian]; });
+  } else {
+    head = ['Tarikh', 'Pertandingan', 'Peringkat', 'Unit / Pasukan', 'Pencapaian', 'Sumber'];
+    var seen = {};
+    rows = r.lain.filter(function (x) { return x.jenis === 'Sekolah'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.pencapaian, 'Sekolah 学校']; })
+      .concat(r.murid.filter(function (x) { if (x.jenis !== 'Berpasukan' || seen[x.id + x.pencapaian]) return false; seen[x.id + x.pencapaian] = 1; return true; })
+        .map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), '(pasukan murid 学生团体)', x.pencapaian, 'Berpasukan 团体赛']; }));
+  }
+  rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+  out.innerHTML = lnk + '<div class="mut2">Jumlah 共 <b>' + rows.length + '</b> rekod</div>' + (rows.length ?
+    '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + head.map(function (h) { return '<th style="text-align:left">' + h + '</th>'; }).join('') + '</tr>' +
+    rows.map(function (x) { return '<tr>' + x.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<div class="none">Tiada rekod. 还没有记录。</div>');
 }
 function ptGet(q) {
   return fetch(CFG.laporanUrl + '?api=pt' + q + '&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); })
@@ -755,7 +851,8 @@ function ptDariAuto() {   // 上一次周会默认 = 一个星期前
 }
 function ptPerhimpunan() {
   var t = document.getElementById('p-tarikh').value, f = document.getElementById('p-dari').value, out = document.getElementById('p-out'); if (!t) return;
-  var d = new Date(t + 'T00:00:00'), a = f ? new Date(f + 'T00:00:00') : new Date(d.getTime() - 7 * 864e5); var b = new Date(d); b.setDate(b.getDate() - 1);
+  var d = new Date(t + 'T00:00:00'), a = f ? new Date(f + 'T00:00:00') : new Date(d.getTime() - 7 * 864e5); a.setDate(a.getDate() - 2);   // 上一次周会前的星期六起
+  var b = new Date(d); b.setDate(b.getDate() - 3);   // 到这次周会前的星期五（截止）
   if (a > b) { out.innerHTML = '<div class="none">「上一次周会」要早过这次周会。Tarikh perhimpunan lepas mesti sebelum perhimpunan ini.</div>'; return; }
   out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
   ptGet('&dari=' + iso(a) + '&hingga=' + iso(b)).then(function (r) {
@@ -774,25 +871,52 @@ function ptPerhimpunan() {
     out.innerHTML = '<button class="dl" onclick="ptCetak(PTP)">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>' + tbl(false);
   }).catch(function (e) { out.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
 }
-var PTC = null;
-function ptCemerlang() {
+var PTC = null, PT_LEBAR = {};
+function ptSesi(k) { var n = parseInt(String(k).trim(), 10); return n >= 4 && n <= 6 ? 'pagi' : n >= 1 && n <= 3 ? 'petang' : 'lain'; }   // 上午 4–6 年级，下午 1–3 年级
+function ptCemerlang(senyap) {
   var bl = document.getElementById('c-bulan').value, out = document.getElementById('c-out'); if (!bl) return;
-  out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+  if (!senyap) out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
   ptGet('&bulan=' + bl).then(function (r) {
-    var l = r.senarai;
-    if (!l.length) { out.innerHTML = '<div class="none">Tiada pertandingan pada bulan ini. 这个月没有比赛记录。</div>'; return; }
+    var semua = r.senarai.filter(function (x) { return x.mata > 0; });
     var sama = function (a, b) { return a.mata === b.mata && a.tertinggi === b.tertinggi && a.anugerah.length === b.anugerah.length; };
-    var top = l[0].mata > 0 ? l.filter(function (x) { return sama(x, l[0]); }) : [];
-    var seriMata = l[0].mata > 0 && l.length > 1 && l[1].mata === l[0].mata;
+    var warna = { pagi: '#e67e22', petang: '#2e86c1' };
+    var blok = function (sesi, tajuk) {
+      var l = semua.filter(function (x) { return ptSesi(x.kelas) === sesi; }), t10 = l.slice(0, 10);
+      if (!l.length) return '<div class="box" style="margin:10px 0"><b>' + tajuk + '</b><div class="none">Belum ada markah. 还没有分数。</div></div>';
+      var max = l[0].mata, top = l.filter(function (x) { return sama(x, l[0]); });
+      var seriMata = l.length > 1 && l[1].mata === l[0].mata;
+      var bar = t10.map(function (x, i) {
+        var w = Math.max(4, Math.round(x.mata / max * 100));
+        return '<div style="display:grid;grid-template-columns:26px 1fr;gap:6px;align-items:center;margin:4px 0">' +
+          '<div style="font-weight:bold;text-align:right">' + (i + 1) + '</div>' +
+          '<div style="position:relative;background:#f2f4f7;border-radius:6px;height:30px;overflow:hidden">' +
+          '<div class="ptbar" data-w="' + w + '" style="width:' + (PT_LEBAR[sesi + x.nama + x.kelas] || 0) + '%;height:100%;background:' + warna[sesi] + (i ? '99' : '') + ';border-radius:6px;transition:width .8s ease"></div>' +
+          '<div style="position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:13px">' +
+          '<span><b>' + esc(x.nama) + '</b> · ' + esc(x.kelas) + (x.anugerah.length ? ' · 🎖' + x.anugerah.length : '') + '</span><b>' + x.mata + '</b></div></div></div>';
+      }).join('');
+      return '<div class="box" style="margin:10px 0;border-top:5px solid ' + warna[sesi] + '"><b style="font-size:16px">' + tajuk + '</b>' +
+        '<div style="background:#fff8e6;border-left:5px solid #d4a017;padding:6px 10px;margin:8px 0;border-radius:6px">⭐ <b>' +
+        top.map(function (x) { return esc(x.nama) + ' (' + esc(x.kelas) + ')'; }).join(', ') + '</b> · ' + max + ' mata 分' +
+        (seriMata && top.length === 1 ? '<div class="mut2">同分，以单项成绩最高 / 特别奖决定</div>' : '') + (top.length > 1 ? '<div class="mut2">单项成绩和特别奖也相同，请评审委员会决定</div>' : '') + '</div>' +
+        '<div class="mut2">Top 10 · 前十名（总分 = 成绩 ≤60 + 参与 ≤20）</div>' + bar + '</div>';
+    };
     var row = function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td>' + x.capai + '</td><td>' + x.sertai + '</td><td><b>' + x.mata + '</b></td><td>' + x.tertinggi + '</td><td style="font-size:12px">' + esc(x.anugerah.join('、')) + '</td><td style="font-size:12px">' +
       x.rekod.map(function (k) { return esc(k.pertandingan) + ' (' + esc(k.peringkat.split(' ').pop()) + '，' + esc(k.pencapaian.split(' ').pop()) + '，' + (k.kira ? '成绩 ' + k.capai + ' + 参与 ' + k.sertai : '<i>tidak dikira 不算</i>') + ')'; }).join('<br>') + '</td></tr>'; };
-    var tb = '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>成绩<br>(≤60)</th><th>参与<br>(≤20)</th><th>Jumlah<br>总分</th><th>单项<br>最高</th><th>Anugerah<br>特别奖</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>';
-    PTC = '<section><div class="ph1">SJK(C) KUO KUANG 2 · KOKURIKULUM 2027</div><h1>Murid Cemerlang Kokurikulum Bulan ' + esc(bl) + ' · 课外活动组每月杰出学生</h1>' +
-      '<div class="ph2">Hanya pertandingan diiktiraf KPM / JPN / PPD dikira. 评分：2027 国光二校课外活动卓越奖评分制度（比赛成绩最高 60 + 参与程度最高 20）。同分：先比单项成绩最高，再比特别奖。</div>' + tb + '</section>';
-    out.innerHTML = (top.length ? '<div class="box" style="background:#fff8e6;border-left:5px solid #d4a017;margin:0 0 10px"><b>⭐ ' + top.map(function (x) { return esc(x.nama) + ' (' + esc(x.kelas) + ')'; }).join(', ') +
-      '</b><div class="mut2">Markah tertinggi 最高分：' + l[0].mata + (seriMata && top.length === 1 ? ' · 同分，以单项成绩最高 / 特别奖决定' : '') + (top.length > 1 ? ' · 单项成绩和特别奖也相同，请评审委员会决定' : '') + '</div></div>' : '<div class="none">Belum ada markah dikira (pertandingan diiktiraf). 还没有认可比赛的分数。</div>') +
-      '<button class="dl" onclick="ptCetak(PTC)">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>' + tb;
-  }).catch(function (e) { out.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
+    var tbl = function (sesi) { var l = r.senarai.filter(function (x) { return ptSesi(x.kelas) === sesi; }); return l.length ?
+      '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>成绩<br>(≤60)</th><th>参与<br>(≤20)</th><th>Jumlah<br>总分</th><th>单项<br>最高</th><th>Anugerah<br>特别奖</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>' : '<div class="none">—</div>'; };
+    var lain = r.senarai.filter(function (x) { return ptSesi(x.kelas) === 'lain'; });
+    PTC = '<section><div class="ph1">SJK(C) KUO KUANG 2 · KOKURIKULUM 2027</div><h1>Bintang Kokurikulum Bulan ' + esc(bl) + ' · 课外活动每月之星</h1>' +
+      '<div class="ph2">Hanya pertandingan diiktiraf KPM / JPN / PPD dikira. 2027 国光二校课外活动卓越奖评分制度：比赛成绩 ≤60 + 参与程度 ≤20；同分先比单项成绩最高，再比特别奖。</div>' +
+      '<h2 style="font-size:14px">Sesi Pagi 上午班（Tahun 4–6）</h2>' + tbl('pagi') + '<h2 style="font-size:14px">Sesi Petang 下午班（Tahun 1–3）</h2>' + tbl('petang') + '</section>';
+    var jam = new Date().toTimeString().slice(0, 5);
+    out.innerHTML = '<div class="mut2">🔄 Dikemas kini automatik setiap minit 每分钟自动更新 · ' + jam + '</div>' +
+      blok('pagi', '☀️ Sesi Pagi 上午班（4–6 年级）') + blok('petang', '🌙 Sesi Petang 下午班（1–3 年级）') +
+      (lain.length ? '<div class="mut2">⚠️ Kelas tidak dikenali 班级无法判断（请在资料表更正）：' + lain.map(function (x) { return esc(x.nama) + ' (' + esc(x.kelas) + ')'; }).join('、') + '</div>' : '') +
+      '<button class="dl" onclick="ptCetak(PTC)">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>' +
+      '<details style="margin-top:8px"><summary>Senarai penuh 完整名单</summary><b>上午班</b>' + tbl('pagi') + '<b>下午班</b>' + tbl('petang') + '</details>';
+    setTimeout(function () { [].forEach.call(out.querySelectorAll('.ptbar'), function (e) { e.style.width = e.dataset.w + '%'; }); }, 60);
+    PT_LEBAR = {}; ['pagi', 'petang'].forEach(function (se) { var l = semua.filter(function (x) { return ptSesi(x.kelas) === se; }), m = l.length ? l[0].mata : 1; l.forEach(function (x) { PT_LEBAR[se + x.nama + x.kelas] = Math.max(4, Math.round(x.mata / m * 100)); }); });
+  }).catch(function (e) { if (!senyap) out.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
 }
 
 function fail(e) {

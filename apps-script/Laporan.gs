@@ -521,6 +521,7 @@ function ptSheet_() {
 }
 
 function ptHantar_(b) {
+  if (b.rekod === 'guru' || b.rekod === 'sekolah') return ptHantarLain_(b);
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
   var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
   var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120) }; })
@@ -535,7 +536,7 @@ function ptHantar_(b) {
   if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
 
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
-  var folder = sub_(sub_(ptRoot_(), 'SIJIL'), tarikh.slice(0, 7));
+  var folder = sub_(sub_(ptRoot_(), jenis === 'Berpasukan' ? 'SIJIL SEKOLAH' : 'SIJIL MURID'), tarikh.slice(0, 7));   // 团体成绩 = 学校成绩（S@KS）
   var asas = tarikh + '_' + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
   var pautan = fail.map(function (f, i) {
     var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
@@ -558,7 +559,71 @@ function ptHantar_(b) {
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length).setNumberFormat('@').setValues(rows);
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('pt');
-  return { ok: true, id: id, bil: rows.length };
+  return { ok: true, id: id, bil: rows.length, perhimpunan: ptPerhimpunanUntuk_(new Date()) };
+}
+
+// 这份成绩在哪一次周会颁发：星期五（含）前提交 → 下一个星期一；星期六、日提交 → 再下一个星期一
+function ptPerhimpunanUntuk_(d) {
+  var tz = 'Asia/Kuala_Lumpur', dow = +Utilities.formatDate(d, tz, 'u') % 7;   // 0 = 星期日
+  var tambah = dow === 6 ? 9 : dow === 0 ? 8 : (8 - dow);
+  return Utilities.formatDate(new Date(d.getTime() + tambah * 864e5), tz, 'yyyy-MM-dd');
+}
+
+// ---------- 教师成绩 / 学校成绩（S@KS 年尾用）----------
+var PT_LAIN_HEAD = ['ID', 'Dihantar', 'Jenis', 'Kategori', 'Program / Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur',
+                    'Nama Guru / Unit', 'Pencapaian / Peranan', 'Diiktiraf', 'Diisi oleh', 'Sijil'];
+var PT_KAT_GURU = ['Pertandingan 参赛得奖', 'Hakim / Penilai / Pengacara / Penceramah 裁判·评审·主持·讲师', 'Kursus / Kejurulatihan 教练·领导课程'];
+function ptSheetLain_() {
+  var ss = ptSheet_().getParent(), sh = ss.getSheetByName('Guru & Sekolah');
+  if (!sh) {
+    sh = ss.insertSheet('Guru & Sekolah');
+    sh.getRange(1, 1, 1, PT_LAIN_HEAD.length).setValues([PT_LAIN_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function ptHantarLain_(b) {
+  function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
+  var guru = b.rekod === 'guru', nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat);
+  var siapa = t(b.siapa, 300), capai = t(b.pencapaian, 200), kat = guru ? t(b.kategori) : 'Pencapaian Sekolah';
+  if (!nama) throw new Error('Sila isi nama program / pertandingan. 请填写活动或比赛名称。');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
+  if (PT_PERINGKAT.indexOf(per) < 0) throw new Error('Sila pilih peringkat. 请选择级别。');
+  if (guru && PT_KAT_GURU.indexOf(kat) < 0) throw new Error('Sila pilih kategori. 请选择类别。');
+  if (!siapa) throw new Error(guru ? 'Sila isi nama guru. 请填写老师姓名。' : 'Sila isi unit / pasukan. 请填写单位或队伍。');
+  if (!capai) throw new Error('Sila isi pencapaian / peranan. 请填写成绩或职务。');
+  var fail = (b.sijil || []).slice(0, 5);
+  if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
+  if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
+  var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+  var folder = sub_(sub_(ptRoot_(), guru ? 'SIJIL GURU' : 'SIJIL SEKOLAH'), tarikh.slice(0, 7));
+  var asas = tarikh + '_' + (guru ? siapa.split(/[,，、\n]/)[0] + '_' : '') + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
+  var pautan = fail.map(function (f, i) {
+    var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
+    var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
+    return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas.replace(/[\\/:*?"<>|]/g, ' ') + '_SIJIL' + (i + 1) + ext)).getUrl();
+  }).join('\n');
+  var row = [id, Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), guru ? 'Guru' : 'Sekolah', kat, nama, per, tarikh,
+             t(b.penganjur), siapa, capai, b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'), t(b.oleh), pautan];
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = ptSheetLain_();
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+  } finally { lock.releaseLock(); }
+  CacheService.getScriptCache().remove('ptl');
+  return { ok: true, id: id, bil: 1 };
+}
+function ptLain_() {
+  var c = CacheService.getScriptCache().get('ptl');
+  if (c) return JSON.parse(c);
+  var v = ptSheetLain_().getDataRange().getDisplayValues();
+  var out = v.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+    return { id: r[0], dihantar: r[1], jenis: r[2], kategori: r[3], pertandingan: r[4], peringkat: r[5], tarikh: r[6], penganjur: r[7],
+             siapa: r[8], pencapaian: r[9], iktiraf: r[10] };
+  });
+  try { CacheService.getScriptCache().put('ptl', JSON.stringify(out), 120); } catch (x) {}
+  return out;
 }
 
 function ptSemua_() {
@@ -576,6 +641,12 @@ function ptSemua_() {
 // 公开读取：不传回证书链接和「填写者」
 function ptBaca_(p) {
   var all = ptSemua_();
+  if (p.saks) {   // S@KS 年尾：某年全部学生 / 教师 / 学校成绩（不传证书链接）
+    var th = String(p.saks).slice(0, 4), lain = ptLain_();
+    return { ok: true, tahun: th, murid: all.filter(function (r) { return r.tarikh.slice(0, 4) === th; }),
+             lain: lain.filter(function (r) { return r.tarikh.slice(0, 4) === th; }),
+             pautan: { sheet: ptSheet_().getParent().getUrl(), folder: ptRoot_().getUrl() } };
+  }
   if (p.bulan) {
     var bl = String(p.bulan).slice(0, 7), by = {};
     all.filter(function (r) { return r.tarikh.slice(0, 7) === bl; }).forEach(function (r) {
