@@ -143,19 +143,6 @@
 - 后端：Apps Script「KK 2027 Laporan」`doPost` jenis 'pt' → `ptHantar_`（类别个人/团体用 `jenisP`，因为 `jenis` 已用来分流）；GET `?api=pt&dari=&hingga=`（周会：按**提交日期**）/ `?api=pt&bulan=YYYY-MM`（每月：按**比赛日期**）。Version 9
 - Drive：KK2 › 03 兼修课程 KOKURIKULUM › 2027 ›「07 PERTANDINGAN LUAR 2027 (SISTEM)」（脚本属性 ROOT_PT）里有 Sheet「DATA PERTANDINGAN LUAR 2027」（id 1gGj6zHXoxYHDn4tYakj6VHyuhlLbSYEqDlr4qnIATPY，属性 PT_SHEET）+ SIJIL/YYYY-MM/ 证书。**改错或删除：直接改 Sheet**（缓存 2 分钟）
 - 分数照 2025「校外课外活动卓越表现奖遴选表格」（Drive 2025年-校外课外活动卓越表现奖(TEMPLET).xlsx）：国际 24/20、全国 20/16、州 16/12、县 12/8、区 8/4（个人/团体）为冠军，亚军 −1、季军/特优 −2、优秀/安慰 −3；参与 0。每月杰出 = 该月 KPM/BJSK 认可（填「Ya」）比赛的分数总和最高；同分显示「请遴选小组决定」。还有一份「校内」遴选表（1XWQaoSoivDIIQHLpWdoU31VJcd6i62wX）没有用到
-- 周会颁奖名单 = 周会日期前 7 天内提交的成绩，按级别排序，可打印/存 PDF（有 ✓ 栏给司仪打勾）；颁奖打勾没有存进系统
+- 周会每个**星期一**，但有时停办（假期/活动）：「这次周会」默认下一个星期一；「上一次周会」默认一星期前，可改（停办时改成真正的上一次）。名单 = 上一次周会起到这次前一天提交的成绩，按级别排序，可打印/存 PDF（有 ✓ 栏给司仪打勾）；颁奖打勾没有存进系统
 - 公开读取不传回证书链接、「填写者」
-- 待问用户：周会是星期几（目前让老师自己选日期）；用户提过参考某个 link（语音不清楚）
-
-## 下一个模块：校外比赛 + 周会颁奖（2026-12-17 开始讨论，还没写代码）
-- 用户要的：老师记录校外比赛成绩 → 周会颁奖名单 → 每月模范生（之前列的扩展计划）
-- 初步设计（待用户确认）：
-  - 入口照规则做成 Semak Tugas「Pengurusan Murid」的大标题按钮「🏆 Pertandingan & Perhimpunan · 校外比赛与周会」
-  - 老师填：比赛名称、级别（Zon/Daerah/Negeri/Kebangsaan/Antarabangsa）、日期、地点、学生（从 kk_ahli 搜索选，多人）、成绩（Johan/Naib Johan/Ketiga/Saguhati/Penyertaan…）、负责老师、证书/照片上载（Drive，可选）
-  - 周会：按周（kk_takwim 或日期）自动列出「本周要颁奖的成绩」，可打印/存 PDF 给司仪；颁完打勾
-  - 资料放 Supabase 新表（kk_pertandingan、kk_pertandingan_murid），照片放 Drive（Apps Script KK 2027 Laporan 加 jenis）
-- 用户的回答（2026-12-17 14:58）：
-  - **任何人都可以填**（不用登入）
-  - **要上载证书**
-  - 周会颁奖名单：没有旧格式，自己设计；用户提到可以参考某个 link（语音输入不清楚，下次先问是哪个 link）
-  - 不是「每月模范生」，是**每月「课外活动组杰出学生」**：依 **KPM 和 BJSK 认可的比赛**，看哪个成绩最高来选；遴选制度文件在 **2026 年的 Drive**（下次先在 Drive 搜「遴选」/「PEMILIHAN」/「MURID CEMERLANG」/「BJSK」找到它再设计）
+- 待问用户：用户提过参考某个 link（语音不清楚）

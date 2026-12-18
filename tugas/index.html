@@ -219,8 +219,11 @@
             <div id="f-msg" style="margin-top:8px"></div>
           </div>
           <div id="ptv2" class="box" style="display:none">
-            <label>Tarikh perhimpunan 周会日期</label><input id="p-tarikh" type="date" onchange="ptPerhimpunan()">
-            <div class="mut2">Senarai = keputusan yang dihantar dalam 7 hari sebelum tarikh ini. 名单 = 这个日期前 7 天内提交的成绩。</div>
+            <div class="two2">
+              <div><label>Tarikh perhimpunan 这次周会（Isnin 星期一）</label><input id="p-tarikh" type="date" onchange="ptDariAuto();ptPerhimpunan()"></div>
+              <div><label>Perhimpunan lepas 上一次周会</label><input id="p-dari" type="date" onchange="ptPerhimpunan()"></div>
+            </div>
+            <div class="mut2">Senarai = keputusan dihantar dari perhimpunan lepas hingga sehari sebelum perhimpunan ini. Jika minggu lepas tiada perhimpunan (cuti / aktiviti), ubah「上一次周会」ke tarikh yang betul supaya tiada yang tertinggal. 名单 = 上一次周会起、到这次周会前一天提交的成绩。上星期没有周会（假期或活动）的话，把「上一次周会」改成真正的那一天，就不会漏掉。</div>
             <div id="p-out" style="margin-top:10px"></div>
           </div>
           <div id="ptv3" class="box" style="display:none">
@@ -675,7 +678,8 @@ function ptBuka() {
     ptSiap = true;
     document.getElementById('f-per').innerHTML = '<option value="">— Pilih 选择 —</option>' + PT_PER.map(function (x) { return '<option>' + x + '</option>'; }).join('');
     ptMuridBaru();
-    var d = new Date(); document.getElementById('p-tarikh').value = iso(d); document.getElementById('c-bulan').value = iso(d).slice(0, 7);
+    var d = new Date(), isn = new Date(d); isn.setDate(d.getDate() + (8 - d.getDay()) % 7);   // 下一个星期一（今天是星期一就今天）
+    document.getElementById('p-tarikh').value = iso(isn); ptDariAuto(); document.getElementById('c-bulan').value = iso(d).slice(0, 7);
   }
   ptTab(1);
 }
@@ -743,9 +747,14 @@ function ptCetak(html) {
   pr.innerHTML = html; window.print();
 }
 var PTP = null;
+function ptDariAuto() {   // 上一次周会默认 = 一个星期前
+  var t = document.getElementById('p-tarikh').value; if (!t) return;
+  var a = new Date(t + 'T00:00:00'); a.setDate(a.getDate() - 7); document.getElementById('p-dari').value = iso(a);
+}
 function ptPerhimpunan() {
-  var t = document.getElementById('p-tarikh').value, out = document.getElementById('p-out'); if (!t) return;
-  var d = new Date(t + 'T00:00:00'), a = new Date(d); a.setDate(a.getDate() - 7); var b = new Date(d); b.setDate(b.getDate() - 1);
+  var t = document.getElementById('p-tarikh').value, f = document.getElementById('p-dari').value, out = document.getElementById('p-out'); if (!t) return;
+  var d = new Date(t + 'T00:00:00'), a = f ? new Date(f + 'T00:00:00') : new Date(d.getTime() - 7 * 864e5); var b = new Date(d); b.setDate(b.getDate() - 1);
+  if (a > b) { out.innerHTML = '<div class="none">「上一次周会」要早过这次周会。Tarikh perhimpunan lepas mesti sebelum perhimpunan ini.</div>'; return; }
   out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
   ptGet('&dari=' + iso(a) + '&hingga=' + iso(b)).then(function (r) {
     var by = {}, ord = [];
