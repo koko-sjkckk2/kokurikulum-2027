@@ -248,7 +248,8 @@ function janaAjk_(b) {
   var body = doc.getBody();
   body.setMarginTop(36).setMarginBottom(36).setMarginLeft(42).setMarginRight(42);
   [['国光第二华文小学', 12], ['SJK ( C ) KUO KUANG 2', 12], ['SENARAI AHLI JAWATANKUASA 2027', 13], [tajuk, 12]].forEach(function (x, i) {
-    var p = i === 0 ? body.getChild(0).asParagraph().setText(x[0]) : body.appendParagraph(x[0]);
+    var p = i === 0 ? body.getChild(0).asParagraph() : body.appendParagraph(x[0]);
+    if (i === 0) p.setText(x[0]);   // setText 不传回段落（2026-12-18 修正）
     p.setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(x[1]).setFontFamily('Arial');
   });
   body.appendParagraph('');
