@@ -797,6 +797,7 @@ var SURAT_GANTI = {   // 模板里写死的旧日期 → 2027（正则）
   ajk: [['28\\s+JANUARI\\s+2026', '27 JANUARI 2027'], ['1\\s+Februari\\s+2026', '27 Januari 2027'], ['31\\s+Disember\\s+2026', '31 Disember 2027'],
         ['BADAN BERUNIFORM/\\s*KELAB PERSATUAN/\\s*SUKAN PERMAINAN', '<<KATEGORI>>']]
 };
+var SURAT_SENARAI_MULA = { ajk: 3 };   // AJK 模板第 3 段是自动编号（从 3 开始）
 var SURAT_JAWATAN = { 'N. PENGERUSI': 'NAIB PENGERUSI', 'P. SETIAUSAHA': 'PENOLONG SETIAUSAHA', 'P. BENDAHARI': 'PENOLONG BENDAHARI' };
 
 function suratRoot_() {
@@ -824,9 +825,15 @@ function suratPdf_(jenis, senarai, nama) {
     senarai.forEach(function (m, n) {
       if (n) {
         body.appendPageBreak();
+        var noSenarai = SURAT_SENARAI_MULA[jenis] || 1;
         asal.forEach(function (e) {
           var c = e.copy(), t = c.getType();
-          if (t === T.PARAGRAPH) body.appendParagraph(c); else if (t === T.TABLE) body.appendTable(c); else if (t === T.LIST_ITEM) body.appendListItem(c);
+          if (t === T.PARAGRAPH) body.appendParagraph(c); else if (t === T.TABLE) body.appendTable(c);
+          else if (t === T.LIST_ITEM) {   // 自动编号会接着上一页数（3 → 4），所以后面几页改成普通段落、自己写编号
+            var p = body.appendParagraph((noSenarai++) + '.\t' + c.getText());
+            p.setAlignment(c.getAlignment()).setLineSpacing(c.getLineSpacing()).setSpacingBefore(c.getSpacingBefore()).setSpacingAfter(c.getSpacingAfter());
+            p.editAsText().setFontFamily('Arial').setFontSize(11).setBold(false);
+          }
         });
       }
       Object.keys(m).forEach(function (k) { body.replaceText('<<' + k + '>>', String(m[k] == null ? '' : m[k]).replace(/[\\$]/g, '\\$&')); });
