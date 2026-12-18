@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 11；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 12；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -144,6 +144,8 @@
 - Drive：KK2 › 03 兼修课程 KOKURIKULUM › 2027 ›「07 PERTANDINGAN LUAR 2027 (SISTEM)」（脚本属性 ROOT_PT）里有 Sheet「DATA PERTANDINGAN LUAR 2027」（id 1gGj6zHXoxYHDn4tYakj6VHyuhlLbSYEqDlr4qnIATPY，属性 PT_SHEET）+ SIJIL/YYYY-MM/ 证书。**改错或删除：直接改 Sheet**（缓存 2 分钟）
 - **分数照《2027 国光二校课外活动卓越奖评分制度》**（Google Doc 1_zSFigzZ1eN82viqAWEOoCdHtnIq-CGDzZ20x9JgADI，放在 07 PERTANDINGAN LUAR 2027 (SISTEM)；由 2026 制度 1M4Td5p-yH5lU3Oj6s1LTlCjk7ui4qqYk 改成；**不要再用 2025 遴选表**）。只算受 KPM / JPN / PPD、PAJSK、MSSD/MSSJ/MSSM、Majlis Sukan Negeri Johor / Negara 认可（表格选「Ya」）的比赛。每月杰出 = 比赛成绩（最高 60）+ 参与程度（最高 20）。成绩：国际 35/30/25/15/10/8/金15/银10/铜5、全国 25/22/18/10/7/6/10/7/4、州 15/12/10/7/5/4/7/5/3、县 8/6/4/3/2/1/4/3/2、**区级 Zon（用户要保留，2027 新增）5/4/3/2/1/1/3/2/1**（冠/亚/季/四/五/特优·安慰/金/银/铜），校级、参与 = 0；参与分每项 国际5 全国4 州3 县2 区1.5 校1。个人/团体同分
 - **同分规则（用户定）**：① 单项成绩最高 ② 特别奖（Anugerah Khas，每位学生可填，Sheet 第 18 栏）较多 ③ 评审委员会决定。Version 11
-- 周会每个**星期一**，但有时停办（假期/活动）：「这次周会」默认下一个星期一；「上一次周会」默认一星期前，可改（停办时改成真正的上一次）。名单 = 上一次周会起到这次前一天提交的成绩，按级别排序，可打印/存 PDF（有 ✓ 栏给司仪打勾）；颁奖打勾没有存进系统
+- 周会每个**星期一**，**星期五晚上 11:59 截止**（用户定，2026-12-18）：名单 = 上一次周会后的星期六 ~ 这次周会前的星期五提交的学生成绩；「上一次周会」可改（停办时）。提交成功会显示「将在 X 月 X 日周会颁奖」（`ptPerhimpunanUntuk_`）。规则「没填进系统，周会不颁奖」写在表格顶上。可打印/存 PDF（✓ 栏）
+- **每月之星分上午班（4–6 年级）/ 下午班（1–3 年级）**（按班级第一个数字 `ptSesi`），各显示前十名横条图，每分钟自动更新（条会从旧长度动到新长度）
+- **教师成绩 / 学校成绩**（用户要收集，年尾填 S@KS）：填成绩页顶上选「学生 / 教师 / 学校」。教师类别：参赛得奖、裁判·评审·主持·讲师、教练·领导课程（用户选的）。存在同一 Sheet 的分页「Guru & Sekolah」；证书 SIJIL GURU / SIJIL SEKOLAH /YYYY-MM。学生个人赛证书 → SIJIL MURID，**团体赛证书 → SIJIL SEKOLAH 并算学校成绩**（用户说团体成绩 = 学校成绩）。第 4 分页「📁 S@KS 年尾汇总」GET `?api=pt&saks=年份`（不传证书链接，只给 Sheet / 文件夹链接）。Version 12
 - 公开读取不传回证书链接、「填写者」
 - 待问用户：用户提过参考某个 link（语音不清楚）
