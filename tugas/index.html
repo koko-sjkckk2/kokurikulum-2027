@@ -255,6 +255,7 @@
             </label>
             <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
             <div id="f-msg" style="margin-top:8px"></div>
+            <div id="f-saya" style="margin-top:14px"></div>
           </div>
           <div id="ptv2" class="box" style="display:none">
             <div class="two2">
@@ -736,6 +737,7 @@ function ptTab(n) {
     document.getElementById('ptv' + i).style.display = i === n ? 'block' : 'none';
     var b = document.getElementById('pt' + i); b.style.background = i === n ? '#c0392b' : '#fff'; b.style.color = i === n ? '#fff' : '#1f3b57';
   });
+  if (n === 1) ptSaya();
   if (n === 2) ptPerhimpunan();
   if (n === 3) { ptCemerlang(); clearInterval(PT_TIMER); PT_TIMER = setInterval(function () { if (document.getElementById('ptv3').offsetParent) ptCemerlang(true); else clearInterval(PT_TIMER); }, 60000); }
   if (n === 4) ptSaks();
@@ -770,7 +772,21 @@ function ptMuridBaru() {
   return d;
 }
 function ptBaris(r) { return { n: r.querySelector('.pn'), k: r.querySelector('.pk'), p: r.querySelector('.pp'), a: r.querySelector('.pa'), s: r.querySelector('.ps') }; }
-function ptFail(f, maks) {   // 图片压到 1600px JPEG（多张时 1200px）；PDF 原样（最多 4 MB）
+function ptPdf(jpg, w, h) {   // 一张 JPEG 包成一页 A4 PDF（直立/横向照图片方向，不再压缩画质）
+  var bin = atob(jpg.split(',')[1]), land = w > h, PW = land ? 842 : 595, PH = land ? 595 : 842, sc = Math.min((PW - 20) / w, (PH - 20) / h);
+  var dw = w * sc, dh = h * sc, isi = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + ((PW - dw) / 2).toFixed(2) + ' ' + ((PH - dh) / 2).toFixed(2) + ' cm /Im0 Do Q';
+  var o = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream',
+    '<< /Length ' + isi.length + ' >>\nstream\n' + isi + '\nendstream'];
+  var out = '%PDF-1.4\n', pos = [];
+  o.forEach(function (x, i) { pos.push(out.length); out += (i + 1) + ' 0 obj\n' + x + '\nendobj\n'; });
+  var xr = out.length;
+  out += 'xref\n0 ' + (o.length + 1) + '\n0000000000 65535 f \n' + pos.map(function (p) { return ('000000000' + p).slice(-10) + ' 00000 n \n'; }).join('') +
+    'trailer\n<< /Size ' + (o.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+  return 'data:application/pdf;base64,' + btoa(out);
+}
+function ptFail(f, maks, pdf) {   // 图片压到 1600px JPEG（多张时 1200px）；pdf = 提交时把照片转成 PDF 存进 Drive；PDF 原样（最多 4 MB）
   maks = maks || 1600;
   return new Promise(function (ok, no) {
     if (f.type === 'application/pdf') {
@@ -782,7 +798,8 @@ function ptFail(f, maks) {   // 图片压到 1600px JPEG（多张时 1200px）�
       var s = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      ok({ data: c.toDataURL('image/jpeg', 0.85) });
+      var jpg = c.toDataURL('image/jpeg', 0.85);
+      ok({ data: pdf ? ptPdf(jpg, c.width, c.height) : jpg });
     };
     img.onerror = function () { no(new Error(f.name + ': bukan gambar. 不是图片。')); }; img.src = u;
   });
@@ -799,13 +816,14 @@ function ptHantar() {
     !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
-  Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600); })).then(function (sijil) {
+  Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
       jenis: 'pt', jenisP: g('f-jenis'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'), diiktiraf: g('f-iktiraf'),
       acara: g('f-acara'), penganjur: g('f-penganjur'), guru: g('f-guru'), oleh: g('f-oleh'),
       murid: murid, sijil: sijil }) }).then(function (r) { return r.json(); });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
+    ptSimpanSaya(d, g('f-nama'), murid.map(function (m) { return m.nama; }).join(', '));
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
@@ -997,6 +1015,43 @@ function ptBacaSijil() {
       (hasil.map(function (r, i) { return (fs.length > 1 ? '──── 📄 ' + (i + 1) + ' ────\n' : '') + (esc(r) || '（没有读到任何文字 tiada teks）'); }).join('\n')) + '</pre></details>';
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
+/* ---------- 删除填错的记录：填写人（同一浏览器、周会前星期五 23:59 前）/ 管理员（登入点名系统）---------- */
+function ptSayaList() { try { return JSON.parse(localStorage.getItem('pt_saya') || '[]'); } catch (e) { return []; } }
+function ptSimpanSaya(d, tajuk, siapa) {
+  if (!d.kunci) return;
+  var l = ptSayaList(); l.unshift({ id: d.id, kunci: d.kunci, tutup: d.tutup, tajuk: tajuk, siapa: siapa, masa: new Date().toLocaleString('sv').slice(0, 16) });
+  try { localStorage.setItem('pt_saya', JSON.stringify(l.slice(0, 30))); } catch (e) {}
+  ptSaya();
+}
+function ptSaya() {
+  var el = document.getElementById('f-saya'), kini = new Date().toLocaleString('sv').slice(0, 16);
+  var l = ptSayaList().filter(function (x) { return x.tutup >= kini.slice(0, 10) + ' 00:00' || x.masa >= kini.slice(0, 10); });
+  if (!l.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<details' + (l.length ? ' open' : '') + ' style="background:#f6f8fa;border-radius:8px;padding:8px 10px"><summary style="cursor:pointer"><b>🗂 Rekod saya 我提交的记录（这部手机/电脑）</b></summary>' +
+    '<div class="mut2" style="margin:4px 0">Isi salah? Padam dan hantar semula sebelum tarikh tutup. 填错了？在截止前删除再重新提交。截止后请联络 GPK KK / Penyelaras。</div>' +
+    l.map(function (x) { var buka = kini <= x.tutup;
+      return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
+        '<div class="mut2">' + esc(x.masa) + ' · ' + (buka ? 'boleh padam hingga 可删除至 ' + esc(x.tutup) : 'tutup 已截止') + '</div></div>' +
+        (buka ? '<button class="dl" style="margin:0;color:#c0392b;border-color:#c0392b" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
+}
+function ptPadam(id, admin, tajuk) {
+  var rek = ptSayaList().filter(function (x) { return x.id === id; })[0];
+  if (!confirm('Padam rekod ini? 确定删除这笔记录？\n\n' + (tajuk || (rek && rek.tajuk) || id) + '\n\n（同一次提交的所有学生都会删除，证书移到 Drive 垃圾桶）')) return;
+  var b = { jenis: 'ptpadam', id: id };
+  if (admin) { b.token = token(); if (!b.token) { alert('Sila log masuk Kehadiran dahulu. 请先在本浏览器登入点名系统。'); return; } }
+  else b.kunci = rek && rek.kunci;
+  fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+    .then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
+      try { localStorage.setItem('pt_saya', JSON.stringify(ptSayaList().filter(function (x) { return x.id !== id; }))); } catch (e) {}
+      ptSaya(); alert('✓ Dipadam 已删除');
+      if (document.getElementById('ptv2').style.display === 'block') ptPerhimpunan();
+      if (document.getElementById('ptv4').style.display === 'block') ptSaks();
+    }).catch(function (e) { alert(e.message || e); });
+}
+function ptBtnPadam(id, tajuk) {   // 管理员（已在本浏览器登入点名系统）才显示；资料库再检查 kk_admin()
+  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#c0392b;border-color:#c0392b" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
+}
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
@@ -1005,13 +1060,14 @@ function ptHantarLain() {
     !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
-  Promise.all(files.map(ptFail)).then(function (sijil) {
+  Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
       jenis: 'pt', rekod: PT_REKOD, kategori: g('f-kat'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'),
       diiktiraf: g('f-iktiraf'), penganjur: g('f-penganjur'), siapa: g('f-siapa'), pencapaian: g('f-capai'), oleh: g('f-oleh'), sijil: sijil }) })
       .then(function (r) { return r.json(); });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
+    ptSimpanSaya(d, g('f-nama'), g('f-siapa'));
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar. 提交成功！</span>';
     ['f-nama', 'f-penganjur', 'f-siapa', 'f-capai'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar();
@@ -1031,21 +1087,21 @@ function ptSaksPapar() {
   var tk = function (x) { return x.split(' ')[0]; };
   if (j === 'murid') {
     head = ['Tarikh', 'Pertandingan', 'Peringkat', 'Nama', 'Kelas', 'Pencapaian', 'Jenis'];
-    rows = r.murid.map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), x.nama, x.kelas, x.pencapaian, x.jenis]; });
+    rows = r.murid.map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), x.nama, x.kelas, x.pencapaian, x.jenis, x.id]; });
   } else if (j === 'guru') {
     head = ['Tarikh', 'Program', 'Peringkat', 'Guru', 'Kategori', 'Pencapaian / Peranan'];
-    rows = r.lain.filter(function (x) { return x.jenis === 'Guru'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.kategori, x.pencapaian]; });
+    rows = r.lain.filter(function (x) { return x.jenis === 'Guru'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.kategori, x.pencapaian, x.id]; });
   } else {
     head = ['Tarikh', 'Pertandingan', 'Peringkat', 'Unit / Pasukan', 'Pencapaian', 'Sumber'];
     var seen = {};
-    rows = r.lain.filter(function (x) { return x.jenis === 'Sekolah'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.pencapaian, 'Sekolah 学校']; })
+    rows = r.lain.filter(function (x) { return x.jenis === 'Sekolah'; }).map(function (x) { return [x.tarikh, x.pertandingan, tk(x.peringkat), x.siapa, x.pencapaian, 'Sekolah 学校', x.id]; })
       .concat(r.murid.filter(function (x) { if (x.jenis !== 'Berpasukan' || seen[x.id + x.pencapaian]) return false; seen[x.id + x.pencapaian] = 1; return true; })
-        .map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), '(pasukan murid 学生团体)', x.pencapaian, 'Berpasukan 团体赛']; }));
+        .map(function (x) { return [x.tarikh, x.pertandingan + (x.acara ? ' · ' + x.acara : ''), tk(x.peringkat), '(pasukan murid 学生团体)', x.pencapaian, 'Berpasukan 团体赛', x.id]; }));
   }
   rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
   out.innerHTML = lnk + '<div class="mut2">Jumlah 共 <b>' + rows.length + '</b> rekod</div>' + (rows.length ?
-    '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + head.map(function (h) { return '<th style="text-align:left">' + h + '</th>'; }).join('') + '</tr>' +
-    rows.map(function (x) { return '<tr>' + x.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<div class="none">Tiada rekod. 还没有记录。</div>');
+    '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + head.map(function (h) { return '<th style="text-align:left">' + h + '</th>'; }).join('') + (token() ? '<th></th>' : '') + '</tr>' +
+    rows.map(function (x) { var id = x[x.length - 1]; return '<tr>' + x.slice(0, -1).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (token() ? '<td>' + ptBtnPadam(id, x[1]) + '</td>' : '') + '</tr>'; }).join('') + '</table>' : '<div class="none">Tiada rekod. 还没有记录。</div>');
 }
 function ptGet(q) {
   return fetch(CFG.laporanUrl + '?api=pt' + q + '&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); })
@@ -1072,7 +1128,7 @@ function ptPerhimpunan() {
     if (!ord.length) { out.innerHTML = '<div class="none">Tiada keputusan dihantar ' + iso(a) + ' – ' + iso(b) + '. 这段时间没有提交成绩。</div>'; return; }
     ord.sort(function (x, y) { return PT_PER.indexOf(by[x].p.peringkat) - PT_PER.indexOf(by[y].p.peringkat); });
     var tbl = function (pr) { return ord.map(function (id) { var o = by[id], p = o.p;
-      return (pr ? '<h2 style="font-size:13px;margin:10px 0 4px">' : '<div style="margin-top:12px"><b>') + esc(p.pertandingan) + (p.acara ? ' · ' + esc(p.acara) : '') + (pr ? '</h2>' : '</b>') +
+      return (pr ? '<h2 style="font-size:13px;margin:10px 0 4px">' : '<div style="margin-top:12px"><b>') + esc(p.pertandingan) + (p.acara ? ' · ' + esc(p.acara) : '') + (pr ? '</h2>' : '</b>' + ptBtnPadam(id, p.pertandingan)) +
         (pr ? '<div class="ph2">' : '<div class="mut2">') + esc(p.peringkat) + ' · ' + esc(p.jenis) + ' · ' + esc(p.tarikh) + (p.penganjur ? ' · ' + esc(p.penganjur) : '') + (p.guru ? ' · Guru: ' + esc(p.guru) : '') + '</div>' +
         '<table class="' + (pr ? '' : 'r') + '" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Bil</th><th style="text-align:left">Nama 姓名</th><th style="text-align:left">Kelas</th><th style="text-align:left">Pencapaian 名次</th>' + (pr ? '<th>✓</th>' : '') + '</tr>' +
         o.m.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.nama) + '</td><td>' + esc(m.kelas) + '</td><td>' + esc(m.pencapaian) + '</td>' + (pr ? '<td style="width:30px"></td>' : '') + '</tr>'; }).join('') +
