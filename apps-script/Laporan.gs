@@ -627,7 +627,6 @@ function ptHantarLain_(b) {
   if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), guru ? 'SIJIL GURU' : 'SIJIL SEKOLAH'), tarikh.slice(0, 7));
-  if (!guru) folder = folder.createFolder(('PASUKAN ' + siapa + ' · ' + nama + ' (' + tarikh + ')').replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 120));   // 学校成绩：每单位/队伍一个文件夹
   var kunci = Utilities.getUuid();
   var asas = tarikh + '_' + (guru ? siapa.split(/[,，、\n]/)[0] + '_' : '') + nama.replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60) + '_' + id.slice(-3);
   var pautan = fail.map(function (f, i) {
