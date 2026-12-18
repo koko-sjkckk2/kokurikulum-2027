@@ -851,6 +851,14 @@ function ptBacaSijil() {
     var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|SAYEMBARA|比赛|比賽|大赛|锦标赛|錦標賽|路跑|马拉松|馬拉松|赛|賽/i.test(x); })[0] ||
       baris.filter(function (x) { return x.length <= 45 && !/\b(TO|WITH|THE|HAS|THAT|THIS|OF)\b/i.test(x) && /\bRUN\b|LARIAN|MARATHON|MARATON|DEBAT|PIDATO|BERCERITA|DEKLAMASI|KUIZ|QUIZ|OLYMPIAD/i.test(x); })[0];
     if (!nm) { var ix = -1; baris.some(function (x, i) { if (/ATAS\s+(PENCAPAIAN|KEJAYAAN|SUMBANGAN|PENYERTAAN)|^SEMPENA\b|^DALAM\b|^KERANA\b|荣获|表现/i.test(x)) { ix = i; return true; } }); if (ix >= 0 && baris[ix + 1]) nm = baris[ix + 1]; }
+    if (nm) {   // 中文名 + 附近的英文/马来文名（或反过来）合在一起，例如「全民復蔬公益路跑 / VEGRUN」
+      var ni = baris.indexOf(nm), cn = /[\u4e00-\u9fff]/.test(nm), BUANG = /SIJIL|CERTIFICATE|PARTICIPATION|APPRECIATION|ACHIEVEMENT|PENGHARGAAN|PENYERTAAN|PENGIKTIRAFAN|JOHOR|BAHRU|FINISHER|NAME|NAMA|SERIAL|^\d|@|KM\b|SJK|KUO KUANG/i;
+      var pasangan = baris.slice(Math.max(0, ni - 3), ni + 4).filter(function (x) {
+        if (x === nm || BUANG.test(x)) return false;
+        return cn ? (/^[A-Z0-9 &'.\-]{4,60}$/.test(x) && /[A-Z]{3}/.test(x)) : (/[\u4e00-\u9fff]{3,}/.test(x) && /赛|賽|跑|比|杯|节|節|营|營|展|会|會/.test(x) && x.length <= 30);
+      })[0];
+      if (pasangan) nm = cn ? nm + ' / ' + pasangan : pasangan + ' / ' + nm;
+    }
     if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama 名称');
     var tk = ptTarikhCari(T);
     if (ptAuto(document.getElementById('f-tarikh'), tk)) isi.push('tarikh 日期');
