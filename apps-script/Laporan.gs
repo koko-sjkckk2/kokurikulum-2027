@@ -525,14 +525,14 @@ function ptHantar_(b) {
   if (b.rekod === 'guru' || b.rekod === 'sekolah') return ptHantarLain_(b);
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
   var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
-  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120) }; })
+  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120), sj: parseInt(m.sijil, 10) || 0 }; })
     .filter(function (m) { return m.nama && m.kelas; }).slice(0, 60);
   if (!nama) throw new Error('Sila isi nama pertandingan. 请填写比赛名称。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
   if (PT_PERINGKAT.indexOf(per) < 0) throw new Error('Sila pilih peringkat. 请选择比赛级别。');
   if (!murid.length) throw new Error('Sila isi sekurang-kurangnya seorang murid. 请至少填一位学生。');
   murid.forEach(function (m) { if (PT_PENCAPAIAN.indexOf(m.pen) < 0) throw new Error('Sila pilih pencapaian untuk ' + m.nama + '. 请选择名次。'); });
-  var fail = (b.sijil || []).slice(0, 5);
+  var fail = (b.sijil || []).slice(0, 30);
   if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
   if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
 
@@ -545,13 +545,13 @@ function ptHantar_(b) {
     var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
     var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_SIJIL' + (i + 1) + ext));
     return file.getUrl();
-  }).join('\n');
+  });
 
   var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
   var rows = murid.map(function (m) {
     return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
             ptMata_(per, m.pen), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
-            t(b.guru), t(b.oleh), pautan, m.aw];
+            t(b.guru), t(b.oleh), (m.sj && pautan[m.sj - 1]) ? pautan[m.sj - 1] : pautan.join('\n'), m.aw];   // 每人一张证书时只放他的那一张
   });
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -618,7 +618,7 @@ function ptHantarLain_(b) {
   if (guru && PT_KAT_GURU.indexOf(kat) < 0) throw new Error('Sila pilih kategori. 请选择类别。');
   if (!siapa) throw new Error(guru ? 'Sila isi nama guru. 请填写老师姓名。' : 'Sila isi unit / pasukan. 请填写单位或队伍。');
   if (!capai) throw new Error('Sila isi pencapaian / peranan. 请填写成绩或职务。');
-  var fail = (b.sijil || []).slice(0, 5);
+  var fail = (b.sijil || []).slice(0, 30);
   if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
   if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);

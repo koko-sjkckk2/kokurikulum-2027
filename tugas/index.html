@@ -129,8 +129,10 @@
   .hadir-go .t{flex:1;font-size:16px;font-weight:bold;line-height:1.3}
   .hadir-go .t small{display:block;font-weight:normal;color:var(--mut);font-size:12px}
   .hadir-go .go{color:#2e8b57;font-weight:bold;white-space:nowrap}
-  .ptm{display:grid;grid-template-columns:2fr 1fr 2fr 2fr auto;gap:6px;align-items:end;margin-bottom:6px}
-  @media(max-width:600px){.ptm{grid-template-columns:3fr 1fr auto;padding:6px;border:1px solid #dde;border-radius:6px}.ptm>select,.ptm>input:nth-child(4){grid-column:1 / span 2}}
+  .ptm{display:grid;grid-template-columns:2fr 1fr 2fr 2fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
+  .ptm .ps{font-size:13px}
+  @media(max-width:600px){.ptm{grid-template-columns:3fr 1fr auto;padding:6px;border:1px solid #dde;border-radius:6px}
+    .ptm .pn{grid-column:1;grid-row:1}.ptm .pk{grid-column:2;grid-row:1}.ptm .px{grid-column:3;grid-row:1}.ptm .pp{grid-column:1 / 3;grid-row:2}.ptm .ps{grid-column:3;grid-row:2}.ptm .pa{grid-column:1 / 4;grid-row:3}}
 </style>
 </head>
 <body>
@@ -208,8 +210,9 @@
             </div>
             <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
             <div style="background:#eef5fb;border:2px dashed #2e86c1;border-radius:8px;padding:10px;margin:4px 0 10px">
-              <label style="display:block;font-weight:bold">① Muat naik sijil dahulu 先上载证书 *（gambar / PDF, maks 5）</label>
+              <label style="display:block;font-weight:bold">① Muat naik sijil dahulu 先上载证书 *（gambar / PDF, maks 30）</label>
               <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptPratonton();ptBacaSijil()">
+              <div class="mut2" style="font-size:12px">Boleh pilih banyak sijil sekali gus (maks 30) — contoh: setiap murid satu sijil. 可以一次选多张（最多 30 张），例如每位学生各一张。</div>
               <div id="f-ocr" class="mut2" style="margin-top:4px">💡 Sijil akan dipaparkan di atas semasa anda mengisi. 证书会固定显示在上方，一边看一边填；系统也会自动读取，黄色格子 = 自动填，请检查。</div>
             </div>
             <div id="f-lihat" style="display:none;position:sticky;top:0;z-index:20;background:#fff;border:1px solid #ccd;border-radius:8px;padding:6px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)">
@@ -751,15 +754,24 @@ function ptRekod(r) {
     r === 'guru' ? 'Pencapaian guru: menang pertandingan, hakim / penilai / pengacara / penceramah, kursus / kejurulatihan. 教师成绩：参赛得奖、裁判评审主持讲师、教练与领导课程证书。' :
     'Anugerah untuk sekolah (bukan murid tertentu). Keputusan berpasukan murid isi di「学生成绩」. 颁给学校的奖项；学生团体赛请在「学生成绩」填写。';
 }
+function ptSijilPilih(v) {   // 「这位学生对应哪一张证书」选单
+  var n = document.getElementById('f-sijil').files.length, h = '<option value="">' + (n > 1 ? 'Sijil 证书 —' : '—') + '</option>';
+  for (var i = 1; i <= n; i++) h += '<option value="' + i + '"' + (+v === i ? ' selected' : '') + '>📄 ' + i + '</option>';
+  return h;
+}
 function ptMuridBaru() {
   var d = document.createElement('div'); d.className = 'ptm';
-  d.innerHTML = '<input placeholder="Nama murid 学生姓名" maxlength="120"><input placeholder="Kelas 班级 (3B)" maxlength="10">' +
-    '<select>' + '<option value="">Pencapaian 名次</option>' + PT_PEN.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>' +
-    '<input placeholder="Anugerah khas 特别奖（如 Best Player，可不填）" maxlength="120">' +
-    '<button class="dl" style="margin:6px 0 0" title="Buang 删除" onclick="this.parentNode.remove()">✕</button>';
+  d.innerHTML = '<input class="pn" placeholder="Nama murid 学生姓名" maxlength="120"><input class="pk" placeholder="Kelas 班级 (3B)" maxlength="10">' +
+    '<select class="pp">' + '<option value="">Pencapaian 名次</option>' + PT_PEN.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>' +
+    '<input class="pa" placeholder="Anugerah khas 特别奖（如 Best Player，可不填）" maxlength="120">' +
+    '<select class="ps" title="Sijil murid ini 这位学生的证书" onchange="if(this.value)ptLihat(this.value-1)">' + ptSijilPilih('') + '</select>' +
+    '<button class="dl px" style="margin:6px 0 0" title="Buang 删除" onclick="this.parentNode.remove()">✕</button>';
   document.getElementById('f-murid').appendChild(d);
+  return d;
 }
-function ptFail(f) {   // 图片压到 1600px JPEG；PDF 原样（最多 4 MB）
+function ptBaris(r) { return { n: r.querySelector('.pn'), k: r.querySelector('.pk'), p: r.querySelector('.pp'), a: r.querySelector('.pa'), s: r.querySelector('.ps') }; }
+function ptFail(f, maks) {   // 图片压到 1600px JPEG（多张时 1200px）；PDF 原样（最多 4 MB）
+  maks = maks || 1600;
   return new Promise(function (ok, no) {
     if (f.type === 'application/pdf') {
       if (f.size > 4 * 1024 * 1024) return no(new Error(f.name + ': PDF melebihi 4 MB. PDF 超过 4 MB。'));
@@ -767,7 +779,7 @@ function ptFail(f) {   // 图片压到 1600px JPEG；PDF 原样（最多 4 MB）
     }
     var img = new Image(), u = URL.createObjectURL(f);
     img.onload = function () {
-      var s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      var s = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
       ok({ data: c.toDataURL('image/jpeg', 0.85) });
@@ -779,15 +791,15 @@ function ptHantar() {
   if (PT_REKOD !== 'murid') return ptHantarLain();
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var murid = [].slice.call(document.querySelectorAll('#f-murid .ptm')).map(function (r) {
-    var x = r.querySelectorAll('input,select'); return { nama: x[0].value.trim(), kelas: x[1].value.trim(), pencapaian: x[2].value, anugerah: x[3].value.trim() };
+    var x = ptBaris(r); return { nama: x.n.value.trim(), kelas: x.k.value.trim(), pencapaian: x.p.value, anugerah: x.a.value.trim(), sijil: +x.s.value || 0 };
   }).filter(function (m) { return m.nama || m.kelas; });
-  var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5);
+  var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
     !murid.length || murid.some(function (m) { return !m.nama || !m.kelas || !m.pencapaian; }) ? 'murid, kelas & pencapaian 学生、班级和名次' :
     !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
-  Promise.all(files.map(ptFail)).then(function (sijil) {
+  Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600); })).then(function (sijil) {
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
       jenis: 'pt', jenisP: g('f-jenis'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'), diiktiraf: g('f-iktiraf'),
       acara: g('f-acara'), penganjur: g('f-penganjur'), guru: g('f-guru'), oleh: g('f-oleh'),
@@ -804,7 +816,8 @@ function ptHantar() {
 var PT_URL = [];
 function ptPratonton() {   // 上载后显示证书，固定在上方，一边看一边填
   PT_URL.forEach(function (u) { URL.revokeObjectURL(u); });
-  var fs = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5), box = document.getElementById('f-lihat');
+  var fs = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30), box = document.getElementById('f-lihat');
+  [].forEach.call(document.querySelectorAll('#f-murid .ps'), function (e) { e.innerHTML = ptSijilPilih(e.value); });
   PT_URL = fs.map(function (f) { return URL.createObjectURL(f); });
   if (!fs.length) { box.style.display = 'none'; return; }
   box.style.display = 'block';
@@ -933,47 +946,60 @@ function ptUrai(raw, murid) {
   return o;
 }
 function ptBacaSijil() {
-  var f = document.getElementById('f-sijil').files[0], st = document.getElementById('f-ocr');
-  if (!f) return;
-  // 换证书：先清掉上一张证书自动填的黄色格子，再重新填
+  var fs = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30), st = document.getElementById('f-ocr');
+  if (!fs.length) return;
+  // 换证书：先清掉上一次自动填的黄色格子和自动加的学生行，再重新填
   [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.value = ''; e.classList.remove('auto'); e.style.background = ''; });
-  st.innerHTML = '🔎 Membaca sijil… 正在读取证书文字（约 5–15 秒）…';
-  Promise.all([ptFail(f).then(function (x) {
-    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) })
-      .then(function (r) { return r.json(); });
-  }), PT_REKOD === 'murid' ? ptNamaSedia() : Promise.resolve([])]).then(function (h) {
-    var d = h[0];
-    if (!d.ok) throw new Error(d.ralat || 'Gagal');
-    var raw = d.teks || '', o = ptUrai(raw, h[1]), isi = [], cadang = '', $ = function (id) { return document.getElementById(id); };
+  [].forEach.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); if (!x.n.value && !x.k.value && document.querySelectorAll('#f-murid .ptm').length > 1) r.remove(); });
+  var selesai = 0, hasil = new Array(fs.length), $ = function (id) { return document.getElementById(id); };
+  var tunjuk = function () { st.innerHTML = '🔎 Membaca sijil 正在读取证书 ' + selesai + ' / ' + fs.length + '…（每张约 5–15 秒）'; };
+  tunjuk();
+  var baca = function (i) {   // 一张证书 → 文字
+    return ptFail(fs[i], 1600).then(function (x) {
+      return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) }).then(function (r) { return r.json(); });
+    }).then(function (d) { hasil[i] = d.ok ? (d.teks || '') : ''; }, function () { hasil[i] = ''; }).then(function () { selesai++; tunjuk(); });
+  };
+  var giliran = fs.map(function (f, i) { return i; }), kerja = function () { var i = giliran.shift(); return i == null ? Promise.resolve() : baca(i).then(kerja); };
+  Promise.all([kerja(), kerja(), kerja(), PT_REKOD === 'murid' ? ptNamaSedia() : Promise.resolve([])]).then(function (h) {
+    var senarai = h[3] || [], isi = [], cadang = '', semua = hasil.map(function (raw) { return ptUrai(raw, senarai); });
+    var o = semua.filter(function (x) { return x.nama || x.tarikh || x.peringkat; })[0] || semua[0] || {};   // 比赛资料取第一张读得到的
     if (ptAuto($('f-nama'), o.nama)) isi.push('nama 名称');
     if (ptAuto($('f-tarikh'), o.tarikh)) isi.push('tarikh 日期');
     if (ptAuto($('f-per'), o.peringkat)) isi.push('peringkat 级别');
     if (ptAuto($('f-penganjur'), o.penganjur)) isi.push('penganjur 主办单位');
     if (ptAuto($('f-iktiraf'), o.iktiraf)) isi.push('diiktiraf 受认可（教育部/教育局颁发）');
+    var bacaKosong = hasil.map(function (r, i) { return r.replace(/\s/g, '').length < 30 ? i + 1 : 0; }).filter(Boolean);
     if (PT_REKOD !== 'murid') {
       if (ptAuto($('f-capai'), o.pencapaian || o.tajuk)) isi.push('pencapaian 成绩');
       if (PT_REKOD === 'sekolah' && o.untukSekolah && ptAuto($('f-siapa'), 'SJKC KUO KUANG 2')) isi.push('unit 单位');
     } else {
-      o.murid.slice(0, 20).forEach(function (m) {
-        var ada = [].some.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return r.querySelectorAll('input')[0].value.toUpperCase() === m.n.toUpperCase(); });
-        if (ada) return;
-        var row = [].filter.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return !r.querySelectorAll('input')[0].value; })[0];
-        if (!row) { ptMuridBaru(); row = [].slice.call(document.querySelectorAll('#f-murid .ptm')).pop(); }
-        var x = row.querySelectorAll('input,select');
-        ptAuto(x[0], m.n); ptAuto(x[1], m.k); ptAuto(x[2], o.pencapaian);
+      var jumlah = 0, tiadaNama = [];
+      semua.forEach(function (x, i) {   // 每张证书：找到的学生各加一行，名次和证书编号照这一张
+        if (!x.murid.length && fs.length > 1 && bacaKosong.indexOf(i + 1) < 0) tiadaNama.push(i + 1);
+        x.murid.slice(0, 60).forEach(function (m) {
+          var rows = [].slice.call(document.querySelectorAll('#f-murid .ptm'));
+          if (rows.some(function (r) { return ptBaris(r).n.value.toUpperCase() === m.n.toUpperCase(); })) return;
+          var row = rows.filter(function (r) { return !ptBaris(r).n.value; })[0] || ptMuridBaru(), b = ptBaris(row);
+          ptAuto(b.n, m.n); ptAuto(b.k, m.k); ptAuto(b.p, x.pencapaian);
+          if (fs.length > 1) { b.s.innerHTML = ptSijilPilih(i + 1); b.s.classList.add('auto'); b.s.style.background = '#fff6c2'; }
+          jumlah++;
+        });
       });
-      if (o.murid.length) isi.push(o.murid.length + ' murid 学生（姓名、班级' + (o.pencapaian ? '、名次' : '') + '）');
+      if (jumlah) isi.push(jumlah + ' murid 学生（姓名、班级、名次' + (fs.length > 1 ? '、证书编号' : '') + '）');
       else if (o.untukSekolah) cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
+      if (tiadaNama.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + tiadaNama.join('、') + '：tiada nama dipadankan 没对到学生名字（可能是 1–2 年级或名字写法不同），请按「＋ 加学生」自己填，并选对证书编号。</div>';
     }
-    st.innerHTML = (isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
+    if (bacaKosong.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + bacaKosong.join('、') + '：tidak dapat dibaca 读不到文字（扫描 PDF 或照片不清楚），请看着证书自己填。</div>';
+    st.innerHTML = (isi.length ? '✅ ' + (fs.length > 1 ? fs.length + ' sijil 张证书 · ' : '') + 'Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
       (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
-      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。') + cadang +
-      '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' + (esc(raw) || '（没有读到任何文字 tiada teks）') + '</pre></details>';
+      : '⚠️ Tidak dapat membaca maklumat daripada sijil. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。') + cadang +
+      '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' +
+      (hasil.map(function (r, i) { return (fs.length > 1 ? '──── 📄 ' + (i + 1) + ' ────\n' : '') + (esc(r) || '（没有读到任何文字 tiada teks）'); }).join('\n')) + '</pre></details>';
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
-  var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5);
+  var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
     !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
     !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
