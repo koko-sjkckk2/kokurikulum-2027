@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 18；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 22；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -165,7 +165,9 @@
 ## Surat Penurunan Kuasa 2027（2026-12-18 晚）
 - 模板（用户 Drive 1uxLamQcIzrEVF0lWMozmkA1ncCiY8uFI，拥有者 g-64010786）：成立信 1j22o0dz…、老师委任信 1V9oXaJP…、AJK 学生信 11L87ERV…（`SURAT_T`）；占位 <<UNIT>> 等，旧日期用 `SURAT_GANTI` 正则换掉
 - **用户定的日期**：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)、申请人 = 主任（Ketua Guru Penasihat）；AJK 信 27/1/2027（生效 27/1–31/12/2027）
-- 成立信 + 委任信 → 2027 ›「08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)」（脚本属性 ROOT_SURAT）/01 PERMOHONAN PENUBUHAN（22 份）| 02 LANTIKAN GURU PENASIHAT/单位/（每位老师 × 团体一份，共 202）。资料 = supabase/surat.sql `kk_surat_data()`（只限管理员）
+- 成立信 + 委任信 → 2027 ›「08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)」（脚本属性 ROOT_SURAT）/01 PERMOHONAN PENUBUHAN（22 份）| 02 LANTIKAN GURU PENASIHAT/单位/（每位老师 × 团体一份，共 199）；文件夹 id 1VWkcu9OZsNBWK0JIBDBJCy6n4gFCoNLm。资料 = supabase/surat.sql `kk_surat_data()`（只限管理员）
 - 产生方式：POST jenis 'surat'（管理员 token + unit）→ `suratJanaUnit_`；或在 Apps Script 编辑器临时函数跑（2026-12-18 第一次就是用编辑器临时函数 + SQL 导出的名单分批产生，约 12 秒一份，一次最多 6 分钟）。老师名单改了要重新产生那个单位
 - Semak Tugas「Pengurusan Guru」最下面「📄 Surat Lantikan & Penubuhan 2027」：输入名字列出 PDF（GET ?api=surat，缓存 5 分钟；PDF 分享 = moe-dl 网域有链接可看）
 - AJK 学生信：`janaAjk_` 产生 AJK 名单 PDF 时同时产生「SURAT AJK 2027_单位_TAHUN x_KUMPULAN n.pdf」（一组一份，每位 AJK 一页），放同一个文件夹（02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)/领域/单位/）
+- 成立信模板「Rujukan Kami」那行原本 6 个 tab，编号较长会断行 → 程序改成 5 个 tab（2026-12-18 已重新产生 22 份）
+- AJK 信多页：模板第 3 段是自动编号（startNumber 3），复制到第 2 页起会变 4、5… → 第 2 页起改成普通段落写「3.」（`SURAT_SENARAI_MULA`）。已用 2 个假名字测试，PDF 已删
