@@ -873,7 +873,8 @@ function ptBacaSijil() {
     }
     st.innerHTML = isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
       (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
-      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。';
+      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。'
+    st.innerHTML += '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' + (esc(raw) || '（没有读到任何文字 tiada teks）') + '</pre></details>';
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
 function ptHantarLain() {
