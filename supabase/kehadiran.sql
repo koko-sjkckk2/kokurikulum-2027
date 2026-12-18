@@ -182,7 +182,9 @@ begin
              'sendiri', k.guru = me or k.guru is null) as x
     from kk_kumpulan k join kk_unit u on u.id = k.unit_id
     where me is not null and kk_boleh(k.id)
-      and (k.guru = me or k.guru is null
+      -- 2026-12-18：不分组的组（guru 为空，管乐/合唱）只给这团名单里的老师；以前管理员也会看到
+      and (k.guru = me
+           or (k.guru is null and exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id and gu.nama = me))
            or exists (select 1 from kk_guru_unit gu where gu.unit_id = k.unit_id and gu.nama = me and gu.peranan = 'ketua'))
   ) s;
   return jsonb_build_object('login', true, 'email', kk_email(), 'nama', me, 'admin', kk_admin(), 'lihat', kk_pemerhati_saya(), 'kumpulan', res,
