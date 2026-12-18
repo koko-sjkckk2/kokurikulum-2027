@@ -173,3 +173,7 @@
 - AJK 信多页：模板第 3 段是自动编号（startNumber 3），复制到第 2 页起会变 4、5… → 第 2 页起改成普通段落写「3.」（`SURAT_SENARAI_MULA`）。已用 2 个假名字测试，PDF 已删
 - 2026-12-18 修正：`rpc_` 遇到回传 void 的 RPC（kk_ajk_pdf）是空白内容，以前 JSON.parse('') 出错 →「Unexpected end of JSON input」，AJK 名单 PDF 已存但学生信没产生。Version 23 修好
 - AJK 学生信链接保存（2026-12-19）：kk_ajk_rekod 加 `surat` 栏；Apps Script 产生后调 `kk_ajk_surat`；AJK 页下面一直显示「Senarai AJK 名单」+「Surat AJK 学生委任信」两个链接（以前只有名单，返回后学生信链接就不见）
+
+## ⚠️ 开学前清理（用户 2026-12-19 定）
+- 2027-01-04 开学前一定要全部完整。现在老师 / Penyelaras 可以继续测试（红新月会 Tahun 3 的 AJK 是 Penyelaras 测试的，先留着）
+- 开学前要清掉所有测试资料：AJK（kk_ajk、kk_ajk_rekod + Drive 02 SENARAI…(SISTEM) 里的测试 PDF）、点名（kk_sesi / kk_hadir）、报告（kk_laporan + Drive 08/10/11）、校外比赛测试记录（Sheet + 证书）。清之前先列出来给用户确认
