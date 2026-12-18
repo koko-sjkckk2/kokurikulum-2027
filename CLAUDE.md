@@ -117,7 +117,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 23；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 24；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -172,3 +172,4 @@
 - 成立信模板「Rujukan Kami」那行原本 6 个 tab，编号较长会断行 → 程序改成 5 个 tab（2026-12-18 已重新产生 22 份）
 - AJK 信多页：模板第 3 段是自动编号（startNumber 3），复制到第 2 页起会变 4、5… → 第 2 页起改成普通段落写「3.」（`SURAT_SENARAI_MULA`）。已用 2 个假名字测试，PDF 已删
 - 2026-12-18 修正：`rpc_` 遇到回传 void 的 RPC（kk_ajk_pdf）是空白内容，以前 JSON.parse('') 出错 →「Unexpected end of JSON input」，AJK 名单 PDF 已存但学生信没产生。Version 23 修好
+- AJK 学生信链接保存（2026-12-19）：kk_ajk_rekod 加 `surat` 栏；Apps Script 产生后调 `kk_ajk_surat`；AJK 页下面一直显示「Senarai AJK 名单」+「Surat AJK 学生委任信」两个链接（以前只有名单，返回后学生信链接就不见）

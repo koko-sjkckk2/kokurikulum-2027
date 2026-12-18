@@ -15,6 +15,7 @@ create table if not exists kk_ajk_rekod (
   oleh_email text, oleh_nama text, dikemas timestamptz,
   pdf text, dijana timestamptz
 );
+alter table kk_ajk_rekod add column if not exists surat text;   -- 2026-12-19：AJK 学生委任信 PDF
 alter table kk_ajk enable row level security;
 alter table kk_ajk_rekod enable row level security;
 revoke all on kk_ajk, kk_ajk_rekod from anon, authenticated;
@@ -51,7 +52,7 @@ begin
                        order by a.kelas, a.nama) from kk_ahli a where a.kumpulan_id = k.id), '[]'::jsonb),
     'ajk', coalesce((select jsonb_object_agg(j.jawatan, j.no) from kk_ajk j where j.kumpulan_id = k.id), '{}'::jsonb),
     'oleh', r.oleh_nama, 'masa', to_char(r.dikemas at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI'),
-    'pdf', r.pdf, 'boleh', kk_boleh(p_kumpulan));
+    'pdf', r.pdf, 'surat', r.surat, 'boleh', kk_boleh(p_kumpulan));
 end $$;
 
 -- 保存：p = {"PENGERUSI":"学号", …}（空白 = 不填）
@@ -89,6 +90,16 @@ begin
   insert into kk_ajk_rekod (kumpulan_id, pdf, dijana) values (p_kumpulan, p_pdf, now())
   on conflict (kumpulan_id) do update set pdf = excluded.pdf, dijana = now();
 end $$;
+
+-- AJK 学生委任信 PDF 编号（Apps Script 产生后写回）
+create or replace function kk_ajk_surat(p_kumpulan int, p_surat text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not kk_boleh(p_kumpulan) then raise exception 'Tiada akses. 没有权限。'; end if;
+  update kk_ajk_rekod set surat = p_surat where kumpulan_id = p_kumpulan;
+end $$;
+revoke execute on function kk_ajk_surat(int, text) from public, anon;
+grant execute on function kk_ajk_surat(int, text) to authenticated;
 
 -- 总览：每组填了几个职位
 create or replace function kk_ajk_ringkasan() returns jsonb

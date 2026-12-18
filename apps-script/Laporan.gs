@@ -295,6 +295,7 @@ function janaAjk_(b) {
   var namaS = nama.replace(/^AJK 2027_/, 'SURAT AJK 2027_');
   buang_(folder, namaS + '.pdf');
   if (senarai.length) { surat = folder.createFile(suratPdf_('ajk', senarai, namaS)); kongsi_(surat); }
+  rpc_('kk_ajk_surat', { p_kumpulan: b.kumpulan, p_surat: surat ? surat.getId() : null }, b.token);
   return { ok: true, pdf: pdf.getUrl(), surat: surat ? surat.getUrl() : null, folder: folder.getUrl(), nama: nama };
 }
 

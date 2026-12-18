@@ -556,7 +556,8 @@
         '<div class="mut" style="margin:10px 0 4px">AJK (pilihan, maksimum 10) · 委员（可选，最多 10 位）</div>' + rows.slice(6).join('') + '</div>' +
         (c.boleh ? '<div id="a-msg"></div><button class="btn full ghost" id="a-save" style="margin-bottom:8px">Simpan · 保存</button>' +
           '<button class="btn full" id="a-pdf" style="background:#2e8b57">Simpan & jana PDF ke Drive · 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
-        (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 PDF AJK (Drive)</a></p>' : '');
+        (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 Senarai AJK · AJK 名单 (PDF)</a></p>' : '') +
+        (c.surat ? '<p style="margin-top:6px"><a href="https://drive.google.com/file/d/' + esc(c.surat) + '/view" target="_blank">✉️ Surat AJK · 学生委任信 (PDF)</a></p>' : '');
       main(head + form);
       $('bk').onclick = function () { showAjkList(); };
       Array.prototype.forEach.call(document.querySelectorAll('select[data-j]'), function (sel) {
