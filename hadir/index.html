@@ -182,7 +182,9 @@
   // ---------------- 首页：我的组 ----------------
   function dateBox() {
     return '<div class="box"><label class="mut">Tarikh aktiviti · 活动日期</label><div class="date-row" style="margin-top:6px">' +
-      '<input type="date" id="dt" value="' + TARIKH + '" max="' + today() + '"><span class="day" id="dn">' + dayName(TARIKH) + '</span></div></div>';
+      '<input type="date" id="dt" value="' + TARIKH + '" max="' + (ME && ME.admin ? '2027-12-31' : today()) + '"><span class="day" id="dn">' + dayName(TARIKH) + '</span></div>' +
+      // 2026-12-18：管理员可以预览未来日期（只能看；资料库本来就不让未来日期提交）
+      (TARIKH > today() ? '<div class="msg" style="margin-top:8px;background:#e8f1fb;color:#1d4f7a">👁 Pratonton tarikh akan datang — hanya untuk lihat, tidak boleh hantar. 预览未来日期：只能看，不能提交。</div>' : '') + '</div>';
   }
   function bindDate(cb) {
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };

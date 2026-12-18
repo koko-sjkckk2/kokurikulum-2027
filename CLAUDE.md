@@ -100,6 +100,7 @@
 - kk_guru 加了协调老师 6 位 + 行政 4 位（共 124）；认领名单不再只显示 60 个
 - `kk_pemerhati`（GB PHANG OI MEI、PK1 TEO HUEY YUAN、PK HEM ANG CHIN YEE、P.PAGI CHUNG LEI HUI）：认领名字后 `kk_admin()` = 真（和 Penyelaras 一样，不能动 admin.html 选填系统）
 - 测试：任何不是未来的日期都可以点名/写报告（不在 Takwim 的日期报告放 Drive「TANPA MINGGU」）
+- 管理员预览未来日期（2026-12-18）：hadir/ 日期框管理员可选到 2027-12-31，选未来日期会显示「预览：只能看，不能提交」；资料库 kk_hantar / laporan 保存本来就拒绝未来日期
 
 ## AJK 学生职位 · Mesyuarat Agung（2026-12-17）
 - 27/01/2027 Mesyuarat Agung：每组（kk_kumpulan，177 组）选出 PENGERUSI、N. PENGERUSI、SETIAUSAHA、P. SETIAUSAHA、BENDAHARI、P. BENDAHARI + AJK 1–10（格式依 2026 Drive「02 SENARAI NAMA AHLI JAWATANKUASA」）
