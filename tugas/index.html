@@ -855,7 +855,8 @@ function ptBacaSijil() {
       /MSSD|PEJABAT PENDIDIKAN DAERAH|\bPPD\b/.test(T) ? ['Daerah 县级赛'] : PT_PER_CARI.filter(function (x) { return x[1].test(T); })[0];
     if (per && ptAuto(document.getElementById('f-per'), per[0])) isi.push('peringkat 级别');
     var pj = raw.match(/(?:ANJURAN|DIANJURKAN OLEH|ORGANI[SZ]ED BY|主办)\s*[:：]?\s*([^\n]{3,120})/i);
-    var pjb = pj ? pj[1].trim() : (T.match(/PEJABAT PENDIDIKAN DAERAH[A-Z ]*|MAJLIS SUKAN SEKOLAH[A-Z\- ]*|JABATAN PENDIDIKAN NEGERI[A-Z ]*|KEMENTERIAN PENDIDIKAN( MALAYSIA)?/) || [''])[0].trim();
+    var pjb = pj ? pj[1].trim() : [/PEJABAT PENDIDIKAN DAERAH[A-Z ]*/, /MAJLIS SUKAN SEKOLAH[A-Z\- ]*/, /JABATAN PENDIDIKAN NEGERI [A-Z]+/, /KEMENTERIAN PENDIDIKAN( MALAYSIA)?/]
+      .map(function (re) { return (T.match(re) || [''])[0].trim(); }).filter(String)[0] || '';
     if (ptAuto(document.getElementById('f-penganjur'), pjb.slice(0, 150))) isi.push('penganjur 主办单位');
     if (/KEMENTERIAN PENDIDIKAN|JABATAN PENDIDIKAN|PEJABAT PENDIDIKAN|\bPPD\b|MAJLIS SUKAN|MSSD|MSSJ|MSSM|PAJSK|教育部|教育局/.test(T) && ptAuto(document.getElementById('f-iktiraf'), 'Ya')) isi.push('diiktiraf 受认可（教育部/教育局颁发）');
     var untukSekolah = /KUO\s*KUANG\s*(2|II)/.test(T);
