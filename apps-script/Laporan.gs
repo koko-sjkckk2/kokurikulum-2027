@@ -843,22 +843,27 @@ function janaSurat_(b) {
   if (!b.unit) return { ok: true, unit: data.map(function (u) { return { id: u.id, bm: u.bm, zh: u.zh, ketua: u.ketua, guru: u.guru.length }; }) };
   var u = data.filter(function (x) { return x.id === b.unit; })[0];
   if (!u) throw new Error('Unit tidak dijumpai. 找不到这个团体。');
+  return { ok: true, unit: u.id, fail: suratJanaUnit_(u, b.penubuhan !== false) };
+}
+
+// 一个团体：成立信 + 每位老师的委任信（u = {bm, ketua, guru:[{nama}] 或 ['名字']}）
+function suratJanaUnit_(u, penubuhan) {
   var root = suratRoot_(), pendek = suratUnit_(u.bm), unit = String(u.bm).toUpperCase(), hasil = [];
   var fP = sub_(root, '01 PERMOHONAN PENUBUHAN'), fG = sub_(sub_(root, '02 LANTIKAN GURU PENASIHAT'), pendek);
-  if (b.penubuhan !== false) {
+  if (penubuhan) {
     var n1 = 'PENUBUHAN 2027_' + pendek;
     buang_(fP, n1 + '.pdf');
     var p1 = fP.createFile(suratPdf_('penubuhan', [{ 'NO RUJUKAN': 'SJKCKK2.600-3/1/1(2)', UNIT: unit, 'NAMA PEMOHON': u.ketua || '', JAWATAN: 'Ketua Guru Penasihat' }], n1));
     kongsi_(p1); hasil.push(n1);
   }
   (u.guru || []).forEach(function (g) {
-    var n2 = 'LANTIKAN 2027_' + g.nama + '_' + pendek;
+    var nm = typeof g === 'string' ? g : g.nama, n2 = 'LANTIKAN 2027_' + nm + '_' + pendek;
     buang_(fG, n2 + '.pdf');
-    kongsi_(fG.createFile(suratPdf_('guru', [{ 'NAMA GURU': g.nama, UNIT: unit }], n2)));
+    kongsi_(fG.createFile(suratPdf_('guru', [{ 'NAMA GURU': nm, UNIT: unit }], n2)));
     hasil.push(n2);
   });
   CacheService.getScriptCache().remove('surat');
-  return { ok: true, unit: u.id, fail: hasil };
+  return hasil;
 }
 
 // Semak Tugas「Pengurusan Guru」：列出全部信（不用登入；只有老师名字和团体）
