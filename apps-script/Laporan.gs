@@ -474,18 +474,18 @@ function uji() {
 //  校外比赛 2027（2026-12-18）：任何人都可以填（不用登入），要上载证书
 //  → Drive「07 PERTANDINGAN LUAR 2027 (SISTEM)」/ 资料 Sheet + SIJIL/月份/
 //  周会颁奖名单：?api=pt&dari=YYYY-MM-DD&hingga=YYYY-MM-DD（按提交日期）
-//  每月课外活动组杰出学生：?api=pt&bulan=YYYY-MM（按比赛日期；只算 KPM/BJSK 认可的比赛；分数照 2026《国光二校课外活动卓越奖评分制度》比赛成绩(60)+参与程度(20)）
+//  每月课外活动组杰出学生：?api=pt&bulan=YYYY-MM（按比赛日期；只算 KPM/BJSK 认可的比赛；分数照 2027《国光二校课外活动卓越奖评分制度》比赛成绩(60)+参与程度(20)）
 // ==================================================================
 var PT_NAME = '07 PERTANDINGAN LUAR 2027 (SISTEM)';
-var PT_PERINGKAT = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Sekolah 校级'];
+var PT_PERINGKAT = ['Antarabangsa 国际赛', 'Kebangsaan 全国赛', 'Negeri 州级赛', 'Daerah 县级赛', 'Zon 区级赛', 'Sekolah 校级'];
 var PT_PENCAPAIAN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga 季军', 'Keempat 第四', 'Kelima 第五', 'Cemerlang / Saguhati 特优/安慰',
                      'Pingat Emas 金奖', 'Pingat Perak 银奖', 'Pingat Gangsa 铜奖', 'Penyertaan 参与'];
-// 2026《国光二校课外活动卓越奖评分制度》3.3 比赛成绩（列：冠 亚 季 四 五 特优/安慰 金 银 铜）；校级没有成绩分
-var PT_CAPAI = [[35, 30, 25, 15, 10, 8, 15, 10, 5], [25, 22, 18, 10, 7, 6, 10, 7, 4], [15, 12, 10, 7, 5, 4, 7, 5, 3], [8, 6, 4, 3, 2, 1, 4, 3, 2], []];
-// 3.2 参与程度：每项参与 国际 5、全国 4、州 3、县 2、校 1
-var PT_SERTAI = [5, 4, 3, 2, 1];
+// 2027《国光二校课外活动卓越奖评分制度》比赛成绩（列：冠 亚 季 四 五 特优/安慰 金 银 铜）；区级 2027 新增；校级没有成绩分
+var PT_CAPAI = [[35, 30, 25, 15, 10, 8, 15, 10, 5], [25, 22, 18, 10, 7, 6, 10, 7, 4], [15, 12, 10, 7, 5, 4, 7, 5, 3], [8, 6, 4, 3, 2, 1, 4, 3, 2], [5, 4, 3, 2, 1, 1, 3, 2, 1], []];
+// 参与程度：每项参与 国际 5、全国 4、州 3、县 2、区 1.5、校 1
+var PT_SERTAI = [5, 4, 3, 2, 1.5, 1];
 var PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas',
-               'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring', 'Diisi oleh', 'Sijil'];
+               'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring', 'Diisi oleh', 'Sijil', 'Anugerah Khas'];
 
 function ptMata_(peringkat, pencapaian) {   // 成绩分（个人/团体相同）
   var a = PT_PERINGKAT.indexOf(peringkat), b = PT_PENCAPAIAN.indexOf(pencapaian);
@@ -523,7 +523,7 @@ function ptSheet_() {
 function ptHantar_(b) {
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
   var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
-  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian) }; })
+  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120) }; })
     .filter(function (m) { return m.nama && m.kelas; }).slice(0, 60);
   if (!nama) throw new Error('Sila isi nama pertandingan. 请填写比赛名称。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
@@ -549,11 +549,12 @@ function ptHantar_(b) {
   var rows = murid.map(function (m) {
     return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
             ptMata_(per, m.pen), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
-            t(b.guru), t(b.oleh), pautan];
+            t(b.guru), t(b.oleh), pautan, m.aw];
   });
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var sh = ptSheet_();
+    if (!sh.getRange(1, PT_HEAD.length).getValue()) sh.getRange(1, 1, 1, PT_HEAD.length).setValues([PT_HEAD]).setFontWeight('bold');
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length).setNumberFormat('@').setValues(rows);
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('pt');
@@ -566,7 +567,7 @@ function ptSemua_() {
   var v = ptSheet_().getDataRange().getDisplayValues();
   var out = v.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
     return { id: r[0], dihantar: r[1], pertandingan: r[2], peringkat: r[3], tarikh: r[4], penganjur: r[5], tempat: r[6], jenis: r[7],
-             acara: r[8], nama: r[9], kelas: r[10], pencapaian: r[11], mata: +r[12] || 0, iktiraf: r[13], guru: r[14] };
+             acara: r[8], nama: r[9], kelas: r[10], pencapaian: r[11], mata: +r[12] || 0, iktiraf: r[13], guru: r[14], anugerah: r[17] || '' };
   });
   try { CacheService.getScriptCache().put('pt', JSON.stringify(out), 120); } catch (x) {}
   return out;
@@ -578,14 +579,15 @@ function ptBaca_(p) {
   if (p.bulan) {
     var bl = String(p.bulan).slice(0, 7), by = {};
     all.filter(function (r) { return r.tarikh.slice(0, 7) === bl; }).forEach(function (r) {
-      var k = r.nama + '|' + r.kelas, o = by[k] || (by[k] = { nama: r.nama, kelas: r.kelas, capai: 0, sertai: 0, mata: 0, rekod: [] });
+      var k = r.nama + '|' + r.kelas, o = by[k] || (by[k] = { nama: r.nama, kelas: r.kelas, capai: 0, sertai: 0, mata: 0, tertinggi: 0, anugerah: [], rekod: [] });
       var kira = r.iktiraf === 'Ya', c = ptMata_(r.peringkat, r.pencapaian), s = ptSertai_(r.peringkat);
-      if (kira) { o.capai += c; o.sertai += s; }
-      o.rekod.push({ pertandingan: r.pertandingan, peringkat: r.peringkat, pencapaian: r.pencapaian, jenis: r.jenis, capai: c, sertai: s, kira: kira, tarikh: r.tarikh });
+      if (kira) { o.capai += c; o.sertai += s; o.tertinggi = Math.max(o.tertinggi, c); if (r.anugerah) o.anugerah.push(r.anugerah); }
+      o.rekod.push({ pertandingan: r.pertandingan, peringkat: r.peringkat, pencapaian: r.pencapaian, jenis: r.jenis, capai: c, sertai: s, kira: kira, tarikh: r.tarikh, anugerah: r.anugerah });
     });
     var l = Object.keys(by).map(function (k) {   // 成绩最高 60、参与最高 20
       var o = by[k]; o.capai = Math.min(60, o.capai); o.sertai = Math.min(20, o.sertai); o.mata = o.capai + o.sertai; return o;
-    }).sort(function (a, b) { return b.mata - a.mata || b.capai - a.capai || a.nama.localeCompare(b.nama); });
+    // 同分：① 单项成绩最高者 ② 特别奖（Anugerah Khas）较多者 ③ 仍同分 → 评审委员会决定
+    }).sort(function (a, b) { return b.mata - a.mata || b.tertinggi - a.tertinggi || b.anugerah.length - a.anugerah.length || a.nama.localeCompare(b.nama); });
     return { ok: true, bulan: bl, senarai: l };
   }
   var dari = String(p.dari || '0000'), hingga = String(p.hingga || '9999');
