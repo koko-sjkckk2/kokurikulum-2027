@@ -228,11 +228,16 @@
               <label id="fl-capai">Pencapaian / peranan 成绩或职务 *</label><input id="f-capai" maxlength="200">
             </div>
             <label style="display:block;margin-top:12px">Sijil 证书（gambar / PDF, maks 5）*</label>
-            <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple>
+            <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptBacaSijil()">
+            <div id="f-ocr" class="mut2" style="margin-top:4px">💡 Pilih sijil dahulu — sistem akan cuba isi maklumat secara automatik. 先选证书，系统会自动读取并帮您填资料（黄色格子 = 自动填，请检查）。</div>
             <div class="two2">
               <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
               <div><label>Diisi oleh 填写者 *</label><input id="f-oleh" maxlength="120"></div>
             </div>
+            <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-weight:bold;background:#fff8e6;border:1px solid #d4a017;border-radius:6px;padding:8px">
+              <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
+              <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
+            </label>
             <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
             <div id="f-msg" style="margin-top:8px"></div>
           </div>
@@ -767,7 +772,7 @@ function ptHantar() {
   var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5);
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
     !murid.length || murid.some(function (m) { return !m.nama || !m.kelas || !m.pencapaian; }) ? 'murid, kelas & pencapaian 学生、班级和名次' :
-    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : '';
+    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(ptFail)).then(function (sijil) {
@@ -779,16 +784,104 @@ function ptHantar() {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
-    document.getElementById('f-sijil').value = ''; document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
+    document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
   }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
+}
+/* ---------- 证书自动读取（Google Drive 文字识别 + 对照 3–6 年级学生名单）---------- */
+function ptLepasHantar() {
+  document.getElementById('f-semak').checked = false;
+  [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.classList.remove('auto'); e.style.background = ''; });
+  document.getElementById('f-ocr').innerHTML = '💡 Pilih sijil dahulu — sistem akan cuba isi maklumat secara automatik. 先选证书，系统会自动读取并帮您填资料（黄色格子 = 自动填，请检查）。';
+}
+function ptAuto(el, v) {   // 只填空格；自动填的格子变黄色，老师改过就恢复
+  if (!el || v == null || v === '' || el.value) return false;
+  el.value = v; el.classList.add('auto'); el.style.background = '#fff6c2';
+  el.addEventListener('input', function () { el.classList.remove('auto'); el.style.background = ''; }, { once: true });
+  el.addEventListener('change', function () { el.classList.remove('auto'); el.style.background = ''; }, { once: true });
+  return true;
+}
+function ptNamaSedia() {   // 学生名单（点名系统 kk_senarai_penuh，3–6 年级）
+  if (!P) loadMurid();
+  return new Promise(function (ok) {
+    var n = 0, t = setInterval(function () { if ((P && P.murid) || ++n > 40) { clearInterval(t); ok((P && P.murid) || []); } }, 250);
+  });
+}
+var PT_PEN_CARI = [   // 先找较长 / 较特定的字
+  ['Naib Johan 亚军', /NAIB\s*JOHAN|RUNNER[\s-]*UP|亚军|第二名|TEMPAT\s*KE-?\s*2\b|TEMPAT\s*KEDUA/],
+  ['Ketiga 季军', /KETIGA|TEMPAT\s*KE-?\s*3\b|THIRD|季军|第三名/],
+  ['Keempat 第四', /KEEMPAT|TEMPAT\s*KE-?\s*4\b|FOURTH|第四/],
+  ['Kelima 第五', /KELIMA|TEMPAT\s*KE-?\s*5\b|FIFTH|第五/],
+  ['Johan 冠军', /JOHAN|CHAMPION|冠军|第一名|TEMPAT\s*PERTAMA/],
+  ['Pingat Emas 金奖', /EMAS|GOLD|金奖|金牌/],
+  ['Pingat Perak 银奖', /PERAK|SILVER|银奖|银牌/],
+  ['Pingat Gangsa 铜奖', /GANGSA|BRONZE|铜奖|铜牌/],
+  ['Cemerlang / Saguhati 特优/安慰', /CEMERLANG|SAGUHATI|KONSOLASI|CONSOLATION|特优|安慰/],
+  ['Penyertaan 参与', /PENYERTAAN|PARTICIPATION|参与|参赛证书/]
+];
+var PT_PER_CARI = [
+  ['Antarabangsa 国际赛', /ANTARABANGSA|INTERNATIONAL|国际/], ['Kebangsaan 全国赛', /KEBANGSAAN|NATIONAL|全国/],
+  ['Negeri 州级赛', /PERINGKAT\s*NEGERI|NEGERI\s*JOHOR|STATE|州级|州赛|柔佛州/], ['Daerah 县级赛', /DAERAH|DISTRICT|县级|县赛/],
+  ['Zon 区级赛', /\bZON\b|\bZONE\b|区级|区域/]
+];
+var BLN = { JANUARI: 1, JANUARY: 1, FEBRUARI: 2, FEBRUARY: 2, MAC: 3, MARCH: 3, APRIL: 4, MEI: 5, MAY: 5, JUN: 6, JUNE: 6, JULAI: 7, JULY: 7,
+  OGOS: 8, AUGUST: 8, SEPTEMBER: 9, OKTOBER: 10, OCTOBER: 10, NOVEMBER: 11, DISEMBER: 12, DECEMBER: 12 };
+function ptTarikhCari(t) {
+  var p2 = function (x) { return ('0' + x).slice(-2); }, m;
+  if ((m = t.match(/(20\d\d)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/))) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
+  if ((m = t.match(/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(20\d\d)\b/))) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]);
+  if ((m = t.match(/\b(\d{1,2})(?:\s*(?:-|HINGGA|&|DAN)\s*\d{1,2})?\s+([A-Z]+)\s+(20\d\d)\b/)) && BLN[m[2]]) return m[3] + '-' + p2(BLN[m[2]]) + '-' + p2(m[1]);
+  return '';
+}
+function ptBacaSijil() {
+  var f = document.getElementById('f-sijil').files[0], st = document.getElementById('f-ocr');
+  if (!f) return;
+  st.innerHTML = '🔎 Membaca sijil… 正在读取证书文字（约 5–15 秒）…';
+  Promise.all([ptFail(f).then(function (x) {
+    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) })
+      .then(function (r) { return r.json(); });
+  }), PT_REKOD === 'murid' ? ptNamaSedia() : Promise.resolve([])]).then(function (h) {
+    var d = h[0], murid = h[1];
+    if (!d.ok) throw new Error(d.ralat || 'Gagal');
+    var raw = d.teks || '', T = raw.toUpperCase(), isi = [];
+    var baris = raw.split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 3; });
+    // 比赛名称：含「PERTANDINGAN / KEJOHANAN / 比赛…」的第一行
+    var nm = baris.filter(function (x) { return /PERTANDINGAN|KEJOHANAN|KARNIVAL|OLIMPIAD|PESTA|FESTIVAL|COMPETITION|CHAMPIONSHIP|CONTEST|比赛|大赛|锦标赛|赛/i.test(x); })[0];
+    if (ptAuto(document.getElementById('f-nama'), nm ? nm.slice(0, 200) : '')) isi.push('nama pertandingan 比赛名称');
+    var tk = ptTarikhCari(T);
+    if (ptAuto(document.getElementById('f-tarikh'), tk)) isi.push('tarikh 日期');
+    var per = PT_PER_CARI.filter(function (x) { return x[1].test(T); })[0];
+    if (per && ptAuto(document.getElementById('f-per'), per[0])) isi.push('peringkat 级别');
+    var pj = raw.match(/(?:ANJURAN|DIANJURKAN OLEH|ORGANI[SZ]ED BY|主办)\s*[:：]?\s*([^\n]{3,120})/i);
+    if (pj && ptAuto(document.getElementById('f-penganjur'), pj[1].trim())) isi.push('penganjur 主办单位');
+    var pen = PT_PEN_CARI.filter(function (x) { return x[1].test(T); })[0];
+    if (PT_REKOD !== 'murid') {
+      if (pen && ptAuto(document.getElementById('f-capai'), pen[0])) isi.push('pencapaian 成绩');
+    } else {
+      // 学生：对照名单（姓名去空格比对；中文名也比对）
+      var bersih = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fff]/g, ''); }, TB = bersih(raw);
+      var jumpa = murid.filter(function (m) { var n = bersih(m.n); return (n.length >= 8 && TB.indexOf(n) >= 0) || (m.z && m.z.length >= 2 && raw.indexOf(m.z) >= 0); });
+      jumpa.slice(0, 20).forEach(function (m) {
+        var ada = [].some.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return r.querySelectorAll('input')[0].value.toUpperCase() === m.n.toUpperCase(); });
+        if (ada) return;
+        var row = [].filter.call(document.querySelectorAll('#f-murid .ptm'), function (r) { return !r.querySelectorAll('input')[0].value; })[0];
+        if (!row) { ptMuridBaru(); row = [].slice.call(document.querySelectorAll('#f-murid .ptm')).pop(); }
+        var x = row.querySelectorAll('input,select');
+        ptAuto(x[0], m.n); ptAuto(x[1], m.k); if (pen) ptAuto(x[2], pen[0]);
+      });
+      if (jumpa.length) isi.push(jumpa.length + ' murid 学生（姓名、班级' + (pen ? '、名次' : '') + '）');
+    }
+    st.innerHTML = isi.length ? '✅ Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
+      (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
+      : '⚠️ Tidak dapat membaca maklumat daripada sijil ini. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。';
+  }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 5);
   var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
     !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
-    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : '';
+    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(ptFail)).then(function (sijil) {
@@ -800,7 +893,7 @@ function ptHantarLain() {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar. 提交成功！</span>';
     ['f-nama', 'f-penganjur', 'f-siapa', 'f-capai'].forEach(function (id) { document.getElementById(id).value = ''; });
-    document.getElementById('f-sijil').value = '';
+    document.getElementById('f-sijil').value = ''; ptLepasHantar();
   }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
 }

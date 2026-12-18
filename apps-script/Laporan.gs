@@ -114,6 +114,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     if (body.jenis === 'ajk') return json_(janaAjk_(body));
     if (body.jenis === 'pt') return json_(ptHantar_(body));
+    if (body.jenis === 'ptocr') return json_(ptOcr_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
@@ -567,6 +568,31 @@ function ptPerhimpunanUntuk_(d) {
   var tz = 'Asia/Kuala_Lumpur', dow = +Utilities.formatDate(d, tz, 'u') % 7;   // 0 = 星期日
   var tambah = dow === 6 ? 9 : dow === 0 ? 8 : (8 - dow);
   return Utilities.formatDate(new Date(d.getTime() + tambah * 864e5), tz, 'yyyy-MM-dd');
+}
+
+// ---------- 证书文字识别（Google Drive OCR，资料留在学校帐号，不用 AI、不收费）----------
+// 上载证书照片/PDF → 暂存成 Google 文档（Drive 自动识别文字）→ 读出文字 → 立刻永久删除暂存文件。
+// 只传回文字；网页再用文字对照学生名单、找名次/级别/日期，老师检查后才提交。
+function ptOcr_(b) {
+  var m = String(b.data || '').match(/^data:([^;]+);base64,(.+)$/);
+  if (!m || !/^(image\/(jpeg|png)|application\/pdf)$/.test(m[1])) throw new Error('Fail tidak disokong. 只能读取图片或 PDF。');
+  var bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 4.5 * 1024 * 1024) throw new Error('Fail terlalu besar. 文件太大。');
+  var token = ScriptApp.getOAuthToken(), bd = 'kkocr' + Date.now();
+  var meta = JSON.stringify({ name: 'tmp OCR ' + Date.now(), mimeType: 'application/vnd.google-apps.document' });
+  var payload = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + bd + '\r\nContent-Type: ' + m[1] + '\r\n\r\n').getBytes()
+    .concat(bytes).concat(Utilities.newBlob('\r\n--' + bd + '--').getBytes());
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: payload, muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (r.getResponseCode() >= 300) throw new Error('OCR gagal 识别失败：' + r.getContentText().slice(0, 200));
+  var id = JSON.parse(r.getContentText()).id, teks = '';
+  try { teks = DocumentApp.openById(id).getBody().getText(); }
+  finally {
+    UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id, { method: 'delete', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token } });
+  }
+  return { ok: true, teks: teks.slice(0, 20000) };
 }
 
 // ---------- 教师成绩 / 学校成绩（S@KS 年尾用）----------
