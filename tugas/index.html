@@ -294,8 +294,9 @@
           <label for="mq">🔍 Cari murid 查询学生课外活动</label>
           <input id="mq" autocomplete="off" placeholder="Nama / 中文名 / kelas (contoh: 3B)…" oninput="cariMurid()">
           <div id="mres"></div>
-          <div id="bru" style="display:none;margin-top:16px;border-top:2px dashed #ddd;padding-top:12px">
-            <details id="brud" ontoggle="if(this.open)baruSenarai()">
+          <div id="bru" style="margin-top:16px;border-top:2px dashed #ddd;padding-top:12px">
+            <div id="bruLog" class="mut2" style="display:none"></div>
+            <details style="display:none" id="brud" ontoggle="if(this.open)baruSenarai()">
               <summary style="cursor:pointer;font-weight:700;font-size:16px">➕ Murid Baru (Pertukaran) · 插班生</summary>
               <div class="mut2" style="margin:6px 0">Hanya pentadbir. Isi maklumat murid, pilih aktiviti — sistem cadangkan kumpulan (kelas / tahun sama, ahli paling sedikit); boleh tukar. 只限管理员：填学生资料、选活动，系统会建议组别（同班/同年级、人数最少），可以自己改。一、二年级只加名字（证书对名字用），没有课外活动。</div>
               <div class="two2">
@@ -571,7 +572,7 @@ function loadMurid() {
     (d.unit || []).forEach(function (u) { U[u.id] = u; });
     MSIAP = true; mTunjuk();
     pilihCetak();
-    if (token()) rpc('kk_baru_senarai').then(function (l) { document.getElementById('bru').style.display = 'block'; baruPapar(l); }).catch(function () {});
+    baruCek();
   }).catch(function (e) {
     P = null;
     document.getElementById('mload').textContent = 'Gagal memuatkan 加载失败: ' + (e && e.message ? e.message : e);
@@ -673,6 +674,14 @@ function cetak() {
 
 /* ---------- 插班生 Murid Baru（只限管理员：kk_baru_pilihan / kk_baru_tambah / kk_baru_senarai / kk_baru_padam）---------- */
 var BPIL = null, BKT = null;
+function baruCek() {   // 插班生：管理员才显示表格；没登入 / 登入过期会提示
+  var d = document.querySelector('#bru details'), lg = document.getElementById('bruLog');
+  var minta = '➕ <b>Murid Baru · 插班生</b>（只限管理员）：请先在这个浏览器打开 <a href="../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
+  if (!token()) { d.style.display = 'none'; lg.style.display = 'block'; lg.innerHTML = minta; return; }
+  lg.style.display = 'block'; lg.innerHTML = 'Menyemak… 检查中…';
+  rpc('kk_baru_senarai').then(function (l) { lg.style.display = 'none'; d.style.display = 'block'; baruPapar(l); })
+    .catch(function (e) { d.style.display = 'none'; lg.innerHTML = /pentadbir|管理员/.test(e.message || '') ? '➕ Murid Baru · 插班生：只限管理员。' : minta + '<br>(' + esc(e.message || e) + ')'; });
+}
 function baruKelas() {
   clearTimeout(BKT);
   var k = document.getElementById('bkelas').value.trim().toUpperCase(), el = document.getElementById('bakt');
