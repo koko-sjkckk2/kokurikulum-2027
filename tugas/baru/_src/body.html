@@ -1,0 +1,98 @@
+<div class="shell">
+<nav class="side" aria-label="Menu">
+  <a class="brand" href="#/"><img src="../../img/logo.png" alt=""><span><b>Kokurikulum 2027</b><small>SJK (C) Kuo Kuang 2 · 国光二校</small></span></a>
+  <a class="n" data-r="" href="#/">Laman Utama · 首页</a>
+  <div class="h" style="color:#B51F2B">PENGURUSAN GURU</div>
+  <a class="n g" data-r="#/guru" href="#/guru">Semak Tugas · 查任务</a>
+  <a class="n g" data-r="#/guru/info" href="#/guru/info">Pengumuman · 通告</a>
+  <a class="n g" data-r="#/guru/surat" href="#/guru/surat">Surat Lantikan · 委任信</a>
+  <a class="n g" data-r="#/guru/bahan" href="#/guru/bahan">Bahan Mesyuarat · 会议资料</a>
+  <div class="h" style="color:#8A6A00">PENGURUSAN MURID</div>
+  <a class="n m" data-r="#/murid" href="#/murid">Semua fungsi · 全部功能</a>
+    <a class="n m" data-r="-" href="../../hadir/">Kehadiran · 点名</a>
+    <a class="n m" data-r="-" href="../../hadir/?m=ajk">AJK Murid · 学生职位</a>
+    <a class="n m" data-r="-" href="../../hadir/?m=laporan">Laporan &amp; OPR · 报告</a>
+    <a class="n m" data-r="#/murid/bakat" href="#/murid/bakat">Kelas Bakat · 才艺班</a>
+    <a class="n m" data-r="#/murid/pt" href="#/murid/pt">Pertandingan Luar · 校外比赛</a>
+    <a class="n m" data-r="#/murid/cari" href="#/murid/cari">Cari Murid · 查询学生</a>
+    <a class="n m" data-r="#/murid/cetak" href="#/murid/cetak">Cetak Senarai · 打印名单</a>
+</nav>
+<div class="mainc">
+<div id="loading" class="load">Memuatkan data… 资料加载中…</div>
+<div id="app" style="display:none">
+
+<section class="view" id="phome">
+  <div class="hhero">
+    <div class="slides" id="sl-utama" data-k="utama"><img class="on" src="../../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
+    <div class="badge"><img src="../../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
+  </div>
+  <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p><div class="chips" id="chips"></div></div>
+  <div class="hcards">
+    <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+    <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+  </div>
+  <div class="foot" id="foot"></div>
+</section>
+
+<section class="view" id="pguru">
+  <header class="ph"><div class="in">
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
+    <h1>Pengurusan Guru</h1><p>教师管理</p>
+  </div></header>
+  <div class="wrap">
+    <div id="gmenu">
+      <div class="box">
+        <label class="lbl" for="q">Semak Tugas Saya · 查我的任务</label>
+        <div id="akt" class="akt" role="group" aria-label="Pilih aktiviti 选择活动"></div>
+        <input id="q" autocomplete="off" placeholder="Taip nama anda… 输入名字（contoh: TAN）" oninput="suggest()">
+        <div id="sug" class="sug"></div>
+      </div>
+      <div id="out"></div>
+      <div class="list">
+        <a href="#/guru/info"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></span><span class="t"><b>Pengumuman · 通告</b><small id="infoS"></small></span><span class="nb" id="infoN" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/surat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h7M9 17h5"></path></svg></span><span class="t"><b>Surat Lantikan &amp; Penubuhan 2027</b><small>委任信 / 成立信 · 下载打印</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/bahan"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg></span><span class="t"><b>Bahan Mesyuarat · 会议资料</b><small id="bahanS"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+      </div>
+    </div>
+    <div id="gsub" hidden>
+      <a class="back" href="#/guru">‹ Kembali 返回</a>
+      <div class="box info" id="gs-info"><h2>Pengumuman · 通告</h2><div id="info"></div></div>
+      <div class="box" id="gs-surat">
+        <h2>Surat Lantikan &amp; Penubuhan 2027 · 委任信 / 成立信</h2>
+        <div class="mut2" style="margin:0 0 8px">Taip nama anda, tekan untuk buka PDF, kemudian cetak. 输入名字，按开 PDF 后打印。（Perlu log masuk akaun moe-dl untuk buka. 要用 moe-dl 帐号才能打开）</div>
+        <input id="srtq" autocomplete="off" placeholder="Nama guru / unit…" oninput="suratPapar()">
+        <div id="srtout" style="margin-top:8px"></div>
+      </div>
+      <div id="gs-bahan"><div id="bahan"></div></div>
+    </div>
+  </div>
+  <div class="slides foot-sl" id="sl-guru" data-k="guru"><img class="on" src="../foto.jpg" alt="Guru-guru SJK (C) Kuo Kuang 2"></div>
+</section>
+
+<section class="view" id="pmurid">
+  <header class="ph gold"><div class="in">
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
+    <h1>Pengurusan Murid</h1><p>学生管理</p>
+  </div></header>
+  <div class="wrap">
+      <div id="mmenu">
+      <div class="tiles">
+        <a class="tile" href="../../hadir/"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span><span><b>Kehadiran (Rabu)</b><small>点名 · 只点缺席</small></span></a>
+        <a class="tile" href="../../hadir/?m=ajk"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><span><b>AJK Murid</b><small>学生职位 · PDF</small></span></a>
+        <a class="tile" href="../../hadir/?m=laporan"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg></span><span><b>Laporan &amp; OPR</b><small>活动当天交报告和 OPR</small></span></a>
+        <a class="tile" href="#/murid/bakat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><span><b>Kelas Bakat</b><small>才艺班 · 名单和回馈金</small></span></a>
+        <a class="tile" href="#/murid/pt"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><span><b>Pertandingan Luar</b><small>校外比赛 · 周会颁奖 · 每月之星</small></span></a>
+        <a class="tile" href="#/murid/cari"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><span><b>Cari Murid</b><small>查询学生 · 插班生</small></span></a>
+        <a class="tile w" href="#/murid/cetak"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><span><b>Cetak Senarai</b><small>打印名单 PDF（班级 / 团体 / AJK）</small></span></a>
+        <p class="lknote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Perlu log masuk moe-dl · 要用 moe-dl 帐号登入</p>
+      </div>
+      </div>
+<!--MVIEW-->
+  </div>
+  <div class="slides foot-sl" id="sl-murid" data-k="murid"><img class="on" src="../../img/olahraga.jpg" alt="Murid SJK (C) Kuo Kuang 2"></div>
+</section>
+
+</div>
+<div id="print"></div>
+</div>
+</div>
