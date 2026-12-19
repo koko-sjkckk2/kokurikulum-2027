@@ -87,3 +87,27 @@
   .foto.ada{border-style:solid;border-color:var(--gold)}
   details summary{cursor:pointer;padding:6px 2px}
   @media (max-width:520px){header .s{display:none} header h1{font-size:17px}}
+  /* 总览：统计卡 + 分类 + 按单位折叠 */
+  .rk-ks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .rk-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-family:inherit;color:var(--ink);cursor:pointer}
+  .rk-k .t{font-size:13px;font-weight:700;color:var(--mut)}
+  .rk-k .n{font-size:15px}.rk-k .n b{font-size:26px;font-weight:800}
+  .rk-k .e{font-size:12px;color:var(--mut)}
+  .rk-k.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+  .rk-k.on .t,.rk-k.on .e{color:var(--goldtx)}
+  .rk-c{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+  .rk-c button{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid #D9D1C8;background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+  .rk-c button span{font-weight:500;color:var(--mut);margin-left:2px}
+  .rk-c button.on{background:var(--goldtx);border-color:var(--goldtx);color:#fff}
+  .rk-c button.on span{color:#F2E6C4}
+  details.rk-u{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  details.rk-u summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;cursor:pointer}
+  details.rk-u summary::-webkit-details-marker{display:none}
+  details.rk-u summary::after{content:'›';font-size:20px;color:var(--mut);transition:transform .2s}
+  details.rk-u[open] summary::after{transform:rotate(90deg)}
+  details.rk-u .nm{flex:1;min-width:0;font-weight:700;font-size:15px}
+  details.rk-u .nm small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+  details.rk-u .pill{margin-top:0;white-space:nowrap}
+  details.rk-u table.r{border-top:1px solid var(--line)}
+  details.rk-u table.r td:first-child,details.rk-u table.r th:first-child{padding-left:14px}
+  @media (prefers-reduced-motion: reduce){details.rk-u summary::after{transition:none}}
