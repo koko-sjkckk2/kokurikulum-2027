@@ -51,7 +51,10 @@ begin
                         'a', jsonb_agg(jsonb_build_array(a.unit_id, k.no, k.guru, j.jawatan))) m
                from kk_ahli a join kk_kumpulan k on k.id = a.kumpulan_id
                left join kk_ajk j on j.kumpulan_id = a.kumpulan_id and j.no = a.no
-               group by a.no) s));
+               group by a.no) s),
+    -- 2026-12-19：一、二年级名单（只给证书读取对名字用）
+    'rendah', coalesce((select jsonb_agg(jsonb_build_object('k', r.kelas, 'n', r.nama, 'z', r.zh, 'j', r.j, 'a', '[]'::jsonb) order by r.kelas, r.nama)
+               from kk_murid_rendah r), '[]'::jsonb));
 end $$;
 
 revoke execute on function kk_boleh_senarai(), kk_murid_cari(text), kk_senarai_penuh() from public;
