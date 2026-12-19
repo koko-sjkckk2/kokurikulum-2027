@@ -4,96 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kehadiran Kokurikulum 2027 · SJK (C) Kuo Kuang 2</title>
-<meta name="theme-color" content="#123a5e">
+<meta name="theme-color" content="#F2C230">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../tugas/icon-192.png">
 <link rel="apple-touch-icon" href="../tugas/apple-touch-icon.png">
 <style>
-  :root{--ink:#1f2933;--mut:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--nav:#123a5e;--ok:#1e6b41;--okb:#e3f4ea;--no:#a3301f;--nob:#fde2dd;--warn:#8a6500;--warnb:#fff4d6}
+  /* ===== 点名系统 2027 新版：金黄（学生管理）· 朱红按钮 · 白色工作区 ===== */
+  :root{--ink:#1F1A17;--mut:#6B625A;--line:#ECE6DF;--bg:#F7F4F0;--nav:#B51F2B;--gold:#F2C230;--goldbg:#FDF3D3;--goldtx:#3D2A00;
+        --ok:#1E6B41;--okb:#E6F2EA;--no:#A3301F;--nob:#FBE4E0;--warn:#7A5A00;--warnb:#FDF3D3}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
-  header{background:linear-gradient(135deg,#123a5e 0%,#1f5f8b 60%,#d1661f 150%);color:#fff;padding:14px 16px 16px}
-  header .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
-  header img{width:36px;height:36px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
-  header h1{margin:0;font-size:19px;line-height:1.2}
-  header .s{font-size:12px;opacity:.9}
-  header .who{margin-left:auto;text-align:right;font-size:12px;opacity:.95}
-  header .who a{color:#fff}
-  main{max-width:720px;margin:0 auto;padding:12px 12px 120px}
-  .box{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  body{margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;font-size:15px}
+  header{background:var(--gold);color:#2A1D00;padding:12px 16px 14px}
+  header .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  header .home{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex:none}
+  header img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;flex:none}
+  header h1{margin:0;font-size:19px;line-height:1.2;font-weight:800}
+  header .s{font-size:12px;opacity:.85}
+  header .who{margin-left:auto;text-align:right;font-size:12px;font-weight:600}
+  header .who a{color:#2A1D00}
+  main{max-width:760px;margin:0 auto;padding:14px 14px 130px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
   .mut{color:var(--mut);font-size:13px}
-  h2{font-size:17px;margin:0 0 6px}
-  .btn{display:inline-block;padding:12px 16px;border-radius:10px;border:0;background:var(--nav);color:#fff;font-size:16px;cursor:pointer;text-decoration:none}
+  h2{font-size:18px;margin:0 0 8px;font-weight:800}
+  .btn{display:inline-block;min-height:48px;padding:12px 18px;border-radius:12px;border:0;background:var(--nav);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
   .btn.full{display:block;width:100%;text-align:center}
-  .btn.ghost{background:#fff;color:var(--nav);border:1px solid var(--nav)}
+  .btn.ghost{background:#fff;color:var(--nav);border:1.5px solid var(--nav)}
   .btn:disabled{opacity:.5}
-  .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:10px;border:1px solid #cbd2d9;background:#fff;font-size:16px;cursor:pointer}
+  .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:13px;border-radius:12px;border:1.5px solid #D9D1C8;background:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
   .g-btn svg{width:20px;height:20px}
-  input[type=search],input[type=date],input[type=text]{width:100%;padding:12px;font-size:16px;border:1px solid #cbd2d9;border-radius:10px}
-  .names{max-height:50vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
-  .names button{display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
-  .names button:active{background:#eef3f8}
+  input[type=search],input[type=date],input[type=text]{width:100%;padding:12px 14px;font-size:16px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--nav);outline-offset:1px;border-color:transparent}
+  .names{max-height:50vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+  .names button{display:block;width:100%;text-align:left;min-height:48px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:#fff;font-size:15px;font-family:inherit;cursor:pointer}
+  .names button:active,.names button:hover{background:var(--goldbg)}
   .date-row{display:flex;gap:8px;align-items:center}
   .date-row input{flex:1}
   .date-row .day{font-size:13px;color:var(--mut);white-space:nowrap}
   .cards{display:grid;gap:10px}
-  .card{display:block;width:100%;text-align:left;background:#fff;border:0;border-left:6px solid var(--c,#999);border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;font:inherit;color:inherit}
-  .card .k{font-size:11px;font-weight:bold;color:var(--c);letter-spacing:.3px;text-transform:uppercase}
-  .card .u{font-size:17px;font-weight:bold;margin:2px 0}
+  .card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c,#999);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit}
+  .card:hover{background:#FFFBEF}
+  .card .k{font-size:11px;font-weight:800;color:var(--c);letter-spacing:.04em;text-transform:uppercase}
+  .card .u{font-size:17px;font-weight:800;margin:3px 0}
   .card .l{font-size:13px;color:var(--mut)}
-  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold;margin-top:6px}
-  .p-ok{background:var(--okb);color:var(--ok)} .p-no{background:var(--warnb);color:var(--warn)} .p-off{background:#eef1f4;color:var(--mut)}
+  .pill{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-top:8px}
+  .p-ok{background:var(--okb);color:var(--ok)} .p-no{background:var(--warnb);color:var(--warn)} .p-off{background:#F2EEE9;color:var(--mut)}
   .bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .bar .back{background:none;border:0;font-size:15px;color:var(--nav);cursor:pointer;padding:6px 0}
+  .bar .back{min-height:44px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer}
   .stu{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
   .stu .n{flex:1;min-width:0}
   .stu .n b{display:block;font-size:15px;line-height:1.25}
   .stu .n span{font-size:13px;color:var(--mut)}
-  .tg{flex:0 0 auto;min-width:96px;padding:10px 8px;border-radius:10px;border:1px solid #9fd3b3;background:var(--okb);color:var(--ok);font-size:14px;font-weight:bold;cursor:pointer}
-  .tg.ab{border-color:#f0a99d;background:var(--nob);color:var(--no)}
+  .tg{flex:0 0 auto;min-width:100px;min-height:44px;padding:10px 8px;border-radius:10px;border:1.5px solid #A8D5B8;background:var(--okb);color:var(--ok);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+  .tg.ab{border-color:#EFA99C;background:var(--nob);color:var(--no)}
   .rs{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 10px;border-bottom:1px solid var(--line)}
-  .rs button{padding:8px 10px;border-radius:99px;border:1px solid #cbd2d9;background:#fff;font-size:13px;cursor:pointer}
+  .rs button{min-height:36px;padding:8px 12px;border-radius:999px;border:1.5px solid #D9D1C8;background:#fff;font-size:13px;font-family:inherit;cursor:pointer}
   .rs button.on{background:var(--no);border-color:var(--no);color:#fff}
-  .stu.isab{background:#fff8f6}
-  .tg.tl{border-color:#7fd1c7;background:#e3f7f4;color:#0f7b6c}
-  .stu.istl{background:#f3fbfa}
-  .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.06)}
-  .foot .in{max-width:720px;margin:0 auto}
+  .stu.isab{background:#FFF7F5}
+  .tg.tl{border-color:#7FD1C7;background:#E3F7F4;color:#0F7B6C}
+  .stu.istl{background:#F3FBFA}
+  .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+  .foot .in{max-width:760px;margin:0 auto}
   .foot .sum{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
   .chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0 10px}
-  .chk input{width:20px;height:20px}
-  .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:10px}
+  .chk input{width:20px;height:20px;accent-color:var(--nav)}
+  .msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:10px}
   .msg.ok{background:var(--okb);color:var(--ok)} .msg.err{background:var(--nob);color:var(--no)} .msg.warn{background:var(--warnb);color:var(--warn)}
-  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-  .tabs button{min-width:22%}
-  .ajk-r{margin:8px 0}.ajk-r label{display:block;font-size:13px;font-weight:bold;margin-bottom:3px}.ajk-r select{width:100%;padding:9px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+  .tabs button{min-height:56px;padding:8px 6px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;line-height:1.25}
+  .tabs button small{font-weight:500;color:var(--mut)}
+  .tabs button.on{background:var(--gold);color:var(--goldtx);border-color:var(--gold)}
+  .tabs button.on small{color:var(--goldtx)}
+  @media (max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ajk-r{margin:10px 0}.ajk-r label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}.ajk-r select{width:100%;padding:10px;font-size:15px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff}
   .ajk-s label{font-weight:normal;color:var(--mut)}
-  .tabs button{flex:1;padding:8px 4px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer}
-  .tabs button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
   table.r{width:100%;border-collapse:collapse;font-size:13px}
-  table.r td,table.r th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  table.r th{color:var(--mut);font-weight:normal;font-size:12px}
+  table.r td,table.r th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.r th{color:var(--mut);font-weight:600;font-size:12px}
   table.r .pill{white-space:nowrap;margin-top:0}
   table.r td:first-child{white-space:nowrap}
-  .uh td{background:#f3f6f9;font-weight:bold}
+  table.r a{color:var(--nav);font-weight:700}
+  .uh td{background:#F7F4F0;font-weight:800}
   .hide{display:none!important}
   .load{text-align:center;color:var(--mut);padding:30px}
   .lf label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-  .lf textarea,.lf select,.lf input[type=number]{width:100%;padding:10px;font-size:16px;border:1px solid #cbd2d9;border-radius:10px;font-family:inherit;background:#fff}
+  .lf textarea,.lf select,.lf input[type=number]{width:100%;padding:10px 12px;font-size:16px;border:1.5px solid #D9D1C8;border-radius:10px;font-family:inherit;background:#fff}
   .lf input[type=number]{width:110px}
   .lf .two{display:flex;gap:8px}
   .fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .foto{position:relative;display:flex;align-items:center;justify-content:center;min-height:110px;border:2px dashed #cbd2d9;border-radius:10px;text-align:center;font-size:12px;color:var(--mut);padding:6px;overflow:hidden;cursor:pointer}
+  .foto{position:relative;display:flex;align-items:center;justify-content:center;min-height:110px;border:2px dashed #D9D1C8;border-radius:12px;text-align:center;font-size:12px;color:var(--mut);padding:6px;overflow:hidden;cursor:pointer;background:#FFFCF5}
   .foto input{position:absolute;inset:0;opacity:0;cursor:pointer}
   .foto img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .foto.ada img{display:block}
-  .foto.ada{border-style:solid;border-color:#2e8b57}
+  .foto.ada{border-style:solid;border-color:var(--gold)}
   details summary{cursor:pointer;padding:6px 2px}
+  @media (max-width:520px){header .s{display:none} header h1{font-size:17px}}
 </style>
 </head>
 <body>
 <header>
   <div class="in">
+    <a class="home" href="../tugas/#/murid" aria-label="Kembali ke Pengurusan Murid 返回学生管理"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
     <img src="../img/logo.png" alt="">
     <div><h1>Kehadiran Kokurikulum</h1><div class="s">点名 · SJK (C) Kuo Kuang 2 · 2027</div></div>
     <div class="who" id="who"></div>
@@ -187,7 +199,7 @@
     return '<div class="box"><label class="mut">Tarikh aktiviti · 活动日期</label><div class="date-row" style="margin-top:6px">' +
       '<input type="date" id="dt" value="' + TARIKH + '" max="' + (ME && ME.admin ? '2027-12-31' : today()) + '"><span class="day" id="dn">' + dayName(TARIKH) + '</span></div>' +
       // 2026-12-18：管理员可以预览未来日期（只能看；资料库本来就不让未来日期提交）
-      (TARIKH > today() ? '<div class="msg" style="margin-top:8px;background:#e8f1fb;color:#1d4f7a">👁 Pratonton tarikh akan datang — hanya untuk lihat, tidak boleh hantar. 预览未来日期：只能看，不能提交。</div>' : '') + '</div>';
+      (TARIKH > today() ? '<div class="msg" style="margin-top:8px;background:#FDF3D3;color:#3D2A00">👁 Pratonton tarikh akan datang — hanya untuk lihat, tidak boleh hantar. 预览未来日期：只能看，不能提交。</div>' : '') + '</div>';
   }
   function bindDate(cb) {
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };
@@ -329,7 +341,7 @@
       var k = u.k, lp = u.lp;
       var st = lp.status === 'dihantar' ? '<span class="pill p-ok">✓ Sudah dihantar 已提交 · ' + esc(lp.masa || '') + '</span>'
         : lp.status === 'draf' ? '<span class="pill p-off">Draf 草稿</span>' : '<span class="pill p-no">Belum 未交</span>';
-      var gl = lp.saya ? '<span class="pill" style="background:#2e8b57;color:#fff">📝 Giliran anda · 轮到你写</span>'
+      var gl = lp.saya ? '<span class="pill" style="background:#B51F2B;color:#fff">📝 Giliran anda · 轮到你写</span>'
         : '<span class="pill p-off">Giliran 轮到：' + esc(lp.giliran || '—') + '</span>';
       return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
         '<div class="u">' + esc(k.bm) + '</div><div class="l">' + esc(k.lapor === 'Semua' ? 'Semua ahli 全体' : k.lapor) + '</div>' + gl + ' ' + st + '</button>';
@@ -342,7 +354,7 @@
       html += '<div class="box" style="margin-top:14px"><b>📝 Giliran laporan saya · 我的报告轮值（' + g.length + '）</b><div class="mut">Tekan tarikh untuk buka. 按日期打开。</div><table class="r" style="margin-top:8px">' +
         g.map(function (x) {
           var s2 = x.status === 'dihantar' ? '<span class="pill p-ok">✓</span>' : x.tarikh < now ? '<span class="pill p-no">Belum 未交</span>' : '';
-          return '<tr class="gr" data-t="' + x.tarikh + '" style="cursor:pointer' + (x.tarikh === TARIKH ? ';background:#eaf6ee' : '') + '"><td style="white-space:nowrap">' + esc(x.minggu || '') + ' · ' + x.tarikh.slice(8) + '/' + x.tarikh.slice(5, 7) +
+          return '<tr class="gr" data-t="' + x.tarikh + '" style="cursor:pointer' + (x.tarikh === TARIKH ? ';background:#FDF3D3' : '') + '"><td style="white-space:nowrap">' + esc(x.minggu || '') + ' · ' + x.tarikh.slice(8) + '/' + x.tarikh.slice(5, 7) +
             '</td><td>' + esc(x.zh) + ' ' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + s2 + '</td></tr>';
         }).join('') + '</table></div>';
     }
@@ -438,7 +450,7 @@
       (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
         '<label style="display:flex;gap:10px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d58c;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-weight:600;cursor:pointer"><input type="checkbox" id="l-semak" style="width:22px;height:22px;flex:none;margin-top:2px"> <span>Saya telah menyemak laporan ini (tajuk, langkah, gambar, kehadiran) dan semuanya betul. 我已检查报告（标题、步骤、照片、出席）全部正确。</span></label>' +
-        '<button class="btn full" id="l-send" style="background:#2e8b57">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
+        '<button class="btn full" id="l-send" style="background:#B51F2B">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
         (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">(Penjana PDF belum disambung — hanya boleh simpan draf.)</div>'));
     main(info + done + form + '<div id="l-hasil"></div>');
     $('bk').onclick = function () { route(); };
@@ -555,7 +567,7 @@
       var form = '<div class="box"><h2 style="margin:0 0 6px">Jawatankuasa 职位</h2>' + rows.slice(0, 6).join('') +
         '<div class="mut" style="margin:10px 0 4px">AJK (pilihan, maksimum 10) · 委员（可选，最多 10 位）</div>' + rows.slice(6).join('') + '</div>' +
         (c.boleh ? '<div id="a-msg"></div><button class="btn full ghost" id="a-save" style="margin-bottom:8px">Simpan · 保存</button>' +
-          '<button class="btn full" id="a-pdf" style="background:#2e8b57">Simpan & jana PDF ke Drive · 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
+          '<button class="btn full" id="a-pdf" style="background:#B51F2B">Simpan & jana PDF ke Drive · 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
         (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 Senarai AJK · AJK 名单 (PDF)</a></p>' : '') +
         (c.surat ? '<p style="margin-top:6px"><a href="https://drive.google.com/file/d/' + esc(c.surat) + '/view" target="_blank">✉️ Surat AJK · 学生委任信 (PDF)</a></p>' : '');
       main(head + form);
