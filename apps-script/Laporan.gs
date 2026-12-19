@@ -53,6 +53,7 @@ function doGet(e) {
   if (p.api === 'bakat') return json_(bakatKelas_(p.kelas));
   if (p.api === 'pt') return json_(ptBaca_(p));
   if (p.api === 'surat') return json_(suratSenarai_());
+  if (p.api === 'gambar') return json_(p.id ? gambarSatu_(p.id) : { ok: true, gambar: gambarSenarai_() });
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -895,4 +896,60 @@ function suratSenarai_() {
   out.guru.sort(function (a, b) { return a.nama.localeCompare(b.nama) || a.unit.localeCompare(b.unit); });
   try { CacheService.getScriptCache().put('surat', JSON.stringify(out), 300); } catch (x) {}
   return out;
+}
+
+
+// ------------------------------------------------------------------
+//  页面照片轮播（2026-12-19）：Drive「09 GAMBAR LAMAN WEB 2027」三个子文件夹
+//  用户放照片进去就自动更新。照片不用公开分享：用 Drive 缩图（HEIC 也会转成 JPEG）。
+//    ?api=gambar        → { utama:[{id,t}], guru:[…], murid:[…] }（缓存 5 分钟）
+//    ?api=gambar&id=…   → { data: 'data:image/jpeg;base64,…' }，只限这三个文件夹里的照片
+// ------------------------------------------------------------------
+var GAMBAR_FOLDER = { utama: '1siB6F6SeWJ1J5BxjeuO_lyAxfnkqmfed', guru: '1BI85ZwZeYEPqzxvX03ioa_KnU0E0Fho9', murid: '1zxUWYg9r3baPAT8zXvDYqNODTYJrXTb1' };
+
+function gambarSenarai_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('gambar_senarai');
+  if (c) return JSON.parse(c);
+  var out = {};
+  Object.keys(GAMBAR_FOLDER).forEach(function (k) {
+    var l = [], it = DriveApp.getFolderById(GAMBAR_FOLDER[k]).getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      if (!/^image\//.test(f.getMimeType())) continue;
+      l.push({ id: f.getId(), t: f.getName(), v: f.getLastUpdated().getTime() });
+    }
+    l.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+    out[k] = l;
+  });
+  cache.put('gambar_senarai', JSON.stringify(out), 300);
+  return out;
+}
+
+function gambarSatu_(id) {
+  var s = gambarSenarai_(), ada = null;
+  Object.keys(s).forEach(function (k) { s[k].forEach(function (x) { if (x.id === id) ada = x; }); });
+  if (!ada) return { ok: false, ralat: 'Gambar tidak dijumpai. 找不到这张照片。' };
+  var cache = CacheService.getScriptCache(), key = 'gb_' + id + '_' + ada.v;
+  var n = cache.get(key + '_n');
+  if (n) {
+    var keys = []; for (var i = 0; i < +n; i++) keys.push(key + '_' + i);
+    var got = cache.getAll(keys), parts = [];
+    for (var j = 0; j < keys.length; j++) { if (got[keys[j]] == null) { parts = null; break; } parts.push(got[keys[j]]); }
+    if (parts) return { ok: true, data: parts.join('') };
+  }
+  var token = ScriptApp.getOAuthToken();
+  var meta = JSON.parse(UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=thumbnailLink&supportsAllDrives=true',
+    { headers: { Authorization: 'Bearer ' + token } }).getContentText());
+  if (!meta.thumbnailLink) return { ok: false, ralat: 'Tiada pratonton lagi. 照片还在处理，请稍后再试。' };
+  var url = meta.thumbnailLink.replace(/=s\d+(-[a-z]+)?$/, '=w1400');
+  var r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, ralat: 'HTTP ' + r.getResponseCode() };
+  var blob = r.getBlob(), data = 'data:' + (blob.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(blob.getBytes());
+  try {
+    var put = {}, k2 = 0;
+    for (var a = 0; a < data.length; a += 90000) put[key + '_' + (k2++)] = data.substr(a, 90000);
+    put[key + '_n'] = String(k2);
+    cache.putAll(put, 21600);
+  } catch (e) {}
+  return { ok: true, data: data };
 }
