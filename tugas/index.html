@@ -294,6 +294,26 @@
           <label for="mq">🔍 Cari murid 查询学生课外活动</label>
           <input id="mq" autocomplete="off" placeholder="Nama / 中文名 / kelas (contoh: 3B)…" oninput="cariMurid()">
           <div id="mres"></div>
+          <div id="bru" style="display:none;margin-top:16px;border-top:2px dashed #ddd;padding-top:12px">
+            <details id="brud" ontoggle="if(this.open)baruSenarai()">
+              <summary style="cursor:pointer;font-weight:700;font-size:16px">➕ Murid Baru (Pertukaran) · 插班生</summary>
+              <div class="mut2" style="margin:6px 0">Hanya pentadbir. Isi maklumat murid, pilih aktiviti — sistem cadangkan kumpulan (kelas / tahun sama, ahli paling sedikit); boleh tukar. 只限管理员：填学生资料、选活动，系统会建议组别（同班/同年级、人数最少），可以自己改。一、二年级只加名字（证书对名字用），没有课外活动。</div>
+              <div class="two2">
+                <input id="bnama" placeholder="Nama penuh 英文/马来名 *" autocomplete="off">
+                <input id="bzh" placeholder="中文名（可空）" autocomplete="off">
+              </div>
+              <div class="two2" style="margin-top:6px">
+                <input id="bkelas" placeholder="Kelas 2027 班级 * (cth 3B)" autocomplete="off" oninput="baruKelas()" style="text-transform:uppercase">
+                <select id="bj"><option value="">Jantina 性别 *</option><option value="L">L 男</option><option value="P">P 女</option></select>
+              </div>
+              <input id="bno" placeholder="No. murid 学号（可空，系统自动给 BARU001…）" autocomplete="off" style="margin-top:6px">
+              <div id="bakt" style="margin-top:8px"></div>
+              <button class="dl" id="bbtn" onclick="baruSimpan()" style="margin-top:8px">➕ Simpan & masukkan ke kumpulan 保存并分组</button>
+              <div id="bmsg" style="margin-top:6px"></div>
+              <div style="margin-top:12px"><b>Murid baru yang sudah ditambah 已加入的插班生</b></div>
+              <div id="bsen"><div class="none">—</div></div>
+            </details>
+          </div>
         </div>
         <div id="mcetak" class="box" style="display:none">
           <label>🖨 Cetak senarai 打印名单（PDF）</label>
@@ -534,7 +554,7 @@ function rpc(fn, body) {
   var h = {apikey: CFG.anonKey, 'Content-Type': 'application/json'}, t = token();
   if (t) h.Authorization = 'Bearer ' + t;
   return fetch(CFG.url + '/rest/v1/rpc/' + fn, {method: 'POST', credentials: 'omit', headers: h, body: JSON.stringify(body || {})})
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || ('HTTP ' + r.status)); }); return r.json(); });
 }
 function loadMurid() {
   if (P) return;
@@ -551,6 +571,7 @@ function loadMurid() {
     (d.unit || []).forEach(function (u) { U[u.id] = u; });
     MSIAP = true; mTunjuk();
     pilihCetak();
+    if (token()) rpc('kk_baru_senarai').then(function (l) { document.getElementById('bru').style.display = 'block'; baruPapar(l); }).catch(function () {});
   }).catch(function (e) {
     P = null;
     document.getElementById('mload').textContent = 'Gagal memuatkan 加载失败: ' + (e && e.message ? e.message : e);
@@ -585,12 +606,14 @@ function cariMurid() {
   var q = document.getElementById('mq').value.trim(), out = document.getElementById('mres');
   if (q.length < 2) { out.innerHTML = ''; return; }
   CT = setTimeout(function () {
-    var Q = q.toUpperCase(), r = (P.murid || []).filter(function (m) {
+    var Q = q.toUpperCase(), r = (P.murid || []).concat(P.rendah || []).filter(function (m) {
       return m.n.toUpperCase().indexOf(Q) >= 0 || (m.z && m.z.indexOf(q) >= 0) || m.k.toUpperCase() === Q;
     });
     if (!r.length) { out.innerHTML = '<div class="none">Tiada padanan 没有符合的学生</div>'; return; }
     var more = r.length > 60 ? '<div class="mut2">' + r.length + ' murid; 60 pertama ditunjukkan. 只显示前 60 位，请输入更完整的名字。</div>' : '';
     out.innerHTML = more + r.slice(0, 60).map(function (m) {
+      if (parseInt(m.k, 10) <= 2) return '<div class="mr"><div class="mn"><b>' + esc(m.n) + '</b>' + (m.z ? ' ' + esc(m.z) : '') + ' <span class="tag">' + esc(m.k) + '</span></div>' +
+        '<div class="mut2">Tahun 1–2: tiada aktiviti kokurikulum. 一、二年级没有课外活动。</div></div>';
       return '<div class="mr"><div class="mn"><b>' + esc(m.n) + '</b>' + (m.z ? ' ' + esc(m.z) : '') + ' <span class="tag">' + esc(m.k) + '</span></div>' +
         KATS.map(function (k) {
           var l = m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === k[0]; });
@@ -646,6 +669,73 @@ function cetak() {
   pr.innerHTML = h;
   document.title = 'Senarai Kokurikulum 2027 - ' + (v === '*' ? (j === 'kelas' ? 'Semua kelas' : j === 'ajk' ? 'AJK semua unit' : 'Semua unit') : (j !== 'kelas' && U[v] ? (j === 'ajk' ? 'AJK ' : '') + U[v].bm : v));
   setTimeout(function () { window.print(); }, 100);
+}
+
+/* ---------- 插班生 Murid Baru（只限管理员：kk_baru_pilihan / kk_baru_tambah / kk_baru_senarai / kk_baru_padam）---------- */
+var BPIL = null, BKT = null;
+function baruKelas() {
+  clearTimeout(BKT);
+  var k = document.getElementById('bkelas').value.trim().toUpperCase(), el = document.getElementById('bakt');
+  if (!/^[1-6][A-Z]$/.test(k)) { el.innerHTML = '<div class="mut2">Isi kelas dahulu (contoh 3B). 先填班级（例：3B）。</div>'; BPIL = null; return; }
+  if (parseInt(k, 10) <= 2) { el.innerHTML = '<div class="mut2">Tahun 1–2: hanya nama ditambah, tiada aktiviti. 一、二年级只加名字，没有课外活动。</div>'; BPIL = null; return; }
+  BKT = setTimeout(function () {
+    el.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
+    rpc('kk_baru_pilihan', {p_kelas: k}).then(function (d) {
+      BPIL = d || [];
+      el.innerHTML = KATS.map(function (kt, i) {
+        var us = BPIL.filter(function (u) { return u.kat === kt[0]; });
+        return '<div class="ma" style="--c:' + kt[2] + ';margin:6px 0"><span>' + kt[1] + ' · ' + kt[0] + '</span>' +
+          '<select id="bu' + i + '" onchange="baruUnit(' + i + ')" style="width:100%;margin-top:4px"><option value="">— Tiada 不选 —</option>' +
+          us.map(function (u) { return '<option value="' + esc(u.id) + '">' + esc(u.bm) + ' ' + esc(u.zh) + '</option>'; }).join('') +
+          '</select><select id="bg' + i + '" style="width:100%;margin-top:4px;display:none"></select></div>';
+      }).join('');
+    }).catch(function (e) { el.innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
+  }, 300);
+}
+function baruUnit(i) {
+  var id = document.getElementById('bu' + i).value, g = document.getElementById('bg' + i);
+  var u = (BPIL || []).filter(function (x) { return x.id === id; })[0];
+  if (!u) { g.style.display = 'none'; g.innerHTML = ''; return; }
+  g.innerHTML = (u.kumpulan || []).map(function (k) {
+    return '<option value="' + k.id + '"' + (k.cadang ? ' selected' : '') + '>' + (k.cadang ? '⭐ ' : '') +
+      (k.no ? 'Kumpulan ' + k.no : 'Semua') + ' · ' + (k.guru || '—') + ' · ' + k.jumlah + ' murid' + (k.kelas ? ' (' + k.kelas + ')' : '') + (k.cadang ? ' · cadangan 建议' : '') + '</option>';
+  }).join('');
+  g.style.display = 'block';
+}
+function baruSimpan() {
+  var v = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('bmsg');
+  var b = {nama: v('bnama'), zh: v('bzh'), kelas: v('bkelas').toUpperCase(), j: v('bj'), no: v('bno'), kumpulan: []};
+  if (!b.nama || !b.kelas || !b.j) { msg.innerHTML = '<div class="none">Sila isi nama, kelas dan jantina. 请填名字、班级和性别。</div>'; return; }
+  if (parseInt(b.kelas, 10) >= 3) {
+    [0, 1, 2].forEach(function (i) { var u = document.getElementById('bu' + i), g = document.getElementById('bg' + i); if (u && u.value && g.value) b.kumpulan.push(parseInt(g.value, 10)); });
+    if (!b.kumpulan.length) { msg.innerHTML = '<div class="none">Sila pilih sekurang-kurangnya satu aktiviti. 请至少选一个活动。</div>'; return; }
+  }
+  var btn = document.getElementById('bbtn'); btn.disabled = true; msg.innerHTML = '<div class="none">Menyimpan… 保存中…</div>';
+  rpc('kk_baru_tambah', {p: b}).then(function (r) {
+    msg.innerHTML = '<div style="color:#0a7d3c;font-weight:700">✓ Disimpan 已保存：' + esc(b.nama) + ' (' + esc(r.no) + ')' + (r.unit ? ' · ' + r.unit + ' aktiviti 个活动' : '') + '</div>';
+    ['bnama', 'bzh', 'bkelas', 'bno', 'bj'].forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('bakt').innerHTML = ''; BPIL = null;
+    baruMuatSemula();
+  }).catch(function (e) { msg.innerHTML = '<div class="none">Gagal 失败：' + esc(e.message || e) + '</div>'; })
+    .then(function () { btn.disabled = false; });
+}
+function baruMuatSemula() {   // 名单、查询、打印、证书对名字全部更新
+  rpc('kk_senarai_penuh').then(function (d) { if (d && d.boleh) { P = d; U = {}; (d.unit || []).forEach(function (u) { U[u.id] = u; }); pilihCetak(); cariMurid(); } });
+  baruSenarai();
+}
+function baruSenarai() {
+  rpc('kk_baru_senarai').then(baruPapar).catch(function (e) { document.getElementById('bsen').innerHTML = '<div class="none">' + esc(e.message || e) + '</div>'; });
+}
+function baruPapar(l) {
+  document.getElementById('bsen').innerHTML = (l && l.length) ? l.map(function (m) {
+    return '<div class="mr"><div class="mn"><b>' + esc(m.nama) + '</b>' + (m.zh ? ' ' + esc(m.zh) : '') + ' <span class="tag">' + esc(m.kelas) + '</span> <span class="tag">' + esc(m.no) + '</span>' +
+      ' <button onclick="baruPadam(\'' + esc(m.no) + '\', \'' + esc(m.nama).replace(/'/g, '') + '\')" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button></div>' +
+      '<div class="mut2">' + esc(m.masa) + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return esc(a.zh) + (a.no ? ' 第' + a.no + '组' : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
+  }).join('') : '<div class="none">Belum ada. 还没有。</div>';
+}
+function baruPadam(no, nama) {
+  if (!confirm('Padam murid baru ' + nama + ' (' + no + ')?\n删除插班生 ' + nama + '？（课外活动和 AJK 职位也会一起删除）')) return;
+  rpc('kk_baru_padam', {p_no: no}).then(baruMuatSemula).catch(function (e) { alert('Gagal 失败：' + (e.message || e)); });
 }
 
 /* ---------- Surat Lantikan Guru Penasihat & Permohonan Penubuhan 2027（Apps Script ?api=surat）---------- */
@@ -896,10 +986,10 @@ function ptAuto(el, v) {   // 只填空格；自动填的格子变黄色，老�
   el.addEventListener('change', function () { el.classList.remove('auto'); el.style.background = ''; }, { once: true });
   return true;
 }
-function ptNamaSedia() {   // 学生名单（点名系统 kk_senarai_penuh，3–6 年级）
+function ptNamaSedia() {   // 学生名单（点名系统 kk_senarai_penuh 3–6 年级 + kk_murid_rendah 1–2 年级）
   if (!P) loadMurid();
   return new Promise(function (ok) {
-    var n = 0, t = setInterval(function () { if ((P && P.murid) || ++n > 40) { clearInterval(t); ok((P && P.murid) || []); } }, 250);
+    var n = 0, t = setInterval(function () { if ((P && P.murid) || ++n > 40) { clearInterval(t); ok(((P && P.murid) || []).concat((P && P.rendah) || [])); } }, 250);
   });
 }
 var PT_PEN_CARI = [   // 先找较长 / 较特定的字（注意：DIPERAKUI、Negeri Perak 不是银奖）
