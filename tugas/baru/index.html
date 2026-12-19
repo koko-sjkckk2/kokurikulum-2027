@@ -30,12 +30,12 @@
   .wrap{max-width:760px;margin:0 auto;padding:16px}
 
   /* 首页 */
-  .hhero{position:relative;height:56vh;min-height:300px;max-height:460px;background:#3a2a22;overflow:hidden}
+  .hhero{position:relative;height:46vh;min-height:280px;max-height:460px;background:#3a2a22;overflow:hidden}
   .badge{position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-size:12px;font-weight:700;letter-spacing:.02em}
   .badge img{width:32px;height:32px}
   .hband{background:var(--red);color:#fff;padding:22px 24px 24px}
   .hband .bar{width:40px;height:4px;background:var(--gold);border-radius:2px;margin-bottom:14px}
-  .hband h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+  .hband h1{margin:0;font-size:clamp(26px,8.2vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
   .hband p{margin:8px 0 0;font-size:15px;opacity:.92}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .chip{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
@@ -162,6 +162,8 @@
     .ph .home{display:none}
     .hcards{grid-template-columns:1fr 1fr}
   }
+  .ptab .dl,#pmurid [id^=fr-]{margin-top:0;min-height:52px;border-color:#D9D1C8;color:var(--goldtx);font-size:13px;line-height:1.25}
+  @media (max-width:600px){.ptab{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
   @media print{
     body > *:not(#print){display:none !important}
     #print{display:block}
@@ -310,7 +312,7 @@
             </div>
           </div>
           <div id="ptv1" class="box" style="display:none">
-            <div style="background:#fdecea;border-left:5px solid #c0392b;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
+            <div style="background:#fdecea;border-left:5px solid #B51F2B;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
               <b>📣 Peraturan perhimpunan 周会规则</b><br>
               Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.<br>
               <b>星期五晚上 11:59 前</b>提交 → 下星期一周会颁奖；星期六、日提交的留到再下一次。<b>没有填进系统，周会不颁奖。</b>
@@ -366,7 +368,7 @@
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
             </label>
-            <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
+            <button class="dl" id="f-hantar" style="background:#B51F2B;color:#fff;border-color:#B51F2B;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
             <div id="f-msg" style="margin-top:8px"></div>
             <div id="f-saya" style="margin-top:14px"></div>
           </div>
@@ -966,7 +968,7 @@ function ptTab(n) {
   if (n !== 3) clearInterval(PT_TIMER);
   [1, 2, 3, 4].forEach(function (i) {
     document.getElementById('ptv' + i).style.display = i === n ? 'block' : 'none';
-    var b = document.getElementById('pt' + i); b.style.background = i === n ? '#c0392b' : '#fff'; b.style.color = i === n ? '#fff' : '#1f3b57';
+    var b = document.getElementById('pt' + i); b.style.background = i === n ? '#F2C230' : '#fff'; b.style.color = '#3D2A00'; b.style.borderColor = i === n ? '#F2C230' : '#D9D1C8';
   });
   if (n === 1) ptSaya();
   if (n === 2) ptPerhimpunan();
@@ -976,7 +978,7 @@ function ptTab(n) {
 var PT_TIMER = null, PT_REKOD = 'murid';
 function ptRekod(r) {
   PT_REKOD = r;
-  ['murid', 'guru', 'sekolah'].forEach(function (x) { var b = document.getElementById('fr-' + x); b.style.background = x === r ? '#1f3b57' : '#fff'; b.style.color = x === r ? '#fff' : '#1f3b57'; });
+  ['murid', 'guru', 'sekolah'].forEach(function (x) { var b = document.getElementById('fr-' + x); b.style.background = x === r ? '#3D2A00' : '#fff'; b.style.color = x === r ? '#fff' : '#3D2A00'; b.style.borderColor = x === r ? '#3D2A00' : '#D9D1C8'; });
   [].forEach.call(document.querySelectorAll('#ptv1 .om'), function (e) { e.style.display = r === 'murid' ? '' : 'none'; });
   [].forEach.call(document.querySelectorAll('#ptv1 .ol'), function (e) { e.style.display = r === 'murid' ? 'none' : ''; });
   document.getElementById('fg-kat').style.display = r === 'guru' ? '' : 'none';
@@ -1263,7 +1265,7 @@ function ptSaya() {
     l.map(function (x) { var buka = kini <= x.tutup;
       return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
         '<div class="mut2">' + esc(x.masa) + ' · ' + (buka ? 'boleh padam hingga 可删除至 ' + esc(x.tutup) : 'tutup 已截止') + '</div></div>' +
-        (buka ? '<button class="dl" style="margin:0;color:#c0392b;border-color:#c0392b" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
+        (buka ? '<button class="dl" style="margin:0;color:#B51F2B;border-color:#B51F2B" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
 }
 function ptPadam(id, admin, tajuk) {
   var rek = ptSayaList().filter(function (x) { return x.id === id; })[0];
@@ -1281,7 +1283,7 @@ function ptPadam(id, admin, tajuk) {
     }).catch(function (e) { alert(e.message || e); });
 }
 function ptBtnPadam(id, tajuk) {   // 管理员（已在本浏览器登入点名系统）才显示；资料库再检查 kk_admin()
-  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#c0392b;border-color:#c0392b" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
+  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#B51F2B;border-color:#B51F2B" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
 }
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
