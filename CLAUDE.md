@@ -184,7 +184,7 @@
 - **插班生**：Pengurusan Murid › Cari Murid 下面「➕ Murid Baru (Pertukaran) · 插班生」，**全部老师**（同浏览器已登入 hadir/、已认领名字，`kk_guru_masuk()`）都可以填（用户 2026-12-19 定）；记录谁加的（`baru_oleh`），只有加的老师自己或管理员可以删除。填名字/中文名/2027 班级/性别/学号（可空 → BARU001…）→ 三年级以上每类选活动，组别自动建议（同班 > 同年级 > 人数最少，⭐），可改 → `kk_baru_tambah` 直接写进 `kk_ahli`（`baru` = 时间）。一、二年级只加进 `kk_murid_rendah`。下面列出已加的插班生，可 🗑 删除（`kk_baru_padam` 只删得到插班生，AJK 职位一起删）
 - 2026-12-19 用 SQL（set_config request.jwt.claims 当管理员）测试过新增/列出/删除，测试资料已删
 
-## KK2 logo（2026-12-19，用户定为正式、永久 logo）
-- `public/images/kk2-logo.png`（用户提供的原图，1254×1254，**不可重画、改色、裁剪**）。家长页、admin、Semak Tugas、hadir/ 的 logo、favicon、apple-touch-icon、manifest 图标全部用这张
-- 原本 Semak Tugas / hadir 的 logo 是圆形裁切（border-radius:50%），已拿掉，避免切到 logo 的角
-- 旧图 img/logo.png、img/favicon.png、tugas/icon-*.png、apple-touch-icon.png 仍留在 repo 但已不再使用
+## KK2 logo（2026-12-19）
+- `public/images/kk2-logo.png`（用户提供的原图，1254×1254，**不可重画、改色、裁剪**）
+- **只用在手机「加到主屏幕」图标**：apple-touch-icon（家长页、Semak Tugas、hadir/）+ tugas/manifest.webmanifest
+- 其他（页面上的 logo、浏览器分页 favicon、admin）**用回校徽** img/logo.png、img/favicon.png、tugas/icon-192.png，圆形外框照旧（用户 2026-12-19 要求还原）

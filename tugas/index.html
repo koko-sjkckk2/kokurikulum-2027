@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Semak Tugas">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="../public/images/kk2-logo.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="../public/images/kk2-logo.png">
 <style>
   :root{--ink:#1f2933;--mut:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--sp:#d1661f;--kp:#7a4ea3;--bb:#2a6f97;--ps:#2e8b57;--kb:#b8860b}
@@ -27,7 +27,7 @@
   .hero.nofoto .ov{display:block;position:absolute;inset:0}
   .hero.nofoto .ov{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(255,255,255,.10),transparent 40%)}
   .hero .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-  .hero .logo{width:34px;height:34px;object-fit:contain}
+  .hero .logo{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:contain;padding:3px}
   .hero .logo[hidden]{display:none}
   .hero .sch{font-size:12px;letter-spacing:.4px;opacity:.92}
   .hero h1{margin:0;font-size:22px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -1328,7 +1328,7 @@ function gambar(g) {
 }
 
 var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec?api=data';
-gambar({foto: 'foto.jpg', logo: '../public/images/kk2-logo.png'});
+gambar({foto: 'foto.jpg', logo: '../img/logo.png'});
 var mula = false;
 try {
   var c = localStorage.getItem('kk_data');
