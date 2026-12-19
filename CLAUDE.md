@@ -183,3 +183,9 @@
 - `kk_senarai_penuh` 多传 `rendah`；Semak Tugas 查询学生会显示一、二年级（标明没有课外活动）；证书对名字 `ptNamaSedia()` = murid + rendah
 - **插班生**：Pengurusan Murid › Cari Murid 下面「➕ Murid Baru (Pertukaran) · 插班生」，**全部老师**（同浏览器已登入 hadir/、已认领名字，`kk_guru_masuk()`）都可以填（用户 2026-12-19 定）；记录谁加的（`baru_oleh`），只有加的老师自己或管理员可以删除。填名字/中文名/2027 班级/性别/学号（可空 → BARU001…）→ 三年级以上每类选活动，组别自动建议（同班 > 同年级 > 人数最少，⭐），可改 → `kk_baru_tambah` 直接写进 `kk_ahli`（`baru` = 时间）。一、二年级只加进 `kk_murid_rendah`。下面列出已加的插班生，可 🗑 删除（`kk_baru_padam` 只删得到插班生，AJK 职位一起删）
 - 2026-12-19 用 SQL（set_config request.jwt.claims 当管理员）测试过新增/列出/删除，测试资料已删
+
+## 界面改版 2026-12-19（进行中）
+- 用户要全面 UI/UX 改版（需求：只改界面，不改功能/资料/权限）：朱红 #B51F2B（教师管理）、金黄 #F2C230（学生管理，上面只用深色字）、白色工作区；手机为主；首页（校舍照片 + 两个入口）→ Pengurusan Guru / Murid → 按进去才显示功能；电脑版左侧菜单。用回**校徽**（KK2 logo 用户不要了）
+- 设计稿（Design canvas，只有用户看得到）：https://claude.ai/artifact/QcyQBGeFuuz9T4N5YhnhQ6 （slug bf47fa86-e7f8-40b8-9a37-d31262a53943），5 个画面：首页、教师管理、查任务结果、学生管理、电脑版。用户说「很好」
+- 页面底部照片 = 自动轮播（4 秒淡入淡出、小圆点、减少动态效果时停住）。照片来源 Drive「09 GAMBAR LAMAN WEB 2027」（id 1GgLrrFq9yGXN5xwOlLXGQfVF-uDS7f0P）：子文件夹 LAMAN UTAMA 首页 1siB6F6SeWJ1J5BxjeuO_lyAxfnkqmfed、GURU 教师管理 1BI85ZwZeYEPqzxvX03ioa_KnU0E0Fho9、MURID 学生管理 1zxUWYg9r3baPAT8zXvDYqNODTYJrXTb1。用户放照片进去网页就自动更新（要做：Apps Script `?api=gambar` 列出 + 用 Drive thumbnail 缩小后传回，不用公开分享）
+- 顺序（用户同意）：Semak Tugas → 点名系统 → 家长页（1/1/2027 前）→ admin。先放在预览网址，用户确认后才换掉正式页
