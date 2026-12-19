@@ -298,7 +298,7 @@
             <div id="bruLog" class="mut2" style="display:none"></div>
             <details style="display:none" id="brud" ontoggle="if(this.open)baruSenarai()">
               <summary style="cursor:pointer;font-weight:700;font-size:16px">➕ Murid Baru (Pertukaran) · 插班生</summary>
-              <div class="mut2" style="margin:6px 0">Hanya pentadbir. Isi maklumat murid, pilih aktiviti — sistem cadangkan kumpulan (kelas / tahun sama, ahli paling sedikit); boleh tukar. 只限管理员：填学生资料、选活动，系统会建议组别（同班/同年级、人数最少），可以自己改。一、二年级只加名字（证书对名字用），没有课外活动。</div>
+              <div class="mut2" style="margin:6px 0">Semua guru (log masuk Kehadiran). Isi maklumat murid, pilih aktiviti — sistem cadangkan kumpulan (kelas / tahun sama, ahli paling sedikit); boleh tukar. 全部老师都可以填（要先登入点名系统）：填学生资料、选活动，系统会建议组别（同班/同年级、人数最少），可以自己改。一、二年级只加名字（证书对名字用），没有课外活动。</div>
               <div class="two2">
                 <input id="bnama" placeholder="Nama penuh 英文/马来名 *" autocomplete="off">
                 <input id="bzh" placeholder="中文名（可空）" autocomplete="off">
@@ -676,11 +676,11 @@ function cetak() {
 var BPIL = null, BKT = null;
 function baruCek() {   // 插班生：管理员才显示表格；没登入 / 登入过期会提示
   var d = document.querySelector('#bru details'), lg = document.getElementById('bruLog');
-  var minta = '➕ <b>Murid Baru · 插班生</b>（只限管理员）：请先在这个浏览器打开 <a href="../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
+  var minta = '➕ <b>Murid Baru · 插班生</b>：请先在这个浏览器打开 <a href="../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
   if (!token()) { d.style.display = 'none'; lg.style.display = 'block'; lg.innerHTML = minta; return; }
   lg.style.display = 'block'; lg.innerHTML = 'Menyemak… 检查中…';
   rpc('kk_baru_senarai').then(function (l) { lg.style.display = 'none'; d.style.display = 'block'; baruPapar(l); })
-    .catch(function (e) { d.style.display = 'none'; lg.innerHTML = /pentadbir|管理员/.test(e.message || '') ? '➕ Murid Baru · 插班生：只限管理员。' : minta + '<br>(' + esc(e.message || e) + ')'; });
+    .catch(function (e) { d.style.display = 'none'; lg.innerHTML = minta + '<br>(' + esc(e.message || e) + ')'; });
 }
 function baruKelas() {
   clearTimeout(BKT);
@@ -738,8 +738,8 @@ function baruSenarai() {
 function baruPapar(l) {
   document.getElementById('bsen').innerHTML = (l && l.length) ? l.map(function (m) {
     return '<div class="mr"><div class="mn"><b>' + esc(m.nama) + '</b>' + (m.zh ? ' ' + esc(m.zh) : '') + ' <span class="tag">' + esc(m.kelas) + '</span> <span class="tag">' + esc(m.no) + '</span>' +
-      ' <button onclick="baruPadam(\'' + esc(m.no) + '\', \'' + esc(m.nama).replace(/'/g, '') + '\')" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button></div>' +
-      '<div class="mut2">' + esc(m.masa) + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return esc(a.zh) + (a.no ? ' 第' + a.no + '组' : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
+      (m.padam ? ' <button onclick="baruPadam(\'' + esc(m.no) + '\', \'' + esc(m.nama).replace(/'/g, '') + '\')" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button>' : '') + '</div>' +
+      '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return esc(a.zh) + (a.no ? ' 第' + a.no + '组' : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
   }).join('') : '<div class="none">Belum ada. 还没有。</div>';
 }
 function baruPadam(no, nama) {

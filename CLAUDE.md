@@ -181,5 +181,5 @@
 ## 一、二年级名单 · 插班生（2026-12-19）
 - `supabase/baru.sql`：`kk_murid_rendah`（2027 一、二年级 792 人：一年级 372 没有学号，用 `T1-班-序号`；二年级 420 用学号 26xxx）。来源：Drive 一年级名单 xlsx 1rHpNoe4KAQZ1vqYcTqIjxHFfBG5FZCrj（只看「1A (2)」这种分页，有 IC/地址，只取名字/班/性别）、二年级 PDF 19blhn2AbBPzijFqpezWsEOuw-9gC7NqD。资料 SQL 在本机 /home/claude/kk/rendah/，**不放 repo**
 - `kk_senarai_penuh` 多传 `rendah`；Semak Tugas 查询学生会显示一、二年级（标明没有课外活动）；证书对名字 `ptNamaSedia()` = murid + rendah
-- **插班生**：Pengurusan Murid › Cari Murid 下面「➕ Murid Baru (Pertukaran) · 插班生」，只有同浏览器已登入 hadir/ 的管理员（`kk_admin()`）才看得到。填名字/中文名/2027 班级/性别/学号（可空 → BARU001…）→ 三年级以上每类选活动，组别自动建议（同班 > 同年级 > 人数最少，⭐），可改 → `kk_baru_tambah` 直接写进 `kk_ahli`（`baru` = 时间）。一、二年级只加进 `kk_murid_rendah`。下面列出已加的插班生，可 🗑 删除（`kk_baru_padam` 只删得到插班生，AJK 职位一起删）
+- **插班生**：Pengurusan Murid › Cari Murid 下面「➕ Murid Baru (Pertukaran) · 插班生」，**全部老师**（同浏览器已登入 hadir/、已认领名字，`kk_guru_masuk()`）都可以填（用户 2026-12-19 定）；记录谁加的（`baru_oleh`），只有加的老师自己或管理员可以删除。填名字/中文名/2027 班级/性别/学号（可空 → BARU001…）→ 三年级以上每类选活动，组别自动建议（同班 > 同年级 > 人数最少，⭐），可改 → `kk_baru_tambah` 直接写进 `kk_ahli`（`baru` = 时间）。一、二年级只加进 `kk_murid_rendah`。下面列出已加的插班生，可 🗑 删除（`kk_baru_padam` 只删得到插班生，AJK 职位一起删）
 - 2026-12-19 用 SQL（set_config request.jwt.claims 当管理员）测试过新增/列出/删除，测试资料已删

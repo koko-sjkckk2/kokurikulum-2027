@@ -18,6 +18,17 @@ revoke all on kk_murid_rendah from anon, authenticated;
 
 -- kk_ahli：插班生加入时间（原本名单 = null）
 alter table kk_ahli add column if not exists baru timestamptz;
+-- 谁加的（登入 email）：全部老师可加，填错由加的老师自己或管理员删除（2026-12-19 用户定）
+alter table kk_ahli add column if not exists baru_oleh text;
+alter table kk_murid_rendah add column if not exists baru_oleh text;
+
+-- 已登入点名系统、已认领名字的老师（或管理员）
+create or replace function kk_guru_masuk() returns boolean
+language sql stable security definer set search_path = public as $$
+  select kk_admin() or exists (select 1 from kk_guru g where lower(g.email) = lower(coalesce(auth.jwt() ->> 'email', '')) and coalesce(g.email, '') <> '');
+$$;
+revoke execute on function kk_guru_masuk() from public, anon;
+grant execute on function kk_guru_masuk() to authenticated;
 
 -- ---------------------------------------------------------------------
 --  插班生：每个团体的组别 + 系统建议（同年级、同班优先，再选人数最少的组）
@@ -26,7 +37,7 @@ create or replace function kk_baru_pilihan(p_kelas text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare t int := nullif(substring(p_kelas from '^\d'), '')::int; k text := upper(trim(p_kelas));
 begin
-  if not kk_admin() then raise exception 'Hanya pentadbir. 只限管理员。'; end if;
+  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
   return (select jsonb_agg(jsonb_build_object('id', u.id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm,
       'kumpulan', (select jsonb_agg(g order by (g->>'cadang')::boolean desc, (g->>'no')::int) from (
           select jsonb_build_object('id', q.id, 'no', q.no, 'guru', coalesce(q.guru, ''), 'label', coalesce(q.label, ''),
@@ -50,8 +61,9 @@ create or replace function kk_baru_tambah(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_no text := upper(trim(coalesce(p->>'no', ''))); v_nama text := upper(trim(coalesce(p->>'nama', '')));
   v_kelas text := upper(trim(coalesce(p->>'kelas', ''))); v_t int; kid int; u text; n int := 0;
+  v_oleh text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
-  if not kk_admin() then raise exception 'Hanya pentadbir. 只限管理员。'; end if;
+  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
   if v_nama = '' then raise exception 'Sila isi nama. 请填名字。'; end if;
   if v_kelas !~ '^[1-6][A-Z]$' then raise exception 'Kelas tidak sah (contoh 3B). 班级不正确（例：3B）。'; end if;
   v_t := substring(v_kelas from 1 for 1)::int;
@@ -63,15 +75,15 @@ begin
     raise exception 'No. murid % sudah ada. 学号 % 已经存在。', v_no, v_no;
   end if;
   if v_t <= 2 then
-    insert into kk_murid_rendah (no, nama, zh, kelas, tahun, j, baru)
-    values (v_no, v_nama, coalesce(p->>'zh', ''), v_kelas, v_t, coalesce(p->>'j', ''), now());
+    insert into kk_murid_rendah (no, nama, zh, kelas, tahun, j, baru, baru_oleh)
+    values (v_no, v_nama, coalesce(p->>'zh', ''), v_kelas, v_t, coalesce(p->>'j', ''), now(), v_oleh);
     return jsonb_build_object('ok', true, 'no', v_no, 'unit', 0);
   end if;
   for kid in select (jsonb_array_elements_text(coalesce(p->'kumpulan', '[]'::jsonb)))::int loop
     select unit_id into u from kk_kumpulan where id = kid;
     if u is null then raise exception 'Kumpulan % tidak dijumpai.', kid; end if;
-    insert into kk_ahli (no, unit_id, kumpulan_id, nama, zh, kelas, tahun, j, baru)
-    values (v_no, u, kid, v_nama, coalesce(p->>'zh', ''), v_kelas, v_t, coalesce(p->>'j', ''), now());
+    insert into kk_ahli (no, unit_id, kumpulan_id, nama, zh, kelas, tahun, j, baru, baru_oleh)
+    values (v_no, u, kid, v_nama, coalesce(p->>'zh', ''), v_kelas, v_t, coalesce(p->>'j', ''), now(), v_oleh);
     n := n + 1;
   end loop;
   if n = 0 then raise exception 'Sila pilih sekurang-kurangnya satu aktiviti. 请至少选一个活动。'; end if;
@@ -81,26 +93,35 @@ end $$;
 -- 已加入的插班生（最新在前）
 create or replace function kk_baru_senarai() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
+declare saya text := lower(coalesce(auth.jwt() ->> 'email', '')); adm boolean := kk_admin();
 begin
-  if not kk_admin() then raise exception 'Hanya pentadbir. 只限管理员。'; end if;
+  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
   return coalesce((select jsonb_agg(x order by x->>'masa' desc) from (
       select jsonb_build_object('no', a.no, 'nama', min(a.nama), 'zh', min(a.zh), 'kelas', min(a.kelas), 'j', min(a.j),
                'masa', to_char(max(a.baru) at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'),
+               'oleh', coalesce((select g.nama from kk_guru g where lower(g.email) = min(a.baru_oleh) limit 1), min(a.baru_oleh), ''),
+               'padam', adm or min(a.baru_oleh) = saya,
                'aktiviti', jsonb_agg(jsonb_build_object('unit', a.unit_id, 'zh', u.zh, 'no', k.no, 'guru', coalesce(k.guru, '')) order by u.susunan)) x
       from kk_ahli a join kk_kumpulan k on k.id = a.kumpulan_id join kk_unit u on u.id = a.unit_id
       where a.baru is not null group by a.no
       union all
       select jsonb_build_object('no', r.no, 'nama', r.nama, 'zh', r.zh, 'kelas', r.kelas, 'j', r.j,
-               'masa', to_char(r.baru at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'), 'aktiviti', '[]'::jsonb)
+               'masa', to_char(r.baru at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'), 'aktiviti', '[]'::jsonb,
+               'oleh', coalesce((select g.nama from kk_guru g where lower(g.email) = r.baru_oleh limit 1), r.baru_oleh, ''),
+               'padam', adm or r.baru_oleh = saya)
       from kk_murid_rendah r where r.baru is not null) s), '[]'::jsonb);
 end $$;
 
 -- 删除填错的插班生（只限插班生，原本名单删不到）
 create or replace function kk_baru_padam(p_no text) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare n int; m int;
+declare n int; m int; adm boolean := kk_admin(); saya text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
-  if not kk_admin() then raise exception 'Hanya pentadbir. 只限管理员。'; end if;
+  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
+  if not adm and (exists (select 1 from kk_ahli where no = p_no and baru is not null and coalesce(baru_oleh, '') <> saya)
+               or exists (select 1 from kk_murid_rendah where no = p_no and baru is not null and coalesce(baru_oleh, '') <> saya)) then
+    raise exception 'Hanya guru yang menambah atau pentadbir boleh padam. 只有加的老师或管理员可以删除。';
+  end if;
   delete from kk_ajk where no = p_no and kumpulan_id in (select kumpulan_id from kk_ahli where no = p_no and baru is not null);
   delete from kk_ahli where no = p_no and baru is not null; get diagnostics n = row_count;
   delete from kk_murid_rendah where no = p_no and baru is not null; get diagnostics m = row_count;
