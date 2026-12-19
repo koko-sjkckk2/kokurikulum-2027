@@ -161,6 +161,7 @@
     .mainc{flex:1;min-width:0}
     .ph .home{display:none}
     .hcards{grid-template-columns:1fr 1fr}
+    .wrap,.ph .in{max-width:960px}
   }
   .ptab .dl,#pmurid [id^=fr-]{margin-top:0;min-height:52px;border-color:#D9D1C8;color:var(--goldtx);font-size:13px;line-height:1.25}
   @media (max-width:600px){.ptab{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
@@ -214,13 +215,13 @@
   <a class="n g" data-r="#/guru/bahan" href="#/guru/bahan">Bahan Mesyuarat · 会议资料</a>
   <div class="h" style="color:#8A6A00">PENGURUSAN MURID</div>
   <a class="n m" data-r="#/murid" href="#/murid">Semua fungsi · 全部功能</a>
-    <a class="n m" data-r="" href="../../hadir/">Kehadiran (Rabu) · 点名</a>
-    <a class="n m" data-r="" href="../../hadir/?m=ajk">AJK Murid · 学生职位</a>
-    <a class="n m" data-r="" href="../../hadir/?m=laporan">Laporan &amp; OPR · 活动当天交报告和 OPR</a>
+    <a class="n m" data-r="-" href="../../hadir/">Kehadiran · 点名</a>
+    <a class="n m" data-r="-" href="../../hadir/?m=ajk">AJK Murid · 学生职位</a>
+    <a class="n m" data-r="-" href="../../hadir/?m=laporan">Laporan &amp; OPR · 报告</a>
     <a class="n m" data-r="#/murid/bakat" href="#/murid/bakat">Kelas Bakat · 才艺班</a>
     <a class="n m" data-r="#/murid/pt" href="#/murid/pt">Pertandingan Luar · 校外比赛</a>
     <a class="n m" data-r="#/murid/cari" href="#/murid/cari">Cari Murid · 查询学生</a>
-    <a class="n m" data-r="#/murid/cetak" href="#/murid/cetak">Cetak Senarai · 打印名单 PDF（班级 / 团体 / AJK）</a>
+    <a class="n m" data-r="#/murid/cetak" href="#/murid/cetak">Cetak Senarai · 打印名单</a>
 </nav>
 <div class="mainc">
 <div id="loading" class="load">Memuatkan data… 资料加载中…</div>
@@ -324,7 +325,7 @@
               <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<br>学校成绩</button>
             </div>
             <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
-            <div style="background:#eef5fb;border:2px dashed #2e86c1;border-radius:8px;padding:10px;margin:4px 0 10px">
+            <div style="background:#eef5fb;border:2px dashed #C9A227;border-radius:8px;padding:10px;margin:4px 0 10px">
               <label style="display:block;font-weight:bold">① Muat naik sijil dahulu 先上载证书 *（gambar / PDF, maks 30）</label>
               <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptPratonton();ptBacaSijil()">
               <div class="mut2" style="font-size:12px">Boleh pilih banyak sijil sekali gus (maks 30) — contoh: setiap murid satu sijil. 可以一次选多张（最多 30 张），例如每位学生各一张。</div>
@@ -1237,7 +1238,7 @@ function ptBacaSijil() {
         });
       });
       if (jumlah) isi.push(jumlah + ' murid 学生（姓名、班级、名次' + (fs.length > 1 ? '、证书编号' : '') + '）');
-      else if (o.untukSekolah) cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
+      else if (o.untukSekolah) cadang = '<div style="background:#FFF8E1;border-left:4px solid #C9A227;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
       if (tiadaNama.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + tiadaNama.join('、') + '：tiada nama dipadankan 没对到学生名字（可能是 1–2 年级或名字写法不同），请按「＋ 加学生」自己填，并选对证书编号。</div>';
     }
     if (bacaKosong.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + bacaKosong.join('、') + '：tidak dapat dibaca 读不到文字（扫描 PDF 或照片不清楚），请看着证书自己填。</div>';
@@ -1379,7 +1380,7 @@ function ptCemerlang(senyap) {
   ptGet('&bulan=' + bl).then(function (r) {
     var semua = r.senarai.filter(function (x) { return x.mata > 0; });
     var sama = function (a, b) { return a.mata === b.mata && a.tertinggi === b.tertinggi && a.anugerah.length === b.anugerah.length; };
-    var warna = { pagi: '#e67e22', petang: '#2e86c1' };
+    var warna = { pagi: '#e67e22', petang: '#C9A227' };
     var blok = function (sesi, tajuk) {
       var l = semua.filter(function (x) { return ptSesi(x.kelas) === sesi; }), t10 = l.slice(0, 10);
       if (!l.length) return '<div class="box" style="margin:10px 0"><b>' + tajuk + '</b><div class="none">Belum ada markah. 还没有分数。</div></div>';
