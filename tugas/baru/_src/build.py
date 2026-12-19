@@ -1,5 +1,5 @@
 import re, sys
-src = open('/home/claude/kokurikulum-2027/tugas/index.html').read()
+src = open('/home/claude/kokurikulum-2027/tugas/baru/_src/lama.html').read()   # 旧版功能程序（原本的 tugas/index.html）
 
 # ---- pieces from the old page (kept verbatim) ----
 mview = src[src.index('      <div id="mview" style="display:none">'):src.index('\n      <div id="print"></div>')]
@@ -94,9 +94,15 @@ rep("b.style.background = x === r ? '#1f3b57' : '#fff'; b.style.color = x === r 
     "b.style.background = x === r ? '#3D2A00' : '#fff'; b.style.color = x === r ? '#fff' : '#3D2A00'; b.style.borderColor = x === r ? '#3D2A00' : '#D9D1C8';")
 script = script.replace('#c0392b', '#B51F2B').replace('#1f3b57', '#3D2A00').replace('#2e86c1', '#C9A227').replace('#e8f4fd', '#FFF8E1')
 mview = mview.replace('#c0392b', '#B51F2B').replace('#1f3b57', '#3D2A00').replace('#2e86c1', '#C9A227').replace('#e8f4fd', '#FFF8E1').replace('#eef6fc', '#FFF8E1')
+script = script.replace('"../hadir/"', '"../../hadir/"').replace("'../hadir/'", "'../../hadir/'").replace('href="../hadir/"', 'href="../../hadir/"')
 head = open('/home/claude/kokurikulum-2027/tugas/baru/_src/head.html').read()
 body = open('/home/claude/kokurikulum-2027/tugas/baru/_src/body.html').read().replace('<!--MVIEW-->', mview)
 extra = open('/home/claude/kokurikulum-2027/tugas/baru/_src/extra.js').read()
 out = head.replace('/*KEEP*/', keep) + body + '<script src="../../config.js"></script>\n' + script + '\n<script>\n' + extra + '</script>\n</body>\n</html>\n'
 open('/home/claude/kokurikulum-2027/tugas/baru/index.html', 'w').write(out)
+# 正式页 tugas/index.html：同一份，只改路径（tugas/ 比 tugas/baru/ 高一层）
+live = out
+for a, b in [('../foto.jpg', 'foto.jpg'), ('../manifest.webmanifest', 'manifest.webmanifest'), ('../icon-192.png', 'icon-192.png'), ('../apple-touch-icon.png', 'apple-touch-icon.png'), ('../../', '../')]:
+    live = live.replace(a, b)
+open('/home/claude/kokurikulum-2027/tugas/index.html', 'w').write(live)
 print('ok', len(out))

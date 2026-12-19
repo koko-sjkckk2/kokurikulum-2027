@@ -687,7 +687,7 @@ function loadMurid() {
     if (!d.boleh) {
       var el = document.getElementById('mlock'); el.style.display = 'block';
       el.innerHTML = 'Senarai murid akan dipaparkan selepas keputusan diumumkan' + (d.tarikh ? ' pada <b>' + esc(d.tarikh) + '</b>' : '') +
-        '.<br>学生名单将于' + (d.tarikh ? ' <b>' + esc(d.tarikh) + '</b> ' : '') + '公布后显示。<br><span style="font-size:13px">Guru yang sudah log masuk <a href="../hadir/">Kehadiran</a> dalam pelayar ini boleh lihat sekarang. 已在本浏览器登入点名系统的老师现在就可以看（登入后回来刷新）。</span>';
+        '.<br>学生名单将于' + (d.tarikh ? ' <b>' + esc(d.tarikh) + '</b> ' : '') + '公布后显示。<br><span style="font-size:13px">Guru yang sudah log masuk <a href="../../hadir/">Kehadiran</a> dalam pelayar ini boleh lihat sekarang. 已在本浏览器登入点名系统的老师现在就可以看（登入后回来刷新）。</span>';
       return;
     }
     (d.unit || []).forEach(function (u) { U[u.id] = u; });
@@ -797,7 +797,7 @@ function cetak() {
 var BPIL = null, BKT = null;
 function baruCek() {   // 插班生：管理员才显示表格；没登入 / 登入过期会提示
   var d = document.querySelector('#bru details'), lg = document.getElementById('bruLog');
-  var minta = '➕ <b>Murid Baru · 插班生</b>：请先在这个浏览器打开 <a href="../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
+  var minta = '➕ <b>Murid Baru · 插班生</b>：请先在这个浏览器打开 <a href="../../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
   if (!token()) { d.style.display = 'none'; lg.style.display = 'block'; lg.innerHTML = minta; return; }
   lg.style.display = 'block'; lg.innerHTML = 'Menyemak… 检查中…';
   rpc('kk_baru_senarai').then(function (l) { lg.style.display = 'none'; d.style.display = 'block'; baruPapar(l); })

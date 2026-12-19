@@ -189,6 +189,6 @@
 - 设计稿（Design canvas，只有用户看得到）：https://claude.ai/artifact/QcyQBGeFuuz9T4N5YhnhQ6 （slug bf47fa86-e7f8-40b8-9a37-d31262a53943），5 个画面：首页、教师管理、查任务结果、学生管理、电脑版。用户说「很好」
 - 页面底部照片 = 自动轮播（4 秒淡入淡出、小圆点、减少动态效果时停住）。照片来源 Drive「09 GAMBAR LAMAN WEB 2027」（id 1GgLrrFq9yGXN5xwOlLXGQfVF-uDS7f0P）：子文件夹 LAMAN UTAMA 首页 1siB6F6SeWJ1J5BxjeuO_lyAxfnkqmfed、GURU 教师管理 1BI85ZwZeYEPqzxvX03ioa_KnU0E0Fho9、MURID 学生管理 1zxUWYg9r3baPAT8zXvDYqNODTYJrXTb1。用户放照片进去网页就自动更新（要做：Apps Script `?api=gambar` 列出 + 用 Drive thumbnail 缩小后传回，不用公开分享）
 - 顺序（用户同意）：Semak Tugas → 点名系统 → 家长页（1/1/2027 前）→ admin。先放在预览网址，用户确认后才换掉正式页
-- **新版 Semak Tugas 预览**：https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/baru/ （正式页 tugas/ 还没换）。由 `tugas/baru/_src/build.py` 组合：head.html（新 CSS）+ body.html（首页/教师/学生页、电脑版侧边菜单）+ 旧 tugas/index.html 的功能程序（原封不动，只改配色字串）+ extra.js（网址路由 #/、#/guru/info|surat|bahan、#/murid/bakat|pt|cari|cetak，手机返回键可用；照片轮播）。**改旧 tugas/index.html 的功能后要重新跑 build.py**
+- **新版 Semak Tugas 已上线（2026-12-19 用户确认）**：正式页 tugas/ 和预览 tugas/baru/ 都由 build.py 产生（同一份，只差路径）。**改功能：改 `tugas/baru/_src/lama.html`（旧版功能程序）再跑 `python3 tugas/baru/_src/build.py`，不要直接改 tugas/index.html**。活动按钮红黄轮流（用户要求）。由 `tugas/baru/_src/build.py` 组合：head.html（新 CSS）+ body.html（首页/教师/学生页、电脑版侧边菜单）+ 旧 tugas/index.html 的功能程序（原封不动，只改配色字串）+ extra.js（网址路由 #/、#/guru/info|surat|bahan、#/murid/bakat|pt|cari|cetak，手机返回键可用；照片轮播）。**改旧 tugas/index.html 的功能后要重新跑 build.py**
 - Apps Script Version 25：`?api=gambar`（列出三个照片文件夹）/ `?api=gambar&id=`（Drive 缩图 w1400 → base64，只限这三个文件夹；HEIC 会转 JPEG；CacheService 分块缓存 6 小时）
 - img/kampus.jpg = 首页预设照片（用户给的校舍照，无 EXIF）；轮播读好第一张前先显示预设照

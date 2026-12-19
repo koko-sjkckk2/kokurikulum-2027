@@ -1,52 +1,179 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Semak Tugas Kokurikulum 2027 · SJK (C) Kuo Kuang 2</title>
-<meta name="theme-color" content="#123a5e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Semak Tugas">
+<title>Kokurikulum 2027 · SJK (C) Kuo Kuang 2</title>
+<meta name="theme-color" content="#B51F2B">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#1f2933;--mut:#6b7280;--line:#e5e7eb;--bg:#f5f6f8;--sp:#d1661f;--kp:#7a4ea3;--bb:#2a6f97;--ps:#2e8b57;--kb:#b8860b}
+  /* ===== 2027 新版：朱红（教师）· 金黄（学生）· 白色工作区 ===== */
+  :root{--red:#B51F2B;--red2:#8E1620;--redbg:#FBEAEA;--gold:#F2C230;--goldbg:#FDF3D3;--goldtx:#3D2A00;--gold2:#8A6A00;
+        --ink:#1F1A17;--mut:#6B625A;--line:#ECE6DF;--bg:#F7F4F0;
+        --bb:#B51F2B;--kp:#8A6A00;--sp:#5B4636;--ps:#B51F2B;--kb:#8A6A00}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
-  .hero{position:relative;background:linear-gradient(135deg,#123a5e 0%,#1f5f8b 55%,#d1661f 140%);color:#fff;overflow:hidden}
-  .hero .ph{display:block;width:100%;height:170px;object-fit:cover;object-position:center 62%}
-  @media (min-width:700px){.hero .ph{height:230px}}
-  .hero .ph[hidden]{display:none}
-  .hero .ov{display:none}
-  .hero .tx{position:relative;padding:8px 16px 22px;max-width:720px;margin:0 auto}
-  .hero:not(.nofoto) .tx{position:absolute;left:0;right:0;bottom:0;padding-top:40px;max-width:none;padding-left:max(16px,calc(50% - 348px));padding-right:max(16px,calc(50% - 348px));background:linear-gradient(180deg,transparent,rgba(18,58,94,.92) 60%)}
-  .hero.nofoto{min-height:150px;display:flex;align-items:flex-end}
-  .hero.nofoto .ov{display:block;position:absolute;inset:0}
-  .hero.nofoto .ov{background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(255,255,255,.10),transparent 40%)}
-  .hero .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-  .hero .logo{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:contain;padding:3px}
-  .hero .logo[hidden]{display:none}
-  .hero .sch{font-size:12px;letter-spacing:.4px;opacity:.92}
-  .hero h1{margin:0;font-size:22px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.35)}
-  .hero .zh{font-size:13px;opacity:.95;margin-top:3px}
-  .hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .hero .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px);padding:2px 8px;border-radius:99px;font-size:11px}
-  main{max-width:720px;margin:-10px auto 40px;padding:0 12px;position:relative}
-  .box{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .tabs{display:flex;gap:6px;margin-bottom:10px}
-  .tabs button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;cursor:pointer}
-  .tabs button.on{background:#1f3b57;color:#fff;border-color:#1f3b57}
-  .tabs button small{display:block;font-size:12px;opacity:.85;margin-top:2px}
-  .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
-  .mut2{font-size:12px;color:var(--mut);margin-top:8px}
-  .mr{border-top:1px solid var(--line);padding:10px 0}
-  .mn{margin-bottom:6px}
-  .ma{border-left:4px solid var(--c);padding:3px 8px;margin:4px 0;font-size:14px}
-  .ma span{display:block;font-size:11px;color:var(--c);font-weight:bold}
-  #print{display:none}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+  a{color:inherit}
+  [hidden]{display:none !important}
+  .shell{min-height:100vh}
+  .side{display:none}
+  .load{text-align:center;color:var(--mut);padding:60px 20px}
+  .view{display:none}
+  .view.on{display:block}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+
+  /* 首页 */
+  .hhero{position:relative;height:46vh;min-height:280px;max-height:460px;background:#3a2a22;overflow:hidden}
+  .badge{position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-size:12px;font-weight:700;letter-spacing:.02em}
+  .badge img{width:32px;height:32px}
+  .hband{background:var(--red);color:#fff;padding:22px 24px 24px}
+  .hband .bar{width:40px;height:4px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  .hband h1{margin:0;font-size:clamp(26px,8.2vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+  .hband p{margin:8px 0 0;font-size:15px;opacity:.92}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+  .hcards{max-width:760px;margin:0 auto;padding:20px 16px 4px;display:grid;gap:12px}
+  .ent{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px;text-decoration:none}
+  .ent:hover{background:#FBF8F3}
+  .ent .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .ent .t{flex:1}.ent b{display:block;font-size:17px;font-weight:800}.ent small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+  .foot{font-size:12px;color:var(--mut);text-align:center;padding:16px 20px 28px;line-height:1.6}
+
+  /* 页面标题 */
+  .ph{color:#fff;background:var(--red);padding:12px 16px 20px}
+  .ph.gold{background:var(--gold);color:#2A1D00}
+  .ph .in{max-width:760px;margin:0 auto}
+  .ph .top{display:flex;align-items:center;gap:10px}
+  .ph .home{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border-radius:10px;text-decoration:none}
+  .ph .top img{width:30px;height:30px;background:#fff;border-radius:50%;padding:2px}
+  .ph .top span{font-size:12px;font-weight:700;letter-spacing:.02em}
+  .ph h1{margin:10px 0 0;font-size:26px;font-weight:800}
+  .ph p{margin:2px 0 0;font-size:14px;opacity:.9}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;margin:0 0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
+
+  /* 卡片、表单 */
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .box > h2{margin:0 0 10px;font-size:18px}
+  label{font-size:14px;color:var(--mut)}
+  .lbl{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+  input,select{width:100%;padding:12px 14px;font-size:16px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;margin-top:6px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+  .dl{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--red);background:#fff;color:var(--red);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#F2EEE9;color:#4A423B;margin-left:4px}
+  .none{color:var(--mut);font-size:14px}
+
+  /* 查任务：活动选项（横向可滑） */
+  .akt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:10px -2px 4px;scrollbar-width:thin}
+  .akt button{flex:none;display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:8px 14px;border:1.5px solid #D9D1C8;border-radius:12px;background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;line-height:1.2}
+  .akt button .z{font-size:11px;font-weight:500;color:var(--mut);margin-top:2px}
+  .akt button .d{display:none}
+  .akt button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .akt button.on .z{color:#F6DADC}
+  /* 活动按钮：红、黄轮流（第 1、3… 个红，第 2、4… 个黄）*/
+  #akt button:nth-child(odd){background:var(--redbg);border-color:#E9B9BD}
+  #akt button:nth-child(odd) .z{color:var(--red2)}
+  #akt button:nth-child(even){background:var(--goldbg);border-color:#EBD48C}
+  #akt button:nth-child(even) .z{color:#6B5200}
+  #akt button:nth-child(odd).on{background:var(--red);border-color:var(--red);color:#fff}
+  #akt button:nth-child(odd).on .z{color:#F6DADC}
+  #akt button:nth-child(even).on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+  #akt button:nth-child(even).on .z{color:var(--goldtx)}
+  #bkl.akt{flex-wrap:wrap;overflow:visible}
+  #bkl.akt button.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
+  #bkl.akt button.on .z{color:var(--goldtx)}
+  .sug{margin-top:6px;max-height:280px;overflow:auto;border-radius:10px}
+  .sug button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;cursor:pointer}
+  .sug button:hover{background:#FBF5F5}
+
+  /* 查任务结果 */
+  .who{background:var(--red);border-color:var(--red);color:#fff}
+  .who h2{margin:0;font-size:20px;font-weight:800}
+  .who .meta{font-size:13px;opacity:.9;margin-top:4px}
+  .pill{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:800;margin-top:10px}
+  .who .pill{background:var(--gold);color:var(--goldtx)}
+  .ok{background:#E6F2EA;color:#1E6B41}.lo{background:var(--goldbg);color:var(--goldtx)}.hi{background:var(--redbg);color:var(--red2)}.py{background:#F2EEE9;color:#4A423B}
+  .card .cat{font-size:12px;font-weight:800;color:var(--c,var(--red));letter-spacing:.04em;text-transform:uppercase}
+  .card .unit{font-size:17px;font-weight:800;margin:4px 0 8px}
+  .card .row{font-size:14px;margin:5px 0;display:flex;gap:8px}
+  .card .row b{flex:0 0 66px;color:var(--mut);font-weight:500}
+  .card .row span{flex:1}
+  .card .pre{white-space:pre-line}
+  .card .team{font-size:13px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.7;color:#4A423B}
+  .ev .doc{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+  .dt .t{font-size:16px;font-weight:800;margin:6px 0}
+  .dt .t + .t{border-top:1px dashed var(--line);padding-top:8px}
+
+  /* 菜单列表 */
+  .list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+  .list a{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:66px;border-top:1px solid #F0EBE5;text-decoration:none}
+  .list a:first-child{border-top:0}
+  .list a:hover{background:#FBF5F5}
+  .list .ic{width:40px;height:40px;border-radius:10px;background:var(--redbg);display:flex;align-items:center;justify-content:center;flex:none}
+  .list .t{flex:1;min-width:0}.list b{display:block;font-size:15px}.list small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nb{background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+  .info .it{padding:10px 0;border-top:1px solid var(--line)} .info .it:first-child{border-top:0;padding-top:0}
+  .info .d{font-size:12px;color:var(--mut)} .info .bt{margin-top:4px;white-space:pre-line}
+  .bhn{padding:14px 16px}
+  .bhn h3{margin:0 0 8px;font-size:16px}
+  .bhn a{display:flex;align-items:center;gap:10px;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#fff;min-height:56px}
+  .bhn a:hover{background:#FBF5F5}
+  .bhn .ic{font-size:20px}
+  .bhn .t{flex:1;font-size:14px;font-weight:700;line-height:1.3}
+  .bhn .t small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+  .bhn .go{color:var(--red);font-size:13px;font-weight:700;white-space:nowrap}
+
+  /* 学生管理：方块 */
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:112px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none}
+  .tile:hover{background:#FFFBEF}
+  .tile.w{grid-column:1/-1;min-height:84px}
+  .tile .ic{width:38px;height:38px;border-radius:10px;background:var(--goldbg);display:flex;align-items:center;justify-content:center}
+  .tile b{display:block;font-size:15px;font-weight:800}.tile small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+  .tile .lk{position:absolute;right:12px;top:12px}
+  .lknote{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+  #pmurid .dl{border-color:var(--gold2);color:var(--goldtx)}
+  #pmurid .back{border-color:var(--line)}
+
+  /* 照片轮播 */
+  .slides{position:relative;overflow:hidden;background:#3a2a22}
+  .hhero .slides{position:absolute;inset:0}
+  .foot-sl{height:170px;margin-top:8px}
+  @media (min-width:700px){.foot-sl{height:240px}}
+  .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+  .slides img.on{opacity:1}
+  .dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;z-index:2}
+  .dots button{width:28px;height:28px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .dots span{display:block;width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.6);transition:width .3s}
+  .dots button.on span{width:18px;background:#fff}
+  @media (prefers-reduced-motion: reduce){.slides img,.dots span{transition:none}}
+
+  /* 电脑版：左侧菜单 */
+  @media (min-width:1000px){
+    .shell{display:flex;align-items:flex-start}
+    .side{display:flex;flex-direction:column;gap:2px;width:264px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:20px 14px}
+    .side .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;text-decoration:none}
+    .side .brand img{width:40px;height:40px}
+    .side .brand b{display:block;font-size:15px}.side .brand small{display:block;font-size:12px;color:var(--mut)}
+    .side .h{font-size:11px;font-weight:800;letter-spacing:.06em;padding:14px 12px 4px}
+    .side a.n{font-size:14px;padding:9px 12px;border-radius:8px;text-decoration:none}
+    .side a.n:hover{background:#F7F4F0}
+    .side a.n.on{font-weight:800}
+    .side a.n.on.g{background:var(--redbg);color:var(--red2);box-shadow:inset 3px 0 0 var(--red)}
+    .side a.n.on.m{background:var(--goldbg);color:var(--goldtx);box-shadow:inset 3px 0 0 var(--gold)}
+    .mainc{flex:1;min-width:0}
+    .ph .home{display:none}
+    .hcards{grid-template-columns:1fr 1fr}
+    .wrap,.ph .in{max-width:960px}
+  }
+  .ptab .dl,#pmurid [id^=fr-]{margin-top:0;min-height:52px;border-color:#D9D1C8;color:var(--goldtx);font-size:13px;line-height:1.25}
+  @media (max-width:600px){.ptab{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
   @media print{
     body > *:not(#print){display:none !important}
     #print{display:block}
@@ -61,132 +188,122 @@
     #print .pf{font-size:11px;margin-top:6px}
     @page{size:A4;margin:12mm}
   }
+  .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+  .mut2{font-size:12px;color:var(--mut);margin-top:8px}
+  .mr{border-top:1px solid var(--line);padding:10px 0}
+  .mn{margin-bottom:6px}
+  .ma{border-left:4px solid var(--c);padding:3px 8px;margin:4px 0;font-size:14px}
+  .ma span{display:block;font-size:11px;color:var(--c);font-weight:bold}
+  #print{display:none}
   table.m{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
   table.m th{text-align:left;font-size:12px;color:var(--mut);font-weight:normal;padding:6px 4px;border-bottom:2px solid var(--line)}
   table.m td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   table.m td.k{white-space:nowrap;color:var(--mut)}
-  .dl{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:8px;border:1px solid #1f3b57;background:#fff;color:#1f3b57;font-size:13px;cursor:pointer}
-  label{font-size:13px;color:var(--mut)}
-  input,select{width:100%;padding:12px;font-size:16px;border:1px solid #cbd2d9;border-radius:10px;margin-top:6px}
-  .sug{margin-top:6px;max-height:260px;overflow:auto}
-  .sug button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
-  .sug button:hover{background:#f0f4f8}
-  .info{border-left:4px solid #d9a400;padding:10px 14px}
-  .info summary{cursor:pointer;font-size:14px;font-weight:bold;list-style:none}
-  .info summary::-webkit-details-marker{display:none}
-  .info summary .n{background:#d9a400;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
-  .info summary .lt{display:block;font-weight:normal;color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .info[open] summary .lt{display:none}
-  .info .it:first-of-type{margin-top:6px}
-  .bhn{padding:10px 14px;border-left:4px solid #9b2335}
-  .bhn h3{margin:0 0 8px;font-size:14px}
-  .bhn a{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:#fffaf5}
-  .bhn a:active{background:#f6e9e0}
-  .bhn .ic{font-size:20px}
-  .bhn .t{flex:1;font-size:14px;font-weight:bold;line-height:1.3}
-  .bhn .t small{display:block;font-weight:normal;color:var(--mut);font-size:12px}
-  .bhn .go{color:#9b2335;font-size:13px;white-space:nowrap}
-  .info .it{padding:6px 0;border-top:1px solid var(--line)} .info .it:first-of-type{border-top:0}
-  .info .d{font-size:12px;color:var(--mut)}
-  .who h2{margin:0;font-size:19px}
-  .who .meta{font-size:13px;color:var(--mut);margin-top:4px}
-  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold;margin-top:8px}
-  .ok{background:#e3f4ea;color:#1e6b41}.lo{background:#fff4d6;color:#8a6500}.hi{background:#fde2dd;color:#a3301f}.py{background:#e2ecf7;color:#1f4e79}
-  .card{border-left:5px solid var(--c);}
-  .card .cat{font-size:12px;font-weight:bold;color:var(--c);text-transform:uppercase;letter-spacing:.3px}
-  .card .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
-  .card .row{font-size:14px;margin:4px 0;display:flex;gap:8px}
-  .card .row b{flex:0 0 64px;color:var(--mut);font-weight:normal}
-  .card .row span{flex:1}
-  .card .pre{white-space:pre-line}
-  .card .team{font-size:13px;color:var(--ink);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);line-height:1.6}
-  .tag{font-size:11px;font-weight:bold;padding:1px 6px;border-radius:6px;background:#eef1f4;color:var(--mut);margin-left:4px}
-  .none{color:var(--mut);font-size:14px}
-  .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
-  .load{text-align:center;color:var(--mut);padding:30px}
-  .akt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  @media (max-width:520px){.akt{grid-template-columns:1fr}}
-  .akt button{display:flex;flex-direction:column;justify-content:center;min-height:66px;padding:10px 12px 10px 14px;border:1px solid #d9dee4;border-left:5px solid var(--c,#9b2335);border-radius:12px;background:#fff;font-size:15px;font-weight:bold;cursor:pointer;line-height:1.25;text-align:left;color:var(--ink)}
-  .akt button .z{display:block;font-size:12px;font-weight:normal;color:var(--mut);margin-top:2px}
-  .akt button .d{display:block;font-size:12px;font-weight:normal;color:var(--c,#9b2335);margin-top:3px}
-  .akt button.on{background:var(--c,#9b2335);border-color:var(--c,#9b2335);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-  .akt button.on::after{content:'✓ Dipilih 已选';font-size:11px;font-weight:bold;margin-top:4px}
-  .akt button.on .z,.akt button.on .d{color:#f6dede}
-  .ev{border-left:5px solid #9b2335}
-  .ev .unit{font-size:18px;font-weight:bold;margin:2px 0 6px}
-  .ev .doc{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:8px;background:#9b2335;color:#fff;text-decoration:none;font-size:13px}
-  .dt{border-left:5px solid #2e8b57}
-  .dt .t{font-size:17px;font-weight:bold;margin:4px 0}
-  .dt .t + .t{border-top:1px dashed var(--line);padding-top:6px}
   table.u{width:100%;border-collapse:collapse;font-size:14px}
   table.u td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   .bkst{border-left:5px solid #b8860b;padding:12px 14px;border-radius:10px;background:#fffaf0}
   .bkst .u{font-size:17px;font-weight:bold;margin-bottom:6px}
   .bkst .r{font-size:14px;margin:8px 0 2px;font-weight:bold}
   .bkst .ln{font-size:14px;margin:3px 0}
-  .hadir-go{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border-left:5px solid #2e8b57}
-  .hadir-go .ic{font-size:24px}
-  .hadir-go .t{flex:1;font-size:16px;font-weight:bold;line-height:1.3}
-  .hadir-go .t small{display:block;font-weight:normal;color:var(--mut);font-size:12px}
-  .hadir-go .go{color:#2e8b57;font-weight:bold;white-space:nowrap}
   .ptm{display:grid;grid-template-columns:2fr 1fr 2fr 2fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
   .ptm .ps{font-size:13px}
   @media(max-width:600px){.ptm{grid-template-columns:3fr 1fr auto;padding:6px;border:1px solid #dde;border-radius:6px}
     .ptm .pn{grid-column:1;grid-row:1}.ptm .pk{grid-column:2;grid-row:1}.ptm .px{grid-column:3;grid-row:1}.ptm .pp{grid-column:1 / 3;grid-row:2}.ptm .ps{grid-column:3;grid-row:2}.ptm .pa{grid-column:1 / 4;grid-row:3}}
+
 </style>
 </head>
 <body>
-<header class="hero nofoto" id="hero">
-  <img class="ph" id="foto" alt="Guru SJK (C) Kuo Kuang 2" hidden>
-  <div class="ov"></div>
-  <div class="tx">
-    <div class="top"><img class="logo" id="logo" alt="" hidden><div class="sch">SJK (C) KUO KUANG 2 · 国光二校</div></div>
-    <h1>Kokurikulum 2027</h1>
-    <div class="zh">课外活动 · Semak tugas anda dengan mudah</div>
-    <div class="chips" id="chips"><span class="chip">Rabu 7.10 – 9.10 pagi</span></div>
+<div class="shell">
+<nav class="side" aria-label="Menu">
+  <a class="brand" href="#/"><img src="../img/logo.png" alt=""><span><b>Kokurikulum 2027</b><small>SJK (C) Kuo Kuang 2 · 国光二校</small></span></a>
+  <a class="n" data-r="" href="#/">Laman Utama · 首页</a>
+  <div class="h" style="color:#B51F2B">PENGURUSAN GURU</div>
+  <a class="n g" data-r="#/guru" href="#/guru">Semak Tugas · 查任务</a>
+  <a class="n g" data-r="#/guru/info" href="#/guru/info">Pengumuman · 通告</a>
+  <a class="n g" data-r="#/guru/surat" href="#/guru/surat">Surat Lantikan · 委任信</a>
+  <a class="n g" data-r="#/guru/bahan" href="#/guru/bahan">Bahan Mesyuarat · 会议资料</a>
+  <div class="h" style="color:#8A6A00">PENGURUSAN MURID</div>
+  <a class="n m" data-r="#/murid" href="#/murid">Semua fungsi · 全部功能</a>
+    <a class="n m" data-r="-" href="../hadir/">Kehadiran · 点名</a>
+    <a class="n m" data-r="-" href="../hadir/?m=ajk">AJK Murid · 学生职位</a>
+    <a class="n m" data-r="-" href="../hadir/?m=laporan">Laporan &amp; OPR · 报告</a>
+    <a class="n m" data-r="#/murid/bakat" href="#/murid/bakat">Kelas Bakat · 才艺班</a>
+    <a class="n m" data-r="#/murid/pt" href="#/murid/pt">Pertandingan Luar · 校外比赛</a>
+    <a class="n m" data-r="#/murid/cari" href="#/murid/cari">Cari Murid · 查询学生</a>
+    <a class="n m" data-r="#/murid/cetak" href="#/murid/cetak">Cetak Senarai · 打印名单</a>
+</nav>
+<div class="mainc">
+<div id="loading" class="load">Memuatkan data… 资料加载中…</div>
+<div id="app" style="display:none">
+
+<section class="view" id="phome">
+  <div class="hhero">
+    <div class="slides" id="sl-utama" data-k="utama"><img class="on" src="../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
+    <div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
   </div>
-</header>
-<main>
-  <div id="loading" class="box load">Memuatkan data… 资料加载中…</div>
-  <div id="app" style="display:none">
-    <div class="tabs">
-      <button id="t1" class="on" onclick="tab(1)">Pengurusan Guru<small>教师管理</small></button>
-      <button id="t2" onclick="tab(2)">Pengurusan Murid<small>学生管理</small></button>
-    </div>
-    <div id="p1">
+  <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p><div class="chips" id="chips"></div></div>
+  <div class="hcards">
+    <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+    <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+  </div>
+  <div class="foot" id="foot"></div>
+</section>
+
+<section class="view" id="pguru">
+  <header class="ph"><div class="in">
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
+    <h1>Pengurusan Guru</h1><p>教师管理</p>
+  </div></header>
+  <div class="wrap">
+    <div id="gmenu">
       <div class="box">
-        <label>① Pilih aktiviti 选择活动</label>
-        <div id="akt" class="akt"></div>
-      </div>
-      <div class="box">
-        <label for="q">② Taip nama anda 输入名字（contoh: TAN）</label>
-        <input id="q" autocomplete="off" placeholder="Nama guru…" oninput="suggest()">
+        <label class="lbl" for="q">Semak Tugas Saya · 查我的任务</label>
+        <div id="akt" class="akt" role="group" aria-label="Pilih aktiviti 选择活动"></div>
+        <input id="q" autocomplete="off" placeholder="Taip nama anda… 输入名字（contoh: TAN）" oninput="suggest()">
         <div id="sug" class="sug"></div>
       </div>
-      <div id="info"></div>
       <div id="out"></div>
-      <div class="box">
-        <details id="srt" ontoggle="if(this.open)suratBuka()">
-          <summary style="cursor:pointer;font-weight:700;font-size:16px">📄 Surat Lantikan & Penubuhan 2027 · 委任信 / 成立信（下载打印）</summary>
-          <div class="mut2" style="margin:8px 0">Taip nama anda, tekan untuk buka PDF, kemudian cetak. 输入名字，按开 PDF 后打印。（Perlu log masuk akaun moe-dl untuk buka. 要用 moe-dl 帐号才能打开）</div>
-          <input id="srtq" autocomplete="off" placeholder="Nama guru / unit…" oninput="suratPapar()">
-          <div id="srtout" style="margin-top:8px"></div>
-        </details>
+      <div class="list">
+        <a href="#/guru/info"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></span><span class="t"><b>Pengumuman · 通告</b><small id="infoS"></small></span><span class="nb" id="infoN" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/surat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h7M9 17h5"></path></svg></span><span class="t"><b>Surat Lantikan &amp; Penubuhan 2027</b><small>委任信 / 成立信 · 下载打印</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/bahan"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg></span><span class="t"><b>Bahan Mesyuarat · 会议资料</b><small id="bahanS"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
       </div>
-      <div id="bahan"></div>
     </div>
-    <div id="p2" style="display:none">
+    <div id="gsub" hidden>
+      <a class="back" href="#/guru">‹ Kembali 返回</a>
+      <div class="box info" id="gs-info"><h2>Pengumuman · 通告</h2><div id="info"></div></div>
+      <div class="box" id="gs-surat">
+        <h2>Surat Lantikan &amp; Penubuhan 2027 · 委任信 / 成立信</h2>
+        <div class="mut2" style="margin:0 0 8px">Taip nama anda, tekan untuk buka PDF, kemudian cetak. 输入名字，按开 PDF 后打印。（Perlu log masuk akaun moe-dl untuk buka. 要用 moe-dl 帐号才能打开）</div>
+        <input id="srtq" autocomplete="off" placeholder="Nama guru / unit…" oninput="suratPapar()">
+        <div id="srtout" style="margin-top:8px"></div>
+      </div>
+      <div id="gs-bahan"><div id="bahan"></div></div>
+    </div>
+  </div>
+  <div class="slides foot-sl" id="sl-guru" data-k="guru"><img class="on" src="foto.jpg" alt="Guru-guru SJK (C) Kuo Kuang 2"></div>
+</section>
+
+<section class="view" id="pmurid">
+  <header class="ph gold"><div class="in">
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
+    <h1>Pengurusan Murid</h1><p>学生管理</p>
+  </div></header>
+  <div class="wrap">
       <div id="mmenu">
-      <a class="box hadir-go" href="../hadir/"><span class="ic">✅</span><span class="t">Kehadiran (Rabu) · 点名<small>Log masuk dengan akaun moe-dl · 用 moe-dl 帐号登入，只点缺席</small></span><span class="go">Buka ›</span></a>
-      <a class="box hadir-go" href="../hadir/?m=ajk" style="border-left-color:#2e8b57"><span class="ic">👥</span><span class="t">AJK Murid · 学生职位<small>Mesyuarat Agung 27/01/2027 · 每组选出学生职位并存 PDF</small></span><span class="go" style="color:#2e8b57">Buka ›</span></a>
-      <a class="box hadir-go" href="../hadir/?m=laporan" style="border-left-color:#d1661f"><span class="ic">📝</span><span class="t">Laporan & OPR · 报告<small>Hantar laporan aktiviti dan OPR pada hari yang sama · 活动当天交报告和 OPR</small></span><span class="go" style="color:#d1661f">Buka ›</span></a>
-        <a class="box hadir-go" href="#" onclick="masuk('bakat');return false" style="border-left-color:#b8860b"><span class="ic">🎨</span><span class="t">Kelas Bakat · 才艺班<small>Semak jurulatih hantar senarai murid & resit wang sumbangan · 查看教练是否已交名单和回馈金收据</small></span><span class="go" style="color:#b8860b">Buka ›</span></a>
-        <a class="box hadir-go" href="#" onclick="masuk('pt');return false" style="border-left-color:#c0392b"><span class="ic">🏆</span><span class="t">Pertandingan Luar · 校外比赛<small>Isi keputusan & sijil · senarai perhimpunan mingguan · bintang bulanan · S@KS · 填比赛成绩、周会颁奖、每月之星、教师/学校成绩</small></span><span class="go" style="color:#c0392b">Buka ›</span></a>
-        <a class="box hadir-go" href="#" onclick="masuk('cari');return false" style="border-left-color:#2a6f97"><span class="ic">🔍</span><span class="t">Cari Murid · 查询学生<small>Cari aktiviti kokurikulum murid ikut nama atau kelas · 按姓名或班级查询学生课外活动</small></span><span class="go" style="color:#2a6f97">Buka ›</span></a>
-        <a class="box hadir-go" href="#" onclick="masuk('cetak');return false" style="border-left-color:#7a4ea3"><span class="ic">🖨</span><span class="t">Cetak Senarai · 打印名单<small>Senarai murid ikut kelas / unit / AJK (PDF) · 按班级、团体或学生职位打印</small></span><span class="go" style="color:#7a4ea3">Buka ›</span></a>
+      <div class="tiles">
+        <a class="tile" href="../hadir/"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span><span><b>Kehadiran (Rabu)</b><small>点名 · 只点缺席</small></span></a>
+        <a class="tile" href="../hadir/?m=ajk"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><span><b>AJK Murid</b><small>学生职位 · PDF</small></span></a>
+        <a class="tile" href="../hadir/?m=laporan"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg></span><span><b>Laporan &amp; OPR</b><small>活动当天交报告和 OPR</small></span></a>
+        <a class="tile" href="#/murid/bakat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><span><b>Kelas Bakat</b><small>才艺班 · 名单和回馈金</small></span></a>
+        <a class="tile" href="#/murid/pt"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><span><b>Pertandingan Luar</b><small>校外比赛 · 周会颁奖 · 每月之星</small></span></a>
+        <a class="tile" href="#/murid/cari"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><span><b>Cari Murid</b><small>查询学生 · 插班生</small></span></a>
+        <a class="tile w" href="#/murid/cetak"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><span><b>Cetak Senarai</b><small>打印名单 PDF（班级 / 团体 / AJK）</small></span></a>
+        <p class="lknote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Perlu log masuk moe-dl · 要用 moe-dl 帐号登入</p>
+      </div>
       </div>
       <div id="mview" style="display:none">
-        <button class="dl" style="margin:0 0 10px" onclick="kembali()">‹ Kembali 返回</button>
+        <a class="back" href="#/murid">‹ Kembali 返回</a>
         <div id="vbakat" class="box" style="display:none">
           <b>🎨 Kelas Bakat 2027 · 才艺班</b>
           <label style="display:block;margin-top:8px">Pilih kelas bakat anda 选择您负责的才艺班</label>
@@ -205,7 +322,7 @@
             </div>
           </div>
           <div id="ptv1" class="box" style="display:none">
-            <div style="background:#fdecea;border-left:5px solid #c0392b;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
+            <div style="background:#fdecea;border-left:5px solid #B51F2B;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
               <b>📣 Peraturan perhimpunan 周会规则</b><br>
               Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.<br>
               <b>星期五晚上 11:59 前</b>提交 → 下星期一周会颁奖；星期六、日提交的留到再下一次。<b>没有填进系统，周会不颁奖。</b>
@@ -217,7 +334,7 @@
               <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<br>学校成绩</button>
             </div>
             <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
-            <div style="background:#eef5fb;border:2px dashed #2e86c1;border-radius:8px;padding:10px;margin:4px 0 10px">
+            <div style="background:#eef5fb;border:2px dashed #C9A227;border-radius:8px;padding:10px;margin:4px 0 10px">
               <label style="display:block;font-weight:bold">① Muat naik sijil dahulu 先上载证书 *（gambar / PDF, maks 30）</label>
               <input id="f-sijil" type="file" accept="image/*,application/pdf" multiple onchange="ptPratonton();ptBacaSijil()">
               <div class="mut2" style="font-size:12px">Boleh pilih banyak sijil sekali gus (maks 30) — contoh: setiap murid satu sijil. 可以一次选多张（最多 30 张），例如每位学生各一张。</div>
@@ -261,7 +378,7 @@
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
             </label>
-            <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
+            <button class="dl" id="f-hantar" style="background:#B51F2B;color:#fff;border-color:#B51F2B;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
             <div id="f-msg" style="margin-top:8px"></div>
             <div id="f-saya" style="margin-top:14px"></div>
           </div>
@@ -331,11 +448,14 @@
         </div>
         </div>
       </div>
-      <div id="print"></div>
-    </div>
-    <div class="foot" id="foot"></div>
   </div>
-</main>
+  <div class="slides foot-sl" id="sl-murid" data-k="murid"><img class="on" src="../img/olahraga.jpg" alt="Murid SJK (C) Kuo Kuang 2"></div>
+</section>
+
+</div>
+<div id="print"></div>
+</div>
+</div>
 <script src="../config.js"></script>
 <script>
 var D = null;
@@ -357,6 +477,7 @@ function start(data) {
   D = data;
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'block';
+  route();
   document.getElementById('foot').textContent =
     'Data terus daripada Google Sheet Kokurikulum · dibuka ' + D.dikemaskini +
     ' · Ada pertanyaan atau kesilapan? Sila rujuk PK Kokurikulum, En. Ching Zhi Hang · 有任何问题请询问课外活动副校长 陈智航副校长';
@@ -366,9 +487,9 @@ function start(data) {
   var u = {};
   D.guru.forEach(function (g) { ['sp', 'kp', 'bb'].forEach(function (k) { if (g[k]) u[k + g[k]] = 1; }); });
   document.getElementById('chips').innerHTML =
-    '<span class="chip">👩‍🏫 ' + D.guru.length + ' guru</span>' +
-    '<span class="chip">🏅 ' + Object.keys(u).length + ' unit</span>' +
-    '<span class="chip">🗓 Rabu 7.10 – 9.10 pagi</span>';
+    '<span class="chip">' + D.guru.length + ' guru</span>' +
+    '<span class="chip">' + Object.keys(u).length + ' unit</span>' +
+    '<span class="chip">Rabu 7.10 – 9.10 pagi</span>';
   var last = null;
   try { last = localStorage.getItem('kk_nama'); } catch (e) {}
   if (last && findGuru(last)) { document.getElementById('q').value = last; show(last); }
@@ -427,20 +548,20 @@ function showAkt(g) {
   return h + aktCard(a);
 }
 
-function renderInfo() {
-  if (!D.info || !D.info.length) { document.getElementById('info').innerHTML = ''; return; }
-  var h = '<details class="box info"><summary>📢 Pengumuman 通告<span class="n">' + D.info.length + '</span>' +
-          '<span class="lt">' + esc(D.info[0].tajuk) + ' · tekan untuk baca 点击查看</span></summary>';
-  D.info.slice(0, 5).forEach(function (i) {
-    h += '<div class="it"><div class="d">' + esc(i.tarikh) + '</div><b>' + esc(i.tajuk) + '</b>' +
-         (i.butiran ? '<div>' + esc(i.butiran) + '</div>' : '') + '</div>';
-  });
-  document.getElementById('info').innerHTML = h + '</details>';
+function renderInfo() {   // 新版：Pengumuman 是独立页面（#/guru/info），菜单显示数量和最新一则
+  var l = D.info || [], n = document.getElementById('infoN'), s = document.getElementById('infoS');
+  n.textContent = l.length || ''; n.hidden = !l.length;
+  s.textContent = l.length ? l[0].tajuk : 'Tiada pengumuman 目前没有通告';
+  document.getElementById('info').innerHTML = l.length ? l.slice(0, 5).map(function (i) {
+    return '<div class="it"><div class="d">' + esc(i.tarikh) + '</div><b>' + esc(i.tajuk) + '</b>' +
+      (i.butiran ? '<div class="bt">' + esc(i.butiran) + '</div>' : '') + '</div>';
+  }).join('') : '<div class="none">Tiada pengumuman. 目前没有通告。</div>';
 }
 
 function renderBahan() {
   var b = D.bahan || [];
   if (!b.length) { document.getElementById('bahan').innerHTML = ''; return; }
+  document.getElementById('bahanS').textContent = b.length + ' fail 份文件';
   document.getElementById('bahan').innerHTML = '<div class="box bhn"><h3>📂 Bahan Mesyuarat 会议资料</h3>' +
     b.map(function (x) {
       return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="ic">📊</span>' +
@@ -768,13 +889,7 @@ function suratPapar() {
     (!g.length && !p.length ? '<div class="none">Tiada surat dijumpai. 找不到。</div>' : '');
 }
 
-function tab(n) {
-  [1, 2].forEach(function (i) {
-    document.getElementById('p' + i).style.display = n === i ? 'block' : 'none';
-    document.getElementById('t' + i).className = n === i ? 'on' : '';
-  });
-  if (n === 2) kembali();
-}
+function tab(n) { location.hash = n === 2 ? '#/murid' : '#/guru'; }
 
 
 /* ---------- Kelas Bakat 才艺班：先只列班名，老师按自己的班才读那一班的资料（Apps Script KK 2027 Laporan ?api=bakat） ---------- */
@@ -796,7 +911,7 @@ function masuk(v) {   // Pengurusan Murid：外面只有大标题，按进去才
   document.getElementById('vbakat').style.display = v === 'bakat' ? 'block' : 'none';
   document.getElementById('vpt').style.display = v === 'pt' ? 'block' : 'none';
   document.getElementById('vmurid').style.display = v === 'bakat' || v === 'pt' ? 'none' : 'block';
-  window.scrollTo(0, document.querySelector('.tabs').offsetTop - 8);
+  window.scrollTo(0, 0);
   if (v === 'bakat') return bukaBakat();
   if (v === 'pt') return ptBuka();
   mTunjuk(); loadMurid();
@@ -863,7 +978,7 @@ function ptTab(n) {
   if (n !== 3) clearInterval(PT_TIMER);
   [1, 2, 3, 4].forEach(function (i) {
     document.getElementById('ptv' + i).style.display = i === n ? 'block' : 'none';
-    var b = document.getElementById('pt' + i); b.style.background = i === n ? '#c0392b' : '#fff'; b.style.color = i === n ? '#fff' : '#1f3b57';
+    var b = document.getElementById('pt' + i); b.style.background = i === n ? '#F2C230' : '#fff'; b.style.color = '#3D2A00'; b.style.borderColor = i === n ? '#F2C230' : '#D9D1C8';
   });
   if (n === 1) ptSaya();
   if (n === 2) ptPerhimpunan();
@@ -873,7 +988,7 @@ function ptTab(n) {
 var PT_TIMER = null, PT_REKOD = 'murid';
 function ptRekod(r) {
   PT_REKOD = r;
-  ['murid', 'guru', 'sekolah'].forEach(function (x) { var b = document.getElementById('fr-' + x); b.style.background = x === r ? '#1f3b57' : '#fff'; b.style.color = x === r ? '#fff' : '#1f3b57'; });
+  ['murid', 'guru', 'sekolah'].forEach(function (x) { var b = document.getElementById('fr-' + x); b.style.background = x === r ? '#3D2A00' : '#fff'; b.style.color = x === r ? '#fff' : '#3D2A00'; b.style.borderColor = x === r ? '#3D2A00' : '#D9D1C8'; });
   [].forEach.call(document.querySelectorAll('#ptv1 .om'), function (e) { e.style.display = r === 'murid' ? '' : 'none'; });
   [].forEach.call(document.querySelectorAll('#ptv1 .ol'), function (e) { e.style.display = r === 'murid' ? 'none' : ''; });
   document.getElementById('fg-kat').style.display = r === 'guru' ? '' : 'none';
@@ -1132,7 +1247,7 @@ function ptBacaSijil() {
         });
       });
       if (jumlah) isi.push(jumlah + ' murid 学生（姓名、班级、名次' + (fs.length > 1 ? '、证书编号' : '') + '）');
-      else if (o.untukSekolah) cadang = '<div style="background:#e8f4fd;border-left:4px solid #2e86c1;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
+      else if (o.untukSekolah) cadang = '<div style="background:#FFF8E1;border-left:4px solid #C9A227;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
       if (tiadaNama.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + tiadaNama.join('、') + '：tiada nama dipadankan 没对到学生名字（可能是 1–2 年级或名字写法不同），请按「＋ 加学生」自己填，并选对证书编号。</div>';
     }
     if (bacaKosong.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + bacaKosong.join('、') + '：tidak dapat dibaca 读不到文字（扫描 PDF 或照片不清楚），请看着证书自己填。</div>';
@@ -1160,7 +1275,7 @@ function ptSaya() {
     l.map(function (x) { var buka = kini <= x.tutup;
       return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
         '<div class="mut2">' + esc(x.masa) + ' · ' + (buka ? 'boleh padam hingga 可删除至 ' + esc(x.tutup) : 'tutup 已截止') + '</div></div>' +
-        (buka ? '<button class="dl" style="margin:0;color:#c0392b;border-color:#c0392b" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
+        (buka ? '<button class="dl" style="margin:0;color:#B51F2B;border-color:#B51F2B" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
 }
 function ptPadam(id, admin, tajuk) {
   var rek = ptSayaList().filter(function (x) { return x.id === id; })[0];
@@ -1178,7 +1293,7 @@ function ptPadam(id, admin, tajuk) {
     }).catch(function (e) { alert(e.message || e); });
 }
 function ptBtnPadam(id, tajuk) {   // 管理员（已在本浏览器登入点名系统）才显示；资料库再检查 kk_admin()
-  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#c0392b;border-color:#c0392b" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
+  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#B51F2B;border-color:#B51F2B" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
 }
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
@@ -1274,7 +1389,7 @@ function ptCemerlang(senyap) {
   ptGet('&bulan=' + bl).then(function (r) {
     var semua = r.senarai.filter(function (x) { return x.mata > 0; });
     var sama = function (a, b) { return a.mata === b.mata && a.tertinggi === b.tertinggi && a.anugerah.length === b.anugerah.length; };
-    var warna = { pagi: '#e67e22', petang: '#2e86c1' };
+    var warna = { pagi: '#e67e22', petang: '#C9A227' };
     var blok = function (sesi, tajuk) {
       var l = semua.filter(function (x) { return ptSesi(x.kelas) === sesi; }), t10 = l.slice(0, 10);
       if (!l.length) return '<div class="box" style="margin:10px 0"><b>' + tajuk + '</b><div class="none">Belum ada markah. 还没有分数。</div></div>';
@@ -1318,17 +1433,8 @@ function fail(e) {
   document.getElementById('loading').textContent = 'Gagal memuatkan data: ' + (e && e.message ? e.message : e);
 }
 
-function gambar(g) {
-  if (!g) return;
-  if (g.foto) {
-    var f = document.getElementById('foto'); f.src = g.foto; f.hidden = false;
-    document.getElementById('hero').className = 'hero';
-  }
-  if (g.logo) { var l = document.getElementById('logo'); l.src = g.logo; l.hidden = false; }
-}
 
 var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec?api=data';
-gambar({foto: 'foto.jpg', logo: '../img/logo.png'});
 var mula = false;
 try {
   var c = localStorage.getItem('kk_data');
@@ -1344,6 +1450,104 @@ fetch(API, {credentials: 'omit'})
     if (q && findGuru(q)) { document.getElementById('q').value = q; show(q); }
   })
   .catch(function (e) { if (!mula) fail(e); });
+</script>
+<script>
+/* ===== 2027 新版：页面切换（#/、#/guru、#/guru/info、#/murid/cari…，手机返回键也能用） ===== */
+var RUTE = '';
+function route() {
+  if (!D) return;
+  var h = location.hash.replace(/^#\/?/, ''), p = h.split('/'), pg = p[0] || '', sub = p[1] || '';
+  if (pg !== 'guru' && pg !== 'murid') { pg = ''; sub = ''; }
+  var baru = pg + '/' + sub;
+  ['phome', 'pguru', 'pmurid'].forEach(function (id) {
+    document.getElementById(id).classList.toggle('on', id === (pg ? 'p' + pg : 'phome'));
+  });
+  if (pg === 'guru') {
+    var ok = ['info', 'surat', 'bahan'].indexOf(sub) >= 0;
+    document.getElementById('gmenu').hidden = ok;
+    document.getElementById('gsub').hidden = !ok;
+    ['info', 'surat', 'bahan'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
+    if (sub === 'surat') suratBuka();
+  }
+  if (pg === 'murid') {
+    if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
+    else kembali();
+  }
+  var r = '#/' + (pg ? pg + (sub ? '/' + sub : '') : '');
+  Array.prototype.forEach.call(document.querySelectorAll('.side a.n'), function (a) {
+    var d = a.getAttribute('data-r');
+    a.classList.toggle('on', d === (r === '#/' ? '' : r));
+    if (d === (r === '#/' ? '' : r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (baru !== RUTE) { RUTE = baru; window.scrollTo(0, 0); }
+  slidesMula(pg || 'utama');
+}
+window.addEventListener('hashchange', route);
+// 旧的 kembali()（返回 Pengurusan Murid 菜单）也走网址，返回键才一致
+var _kembali = kembali;
+kembali = function () { _kembali(); if (/^#\/murid\/./.test(location.hash)) location.hash = '#/murid'; };
+
+/* ===== 照片轮播：照片来自 Drive「09 GAMBAR LAMAN WEB 2027」（Apps Script ?api=gambar）===== */
+var GB = null, GBI = {}, SL = {};
+var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+function gbSenarai() {
+  if (!GB) GB = fetch(CFG.laporanUrl + '?api=gambar', { credentials: 'omit' }).then(function (r) { return r.json(); })
+    .then(function (d) { return d && d.gambar ? d.gambar : null; }).catch(function () { return null; });
+  return GB;
+}
+function gbImej(id) {
+  if (!GBI[id]) GBI[id] = fetch(CFG.laporanUrl + '?api=gambar&id=' + encodeURIComponent(id), { credentials: 'omit' })
+    .then(function (r) { return r.json(); }).then(function (d) { return d && d.ok ? d.data : null; }).catch(function () { return null; });
+  return GBI[id];
+}
+function slidesMula(k) {
+  var el = document.getElementById('sl-' + k);
+  if (!el || SL[k]) return;
+  var s = SL[k] = { el: el, l: [], i: 0, t: null };
+  gbSenarai().then(function (g) {
+    var l = g && g[k] ? g[k] : [];
+    if (!l.length) return;
+    s.l = l;
+    // 第一张照片读好才换掉原本的预设照片
+    gbImej(l[0].id).then(function (src) {
+      if (!src) return;
+      el.innerHTML = '';
+      s.img = l.map(function (x, n) {
+        var im = document.createElement('img'); im.alt = x.t.replace(/\.[a-z]+$/i, ''); if (n === 0) { im.src = src; im.className = 'on'; }
+        el.appendChild(im); return im;
+      });
+      if (l.length > 1) {
+        var dots = document.createElement('div'); dots.className = 'dots';
+        s.dots = l.map(function (x, n) {
+          var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Gambar ' + (n + 1) + ' / ' + l.length);
+          b.innerHTML = '<span></span>'; b.onclick = function () { slidesKe(k, n); slidesJalan(k); };
+          if (n === 0) b.className = 'on';
+          dots.appendChild(b); return b;
+        });
+        el.appendChild(dots);
+        gbImej(l[1].id);
+        slidesJalan(k);
+      }
+    });
+  });
+}
+function slidesKe(k, n) {
+  var s = SL[k]; if (!s || !s.img) return;
+  gbImej(s.l[n].id).then(function (src) {
+    if (!src) return;
+    if (!s.img[n].src) s.img[n].src = src;
+    s.img.forEach(function (im, j) { im.className = j === n ? 'on' : ''; });
+    s.dots.forEach(function (b, j) { b.className = j === n ? 'on' : ''; });
+    s.i = n;
+    gbImej(s.l[(n + 1) % s.l.length].id);   // 先读下一张
+  });
+}
+function slidesJalan(k) {
+  var s = SL[k]; clearInterval(s.t);
+  if (RM.matches || s.l.length < 2) return;
+  s.t = setInterval(function () { if (s.el.offsetParent) slidesKe(k, (s.i + 1) % s.l.length); }, 5000);
+}
+if (RM.addEventListener) RM.addEventListener('change', function () { Object.keys(SL).forEach(slidesJalan); });
 </script>
 </body>
 </html>
