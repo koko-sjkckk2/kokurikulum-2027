@@ -50,10 +50,8 @@ var BULAN = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.api === 'rt') return json_(rancangan_(p.unit, p.minggu));
-  if (p.api === 'bakat') return json_(bakatKelas_(p.kelas));
-  if (p.api === 'pt') return json_(ptBaca_(p));
-  if (p.api === 'surat') return json_(suratSenarai_());
-  if (p.api === 'gambar') return json_(p.id ? gambarSatu_(p.id) : { ok: true, gambar: gambarSenarai_() });
+  // 2026-12-20（用户定）：Semak Tugas 的资料只给登入的老师 → 改用 POST {jenis:'baca', api, token}
+  if (TUGAS_API.indexOf(p.api) >= 0) return json_({ ok: false, login: true, ralat: TUGAS_LOGIN });
   if (p.api === 'izin') return json_(izinStatus_(p.kod, p.no));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
@@ -115,6 +113,8 @@ function doPost(e) {
   // 2026-12-17：不再整份排队。只有「建文件夹」那一两秒排队，产生 PDF / OPR 大家可以同时做。
   try {
     var body = JSON.parse(e.postData.contents);
+    if (body.jenis === 'baca') return json_(tugasBaca_(body));
+    if (body.jenis === 'ptsaya') return json_(ptSaya_(body));
     if (body.jenis === 'ajk') return json_(janaAjk_(body));
     if (body.jenis === 'pt') return json_(ptHantar_(body));
     if (body.jenis === 'ptocr') return json_(ptOcr_(body));
@@ -124,8 +124,65 @@ function doPost(e) {
     if (body.jenis === 'izinguru') return json_(izinGuru_(body));
     return json_(jana_(body));
   } catch (err) {
-    return json_({ ok: false, ralat: String(err && err.message || err) });
+    var o = { ok: false, ralat: String(err && err.message || err) };
+    if (err && err.login) o.login = true;
+    return json_(o);
   }
+}
+
+// ------------------------------------------------------------------
+//  Semak Tugas 只限登入（2026-12-20 用户定）：moe-dl 帐号且已认领名字的老师 / 校长 / 副校长；
+//  admins 表（含 GPK KK 个人 Gmail）例外。规则在 Supabase kk_saya_tugas()，这里只是问它。
+// ------------------------------------------------------------------
+var TUGAS_API = ['bakat', 'pt', 'surat', 'gambar'];
+var TUGAS_LOGIN = 'Sila log masuk dengan akaun MOE (moe-dl.edu.my). 请用 MOE 帐号登入。';
+function ralatLogin_(msg) { var e = new Error(msg || TUGAS_LOGIN); e.login = true; return e; }
+function tugasBoleh_(token) {   // → {nama, email, admin}；不合格 throw（login = true）
+  if (!token) throw ralatLogin_();
+  var cache = CacheService.getScriptCache(), key = 'tb_' + ptHash_(token), c = cache.get(key);
+  if (c) return JSON.parse(c);
+  var r;
+  try { r = rpc_('kk_saya_tugas', {}, token); } catch (x) { throw ralatLogin_(String(x && x.message || x)); }
+  if (!r || !r.boleh) {
+    throw ralatLogin_(r && r.sebab === 'bukan_moe' ? 'Hanya akaun MOE (moe-dl.edu.my). 只限 MOE 帐号，请用 moe-dl 帐号登入。'
+      : r && r.sebab === 'belum_tuntut' ? 'Sila pilih nama anda di Kehadiran dahulu. 请先在点名系统认领您的名字。' : TUGAS_LOGIN);
+  }
+  var o = { nama: r.nama || '', email: String(r.email || '').toLowerCase(), admin: !!r.admin };
+  cache.put(key, JSON.stringify(o), 300);
+  return o;
+}
+function tugasBaca_(b) {   // POST {jenis:'baca', api, token, …原本 GET 的参数}
+  tugasBoleh_(b.token);
+  if (b.api === 'bakat') return bakatKelas_(b.kelas);
+  if (b.api === 'pt') return ptBaca_(b);
+  if (b.api === 'surat') return suratSenarai_();
+  if (b.api === 'gambar') return b.id ? gambarSatu_(b.id) : { ok: true, gambar: gambarSenarai_() };
+  throw new Error('api tidak sah');
+}
+// 次数限制（整个脚本共用，以 saat 秒为一格）
+function hadKadar_(kunci, maks, saat) {
+  var cache = CacheService.getScriptCache(), k = 'kadar_' + kunci + '_' + Math.floor(Date.now() / 1000 / saat);
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var n = (+cache.get(k) || 0) + 1;
+    if (n > maks) throw new Error('Terlalu banyak permintaan, sila cuba sebentar lagi. 请求太多，请稍后再试。');
+    cache.put(k, String(n), saat);
+  } finally { lock.releaseLock(); }
+}
+// 证书文件：只收 JPG / PNG / PDF，每个 ≤ 5 MB，最多 30 个 → [{mime, bytes}]
+var PT_MIME = ['image/jpeg', 'image/png', 'application/pdf'];
+function ptSemakFail_(fail) {
+  fail = fail || [];
+  if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
+  if (fail.length > 30) throw new Error('Maksimum 30 sijil. 最多 30 张证书。');
+  return fail.map(function (f, i) {
+    var m = String(f && f.data || '').match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
+    if (PT_MIME.indexOf(m[1]) < 0) throw new Error('Sijil ' + (i + 1) + ': hanya JPG, PNG atau PDF. 只收 JPG、PNG 或 PDF。');
+    var bytes = Utilities.base64Decode(m[2]);
+    if (bytes.length > 5 * 1024 * 1024) throw new Error('Sijil ' + (i + 1) + ' melebihi 5 MB. 证书超过 5 MB。');
+    return { mime: m[1], bytes: bytes };
+  });
 }
 
 // 建文件夹时短暂排队，避免两个人同时建出两个同名文件夹
@@ -507,6 +564,7 @@ var PT_CAPAI = [[35, 30, 25, 15, 10, 8, 15, 10, 5], [25, 22, 18, 10, 7, 6, 10, 7
 var PT_SERTAI = [5, 4, 3, 2, 1.5, 1];
 var PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas',
                'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring', 'Diisi oleh', 'Sijil', 'Anugerah Khas', 'Kunci (hash)'];
+var PT_EMEL = 'Emel pengisi';   // 2026-12-20：登入老师的 email（加在最后一栏；旧栏位置不变）
 
 function ptMata_(peringkat, pencapaian) {   // 成绩分（个人/团体相同）
   var a = PT_PERINGKAT.indexOf(peringkat), b = PT_PENCAPAIAN.indexOf(pencapaian);
@@ -542,6 +600,9 @@ function ptSheet_() {
 }
 
 function ptHantar_(b) {
+  var saya = tugasBoleh_(b.token);   // 提交者 = 登入的老师（不用再打名字）
+  hadKadar_('pt', 30, 600);
+  b.oleh = saya.nama || saya.email; b.emel = saya.email;
   if (b.rekod === 'guru' || b.rekod === 'sekolah') return ptHantarLain_(b);
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
   var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
@@ -552,9 +613,7 @@ function ptHantar_(b) {
   if (PT_PERINGKAT.indexOf(per) < 0) throw new Error('Sila pilih peringkat. 请选择比赛级别。');
   if (!murid.length) throw new Error('Sila isi sekurang-kurangnya seorang murid. 请至少填一位学生。');
   murid.forEach(function (m) { if (PT_PENCAPAIAN.indexOf(m.pen) < 0) throw new Error('Sila pilih pencapaian untuk ' + m.nama + '. 请选择名次。'); });
-  var fail = (b.sijil || []).slice(0, 30);
-  if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
-  if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
+  var fail = ptSemakFail_(b.sijil);
 
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), jenis === 'Berpasukan' ? 'SIJIL SEKOLAH' : 'SIJIL MURID'), tarikh.slice(0, 7));   // 团体成绩 = 学校成绩（S@KS）
@@ -563,13 +622,11 @@ function ptHantar_(b) {
   var kunci = Utilities.getUuid();
   var dipakai = {};
   var pautan = fail.map(function (f, i) {
-    var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
-    if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
-    var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
+    var ext = f.mime === 'application/pdf' ? '.pdf' : f.mime === 'image/png' ? '.png' : '.jpg';
     var milik = murid.filter(function (x) { return x.sj === i + 1; });   // 这张证书是哪几位学生的
     if (!milik.length) milik = fail.length === 1 ? murid : murid.filter(function (x) { return !x.sj; });
     var siapa = ptSenaraiNama_((milik.length ? milik : murid).map(function (x) { return x.nama; }));
-    var file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], ptNamaFail_(nama, siapa, tarikh, dipakai) + ext));
+    var file = folder.createFile(Utilities.newBlob(f.bytes, f.mime, ptNamaFail_(nama, siapa, tarikh, dipakai) + ext));
     return file.getUrl();
   });
 
@@ -577,13 +634,13 @@ function ptHantar_(b) {
   var rows = murid.map(function (m) {
     return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
             ptMata_(per, m.pen), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
-            t(b.guru), t(b.oleh), (m.sj && pautan[m.sj - 1]) ? pautan[m.sj - 1] : pautan.join('\n'), m.aw, ptHash_(kunci)];   // 每人一张证书时只放他的那一张
+            t(b.guru), t(b.oleh), (m.sj && pautan[m.sj - 1]) ? pautan[m.sj - 1] : pautan.join('\n'), m.aw, ptHash_(kunci), t(b.emel)];   // 每人一张证书时只放他的那一张
   });
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var sh = ptSheet_();
-    if (!sh.getRange(1, PT_HEAD.length).getValue()) sh.getRange(1, 1, 1, PT_HEAD.length).setValues([PT_HEAD]).setFontWeight('bold');
-    sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length).setNumberFormat('@').setValues(rows);
+    if (!sh.getRange(1, PT_HEAD.length + 1).getValue()) sh.getRange(1, 1, 1, PT_HEAD.length + 1).setValues([PT_HEAD.concat(PT_EMEL)]).setFontWeight('bold');
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length + 1).setNumberFormat('@').setValues(rows);
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('pt');
   return { ok: true, id: id, bil: rows.length, kunci: kunci, perhimpunan: ptPerhimpunanUntuk_(new Date()), tutup: ptTutup_(new Date()) };
@@ -600,6 +657,8 @@ function ptPerhimpunanUntuk_(d) {
 // 上载证书照片/PDF → 暂存成 Google 文档（Drive 自动识别文字）→ 读出文字 → 立刻永久删除暂存文件。
 // 只传回文字；网页再用文字对照学生名单、找名次/级别/日期，老师检查后才提交。
 function ptOcr_(b) {
+  tugasBoleh_(b.token);
+  hadKadar_('ptocr', 300, 600);
   var m = String(b.data || '').match(/^data:([^;]+);base64,(.+)$/);
   if (!m || !/^(image\/(jpeg|png)|application\/pdf)$/.test(m[1])) throw new Error('Fail tidak disokong. 只能读取图片或 PDF。');
   var bytes = Utilities.base64Decode(m[2]);
@@ -644,25 +703,21 @@ function ptHantarLain_(b) {
   if (guru && PT_KAT_GURU.indexOf(kat) < 0) throw new Error('Sila pilih kategori. 请选择类别。');
   if (!siapa) throw new Error(guru ? 'Sila isi nama guru. 请填写老师姓名。' : 'Sila isi unit / pasukan. 请填写单位或队伍。');
   if (!capai) throw new Error('Sila isi pencapaian / peranan. 请填写成绩或职务。');
-  var fail = (b.sijil || []).slice(0, 30);
-  if (!fail.length) throw new Error('Sila muat naik sijil. 请上载证书。');
-  if (!t(b.oleh)) throw new Error('Sila isi nama anda. 请填写您的名字。');
+  var fail = ptSemakFail_(b.sijil);
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), guru ? 'SIJIL GURU' : 'SIJIL SEKOLAH'), tarikh.slice(0, 7));
   var kunci = Utilities.getUuid();
   var dipakai = {}, siapaFail = ptSenaraiNama_(siapa.split(/\s*[,，、\n]\s*/).filter(String));
-  var pautan = fail.map(function (f, i) {
-    var m = String(f.data || '').match(/^data:([^;]+);base64,(.+)$/);
-    if (!m) throw new Error('Fail sijil rosak. 证书文件有问题。');
-    var ext = m[1] === 'application/pdf' ? '.pdf' : '.jpg';
-    return folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], ptNamaFail_(nama, siapaFail, tarikh, dipakai) + ext)).getUrl();
+  var pautan = fail.map(function (f) {
+    var ext = f.mime === 'application/pdf' ? '.pdf' : f.mime === 'image/png' ? '.png' : '.jpg';
+    return folder.createFile(Utilities.newBlob(f.bytes, f.mime, ptNamaFail_(nama, siapaFail, tarikh, dipakai) + ext)).getUrl();
   }).join('\n');
   var row = [id, Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), guru ? 'Guru' : 'Sekolah', kat, nama, per, tarikh,
-             t(b.penganjur), siapa, capai, b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'), t(b.oleh), pautan, ptHash_(kunci)];
+             t(b.penganjur), siapa, capai, b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'), t(b.oleh), pautan, ptHash_(kunci), t(b.emel)];
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var sh = ptSheetLain_();
-    if (!sh.getRange(1, PT_LAIN_HEAD.length).getValue()) sh.getRange(1, 1, 1, PT_LAIN_HEAD.length).setValues([PT_LAIN_HEAD]).setFontWeight('bold');
+    if (!sh.getRange(1, PT_LAIN_HEAD.length + 1).getValue()) sh.getRange(1, 1, 1, PT_LAIN_HEAD.length + 1).setValues([PT_LAIN_HEAD.concat(PT_EMEL)]).setFontWeight('bold');
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('ptl');
@@ -691,11 +746,10 @@ function ptTutup_(d) {   // 填写人可自己删除的期限：周会前的星�
 function ptPadam_(b) {
   var id = String(b.id || '').trim();
   if (!/^\d{12}-\d{3}$/.test(id)) throw new Error('ID tidak sah. 记录编号不正确。');
-  var admin = false;
-  if (b.token) { try { admin = rpc_('kk_admin', {}, b.token) === true; } catch (x) {} if (!admin) throw new Error('Hanya pentadbir boleh padam. 只有管理员可以删除。'); }
+  var saya = tugasBoleh_(b.token), admin = saya.admin && b.admin !== false;   // 2026-12-20：要登入；管理员随时可删
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var ss = ptSheet_().getParent(), cari = [[ptSheet_(), PT_HEAD, 16, 2], [ptSheetLain_(), PT_LAIN_HEAD, 12, 4]], jumpa = null;
+    var ss = ptSheet_().getParent(), cari = [[ptSheet_(), PT_HEAD, 16, 2], [ptSheetLain_(), PT_LAIN_HEAD, 12, 4]], jumpa = null;   // hash 栏 = HEAD 最后一栏，email = 再下一栏
     cari.forEach(function (c) {
       if (jumpa) return;
       var v = c[0].getDataRange().getDisplayValues(), baris = [];
@@ -705,7 +759,8 @@ function ptPadam_(b) {
     if (!jumpa) throw new Error('Rekod tidak dijumpai (mungkin sudah dipadam). 找不到这笔记录（可能已删除）。');
     var r0 = jumpa.v[jumpa.baris[0] - 1];
     if (!admin) {
-      if (!b.kunci || r0[jumpa.kol] !== ptHash_(b.kunci)) throw new Error('Tiada kebenaran. 只能删除自己在这部手机/电脑提交的记录。');
+      var milikSaya = (r0[jumpa.kol + 1] && String(r0[jumpa.kol + 1]).toLowerCase() === saya.email) || (b.kunci && r0[jumpa.kol] === ptHash_(b.kunci));
+      if (!milikSaya) throw new Error('Tiada kebenaran. 只能删除自己提交的记录。');
       var dh = String(r0[1]).match(/^(\d+)-(\d+)-(\d+)/), tutup = ptTutup_(new Date(+dh[1], +dh[2] - 1, +dh[3], 12));
       if (Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm') > tutup)
         throw new Error('Tempoh padam sudah tamat (' + tutup + '). 已过截止时间，请联络 GPK KK / Penyelaras 删除。');
@@ -722,10 +777,27 @@ function ptPadam_(b) {
     var log = ss.getSheetByName('Log Padam') || ss.insertSheet('Log Padam');
     if (!log.getRange(1, 1).getValue()) log.getRange(1, 1, 1, 7).setValues([['Masa', 'ID', 'Pertandingan', 'Nama', 'Diisi oleh', 'Dipadam oleh', 'Sijil ke tong sampah']]).setFontWeight('bold');
     log.appendRow([Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), id, r0[jumpa.tajuk], nama,
-                   r0[jumpa.sh === cari[0][0] ? 15 : 11], admin ? 'Pentadbir 管理员' : 'Pengisi 填写人', bil]);
+                   r0[jumpa.sh === cari[0][0] ? 15 : 11], (admin ? 'Pentadbir 管理员 · ' : 'Pengisi 填写人 · ') + saya.email, bil]);
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().removeAll(['pt', 'ptl']);
   return { ok: true, id: id };
+}
+// 我提交的记录（2026-12-20）：登入老师在截止前还可以删除的记录（取代浏览器里的 kunci 清单）
+function ptSaya_(b) {
+  var saya = tugasBoleh_(b.token), kini = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), by = {}, ord = [];
+  [[ptSheet_(), PT_HEAD.length, 2, 9], [ptSheetLain_(), PT_LAIN_HEAD.length, 4, 8]].forEach(function (c) {
+    var v = c[0].getDataRange().getDisplayValues();
+    for (var r = 1; r < v.length; r++) {
+      if (!v[r][0] || String(v[r][c[1]] || '').toLowerCase() !== saya.email) continue;
+      var dh = String(v[r][1]).match(/^(\d+)-(\d+)-(\d+)/); if (!dh) continue;
+      var tutup = ptTutup_(new Date(+dh[1], +dh[2] - 1, +dh[3], 12));
+      if (kini > tutup) continue;
+      var o = by[v[r][0]];
+      if (!o) { o = by[v[r][0]] = { id: v[r][0], masa: v[r][1], tajuk: v[r][c[2]], siapa: [], tutup: tutup }; ord.push(v[r][0]); }
+      o.siapa.push(v[r][c[3]]);
+    }
+  });
+  return { ok: true, senarai: ord.map(function (k) { var o = by[k]; o.siapa = ptSenaraiNama_(o.siapa); return o; }).reverse() };
 }
 function ptLain_() {
   var c = CacheService.getScriptCache().get('ptl');
