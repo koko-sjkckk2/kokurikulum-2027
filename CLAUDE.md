@@ -4,14 +4,14 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 29**（编辑器 = repo `apps-script/Laporan.gs` 最新版）
+- Apps Script「KK 2027 Laporan」目前 **Version 30**（2026-12-20 Semak Tugas 登入版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
-## 🔒 Semak Tugas 只限登入 + 审计修正（2026-12-20，分支 audit-2026-12-20）
+## 🔒 Semak Tugas 只限登入 + 审计修正（2026-12-20，已上线）
 - 用户定：**Semak Tugas（tugas/）整个要登入**：moe-dl 帐号且已在 hadir/ 认领名字（含校长、副校长；kk_admin 的 moe-dl 帐号也可）；`admins` 表（含 zhihangching95@gmail.com、nyihsheng@gmail.com）例外。hadir/、pasukan/ 照旧（任何 Google 帐号）；家长页、izin/ 照旧公开
 - 规则在 Supabase `kk_tugas_boleh()` / `kk_saya_tugas()`（carian.sql；sebab = log_masuk | bukan_moe | belum_tuntut）。`kk_senarai_penuh`、`kk_murid_cari` 不再给 anon；「公布结果」不再决定 Semak Tugas 能不能看
 - Apps Script「KK 2027 Laporan」：`?api=bakat|pt|surat|gambar` 的 GET 一律回「要登入」；改用 POST `{jenis:'baca', api, token, …}`（`tugasBoleh_` 问 kk_saya_tugas，按 token 缓存 5 分钟）。`pt`、`ptocr`、`ptpadam` 也要 token；提交者 = 登入老师（Sheet 最后加一栏「Emel pengisi」：murid 第 20 栏、Guru & Sekolah 第 15 栏；hash 栏位置不变）。新 POST `ptsaya`（我在截止前可删的记录，取代浏览器 kunci）。**不用**管理员核实（用户定）。`?api=rt`、`?api=izin` 照旧公开
@@ -75,7 +75,7 @@
 3. 若要启用核对码：名单 CSV 第 8 栏放 MyKid 末 4 码，管理页导入，再把设置「需要核对码」改「是」
 
 ## Semak Tugas guru（`tugas/`）
-- 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/ （老师查看自己的课外活动/活动工作，不用登入 Google）
+- 网址：https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/ （2026-12-20 起**要登入**：见上方「Semak Tugas 只限登入」）
 - 资料不在 repo：页面用 fetch 读 Apps Script「Semak Tugas Kokurikulum 2027」的 `exec?api=data`（JSON，资料来自 Google Sheet DATA KOKURIKULUM 2027）
 - 加活动 / 改工作：只改 Google Sheet（Aktiviti、Tugasan Aktiviti 等分页）。会议资料清单（BAHAN）在 Apps Script 的 Code.gs，改完要部署新版本
 - 改版面才需要改 `tugas/index.html`
