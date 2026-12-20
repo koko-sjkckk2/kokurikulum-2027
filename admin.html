@@ -6,73 +6,85 @@
 <meta name="robots" content="noindex">
 <title>课外活动管理 · 老师</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#B51F2B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* ===== 选填系统后台 2027 新版：朱红标题 · 金黄重点 · 白色工作区 ===== */
   :root {
-    --bg: #f5f6f1; --surface: #fff; --ink: #1d2620; --muted: #5d6a61; --line: #dde2da;
-    --brand: #1f5c43; --brand-ink: #fff; --brand-soft: #e3eee7; --gold: #a87a22; --gold-soft: #f6ecd6;
-    --warn: #a3401f; --warn-soft: #fbe9e2; --ok: #2f7a4b;
-    --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    --bg: #F7F4F0; --surface: #fff; --ink: #1F1A17; --muted: #6B625A; --line: #ECE6DF;
+    --brand: #B51F2B; --brand-ink: #fff; --brand-soft: #FBEAEA; --gold: #8A6A00; --gold-soft: #FDF3D3;
+    --warn: #A3301F; --warn-soft: #FBE4E0; --ok: #1E6B41;
+    --body: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #121815; --surface: #1a221e; --ink: #e7ece8; --muted: #9caaa1; --line: #2e3a33;
-      --brand: #5fb48a; --brand-ink: #0d1411; --brand-soft: #1f3129; --gold: #d9ac55; --gold-soft: #3a2f18;
-      --warn: #f08d6b; --warn-soft: #3a211a; --ok: #6cc893; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body.ro .admin-only { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
   .wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  header { background: var(--brand); color: var(--brand-ink); padding-top: 16px; }
-  header h1 { margin: 0 0 10px; font-size: 20px; }
-  header .who { float: right; font-size: 13px; opacity: .85; margin-top: 4px; }
-  nav { display: flex; gap: 4px; overflow-x: auto; }
-  nav button { border: 0; background: transparent; color: inherit; opacity: .8; font: 600 14px var(--body); padding: 10px 14px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; }
-  nav button[aria-selected="true"] { background: var(--bg); color: var(--ink); opacity: 1; }
+  header { background: var(--brand); color: var(--brand-ink); padding-top: 14px; }
+  header .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+  header h1 img { width: 36px; height: 36px; background: #fff; border-radius: 50%; padding: 2px; }
+  header h1 small { font-size: 12px; font-weight: 600; opacity: .75; }
+  header .ids { text-align: right; font-size: 13px; }
+  header .who { display: block; opacity: .9; }
+  header .who a, header .who button { color: #fff; }
+  nav { display: flex; gap: 6px; overflow-x: auto; margin-top: 12px; scrollbar-width: thin; }
+  nav button { flex: none; border: 0; background: rgba(255,255,255,.14); color: #fff; font: 700 14px var(--body); min-height: 44px; padding: 10px 16px; border-radius: 12px 12px 0 0; cursor: pointer; white-space: nowrap; }
+  nav button:hover { background: rgba(255,255,255,.24); }
+  nav button[aria-selected="true"] { background: var(--bg); color: var(--brand); }
   main { padding-top: 20px; padding-bottom: 60px; }
-  h2 { font-size: 18px; margin: 0 0 10px; }
-  h3 { font-size: 15px; margin: 18px 0 8px; }
+  h2 { font-size: 19px; margin: 0 0 10px; font-weight: 800; }
+  h3 { font-size: 15px; margin: 18px 0 8px; font-weight: 800; }
   .muted { color: var(--muted); font-size: 13px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
-  .btn { border: 0; border-radius: 10px; padding: 9px 16px; font: 700 14px var(--body); cursor: pointer; background: var(--brand); color: var(--brand-ink); }
-  .btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat:first-child { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .stat:first-child .muted { color: #F6DADC; }
+  .stat:nth-child(2) { background: #F2C230; border-color: #F2C230; color: #3D2A00; }
+  .stat:nth-child(2) .muted { color: #3D2A00; }
+  .stat b { display: block; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .btn { min-height: 40px; border: 0; border-radius: 10px; padding: 9px 16px; font: 700 14px var(--body); cursor: pointer; background: var(--brand); color: var(--brand-ink); }
+  .btn.ghost { background: #fff; color: var(--brand); border: 1.5px solid var(--brand); }
   .btn.warn { background: var(--warn); color: #fff; }
   .btn[disabled] { opacity: .5; cursor: not-allowed; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  input, select, textarea { font: 14px var(--body); padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  input, select, textarea { font: 14px var(--body); min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #D9D1C8; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
   textarea { width: 100%; min-height: 70px; }
-  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
-  th { background: var(--brand-soft); position: sticky; top: 0; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
+  th { background: #FBF8F3; color: var(--muted); font-weight: 700; position: sticky; top: 0; }
+  tr:hover td { background: #FFFBF2; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   tr.over td { background: var(--warn-soft); }
-  td input[type=number] { width: 80px; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--brand-soft); }
+  td input[type=number] { width: 84px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #F2EEE9; color: #4A423B; }
   .pill.warn { background: var(--warn-soft); color: var(--warn); }
-  .pill.gold { background: var(--gold-soft); }
-  .msg { padding: 10px 12px; border-radius: 10px; margin: 10px 0; font-size: 14px; white-space: pre-line; }
-  .msg.ok { background: var(--brand-soft); }
+  .pill.gold { background: var(--gold-soft); color: #3D2A00; }
+  .msg { padding: 12px 14px; border-radius: 12px; margin: 10px 0; font-size: 14px; white-space: pre-line; }
+  .msg.ok { background: #E6F2EA; color: var(--ok); }
   .msg.err { background: var(--warn-soft); color: var(--warn); }
-  .login { max-width: 380px; margin: 60px auto; }
+  .login { max-width: 400px; margin: 60px auto; }
   .login .field { display: grid; gap: 4px; margin-bottom: 12px; }
   .login input { width: 100%; font-size: 16px; padding: 11px 12px; }
-  .bar { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; min-width: 80px; }
-  .bar i { display: block; height: 100%; background: var(--brand); }
+  .bar { height: 8px; background: #EFE9E1; border-radius: 6px; overflow: hidden; min-width: 80px; }
+  .bar i { display: block; height: 100%; background: #F2C230; }
   .bar i.hot { background: var(--warn); }
-  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid #F2C230; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <span class="who" id="who"></span>
-    <div class="who" id="ident" style="clear:right;font-size:12px"></div>
-    <h1><img src="img/logo.png" alt="" width="36" height="36" style="vertical-align:-9px;margin-right:8px">2027 课外活动管理 <small style="font-size:12px;opacity:.7">v9</small></h1>
+    <div class="top">
+      <h1><img src="img/logo.png" alt="" width="36" height="36"><span>2027 课外活动管理 <small>Pemilihan Kokurikulum · v9</small></span></h1>
+      <div class="ids"><span class="who" id="who"></span><span class="who" id="ident" style="font-size:12px"></span></div>
+    </div>
     <nav id="tabs" hidden>
       <button data-v="overview" aria-selected="true">概况</button>
       <button data-v="subs">报名记录</button>

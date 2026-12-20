@@ -194,4 +194,4 @@
 - Apps Script Version 25：`?api=gambar`（列出三个照片文件夹）/ `?api=gambar&id=`（Drive 缩图 w1400 → base64，只限这三个文件夹；HEIC 会转 JPEG；CacheService 分块缓存 6 小时）
 - img/kampus.jpg = 首页预设照片（用户给的校舍照，无 EXIF）；轮播读好第一张前先显示预设照
 - **点名系统新版预览**：https://koko-sjkckk2.github.io/kokurikulum-2027/hadir/baru/ 。`hadir/baru/_src/build.py`：lama.html（功能程序，**改功能改这里**）+ style.css（新 CSS，同 class 名）+ 金黄标题列（左边返回 ../tugas/#/murid）+ 写死颜色字串替换。**2026-12-19 用户确认，已上线**：改功能改 lama.html 后跑 `python3 hadir/baru/_src/build.py --live`（同时产生预览页和正式页 hadir/index.html），不要直接改 hadir/index.html。预览页 Google 登入会转回 hadir/baru/（可能不在 Supabase redirect 名单）→ 先在正式 hadir/ 登入，同一浏览器再开预览
-- **admin 新版预览**：https://koko-sjkckk2.github.io/kokurikulum-2027/admin-baru/ 。`admin-baru/_src/build.py`：lama.html（功能程序，改功能改这里）+ style.css（朱红标题、金黄重点；拿掉深色模式）。用户确认后 `python3 admin-baru/_src/build.py --live` 写正式 admin.html。admin 用 email + 密码登入（预览页可直接登入）
+- **admin 新版预览**：https://koko-sjkckk2.github.io/kokurikulum-2027/admin-baru/ 。`admin-baru/_src/build.py`：lama.html（功能程序，改功能改这里）+ style.css（朱红标题、金黄重点；拿掉深色模式）。**2026-12-20 用户确认，已上线**：改功能改 lama.html 后跑 `python3 admin-baru/_src/build.py --live`（同时写预览页和正式 admin.html），不要直接改 admin.html。admin 用 email + 密码登入（预览页可直接登入）
