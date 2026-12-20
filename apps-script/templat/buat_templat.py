@@ -104,5 +104,33 @@ sel(d.tables[4].rows[0].cells[0], '<<TERPERINCI>>')
 teks(P[59], 'Tanda Tangan Peserta  & Nama:\t\t     Disahkan oleh Guru Besar :\t\t     Tarikh :')
 teks(P[62], '( <<M_NAMA>> )\t\t(\t\t\t\t)')
 
+# 校徽：原本是浮动文字框里的图片，Google 文档转换时会消失 → 改成置中的普通图片
+import os
+from docx.shared import Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo-kpm.jpeg')
+for p in d.paragraphs:
+    anc = p._p.findall('.//' + qn('wp:anchor'))
+    if not anc:
+        continue
+    for a in anc:
+        r = a
+        while r is not None and r.tag != qn('w:r'):
+            r = r.getparent()
+        if r is not None and r.getparent() is not None:
+            r.getparent().remove(r)
+    # 在「LAMPIRAN」下面另开一段放校徽；原本给浮动校徽留的空行删掉一行（保持两页）
+    from docx.oxml import OxmlElement
+    from docx.text.paragraph import Paragraph
+    np_ = OxmlElement('w:p'); p._p.addnext(np_)
+    q = Paragraph(np_, p._parent); q.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    q.add_run().add_picture(LOGO, width=Cm(2.0))
+    kosong = []
+    nxt = np_.getnext()
+    while nxt is not None and nxt.tag == qn('w:p') and not ''.join(nxt.itertext()).strip() and not nxt.findall('.//' + qn('w:drawing')):
+        kosong.append(nxt); nxt = nxt.getnext()
+    for e in kosong[:-1]:   # 留一行空行
+        e.getparent().remove(e)
+
 d.save(out)
 print('ok', out)

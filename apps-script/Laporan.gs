@@ -970,6 +970,7 @@ function gambarSatu_(id) {
 var IZIN_NAME = '10 PASUKAN SEKOLAH 2027 (SISTEM)';
 var IZIN_TPL_URL = 'https://raw.githubusercontent.com/koko-sjkckk2/kokurikulum-2027/main/apps-script/templat/izin.docx';
 var IZIN_SEKOLAH = 'SJK (C) KUO KUANG 2';
+var IZIN_TPL_VER = '2';   // 改了 repo 的 izin.docx 就加 1：下次使用时自动重建 Google 文档模板（旧的移到垃圾桶）
 var IZIN_SOALAN = ['Pening / sakit kepala teruk', 'Pembedahan pada tubuh', 'Masalah pernafasan / asma', 'Sawan (epilepsi)',
   'Alahan bisa, ubatan, air laut', 'Diabetes / tekanan darah tinggi', 'Kecederaan tulang', 'Mabuk laut / pergerakan',
   'Sakit jantung', 'Masalah buah pinggang', 'Penyakit berjangkit / cirit-birit (1 bulan lalu)'];
@@ -1003,6 +1004,7 @@ function izinRoot_() {   // 不分享：只有 moe-dl 拥有者看得到，老�
 function izinTpl_() {   // Google 文档模板（第一次由 repo 的 docx 转换）
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('IZIN_TPL');
+  if (id && props.getProperty('IZIN_TPL_V') !== IZIN_TPL_VER) { try { DriveApp.getFileById(id).setTrashed(true); } catch (x) {} id = null; }
   if (id) { try { var f = DriveApp.getFileById(id); if (!f.isTrashed()) return id; } catch (x) {} }
   var docx = UrlFetchApp.fetch(IZIN_TPL_URL).getBlob().getBytes();
   var token = ScriptApp.getOAuthToken(), bd = 'kkizin' + Date.now();
@@ -1015,7 +1017,7 @@ function izinTpl_() {   // Google 文档模板（第一次由 repo 的 docx 转�
   });
   if (r.getResponseCode() >= 300) throw new Error('Templat gagal 模板建立失败：' + r.getContentText().slice(0, 200));
   id = JSON.parse(r.getContentText()).id;
-  props.setProperty('IZIN_TPL', id);
+  props.setProperty('IZIN_TPL', id); props.setProperty('IZIN_TPL_V', IZIN_TPL_VER);
   return id;
 }
 
@@ -1061,10 +1063,14 @@ function izinBaris_(p, m, d, masa, pdfId) {
     'Dihantar': masa, 'PDF (ID)': pdfId || ''
   };
   IZIN_SOALAN.forEach(function (q, i) { o[q] = d.k[i] ? 'Ya' : 'Tidak'; });
-  return IZIN_HEAD.map(function (h) { return o[h] == null ? '' : o[h]; });
+  return IZIN_HEAD.map(function (h) { var v = o[h] == null ? '' : String(o[h]); return v === '' ? '' : "'" + v; });
 }
 function izinDariBaris_(row) {   // Sheet 一列 → 家长资料（重新产生 PDF 用）
-  function g(h) { return String(row[izinCol_(h)] == null ? '' : row[izinCol_(h)]); }
+  function g(h) {
+    var v = row[izinCol_(h)];
+    if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Kuala_Lumpur', h === 'Dihantar' ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy');
+    return String(v == null ? '' : v);
+  }
   return {
     mic: g('No. KP Murid'), nama: g('Nama Penjaga'), ic: g('No. KP Penjaga'), alamat1: g('Alamat 1'), alamat2: g('Alamat 2'),
     tel: g('No. Telefon'), telRumah: g('No. Telefon Rumah'), ada: g('Penyakit Kronik') === 'ADA', penyakit: g('Nyatakan'),
@@ -1149,7 +1155,7 @@ function izinHantar_(b) {
       var nos = sh.getRange(2, 1, last - 1, 1).getValues();
       for (var i = 0; i < nos.length; i++) if (String(nos[i][0]) === m.no) { at = i + 2; break; }
     }
-    if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    sh.getRange(at || Math.max(last, 1) + 1, 1, 1, row.length).setValues([row]);
   } finally { lock.releaseLock(); }
   return { ok: true, nama: m.nama, masa: masa };
 }
