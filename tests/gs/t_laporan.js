@@ -80,4 +80,14 @@ test('hadKadar_：第 4 次超过上限 3 → 报错', () => {
   const g = baru(); g.hadKadar_('x', 3, 600); g.hadKadar_('x', 3, 600); g.hadKadar_('x', 3, 600);
   assert.throws(() => g.hadKadar_('x', 3, 600), /Terlalu banyak|太多/);
 });
+test('审查 4：Supabase 503 → 一般错误，不是「要登入」', () => { const r = post(baru(), { jenis: 'baca', api: 'bakat', token: 'TOK_500' }); assert.strictEqual(r.ok, false); assert.ok(!r.login, JSON.stringify(r)); });
+test('审查 6：限次按老师计算（A 用完 30 次，B 照样可交）', () => {
+  const g = baru(); for (let i = 0; i < 30; i++) assert.strictEqual(post(g, ptBody('TOK_MOE')).ok, true);
+  assert.strictEqual(post(g, ptBody('TOK_MOE')).ok, false); assert.strictEqual(post(g, ptBody('TOK_B')).ok, true);
+});
+test('审查 6：资料不完整的提交不算次数', () => {
+  const g = baru(), bad = Object.assign(ptBody('TOK_MOE'), { murid: [] });
+  for (let i = 0; i < 31; i++) post(g, bad);
+  assert.strictEqual(post(g, ptBody('TOK_MOE')).ok, true);
+});
 done();

@@ -13,4 +13,8 @@ test('有 kk_kembali=tugas → 转回 ../tugas/ 并清掉', () => { const st = {
 test('没有 → 不转', () => { const c = jalan({}); assert.strictEqual(c.hasil, false); assert.strictEqual(c.ke, undefined); });
 test('route() 认领名字之后才转回', () => { const r = src.slice(src.indexOf('async function route()')); const a = r.indexOf('showClaim()'), b = r.indexOf('kembaliTugas()'); assert.ok(a > 0 && b > a, 'urutan'); });
 test('网址 ?kembali=tugas 会记下来', () => assert.ok(/qs\.get\('kembali'\) === 'tugas'/.test(src)));
+test('审查 3：从 Semak Tugas 来、帐号不是 moe-dl → 认领名字前警告', () => {
+  const c = src.slice(src.indexOf('async function showClaim()'), src.indexOf('async function showClaim()') + 3000);
+  assert.ok(/dariTugas\(\)/.test(c) && /function dariTugas\(\) \{[^\n]*kk_kembali/.test(src) && /moe-dl\\?\.edu\\?\.my/.test(c), 'showClaim 要检查');
+});
 done();

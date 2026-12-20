@@ -71,7 +71,9 @@ function semakLogin_(token) {   // 同一个 token 5 分钟内只问 Supabase �
     method: 'post', contentType: 'application/json', payload: '{}', muteHttpExceptions: true,
     headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token }
   });
-  if (r.getResponseCode() >= 300) throw ralatLogin_('Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。');
+  var kod = r.getResponseCode();
+  if (kod === 401 || kod === 403) throw ralatLogin_('Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。');
+  if (kod >= 300) throw new Error('Sistem sibuk, sila cuba sebentar lagi. 系统忙，请稍后再试。(HTTP ' + kod + ')');   // 不是登入问题
   var d = JSON.parse(r.getContentText() || 'null');
   if (!d || !d.boleh) throw ralatLogin_(d && d.sebab === 'bukan_moe' ? 'Hanya akaun MOE (moe-dl.edu.my). 只限 MOE 帐号，请用 moe-dl 帐号登入。'
     : d && d.sebab === 'belum_tuntut' ? 'Sila pilih nama anda di Kehadiran dahulu. 请先在点名系统认领您的名字。' : TUGAS_LOGIN);

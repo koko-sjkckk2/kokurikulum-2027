@@ -44,6 +44,7 @@ function supa(map) {
   return { calls, UrlFetchApp: { fetch: (url, o) => {
     const tok = ((o.headers || {}).Authorization || '').replace('Bearer ', ''), fn = url.split('/rpc/')[1];
     calls.push(fn);
+    if (tok === 'TOK_500') return { getResponseCode: () => 503, getContentText: () => '{"message":"Service Unavailable"}' };
     const who = map[tok];
     if (!who) return { getResponseCode: () => 401, getContentText: () => '{"message":"JWT expired"}' };
     let out = null;

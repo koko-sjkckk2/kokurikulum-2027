@@ -10,7 +10,9 @@
 create or replace function kk_tugas_boleh() returns boolean
 language sql stable security definer set search_path = public as $$
   select is_admin()
-      or (kk_email() like '%@moe-dl.edu.my' and (kk_nama_saya() is not null or kk_admin()));
+      or (kk_email() like '%@moe-dl.edu.my'
+          and coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google'   -- 只认 Google 登入（不收自己注册的 email/密码帐号）
+          and (kk_nama_saya() is not null or kk_admin()));
 $$;
 
 -- 网页用：能不能进 + 原因（bukan_moe 不是 moe-dl 帐号 / belum_tuntut 还没认领名字）

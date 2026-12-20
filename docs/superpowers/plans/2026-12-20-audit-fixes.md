@@ -98,7 +98,9 @@
 - [ ] 给用户：改动摘要 + 上线步骤 + 截图，等确认
 
 ### Task 10: 上线（用户确认后，同一时段做完，减少中间不能用的时间）
-- [ ] Supabase：carian.sql、ajk.sql grant、baru.sql、sandaran.sql（只换函数 / 新表）
-- [ ] Laporan.gs → Version 30；SemakTugas.gs → 新版本；运行 sandaranSediakan → hash 写进 kk_rahsia
+- [ ] Supabase：carian.sql（先，baru.sql 要用 kk_tugas_boleh）、ajk.sql 的 grant 那两行、baru.sql、sandaran.sql（只换函数 / 新表）
+- [ ] 先检查：Supabase Auth「Allow new users to sign up」与 email 确认设定（审查 7）；两个 Apps Script 的 appsscript.json 有没有写死 oauthScopes（要加 script.external_request、script.scriptapp）
+- [ ] SemakTugas.gs 贴好后先在编辑器运行任一函数并按「允许」（新用 UrlFetchApp，要重新授权，审查 5），才 New version
+- [ ] Laporan.gs → Version 30；运行 sandaranSediakan（会要求授权触发器）→ hash 写进 kk_rahsia
 - [ ] 推送 main（tugas/、hadir/）
 - [ ] verification-before-completion：anon 调 kk_senarai_penuh = boleh false；GET ?api=data / ?api=pt = 要登入；izin/ 家长页照常；moe-dl 帐号进 tugas/ 正常；截图给用户

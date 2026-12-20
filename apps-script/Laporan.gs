@@ -142,7 +142,11 @@ function tugasBoleh_(token) {   // → {nama, email, admin}；不合格 throw（
   var cache = CacheService.getScriptCache(), key = 'tb_' + ptHash_(token), c = cache.get(key);
   if (c) return JSON.parse(c);
   var r;
-  try { r = rpc_('kk_saya_tugas', {}, token); } catch (x) { throw ralatLogin_(String(x && x.message || x)); }
+  try { r = rpc_('kk_saya_tugas', {}, token); }
+  catch (x) {   // 只有 401/403 才算「要重新登入」；其他（Supabase 暂停、503、超时）是一般错误，不把老师踢回登入画面
+    if (x && (x.kod === 401 || x.kod === 403)) throw ralatLogin_(String(x.message));
+    throw new Error('Sistem sibuk, sila cuba sebentar lagi. 系统忙，请稍后再试。(' + String(x && x.message || x).slice(0, 80) + ')');
+  }
   if (!r || !r.boleh) {
     throw ralatLogin_(r && r.sebab === 'bukan_moe' ? 'Hanya akaun MOE (moe-dl.edu.my). 只限 MOE 帐号，请用 moe-dl 帐号登入。'
       : r && r.sebab === 'belum_tuntut' ? 'Sila pilih nama anda di Kehadiran dahulu. 请先在点名系统认领您的名字。' : TUGAS_LOGIN);
@@ -486,7 +490,7 @@ function rpc_(fn, args, token) {
   if (r.getResponseCode() >= 300) {
     var msg = txt; try { msg = JSON.parse(txt).message || txt; } catch (x) {}
     if (r.getResponseCode() === 401) msg = 'Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。';
-    throw new Error(msg);
+    var err = new Error(msg); err.kod = r.getResponseCode(); throw err;
   }
   return txt ? JSON.parse(txt) : null;   // 回传 void 的函数（如 kk_ajk_pdf）是空白内容
 }
@@ -601,7 +605,7 @@ function ptSheet_() {
 
 function ptHantar_(b) {
   var saya = tugasBoleh_(b.token);   // 提交者 = 登入的老师（不用再打名字）
-  hadKadar_('pt', 30, 600);
+  b.saya = saya;
   b.oleh = saya.nama || saya.email; b.emel = saya.email;
   if (b.rekod === 'guru' || b.rekod === 'sekolah') return ptHantarLain_(b);
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
@@ -614,6 +618,7 @@ function ptHantar_(b) {
   if (!murid.length) throw new Error('Sila isi sekurang-kurangnya seorang murid. 请至少填一位学生。');
   murid.forEach(function (m) { if (PT_PENCAPAIAN.indexOf(m.pen) < 0) throw new Error('Sila pilih pencapaian untuk ' + m.nama + '. 请选择名次。'); });
   var fail = ptSemakFail_(b.sijil);
+  hadKadar_('pt_' + b.saya.email, 30, 600);   // 每位老师 10 分钟 30 次；资料检查通过才算
 
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), jenis === 'Berpasukan' ? 'SIJIL SEKOLAH' : 'SIJIL MURID'), tarikh.slice(0, 7));   // 团体成绩 = 学校成绩（S@KS）
@@ -657,8 +662,8 @@ function ptPerhimpunanUntuk_(d) {
 // 上载证书照片/PDF → 暂存成 Google 文档（Drive 自动识别文字）→ 读出文字 → 立刻永久删除暂存文件。
 // 只传回文字；网页再用文字对照学生名单、找名次/级别/日期，老师检查后才提交。
 function ptOcr_(b) {
-  tugasBoleh_(b.token);
-  hadKadar_('ptocr', 300, 600);
+  var saya = tugasBoleh_(b.token);
+  hadKadar_('ptocr_' + saya.email, 300, 600);   // 每位老师
   var m = String(b.data || '').match(/^data:([^;]+);base64,(.+)$/);
   if (!m || !/^(image\/(jpeg|png)|application\/pdf)$/.test(m[1])) throw new Error('Fail tidak disokong. 只能读取图片或 PDF。');
   var bytes = Utilities.base64Decode(m[2]);
@@ -704,6 +709,7 @@ function ptHantarLain_(b) {
   if (!siapa) throw new Error(guru ? 'Sila isi nama guru. 请填写老师姓名。' : 'Sila isi unit / pasukan. 请填写单位或队伍。');
   if (!capai) throw new Error('Sila isi pencapaian / peranan. 请填写成绩或职务。');
   var fail = ptSemakFail_(b.sijil);
+  hadKadar_('pt_' + b.saya.email, 30, 600);
   var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
   var folder = sub_(sub_(ptRoot_(), guru ? 'SIJIL GURU' : 'SIJIL SEKOLAH'), tarikh.slice(0, 7));
   var kunci = Utilities.getUuid();

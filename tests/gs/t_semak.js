@@ -17,4 +17,5 @@ test('getData 不再是公开函数（google.script.run 叫不到）', () => { a
 test('POST data 没 token → 要登入', () => { const r = out(baru().doPost({ postData: { contents: JSON.stringify({ api: 'data' }) } })); assert.strictEqual(r.login, true); });
 test('POST data 个人 Gmail → 拒绝', () => { const r = out(baru().doPost({ postData: { contents: JSON.stringify({ api: 'data', token: 'TOK_GMAIL' }) } })); assert.strictEqual(r.ok, false); assert.match(r.ralat, /MOE/); });
 test('POST data moe-dl 老师 → 资料', () => { const r = out(baru().doPost({ postData: { contents: JSON.stringify({ api: 'data', token: 'TOK_MOE' }) } })); assert.strictEqual(r.guru[0].nama, 'GURU A'); });
+test('审查 4：Supabase 503 → 一般错误，不是「要登入」', () => { const r = out(baru().doPost({ postData: { contents: JSON.stringify({ api: 'data', token: 'TOK_500' }) } })); assert.strictEqual(r.ok, false); assert.ok(!r.login, JSON.stringify(r)); });
 done();

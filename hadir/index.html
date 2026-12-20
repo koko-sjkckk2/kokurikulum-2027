@@ -197,6 +197,7 @@
     main('<div class="box"><h2>Siapakah anda? · 你是哪一位老师？</h2>' +
       '<p class="mut">Akaun <b>' + esc(ME.email) + '</b> belum dipadankan. Pilih nama anda sekali sahaja. ' +
       '这个帐号还没配对，请选你的名字（只需一次）。</p>' +
+      (dariTugas() && !/@moe-dl\.edu\.my$/i.test(ME.email || '') ? '<div class="msg err">⚠️ Akaun ini bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE sebelum memilih nama. 这不是 MOE 帐号，Semak Tugas 只限 moe-dl 帐号。请先登出、改用 MOE 帐号登入再认领名字。</div>' : '') +
       '<input type="search" id="q" placeholder="Taip nama… 输入名字…" autocomplete="off"><div class="names" id="nl"></div>' +
       '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。</p>' +
       (ME.admin ? '<button class="btn ghost full" id="skip">Langkau — saya bukan guru penasihat · 跳过（我不是指导老师）</button>' : '') + '</div>');
@@ -740,6 +741,7 @@
 
   // ---------------- 流程 ----------------
   // 从 Semak Tugas 来登入的（?kembali=tugas）：登入、认领名字后转回 Semak Tugas（2026-12-20）
+  function dariTugas() { try { return localStorage.getItem('kk_kembali') === 'tugas'; } catch (x) { return false; } }   // 是不是从 Semak Tugas 来登入的
   function kembaliTugas() {
     var k = null; try { k = localStorage.getItem('kk_kembali'); } catch (x) {}
     if (k !== 'tugas') return false;

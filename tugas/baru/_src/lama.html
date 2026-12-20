@@ -554,11 +554,14 @@ function token() {   // 同一浏览器已登入点名系统的老师：用他�
   } catch (e) {}
   return null;
 }
-function rpc(fn, body) {
-  var h = {apikey: CFG.anonKey, 'Content-Type': 'application/json'}, t = token();
-  if (t) h.Authorization = 'Bearer ' + t;
-  return fetch(CFG.url + '/rest/v1/rpc/' + fn, {method: 'POST', credentials: 'omit', headers: h, body: JSON.stringify(body || {})})
-    .then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || ('HTTP ' + r.status)); }); return r.json(); });
+function rpc(fn, body) {   // 2026-12-20：token 过期先续期；401 → 回登入画面
+  return tokenSah().then(function (t) {
+    var h = {apikey: CFG.anonKey, 'Content-Type': 'application/json'};
+    if (t) h.Authorization = 'Bearer ' + t;
+    return fetch(CFG.url + '/rest/v1/rpc/' + fn, {method: 'POST', credentials: 'omit', headers: h, body: JSON.stringify(body || {})});
+  }).then(function (r) {
+      if (r.status === 401) { tunjukLogin(null, 'Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。'); throw new Error('401'); }
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || ('HTTP ' + r.status)); }); return r.json(); });
 }
 function loadMurid() {
   if (P) return;
@@ -1358,12 +1361,12 @@ function segarToken() {   // token 快过期：用 refresh_token 换新的（和
     }).catch(function () { return null; });
 }
 function tokenSah() { var t = token(); return t ? Promise.resolve(t) : segarToken(); }
-function lapor(b) {   // Apps Script「KK 2027 Laporan」：全部要带登入 token
+function lapor(b, senyap) {   // Apps Script「KK 2027 Laporan」：全部要带登入 token；senyap = 出错不切到登入画面（照片）
   return tokenSah().then(function (t) {
     b.token = t;
     return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
   }).then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.login) { tunjukLogin(null, d.ralat); throw new Error(d.ralat || 'Sila log masuk 请登入'); }
+    if (d && d.login) { if (!senyap) tunjukLogin(null, d.ralat); throw new Error(d.ralat || 'Sila log masuk 请登入'); }
     return d;
   });
 }
@@ -1372,7 +1375,7 @@ function tunjukLogin(sebab, nota) {
   document.getElementById('app').style.display = 'none';
   var el = document.getElementById('login'); el.hidden = false;
   var msg = sebab === 'bukan_moe' ? 'Akaun <b>' + esc(SAYA && SAYA.email || '') + '</b> bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE.<br>这个帐号不是 MOE 帐号。Semak Tugas 只限 <b>moe-dl.edu.my</b> 帐号，请登出后用 MOE 帐号登入。<br><span class="mut2">Pernah memilih nama dengan Gmail peribadi? Minta GPK KK kosongkan padanan di Kehadiran › Akaun guru. 以前用个人 Gmail 认领了名字？请 GPK KK 在点名系统「Akaun guru」清除配对。</span>'
-    : sebab === 'belum_tuntut' ? 'Sila buka Kehadiran dan pilih nama anda dahulu (sekali sahaja). 请先在点名系统认领您的名字（只需一次）。'
+    : sebab === 'belum_tuntut' ? 'Sila buka Kehadiran dan pilih nama anda dahulu (sekali sahaja). 请先在点名系统认领您的名字（只需一次）。<br><span class="mut2">Nama anda sudah diambil? Mungkin pernah dipilih dengan Gmail peribadi — minta GPK KK kosongkan padanan di Kehadiran › Akaun guru. 名字已被认领？可能以前用个人 Gmail 认领了，请 GPK KK 在点名系统「Akaun guru」清除配对。</span>'
     : nota ? esc(nota) : 'Hanya guru, Guru Besar dan Penolong Kanan SJK (C) Kuo Kuang 2. Log masuk dengan akaun MOE (moe-dl.edu.my).<br>只限本校老师、校长和副校长。请用 MOE 帐号（moe-dl.edu.my）登入。';
   document.getElementById('lmsg').innerHTML = msg;
   document.getElementById('lkeluar').hidden = !(sebab === 'bukan_moe' || sebab === 'belum_tuntut');

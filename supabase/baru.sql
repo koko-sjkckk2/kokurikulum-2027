@@ -37,7 +37,7 @@ create or replace function kk_baru_pilihan(p_kelas text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare t int := nullif(substring(p_kelas from '^\d'), '')::int; k text := upper(trim(p_kelas));
 begin
-  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
+  if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;   -- 2026-12-20：同 Semak Tugas 规则
   return (select jsonb_agg(jsonb_build_object('id', u.id, 'kat', u.kat, 'zh', u.zh, 'bm', u.bm,
       'kumpulan', (select jsonb_agg(g order by (g->>'cadang')::boolean desc, (g->>'no')::int) from (
           select jsonb_build_object('id', q.id, 'no', q.no, 'guru', coalesce(q.guru, ''), 'label', coalesce(q.label, ''),
@@ -63,7 +63,7 @@ declare v_no text := upper(trim(coalesce(p->>'no', ''))); v_nama text := upper(t
   v_kelas text := upper(trim(coalesce(p->>'kelas', ''))); v_t int; kid int; u text; n int := 0;
   v_oleh text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
-  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
+  if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;   -- 2026-12-20：同 Semak Tugas 规则
   if v_nama = '' then raise exception 'Sila isi nama. 请填名字。'; end if;
   -- 2026-12-20（审计 S4）：学号只收字母、数字、-；名字不收 < > " ` \（会被放进网页）
   if v_no <> '' and v_no !~ '^[A-Z0-9-]{1,15}$' then raise exception 'No. murid hanya huruf, nombor dan - . 学号只能有字母、数字和 -。'; end if;
@@ -98,7 +98,7 @@ create or replace function kk_baru_senarai() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare saya text := lower(coalesce(auth.jwt() ->> 'email', '')); adm boolean := kk_admin();
 begin
-  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
+  if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;   -- 2026-12-20：同 Semak Tugas 规则
   return coalesce((select jsonb_agg(x order by x->>'masa' desc) from (
       select jsonb_build_object('no', a.no, 'nama', min(a.nama), 'zh', min(a.zh), 'kelas', min(a.kelas), 'j', min(a.j),
                'masa', to_char(max(a.baru) at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'),
@@ -120,7 +120,7 @@ create or replace function kk_baru_padam(p_no text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare n int; m int; adm boolean := kk_admin(); saya text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
-  if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
+  if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;   -- 2026-12-20：同 Semak Tugas 规则
   if not adm and (exists (select 1 from kk_ahli where no = p_no and baru is not null and coalesce(baru_oleh, '') <> saya)
                or exists (select 1 from kk_murid_rendah where no = p_no and baru is not null and coalesce(baru_oleh, '') <> saya)) then
     raise exception 'Hanya guru yang menambah atau pentadbir boleh padam. 只有加的老师或管理员可以删除。';

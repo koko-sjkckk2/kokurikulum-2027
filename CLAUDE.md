@@ -22,6 +22,8 @@
 - 审计 2 小修正：打印空白（build.py 把 @media print 放最后）、同名不同班学生都加、超过 30 张证书先挡、提交后清空日期/级别/认可、换证书后旧 OCR 结果不填、改资料取消「已检查」、通告全显示、会议资料空有说明
 - 每周备份：`supabase/sandaran.sql`（kk_rahsia 存钥匙 SHA-256；`kk_sandaran(钥匙)` 回全部 public 表，排除 lookup_failures、kk_rahsia、check_hash）；Apps Script `sandaranSediakan()`（编辑器运行一次：建钥匙 + 星期日 22:00 触发器 + Logger 印出 insert SQL）、`sandaranMingguan()` 存 `sandaran_YYYY-MM-DD.json` 到 2027 ›「11 SANDARAN DATA 2027 (SISTEM)」，不删旧档
 - 测试：`bash tests/run.sh`（本机 PostgreSQL 16 载入全部 SQL + node 测 .gs + Chrome/playwright 假资料测 tugas/），不碰线上
+- 审查后加强（2026-12-20）：kk_tugas_boleh 只认 **Google 登入**（jwt app_metadata.provider = google；admins 例外可用 email/密码）；插班生 kk_baru_* 改用 kk_tugas_boleh；rpc() 先续期、401 回登入；Supabase 503/暂停不再当成「要登入」；限次按老师 email、资料检查通过才算；hadir 从 Semak Tugas 来又不是 moe-dl 帐号 → 认领前警告
+- 仍存在（用户知道）：pasukan/ 的 kk_pasukan_murid（全校 1–6 年级含学号）照旧给任何已认领名字的 Google 帐号；任何 moe-dl 帐号（含全国学生）都能认领还没被认领的老师名字
 - 2026-12-20 只读查询：kk_guru 已认领 4 位（全是 moe-dl），120 位还没认领 → 上线后老师第一次要先在 hadir/ 认领名字
 
 ## 网址

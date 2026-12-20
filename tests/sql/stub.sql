@@ -13,8 +13,8 @@ create or replace function auth.role() returns text language sql stable as $$ se
 grant usage on schema auth to anon, authenticated;
 grant execute on all functions in schema auth to anon, authenticated;
 -- 测试身份：select tt_as('email') / tt_as(null) = 匿名
-create or replace function tt_as(p_email text) returns void language plpgsql as $$
+create or replace function tt_as(p_email text, p_provider text default 'google') returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', case when p_email is null then '{"role":"anon"}'
-    else json_build_object('role', 'authenticated', 'email', p_email)::text end, false);
+    else json_build_object('role', 'authenticated', 'email', p_email, 'app_metadata', json_build_object('provider', p_provider))::text end, false);
 end $$;
