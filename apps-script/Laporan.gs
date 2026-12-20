@@ -54,6 +54,7 @@ function doGet(e) {
   if (p.api === 'pt') return json_(ptBaca_(p));
   if (p.api === 'surat') return json_(suratSenarai_());
   if (p.api === 'gambar') return json_(p.id ? gambarSatu_(p.id) : { ok: true, gambar: gambarSenarai_() });
+  if (p.api === 'izin') return json_(izinStatus_(p.kod));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -119,6 +120,8 @@ function doPost(e) {
     if (body.jenis === 'ptocr') return json_(ptOcr_(body));
     if (body.jenis === 'ptpadam') return json_(ptPadam_(body));
     if (body.jenis === 'surat') return json_(janaSurat_(body));
+    if (body.jenis === 'izin') return json_(izinHantar_(body));
+    if (body.jenis === 'izinguru') return json_(izinGuru_(body));
     return json_(jana_(body));
   } catch (err) {
     return json_({ ok: false, ralat: String(err && err.message || err) });
@@ -953,3 +956,275 @@ function gambarSatu_(id) {
   } catch (e) {}
   return { ok: true, data: data };
 }
+
+// ==================================================================
+//  PASUKAN SEKOLAH 学校代表队 · 家长同意书（2026-12-20）
+//  队伍和名单在 Supabase（kk_pasukan / kk_pasukan_ahli，supabase/pasukan.sql）。
+//  家长资料（IC、地址、电话、健康申报、签名）只存在这里的 Drive：
+//    2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（**不分享**）/ 每个比赛一个文件夹：
+//      DATA … (Sheet，也是 sijil mail merge 的 Excel) + 每位学生一份已签名同意书 PDF + _TANDATANGAN/（签名图）
+//  家长：POST jenis 'izin'（不用登入，凭链接 kod）；状态 GET ?api=izin&kod=（只传回谁已填）
+//  老师：POST jenis 'izinguru' + 自己的 Supabase token（kk_pasukan_buka 检查权限）
+//  模板：Google 文档「TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)」（第一次用时由 repo 的 apps-script/templat/izin.docx 建立，之后可直接在 Drive 改字）
+// ==================================================================
+var IZIN_NAME = '10 PASUKAN SEKOLAH 2027 (SISTEM)';
+var IZIN_TPL_URL = 'https://raw.githubusercontent.com/koko-sjkckk2/kokurikulum-2027/main/apps-script/templat/izin.docx';
+var IZIN_SEKOLAH = 'SJK (C) KUO KUANG 2';
+var IZIN_SOALAN = ['Pening / sakit kepala teruk', 'Pembedahan pada tubuh', 'Masalah pernafasan / asma', 'Sawan (epilepsi)',
+  'Alahan bisa, ubatan, air laut', 'Diabetes / tekanan darah tinggi', 'Kecederaan tulang', 'Mabuk laut / pergerakan',
+  'Sakit jantung', 'Masalah buah pinggang', 'Penyakit berjangkit / cirit-birit (1 bulan lalu)'];
+var IZIN_HEAD = ['No. Murid', 'Nama Murid', 'Nama Cina', 'Kelas', 'Jantina', 'No. KP Murid', 'Sekolah',
+  'Pertandingan', 'Peringkat', 'Tarikh', 'Tempat', 'Anjuran',
+  'Nama Penjaga', 'No. KP Penjaga', 'Alamat 1', 'Alamat 2', 'No. Telefon', 'No. Telefon Rumah',
+  'Penyakit Kronik', 'Nyatakan', 'Tetanus', 'Tarikh Tetanus'].concat(IZIN_SOALAN).concat(
+  ['Kumpulan Darah', 'Rhesus', 'Maklumat Kesihatan', 'Dihantar', 'PDF (ID)']);
+function izinCol_(n) { return IZIN_HEAD.indexOf(n); }
+
+function rpcAnon_(fn, args) {   // 不用登入的 RPC（只送 apikey）
+  var r = UrlFetchApp.fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(args), muteHttpExceptions: true, headers: { apikey: SB_KEY }
+  });
+  if (r.getResponseCode() >= 300) throw new Error(r.getContentText().slice(0, 200));
+  var t = r.getContentText(); return t ? JSON.parse(t) : null;
+}
+
+function izinRoot_() {   // 不分享：只有 moe-dl 拥有者看得到，老师经由系统下载
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT_IZIN');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent;
+  try { parent = DriveApp.getFolderById(AJK_PARENT); } catch (x) { parent = DriveApp.getRootFolder(); }
+  var it = parent.getFoldersByName(IZIN_NAME);
+  var root = it.hasNext() ? it.next() : parent.createFolder(IZIN_NAME);
+  props.setProperty('ROOT_IZIN', root.getId());
+  return root;
+}
+
+function izinTpl_() {   // Google 文档模板（第一次由 repo 的 docx 转换）
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('IZIN_TPL');
+  if (id) { try { var f = DriveApp.getFileById(id); if (!f.isTrashed()) return id; } catch (x) {} }
+  var docx = UrlFetchApp.fetch(IZIN_TPL_URL).getBlob().getBytes();
+  var token = ScriptApp.getOAuthToken(), bd = 'kkizin' + Date.now();
+  var meta = JSON.stringify({ name: 'TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)', mimeType: 'application/vnd.google-apps.document', parents: [izinRoot_().getId()] });
+  var payload = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + bd +
+    '\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n').getBytes()
+    .concat(docx).concat(Utilities.newBlob('\r\n--' + bd + '--').getBytes());
+  var r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id&supportsAllDrives=true', {
+    method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: payload, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token }
+  });
+  if (r.getResponseCode() >= 300) throw new Error('Templat gagal 模板建立失败：' + r.getContentText().slice(0, 200));
+  id = JSON.parse(r.getContentText()).id;
+  props.setProperty('IZIN_TPL', id);
+  return id;
+}
+
+function izinFolder_(p) {   // 每个比赛一个文件夹 + 资料 Sheet（建立时排队）
+  var props = PropertiesService.getScriptProperties(), key = 'IZIN_F_' + p.id;
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var fid = props.getProperty(key), folder = null;
+    if (fid) { try { folder = DriveApp.getFolderById(fid); if (folder.isTrashed()) folder = null; } catch (x) { folder = null; } }
+    if (!folder) {
+      folder = izinRoot_().createFolder(((p.mula || '') + ' ' + p.nama + ' (#' + p.id + ')').replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 120));
+      props.setProperty(key, folder.getId());
+    }
+    var sid = props.getProperty(key + '_S'), ss = null;
+    if (sid) { try { ss = SpreadsheetApp.openById(sid); if (DriveApp.getFileById(sid).isTrashed()) ss = null; } catch (x) { ss = null; } }
+    if (!ss) {
+      ss = SpreadsheetApp.create(('DATA ' + p.nama + ' (#' + p.id + ')').slice(0, 120));
+      DriveApp.getFileById(ss.getId()).moveTo(folder);
+      var sh = ss.getSheets()[0]; sh.setName('Data');
+      sh.getRange(1, 1, 1, IZIN_HEAD.length).setValues([IZIN_HEAD]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+      sh.getRange(1, 1, sh.getMaxRows(), IZIN_HEAD.length).setNumberFormat('@');   // 全部当文字：KP、电话保留前面的 0，日期不自动转换
+      props.setProperty(key + '_S', ss.getId());
+    }
+    return { folder: folder, sheet: ss.getSheets()[0], ssId: ss.getId() };
+  } finally { lock.releaseLock(); }
+}
+
+function izinTarikh_(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function izinTarikhJulat_(p) {
+  var a = izinTarikh_(p.mula), b = izinTarikh_(p.akhir);
+  return !b || a === b ? a : a + ' – ' + b;
+}
+
+// 家长资料 → 一列（顺序 = IZIN_HEAD）
+function izinBaris_(p, m, d, masa, pdfId) {
+  var o = {
+    'No. Murid': m.no, 'Nama Murid': m.nama, 'Nama Cina': m.zh || '', 'Kelas': m.kelas, 'Jantina': m.j === 'P' ? 'PEREMPUAN' : m.j === 'L' ? 'LELAKI' : '',
+    'No. KP Murid': d.mic, 'Sekolah': IZIN_SEKOLAH, 'Pertandingan': p.nama, 'Peringkat': p.peringkat || '', 'Tarikh': izinTarikhJulat_(p),
+    'Tempat': p.tempat || '', 'Anjuran': p.anjuran || '', 'Nama Penjaga': d.nama, 'No. KP Penjaga': d.ic, 'Alamat 1': d.alamat1, 'Alamat 2': d.alamat2,
+    'No. Telefon': d.tel, 'No. Telefon Rumah': d.telRumah, 'Penyakit Kronik': d.ada ? 'ADA' : 'TIDAK ADA', 'Nyatakan': d.penyakit,
+    'Tetanus': d.tetanus, 'Tarikh Tetanus': d.tetTarikh, 'Kumpulan Darah': d.darah, 'Rhesus': d.rh, 'Maklumat Kesihatan': d.terperinci,
+    'Dihantar': masa, 'PDF (ID)': pdfId || ''
+  };
+  IZIN_SOALAN.forEach(function (q, i) { o[q] = d.k[i] ? 'Ya' : 'Tidak'; });
+  return IZIN_HEAD.map(function (h) { return o[h] == null ? '' : o[h]; });
+}
+function izinDariBaris_(row) {   // Sheet 一列 → 家长资料（重新产生 PDF 用）
+  function g(h) { return String(row[izinCol_(h)] == null ? '' : row[izinCol_(h)]); }
+  return {
+    mic: g('No. KP Murid'), nama: g('Nama Penjaga'), ic: g('No. KP Penjaga'), alamat1: g('Alamat 1'), alamat2: g('Alamat 2'),
+    tel: g('No. Telefon'), telRumah: g('No. Telefon Rumah'), ada: g('Penyakit Kronik') === 'ADA', penyakit: g('Nyatakan'),
+    tetanus: g('Tetanus'), tetTarikh: g('Tarikh Tetanus'), darah: g('Kumpulan Darah'), rh: g('Rhesus'), terperinci: g('Maklumat Kesihatan'),
+    k: IZIN_SOALAN.map(function (q) { return g(q) === 'Ya'; }), masa: g('Dihantar')
+  };
+}
+
+// 用模板产生一位学生的同意书 PDF（签名图放进 <<TT>>）
+function izinPdf_(p, m, d, ttBlob, masa) {
+  var tmp = DriveApp.getFileById(izinTpl_()).makeCopy('tmp izin ' + Date.now());
+  try {
+    var doc = DocumentApp.openById(tmp.getId()), body = doc.getBody();
+    var Y = '✓', X = '✗';
+    var v = {
+      P_NAMA: d.nama, P_IC: d.ic, ALAMAT1: d.alamat1, ALAMAT2: d.alamat2, TEL: d.tel, TEL_RUMAH: d.telRumah || '-',
+      M_NAMA: m.nama, KELAS: m.kelas, M_IC: d.mic, SEKOLAH: IZIN_SEKOLAH, JANTINA: m.j === 'P' ? 'PEREMPUAN' : m.j === 'L' ? 'LELAKI' : '',
+      PROGRAM: p.nama, TARIKH: izinTarikhJulat_(p), TEMPAT: p.tempat || '', ANJURAN: p.anjuran || '', KELOLAAN: p.kelolaan || '',
+      PERINGKAT: p.peringkat || '', MULA: izinTarikh_(p.mula), AKHIR: izinTarikh_(p.akhir || p.mula), INSURANS: p.insurans || '',
+      ADA: d.ada ? 'ADA' : 'TIDAK ADA', PENYAKIT: d.ada ? d.penyakit : '-', T_HANTAR: String(masa).slice(0, 10),
+      TY: d.tetanus === 'Ya' ? Y : '', TN: d.tetanus === 'Tidak' ? Y : '', TET_TARIKH: d.tetTarikh || '',
+      DA: d.darah === 'A' ? Y : '', DB: d.darah === 'B' ? Y : '', DAB: d.darah === 'AB' ? Y : '', DO: d.darah === 'O' ? Y : '',
+      RHP: d.rh === '+' ? Y : '', RHN: d.rh === '-' ? Y : '', TERPERINCI: d.terperinci || 'TIADA'
+    };
+    d.k.forEach(function (x, i) { v['K' + (i + 1)] = x ? Y : X; });
+    Object.keys(v).forEach(function (k) { if (k !== 'TT') body.replaceText('<<' + k + '>>', String(v[k] == null ? '' : v[k]).replace(/[\\$]/g, '\\$&')); });
+    // 签名
+    var f = body.findText('<<TT>>');
+    while (f) {
+      var t = f.getElement().asText(), para = t.getParent(), s = f.getStartOffset();
+      t.deleteText(s, f.getEndOffsetInclusive());
+      if (ttBlob) {
+        var img = para.asParagraph().insertInlineImage(para.getChildIndex(t) + 1, ttBlob.copyBlob());
+        var w = 150, h = Math.round(img.getHeight() * w / img.getWidth()); img.setWidth(w).setHeight(Math.min(h, 60));
+      }
+      f = body.findText('<<TT>>');
+    }
+    doc.saveAndClose();
+    return tmp.getAs('application/pdf').setName((m.kelas + ' ' + m.nama).replace(/[\\/:*?"<>|]/g, ' ') + '.pdf');
+  } finally { tmp.setTrashed(true); }
+}
+
+// 家长提交（不用登入）
+function izinHantar_(b) {
+  function t(x, n) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200); }
+  var p = rpcAnon_('kk_pasukan_awam', { p_kod: String(b.kod || '') });
+  if (!p || !p.ok) throw new Error('Pautan tidak sah. 链接不正确。');
+  if (p.tutup) throw new Error('Borang sudah ditutup. 这份同意书已停止填写，请联络带队老师。');
+  var m = (p.ahli || []).filter(function (a) { return a.no === String(b.no || ''); })[0];
+  if (!m) throw new Error('Sila pilih nama murid. 请选孩子的名字。');
+  var d = {
+    nama: t(b.nama, 120).toUpperCase(), ic: t(b.ic, 20), alamat1: t(b.alamat1, 150).toUpperCase(), alamat2: t(b.alamat2, 150).toUpperCase(),
+    tel: t(b.tel, 20), telRumah: t(b.telRumah, 20), mic: t(b.mic, 20).toUpperCase(),
+    ada: b.ada === true, penyakit: t(b.penyakit, 200), tetanus: b.tetanus === 'Ya' ? 'Ya' : b.tetanus === 'Tidak' ? 'Tidak' : '',
+    tetTarikh: t(b.tetTarikh, 40), darah: ['A', 'B', 'AB', 'O'].indexOf(b.darah) >= 0 ? b.darah : '', rh: b.rh === '+' || b.rh === '-' ? b.rh : '',
+    terperinci: t(b.terperinci, 500), k: IZIN_SOALAN.map(function (q, i) { return !!(b.k && b.k[i]); })
+  };
+  if (!d.nama) throw new Error('Sila isi nama ibu bapa/penjaga. 请填家长姓名。');
+  if (!/^\d{6}-?\d{2}-?\d{4}$/.test(d.ic) && !/^[A-Z0-9]{6,12}$/i.test(d.ic)) throw new Error('No. KP penjaga tidak sah. 家长身份证号码不正确。');
+  if (!d.alamat1) throw new Error('Sila isi alamat. 请填地址。');
+  if (!/^\+?[\d\- ]{9,15}$/.test(d.tel)) throw new Error('No. telefon tidak sah. 电话号码不正确。');
+  if (!d.mic) throw new Error('Sila isi No. KP / Sijil Lahir murid. 请填孩子的身份证/报生纸号码。');
+  if (d.ada && !d.penyakit) throw new Error('Sila nyatakan penyakit. 请注明什么疾病。');
+  if (!d.tetanus) throw new Error('Sila jawab soalan tetanus. 请回答破伤风疫苗问题。');
+  if (b.akuan !== true) throw new Error('Sila tandakan akuan. 请勾选声明。');
+  var mt = String(b.tt || '').match(/^data:image\/png;base64,(.+)$/);
+  if (!mt) throw new Error('Sila tandatangan. 请签名。');
+  var bytes = Utilities.base64Decode(mt[1]);
+  if (bytes.length > 400 * 1024) throw new Error('Tandatangan terlalu besar. 签名图太大，请重签。');
+
+  var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm');
+  var F = izinFolder_(p), tt = Utilities.newBlob(bytes, 'image/png', 'TT ' + m.no + '.png');
+  var ttF = sub_(F.folder, '_TANDATANGAN');
+  buang_(ttF, tt.getName()); ttF.createFile(tt);
+  var pdf = izinPdf_(p, m, d, tt, masa);
+  buang_(F.folder, pdf.getName());   // 重新提交：旧的移到垃圾桶（以最新一份为准）
+  var file = F.folder.createFile(pdf);
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var sh = F.sheet, last = sh.getLastRow(), row = izinBaris_(p, m, d, masa, file.getId()), at = 0;
+    if (last > 1) {
+      var nos = sh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < nos.length; i++) if (String(nos[i][0]) === m.no) { at = i + 2; break; }
+    }
+    if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  } finally { lock.releaseLock(); }
+  return { ok: true, nama: m.nama, masa: masa };
+}
+
+function izinData_(p) {   // {no: {row, d}}
+  var F = izinFolder_(p), sh = F.sheet, last = sh.getLastRow(), o = {};
+  if (last > 1) sh.getRange(2, 1, last - 1, IZIN_HEAD.length).getValues().forEach(function (r) {
+    if (r[0] !== '') o[String(r[0])] = { row: r, d: izinDariBaris_(r), pdf: String(r[izinCol_('PDF (ID)')] || '') };
+  });
+  return { F: F, o: o };
+}
+
+// 家长页：谁已经填了（只传学号和时间）
+function izinStatus_(kod) {
+  var p = rpcAnon_('kk_pasukan_awam', { p_kod: String(kod || '') });
+  if (!p || !p.ok) return { ok: false, ralat: 'Pautan tidak sah. 链接不正确。' };
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('IZIN_F_' + p.id + '_S')) return { ok: true, siap: {} };
+  var D = izinData_(p), siap = {};
+  Object.keys(D.o).forEach(function (no) { siap[no] = D.o[no].d.masa; });
+  return { ok: true, siap: siap };
+}
+
+function izinFail_(F, id) {   // 只限这个比赛文件夹里的 PDF
+  var f = DriveApp.getFileById(id), it = f.getParents();
+  while (it.hasNext()) if (it.next().getId() === F.folder.getId()) return f;
+  throw new Error('Fail tidak dijumpai. 找不到文件。');
+}
+
+// 老师：b = {token, id, buat: 'senarai' | 'pdf' (fail) | 'gabung' | 'xlsx' | 'semula'}
+function izinGuru_(b) {
+  if (!b.token) throw new Error('Sila log masuk. 请先登入。');
+  var p = rpc_('kk_pasukan_buka', { p_id: +b.id }, b.token);   // 资料库检查权限（建立者 / 带队老师 / 管理员）
+  var D = izinData_(p);
+  if (b.buat === 'senarai') {
+    return { ok: true, murid: p.ahli.map(function (m) {
+      var x = D.o[m.no]; if (!x) return { no: m.no };
+      var amaran = x.d.ada || x.d.k.some(function (k) { return k; });
+      return { no: m.no, masa: x.d.masa, penjaga: x.d.nama, tel: x.d.tel, telRumah: x.d.telRumah, mic: x.d.mic,
+               amaran: amaran, sakit: (x.d.ada ? x.d.penyakit + '; ' : '') + IZIN_SOALAN.filter(function (q, i) { return x.d.k[i]; }).join('; ') +
+               (x.d.terperinci ? ' — ' + x.d.terperinci : ''), darah: x.d.darah + (x.d.rh ? ' ' + x.d.rh : ''), pdf: x.pdf };
+    }) };
+  }
+  if (b.buat === 'pdf') {
+    var f = izinFail_(D.F, String(b.fail || ''));
+    return { ok: true, nama: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
+  }
+  if (b.buat === 'gabung') {
+    var l = [];
+    p.ahli.forEach(function (m) { var x = D.o[m.no]; if (x && x.pdf) { try { l.push(Utilities.base64Encode(izinFail_(D.F, x.pdf).getBlob().getBytes())); } catch (e) {} } });
+    return { ok: true, data: l };
+  }
+  if (b.buat === 'xlsx') {
+    var r = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + D.F.ssId + '/export?format=xlsx',
+      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('Excel gagal 下载失败 (HTTP ' + r.getResponseCode() + ')');
+    return { ok: true, data: Utilities.base64Encode(r.getBlob().getBytes()) };
+  }
+  if (b.buat === 'semula') {   // 比赛资料改了：全部 PDF 和 Sheet 比赛栏位重新产生（签名用存起来的）
+    var ttF = sub_(D.F.folder, '_TANDATANGAN'), n = 0, sh = D.F.sheet, mula = Date.now();
+    var nos = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    p.ahli.forEach(function (m) {
+      var x = D.o[m.no]; if (!x || Date.now() - mula > 300000) return;
+      var it = ttF.getFilesByName('TT ' + m.no + '.png'), tt = it.hasNext() ? it.next().getBlob() : null;
+      var pdf = izinPdf_(p, m, x.d, tt, x.d.masa);
+      if (x.pdf) { try { izinFail_(D.F, x.pdf).setTrashed(true); } catch (e) {} }
+      buang_(D.F.folder, pdf.getName());
+      var file = D.F.folder.createFile(pdf), at = nos.indexOf(m.no);
+      if (at >= 0) sh.getRange(at + 2, 1, 1, IZIN_HEAD.length).setValues([izinBaris_(p, m, x.d, x.d.masa, file.getId())]);
+      n++;
+    });
+    return { ok: true, n: n, siap: n === Object.keys(D.o).filter(function (no) { return p.ahli.some(function (m) { return m.no === no; }); }).length };
+  }
+  throw new Error('?');
+}
+
+// 部署前在编辑器运行一次（建立模板、要求授权）
+function ujiIzin() { Logger.log(DriveApp.getFileById(izinTpl_()).getUrl()); }

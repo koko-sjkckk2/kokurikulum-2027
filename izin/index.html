@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Surat Kebenaran Ibu Bapa · 家长同意书</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+  /* 家长页风格（同 2027 课外活动选填家长页：绿色），手机为主 */
+  :root {
+    --bg: #f5f6f1; --surface: #ffffff; --ink: #1d2620; --muted: #5d6a61; --line: #d3d9cf;
+    --brand: #1f5c43; --brand-ink: #ffffff; --brand-soft: #e3eee7;
+    --gold: #a87a22; --gold-soft: #f6ecd6; --warn: #a3401f; --warn-soft: #fbe9e2; --ok: #2f7a4b;
+    --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
+  header { background: var(--brand); color: var(--brand-ink); padding: 18px 0 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 52px; height: 52px; flex: none; }
+  .brand small { display: block; font-size: 12px; letter-spacing: .06em; opacity: .85; }
+  h1 { font-size: 20px; line-height: 1.3; margin: 2px 0 0; text-wrap: balance; }
+  main { padding: 18px 0 70px; }
+  h2 { font-size: 17px; margin: 0 0 10px; line-height: 1.35; }
+  h2 .zh, label .zh, .zh { font-weight: 400; color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .prog { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; margin: 0; }
+  .prog dt { color: var(--muted); }
+  .prog dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .note { font-size: 14px; border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin: 0 0 14px; color: var(--muted); }
+  .err { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: 15px; margin: 10px 0; }
+  .okbox { background: var(--brand-soft); border-radius: 14px; padding: 18px; }
+  .okbox strong { display: block; font-size: 18px; color: var(--brand); }
+
+  .field { display: grid; gap: 6px; margin-bottom: 14px; min-width: 0; }
+  .field > label, .q { font-weight: 600; font-size: 15px; }
+  .req::after { content: " *"; color: var(--warn); }
+  input[type=text], input[type=tel], textarea, input[type=search] { width: 100%; font: inherit; font-size: 17px; padding: 11px 13px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { border-color: var(--brand); outline: none; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 460px) { .row2 { grid-template-columns: 1fr; } }
+
+  /* 选孩子 */
+  .kids { display: grid; gap: 8px; }
+  .kid { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 52px; }
+  .kid .k { flex: none; font-weight: 700; background: var(--brand-soft); color: var(--brand); border-radius: 8px; padding: 2px 8px; font-size: 14px; }
+  .kid .n { flex: 1; min-width: 0; }
+  .kid .n small { display: block; color: var(--muted); }
+  .kid .s { flex: none; font-size: 13px; color: var(--ok); font-weight: 600; }
+  .kid[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+
+  /* 是 / 否 选择 */
+  .yn { display: flex; gap: 8px; flex-wrap: wrap; }
+  .yn label { flex: 1 1 0; min-width: 72px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 15px; min-height: 46px; text-align: center; }
+  .yn input { position: absolute; opacity: 0; pointer-events: none; }
+  .yn input:checked + span { color: var(--brand); }
+  .yn label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .yn label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hq { padding: 10px 0; border-top: 1px solid var(--line); }
+  .hq:first-of-type { border-top: 0; }
+  .hq { display: flex; align-items: center; gap: 10px; }
+  .hq .q { flex: 1; min-width: 0; font-weight: 500; }
+  .hq .yn { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .hq .yn label { flex: 0 0 auto; min-width: 66px; padding: 8px 6px; font-size: 14px; }
+
+  .akuan { font-size: 14px; line-height: 1.55; background: var(--bg); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--brand); }
+
+  /* 签名 */
+  .sig { position: relative; border: 2px dashed var(--line); border-radius: 12px; background: #fff; touch-action: none; }
+  .sig canvas { display: block; width: 100%; height: 190px; border-radius: 10px; cursor: crosshair; }
+  .sig .hint { position: absolute; inset: auto 0 12px 0; text-align: center; color: #9aa39c; font-size: 14px; pointer-events: none; }
+  .sig .line { position: absolute; left: 8%; right: 8%; bottom: 40px; border-bottom: 1px solid #c9cfc6; pointer-events: none; }
+  .sigbar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .link { background: none; border: 0; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; padding: 8px 4px; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; border: 0; border-radius: 12px; padding: 15px 20px;
+    font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; background: var(--brand); color: var(--brand-ink); min-height: 52px; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.alt { background: var(--surface); color: var(--brand); border: 1.5px solid var(--brand); }
+  .warnbox { background: var(--gold-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 0 16px 30px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header><div class="wrap brand">
+  <img src="../img/logo.png" alt="Lencana SJK (C) Kuo Kuang 2">
+  <div><small>SJK (C) KUO KUANG 2 · 国光二校</small><h1>Surat Kebenaran Ibu Bapa/Penjaga<br><span style="font-weight:400;font-size:16px">家长/监护人同意书</span></h1></div>
+</div></header>
+
+<main class="wrap">
+  <div id="load" class="card muted">Memuatkan… 加载中…</div>
+  <div id="ralat" class="err" hidden></div>
+
+  <div id="app" hidden>
+    <section class="card" aria-labelledby="h-prog">
+      <h2 id="h-prog">Aktiviti / Pertandingan <span class="zh">比赛资料</span></h2>
+      <dl class="prog" id="prog"></dl>
+    </section>
+
+    <div id="tutup" class="err" hidden>Borang ini sudah ditutup. Sila hubungi guru pengiring.<br>这份同意书已停止填写，请联络带队老师。</div>
+
+    <section class="card" id="s-pilih" aria-labelledby="h-pilih">
+      <h2 id="h-pilih">1. Pilih nama anak anda <span class="zh">选您孩子的名字</span></h2>
+      <input type="search" id="cari" placeholder="Cari nama / kelas… 搜索名字或班级" autocomplete="off" oninput="senaraiAnak()" hidden>
+      <div class="kids" id="kids" style="margin-top:8px"></div>
+    </section>
+
+    <form id="borang" hidden onsubmit="hantar(event)" novalidate>
+      <div id="pernah" class="note" hidden></div>
+
+      <section class="card" aria-labelledby="h-p">
+        <h2 id="h-p">2. Maklumat ibu bapa/penjaga <span class="zh">家长/监护人资料</span></h2>
+        <div class="field"><label class="req" for="nama">Nama penuh (seperti dalam KP) <span class="zh">全名（照身份证）</span></label>
+          <input type="text" id="nama" autocomplete="name" style="text-transform:uppercase" required></div>
+        <div class="field"><label class="req" for="ic">No. Kad Pengenalan <span class="zh">身份证号码</span></label>
+          <input type="text" id="ic" inputmode="numeric" placeholder="cth 850101-01-5678" autocomplete="off" required></div>
+        <div class="field"><label class="req" for="alamat1">Alamat <span class="zh">地址</span></label>
+          <input type="text" id="alamat1" autocomplete="address-line1" placeholder="No. rumah, jalan, taman" style="text-transform:uppercase" required>
+          <input type="text" id="alamat2" autocomplete="address-line2" placeholder="Poskod, bandar" aria-label="Alamat baris 2 地址第二行" style="text-transform:uppercase"></div>
+        <div class="row2">
+          <div class="field"><label class="req" for="tel">No. telefon bimbit <span class="zh">手机</span></label>
+            <input type="tel" id="tel" autocomplete="tel" placeholder="012-3456789" required></div>
+          <div class="field"><label for="telRumah">No. telefon rumah <span class="zh">住家电话</span></label>
+            <input type="tel" id="telRumah" placeholder="(jika ada 如有)"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-m">
+        <h2 id="h-m">3. Maklumat murid <span class="zh">学生资料</span></h2>
+        <dl class="prog" id="anak" style="margin-bottom:12px"></dl>
+        <div class="field"><label class="req" for="mic">No. KP / Sijil Lahir murid <span class="zh">孩子的身份证/报生纸号码</span></label>
+          <input type="text" id="mic" inputmode="numeric" placeholder="cth 170101-01-1234" autocomplete="off" required></div>
+        <div class="field"><span class="q req" id="q-ada">Penyakit kronik / berjangkit <span class="zh">慢性病/传染病</span></span>
+          <div class="yn" role="radiogroup" aria-labelledby="q-ada">
+            <label><input type="radio" name="ada" value="0" onchange="adaUbah()"><span>Tiada 没有</span></label>
+            <label><input type="radio" name="ada" value="1" onchange="adaUbah()"><span>Ada 有</span></label>
+          </div>
+          <input type="text" id="penyakit" placeholder="Nyatakan penyakit 请注明什么病" hidden aria-label="Nyatakan penyakit 请注明什么病"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-k">
+        <h2 id="h-k">4. Perakuan kesihatan murid <span class="zh">学生健康申报</span></h2>
+        <div class="field"><span class="q req" id="q-tet">Pernah menerima imunisasi Tetanus? <span class="zh">打过破伤风疫苗吗？</span></span>
+          <div class="yn" role="radiogroup" aria-labelledby="q-tet">
+            <label><input type="radio" name="tetanus" value="Ya" onchange="tetUbah()"><span>Ya 有</span></label>
+            <label><input type="radio" name="tetanus" value="Tidak" onchange="tetUbah()"><span>Tidak 没有</span></label>
+          </div>
+          <input type="text" id="tetTarikh" placeholder="Tarikh terakhir (cth 2023 / buku kesihatan) 最后一次日期" hidden aria-label="Tarikh terakhir imunisasi 最后一次日期"></div>
+        <p class="muted" style="margin:4px 0 2px">Pernahkah anak anda… <span class="zh">孩子是否曾经…</span>（semua wajib dijawab 全部要回答）</p>
+        <div id="soalan"></div>
+        <div id="amaran" class="warnbox" hidden>Sekiranya murid mempunyai salah satu penyakit di atas, murid <b>dilarang</b> menyertai pertandingan. Guru akan menghubungi anda.<br>如果孩子有以上任何一项，按规定不能参加比赛，老师会联络您。</div>
+        <div class="row2" style="margin-top:12px">
+          <div class="field"><span class="q" id="q-darah">Kumpulan darah <span class="zh">血型</span></span>
+            <div class="yn" role="radiogroup" aria-labelledby="q-darah" id="darah"></div></div>
+          <div class="field"><span class="q" id="q-rh">Rhesus</span>
+            <div class="yn" role="radiogroup" aria-labelledby="q-rh" id="rh"></div></div>
+        </div>
+        <div class="field"><label for="terperinci">Maklumat terperinci (jika ada masalah kesihatan) <span class="zh">健康问题详情（如有）</span></label>
+          <textarea id="terperinci" maxlength="500"></textarea></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-a">
+        <h2 id="h-a">5. Akuan &amp; tandatangan <span class="zh">声明与签名</span></h2>
+        <div class="akuan">Saya dengan ini memberi kebenaran bertulis kepada anak/jagaan saya untuk menyertai aktiviti di atas. Saya difahamkan bahawa soal keselamatan dan disiplin sentiasa diberi perhatian sewajarnya oleh Guru/Pegawai/Urus Setia yang telah diamanahkan. Sekiranya kesihatan anak/jagaan saya terganggu dalam masa latihan/perkhemahan atau perjalanan/semasa program, maka saya dengan sepenuh hati membenarkan Guru/Pegawai/Urus Setia menguruskan bagi pihak saya untuk mendapatkan rawatan perubatan. Saya juga mengaku bahawa anak saya telah mempunyai skim perlindungan insurans bagi dirinya sendiri.
+          <div class="zh" style="margin-top:6px">本人同意孩子参加以上活动。本人明白老师/负责人会注意安全与纪律；若孩子在活动、训练或往返途中身体不适，本人同意老师/负责人代为安排就医。本人也确认孩子已有个人保险。</div></div>
+        <label class="chk"><input type="checkbox" id="akuan"><span>Saya bersetuju dan semua maklumat di atas adalah benar.<br><span class="zh">我同意，以上资料全部属实。</span></span></label>
+        <div class="field" style="margin-top:16px"><span class="q req" id="q-tt">Tandatangan ibu bapa/penjaga <span class="zh">家长签名（用手指在框里签）</span></span>
+          <div class="sig" id="sigbox"><canvas id="sig" aria-labelledby="q-tt" role="img"></canvas><div class="line"></div><div class="hint" id="sighint">Tandatangan di sini 在这里签名</div></div>
+          <div class="sigbar"><span class="muted" id="sigst"></span><button type="button" class="link" onclick="sigKosong()">↺ Padam &amp; tandatangan semula 重签</button></div>
+        </div>
+      </section>
+
+      <div id="ralat2" class="err" hidden role="alert"></div>
+      <button class="btn" id="btn" type="submit">Hantar 提交</button>
+      <p class="muted" style="margin-top:10px">Maklumat ini hanya digunakan oleh pihak sekolah untuk aktiviti ini dan tidak dikongsi secara umum. 资料只供学校办理这次活动使用，不会公开。</p>
+    </form>
+
+    <section id="siap" class="okbox" hidden aria-live="polite">
+      <strong>✓ Berjaya dihantar 已成功提交</strong>
+      <p id="siapt" style="margin:8px 0 14px"></p>
+      <button class="btn alt" type="button" onclick="lagi()">Isi untuk anak lain 为另一个孩子填写</button>
+    </section>
+  </div>
+</main>
+<footer>SJK (C) Kuo Kuang 2 · Unit Kokurikulum · <a href="../privasi.html">Dasar Privasi</a></footer>
+
+<script src="../config.js"></script>
+<script>
+var CFG = window.KK_CONFIG, KOD = new URLSearchParams(location.search).get('k') || '', D = null, SIAP = {}, PILIH = null;
+var SOALAN = [
+  ['Pening atau sakit kepala yang teruk', '严重头晕或头痛'], ['Dilakukan pembedahan pada tubuh', '动过手术'],
+  ['Bermasalah pernafasan atau asma', '呼吸问题或哮喘'], ['Mempunyai sakit sawan (epilepsi)', '癫痫'],
+  ['Alahan pada bisa, ubatan atau air laut', '对毒液、药物或海水过敏'], ['Diabetes atau tekanan darah tinggi', '糖尿病或高血压'],
+  ['Kecederaan pada tulang', '骨骼受伤'], ['Mabuk laut atau pergerakan', '晕船或晕车'],
+  ['Sakit jantung', '心脏病'], ['Masalah buah pinggang', '肾脏问题'],
+  ['Dalam tempoh satu bulan yang lalu, mengalami penyakit berjangkit atau cirit-birit', '过去一个月内有传染病或腹泻']
+];
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function $(id) { return document.getElementById(id); }
+function tarikh(iso) { if (!iso) return ''; var p = iso.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
+function salah(m) { $('load').hidden = true; $('ralat').hidden = false; $('ralat').innerHTML = m; }
+
+function mula() {
+  if (!/^[a-f0-9]{10,}$/.test(KOD)) return salah('Pautan tidak lengkap. Sila buka pautan penuh yang diberi oleh guru.<br>链接不完整，请打开老师发的完整链接。');
+  fetch(CFG.url + '/rest/v1/rpc/kk_pasukan_awam', { method: 'POST', credentials: 'omit', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kod: KOD }) })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok) return salah('Pautan tidak sah atau pasukan sudah dipadam. 链接无效，或这支队伍已删除。');
+      D = d; papar(); status();
+    }).catch(function (e) { salah('Gagal memuatkan. Sila cuba lagi. 加载失败，请稍后再试。<br><small>' + esc(e.message) + '</small>'); });
+}
+function status() {
+  return fetch(CFG.laporanUrl + '?api=izin&kod=' + encodeURIComponent(KOD) + '&_=' + Date.now(), { credentials: 'omit' })
+    .then(function (r) { return r.json(); }).then(function (s) { if (s && s.ok) { SIAP = s.siap || {}; senaraiAnak(); } }).catch(function () {});
+}
+function papar() {
+  $('load').hidden = true; $('app').hidden = false;
+  var tk = tarikh(D.mula) + (D.akhir && D.akhir !== D.mula ? ' – ' + tarikh(D.akhir) : '');
+  var r = [['Program', D.nama], ['Peringkat', D.peringkat], ['Tarikh', tk], ['Tempat', D.tempat], ['Anjuran', D.anjuran], ['Kelolaan', D.kelolaan],
+           ['Guru pengiring', (D.guru || []).join(', ')]];
+  $('prog').innerHTML = r.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
+  document.title = D.nama + ' · Surat Kebenaran';
+  if (D.tutup) { $('tutup').hidden = false; $('s-pilih').hidden = true; return; }
+  $('cari').hidden = (D.ahli || []).length < 12;
+  senaraiAnak();
+  $('soalan').innerHTML = SOALAN.map(function (s, i) {
+    return '<div class="hq"><div class="q" id="sq' + i + '">' + (i + 1) + '. ' + esc(s[0]) + ' <span class="zh">' + esc(s[1]) + '</span></div>' +
+      '<div class="yn" role="radiogroup" aria-labelledby="sq' + i + '"><label><input type="radio" name="k' + i + '" value="1" onchange="amaran()"><span>Ya 是</span></label>' +
+      '<label><input type="radio" name="k' + i + '" value="0" onchange="amaran()"><span>Tidak 否</span></label></div></div>';
+  }).join('');
+  $('darah').innerHTML = ['A', 'B', 'AB', 'O', '?'].map(function (x) {
+    return '<label><input type="radio" name="darah" value="' + (x === '?' ? '' : x) + '"><span>' + (x === '?' ? 'Tidak tahu 不知道' : x) + '</span></label>'; }).join('');
+  $('rh').innerHTML = [['+', 'RH +'], ['-', 'RH −'], ['', 'Tidak tahu 不知道']].map(function (x) {
+    return '<label><input type="radio" name="rh" value="' + x[0] + '"><span>' + x[1] + '</span></label>'; }).join('');
+  sigMula();
+}
+function senaraiAnak() {
+  if (!D) return;
+  var q = ($('cari').value || '').trim().toUpperCase();
+  var l = (D.ahli || []).filter(function (m) { return !q || (m.nama + ' ' + m.zh + ' ' + m.kelas).toUpperCase().indexOf(q) >= 0; });
+  $('kids').innerHTML = l.map(function (m) {
+    return '<button type="button" class="kid" aria-pressed="' + (PILIH && PILIH.no === m.no) + '" data-no="' + esc(m.no) + '" onclick="pilih(this.dataset.no)">' +
+      '<span class="k">' + esc(m.kelas) + '</span><span class="n">' + esc(m.nama) + (m.zh ? '<small>' + esc(m.zh) + '</small>' : '') + '</span>' +
+      (SIAP[m.no] ? '<span class="s">✓ Sudah diisi 已填</span>' : '') + '</button>';
+  }).join('') || '<div class="muted">Tiada padanan 没有符合的名字</div>';
+}
+function pilih(no) {
+  PILIH = (D.ahli || []).filter(function (m) { return m.no === no; })[0];
+  senaraiAnak();
+  $('borang').hidden = false; $('siap').hidden = true;
+  $('anak').innerHTML = '<dt>Nama</dt><dd>' + esc(PILIH.nama) + (PILIH.zh ? ' ' + esc(PILIH.zh) : '') + '</dd><dt>Kelas</dt><dd>' + esc(PILIH.kelas) + '</dd>';
+  $('pernah').hidden = !SIAP[PILIH.no];
+  $('pernah').innerHTML = 'Borang untuk murid ini sudah dihantar pada ' + esc(SIAP[PILIH.no] || '') + '. Jika hantar semula, borang baharu akan menggantikan yang lama.<br>这位学生 ' + esc(SIAP[PILIH.no] || '') + ' 已经提交过。再提交会取代旧的一份。';
+  setTimeout(function () { $('borang').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); sigUkur(); }, 50);
+}
+function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
+function adaUbah() { $('penyakit').hidden = val('ada') !== '1'; if (!$('penyakit').hidden) $('penyakit').focus(); }
+function tetUbah() { $('tetTarikh').hidden = val('tetanus') !== 'Ya'; }
+function amaran() { $('amaran').hidden = !SOALAN.some(function (s, i) { return val('k' + i) === '1'; }); }
+
+/* ---------- 签名（手指 / 鼠标） ---------- */
+var SG = { c: null, x: null, ada: false, lukis: false, minX: 1e9, minY: 1e9, maxX: 0, maxY: 0 };
+function sigMula() {
+  var c = SG.c = $('sig'); SG.x = c.getContext('2d');
+  c.addEventListener('pointerdown', function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); SG.lukis = true; var p = titik(e); SG.x.beginPath(); SG.x.moveTo(p.x, p.y); SG.x.lineTo(p.x + 0.1, p.y + 0.1); SG.x.stroke(); tanda(p); });
+  c.addEventListener('pointermove', function (e) { if (!SG.lukis) return; e.preventDefault(); var p = titik(e); SG.x.lineTo(p.x, p.y); SG.x.stroke(); tanda(p); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { c.addEventListener(t, function () { SG.lukis = false; }); });
+  window.addEventListener('resize', function () { if (!SG.ada) sigUkur(); });
+  sigUkur();
+}
+function sigUkur() {
+  var c = SG.c; if (!c || !c.offsetWidth) return;
+  var r = window.devicePixelRatio || 1;
+  c.width = Math.round(c.offsetWidth * r); c.height = Math.round(c.offsetHeight * r);
+  SG.x.setTransform(r, 0, 0, r, 0, 0);
+  SG.x.lineWidth = 2.6; SG.x.lineCap = 'round'; SG.x.lineJoin = 'round'; SG.x.strokeStyle = '#0b2a6f';
+  SG.ada = false; SG.minX = SG.minY = 1e9; SG.maxX = SG.maxY = 0; $('sighint').hidden = false; $('sigst').textContent = '';
+}
+function titik(e) { var b = SG.c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
+function tanda(p) {
+  SG.minX = Math.min(SG.minX, p.x); SG.minY = Math.min(SG.minY, p.y); SG.maxX = Math.max(SG.maxX, p.x); SG.maxY = Math.max(SG.maxY, p.y);
+  if (!SG.ada) { SG.ada = true; $('sighint').hidden = true; }
+}
+function sigKosong() { SG.x.setTransform(1, 0, 0, 1, 0, 0); SG.x.clearRect(0, 0, SG.c.width, SG.c.height); sigUkur(); }
+function sigPng() {   // 只取签名范围，缩到最宽 600px，透明底
+  var r = window.devicePixelRatio || 1, pad = 6;
+  var x0 = Math.max(0, (SG.minX - pad) * r), y0 = Math.max(0, (SG.minY - pad) * r);
+  var w = Math.min(SG.c.width - x0, (SG.maxX - SG.minX + pad * 2) * r), h = Math.min(SG.c.height - y0, (SG.maxY - SG.minY + pad * 2) * r);
+  var s = Math.min(1, 600 / w), o = document.createElement('canvas');
+  o.width = Math.max(1, Math.round(w * s)); o.height = Math.max(1, Math.round(h * s));
+  o.getContext('2d').drawImage(SG.c, x0, y0, w, h, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+
+/* ---------- 提交 ---------- */
+function hantar(e) {
+  e.preventDefault();
+  var g = function (id) { return $(id).value.trim(); }, err = [];
+  if (!g('nama')) err.push('Nama ibu bapa/penjaga 家长姓名');
+  if (!/^\d{6}-?\d{2}-?\d{4}$/.test(g('ic')) && !/^[A-Za-z0-9]{6,12}$/.test(g('ic'))) err.push('No. KP penjaga (12 digit) 家长身份证号码');
+  if (!g('alamat1')) err.push('Alamat 地址');
+  if (!/^\+?[\d\- ]{9,15}$/.test(g('tel'))) err.push('No. telefon bimbit 手机号码');
+  if (!g('mic')) err.push('No. KP / Sijil Lahir murid 孩子身份证/报生纸号码');
+  if (val('ada') === null) err.push('Penyakit kronik 慢性病（有/没有）');
+  if (val('ada') === '1' && !g('penyakit')) err.push('Nyatakan penyakit 注明什么病');
+  if (val('tetanus') === null) err.push('Imunisasi tetanus 破伤风疫苗');
+  var tak = SOALAN.filter(function (s, i) { return val('k' + i) === null; }).length;
+  if (tak) err.push(tak + ' soalan kesihatan belum dijawab 题健康问题还没回答');
+  if (!$('akuan').checked) err.push('Tandakan akuan 勾选声明');
+  if (!SG.ada) err.push('Tandatangan 签名');
+  if (err.length) { $('ralat2').hidden = false; $('ralat2').innerHTML = '<b>Sila lengkapkan 请填好：</b><br>' + err.map(esc).join('<br>'); $('ralat2').scrollIntoView({ block: 'center' }); return; }
+  $('ralat2').hidden = true;
+  var b = $('btn'); b.disabled = true; b.textContent = 'Menghantar… 提交中（约 10–20 秒）';
+  var body = { jenis: 'izin', kod: KOD, no: PILIH.no, nama: g('nama'), ic: g('ic'), alamat1: g('alamat1'), alamat2: g('alamat2'), tel: g('tel'), telRumah: g('telRumah'),
+    mic: g('mic'), ada: val('ada') === '1', penyakit: g('penyakit'), tetanus: val('tetanus'), tetTarikh: g('tetTarikh'),
+    k: SOALAN.map(function (s, i) { return val('k' + i) === '1'; }), darah: val('darah') || '', rh: val('rh') || '', terperinci: g('terperinci'),
+    akuan: true, tt: sigPng() };
+  fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) throw new Error(d.ralat || 'Gagal');
+      SIAP[PILIH.no] = d.masa;
+      $('borang').hidden = true; $('siap').hidden = false;
+      $('siapt').innerHTML = 'Surat kebenaran untuk <b>' + esc(d.nama) + '</b> telah diterima (' + esc(d.masa) + '). Terima kasih.<br><b>' + esc(d.nama) + '</b> 的同意书已收到，谢谢。';
+      $('siap').scrollIntoView({ block: 'center' });
+      senaraiAnak();
+    })
+    .catch(function (e) { $('ralat2').hidden = false; $('ralat2').textContent = 'Gagal dihantar 提交失败：' + (e.message || e); })
+    .then(function () { b.disabled = false; b.textContent = 'Hantar 提交'; });
+}
+function lagi() {   // 兄弟姐妹：家长资料留着，只清学生和健康部分
+  PILIH = null; $('siap').hidden = true; $('borang').hidden = true;
+  ['mic', 'penyakit', 'tetTarikh', 'terperinci'].forEach(function (id) { $(id).value = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('#borang input[type=radio]'), function (r) { r.checked = false; });
+  $('akuan').checked = false; $('penyakit').hidden = true; $('tetTarikh').hidden = true; $('amaran').hidden = true;
+  sigKosong(); senaraiAnak();
+  $('s-pilih').scrollIntoView({ block: 'start' });
+}
+mula();
+</script>
+</body>
+</html>

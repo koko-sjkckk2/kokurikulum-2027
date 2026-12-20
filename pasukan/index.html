@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pasukan Sekolah · 学校代表队 · KK 2027</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+  /* 学生管理（金黄）· 朱红按钮 · 白色工作区（同点名系统新版） */
+  :root{--ink:#1F1A17;--mut:#6B625A;--line:#ECE6DF;--bg:#F7F4F0;--nav:#B51F2B;--gold:#F2C230;--goldbg:#FDF3D3;
+        --ok:#1E6B41;--okb:#E6F2EA;--no:#A3301F;--nob:#FBE4E0;--warn:#7A5A00;--warnb:#FDF3D3}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:'Noto Sans SC',Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;font-size:15px;line-height:1.45}
+  header{background:var(--gold);color:#2A1D00;padding:12px 16px 14px}
+  header .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  header .home{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex:none}
+  header img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;flex:none}
+  header h1{margin:0;font-size:19px;line-height:1.2;font-weight:800}
+  header .s{font-size:12px;opacity:.85}
+  header .who{margin-left:auto;text-align:right;font-size:12px;font-weight:600}
+  main{max-width:860px;margin:0 auto;padding:14px 14px 100px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .mut{color:var(--mut);font-size:13px}
+  h2{font-size:18px;margin:0 0 8px;font-weight:800}
+  h3{font-size:15px;margin:14px 0 6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:12px;border:0;background:var(--nav);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
+  .btn.full{display:flex;width:100%}
+  .btn.ghost{background:#fff;color:var(--nav);border:1.5px solid var(--nav)}
+  .btn.gold{background:var(--gold);color:#2A1D00}
+  .btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  label.f{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+  input[type=search],input[type=date],input[type=text],select,textarea{width:100%;padding:11px 13px;font-size:16px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--nav);outline-offset:1px;border-color:transparent}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.two{grid-template-columns:1fr}}
+  .msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:10px}
+  .msg.ok{background:var(--okb);color:var(--ok)} .msg.err{background:var(--nob);color:var(--no)} .msg.warn{background:var(--warnb);color:var(--warn)}
+  .back{min-height:44px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;margin-bottom:10px}
+  .card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--nav);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit;margin-bottom:10px}
+  .card:hover{background:#FFFBEF}
+  .card .u{font-size:16px;font-weight:800;margin:2px 0}
+  .card .l{font-size:13px;color:var(--mut)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700}
+  .p-ok{background:var(--okb);color:var(--ok)} .p-no{background:var(--warnb);color:var(--warn)} .p-off{background:#F2EEE9;color:var(--mut)} .p-bad{background:var(--nob);color:var(--no)}
+  /* 选学生 */
+  .res{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px}
+  .res:empty{display:none}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:48px}
+  .row:last-child{border-bottom:0}
+  .row .k{flex:none;font-weight:800;font-size:13px;background:var(--goldbg);color:var(--warn);border-radius:7px;padding:2px 7px;min-width:34px;text-align:center}
+  .row .n{flex:1;min-width:0}
+  .row .n b{display:block;font-size:14px;line-height:1.25}
+  .row .n span{font-size:12px;color:var(--mut)}
+  .row button.x{flex:none;min-width:44px;min-height:40px;border-radius:9px;border:1.5px solid #D9D1C8;background:#fff;font-size:18px;cursor:pointer;font-family:inherit}
+  .row button.x.add{border-color:var(--ok);color:var(--ok)}
+  .row button.x.del{border-color:#EFA99C;color:var(--no)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chips button{min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid #D9D1C8;background:#fff;font-size:13px;font-family:inherit;cursor:pointer}
+  .chips button.on{background:var(--nav);border-color:var(--nav);color:#fff}
+  /* 状态表 */
+  table.st{width:100%;border-collapse:collapse;font-size:14px}
+  table.st th,table.st td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  table.st th{font-size:12px;color:var(--mut);font-weight:700}
+  table.st td a{color:var(--nav)}
+  .linkbox{display:flex;gap:8px;align-items:stretch}
+  .linkbox input{flex:1;font-size:14px;background:#FFFBEF}
+  .prog{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;margin:0}
+  .prog dt{color:var(--mut)} .prog dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  /* sijil 工具 */
+  .stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#eee;touch-action:none;user-select:none}
+  .stage canvas{display:block;width:100%;height:auto}
+  .fld{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border:1.5px dashed var(--nav);background:rgba(255,255,255,.55);color:#111;padding:0 4px;cursor:move;line-height:1.1}
+  .fld.on{border-style:solid;background:rgba(242,194,48,.45)}
+  .fld.l{transform:translate(0,-50%)}
+  .tool{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .tool select,.tool input{padding:6px 8px;font-size:14px}
+  @media print{header,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="home" href="../tugas/#/murid" aria-label="Kembali ke Pengurusan Murid 返回学生管理"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+  <img src="../img/logo.png" alt="">
+  <div><h1>Pasukan Sekolah</h1><div class="s">学校代表队 · Surat kebenaran ibu bapa · 家长同意书</div></div>
+  <div class="who" id="who"></div>
+</div></header>
+<main id="main"><div class="box">Memuatkan… 加载中…</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="../config.js?v=14"></script>
+<script>
+var CFG = window.KK_CONFIG || {};
+var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: false } });
+var PERINGKAT = [['Sekolah', '校级'], ['Zon', '区级'], ['Daerah', '县级'], ['Negeri', '州级'], ['Kebangsaan', '全国'], ['Antarabangsa', '国际']];
+var M = null, GURU = [], SAYA = null, LIST = [], T = null, ED = null, ST = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function main(h) { $('main').innerHTML = h; window.scrollTo(0, 0); }
+function tk(iso) { if (!iso) return ''; var p = String(iso).split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
+function julat(p) { return tk(p.mula) + (p.akhir && p.akhir !== p.mula ? ' – ' + tk(p.akhir) : ''); }
+function errT(e) { return (e && (e.message || e.ralat)) || String(e); }
+async function rpc(fn, a) { var r = await sb.rpc(fn, a || {}); if (r.error) throw r.error; return r.data; }
+async function token() { var s = (await sb.auth.getSession()).data.session; if (!s) throw new Error('Sesi tamat. Sila log masuk semula. 登入已过期。'); return s.access_token; }
+async function guruApi(buat, extra) {
+  var b = Object.assign({ jenis: 'izinguru', token: await token(), id: T.id, buat: buat }, extra || {});
+  var r = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
+  var d = await r.json(); if (!d.ok) throw new Error(d.ralat || 'Gagal'); return d;
+}
+function pautan(kod) { return new URL('../izin/?k=' + kod, location.href).href; }
+function b64Blob(b64, type) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: type }); }
+function muatTurun(blob, nama) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+function bukaBlob(blob, nama) {   // 手机上直接开 PDF；被浏览器拦住就下载
+  var u = URL.createObjectURL(blob), w = window.open(u, '_blank');
+  if (!w) muatTurun(blob, nama);
+}
+function skrip(src) { return new Promise(function (ok, no) { if (document.querySelector('script[src="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('Gagal muat ' + src)); }; document.head.appendChild(s); }); }
+function pdfLib() { return skrip('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'); }
+function namaFail(s) { return String(s).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+/* ================= 登入 ================= */
+async function mula() {
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) return mintaLogin();
+  try { M = await rpc('kk_pasukan_murid'); }
+  catch (e) { return mintaLogin(errT(e)); }
+  GURU = M.guru || []; SAYA = M.saya;
+  $('who').textContent = SAYA || s.user.email;
+  senarai();
+}
+function mintaLogin(nota) {
+  main('<div class="box"><h2>Log masuk guru · 老师登入</h2>' + (nota ? '<div class="msg err">' + esc(nota) + '</div>' : '') +
+    '<p>Sila log masuk di <b>Kehadiran</b> (akaun moe-dl) dahulu, kemudian kembali ke halaman ini.<br>请先在<b>点名系统</b>用 moe-dl 帐号登入（第一次要选自己的名字），再回到这一页。</p>' +
+    '<div class="btns"><a class="btn" href="../hadir/" target="_blank" rel="noopener">Buka Kehadiran 打开点名系统</a><button class="btn ghost" onclick="location.reload()">↻ Saya sudah log masuk 我已登入，刷新</button></div></div>');
+}
+
+/* ================= 队伍列表 ================= */
+async function senarai() {
+  main('<div class="box">Memuatkan… 加载中…</div>');
+  try { LIST = await rpc('kk_pasukan_senarai'); } catch (e) { return main('<div class="msg err">' + esc(errT(e)) + '</div>'); }
+  var h = '<div class="box"><h2>Pasukan Sekolah · 学校代表队</h2><p class="mut">Bina pasukan untuk pertandingan, pilih murid, kemudian hantar pautan kepada ibu bapa untuk isi surat kebenaran dan tandatangan. 建立比赛队伍 → 选学生 → 把链接发给家长填同意书并签名。</p>' +
+    '<button class="btn full" onclick="edit(null)">➕ Pasukan baharu 建立新队伍</button></div>';
+  if (!LIST.length) h += '<div class="box mut">Belum ada pasukan. 还没有队伍。</div>';
+  LIST.forEach(function (p, i) {
+    h += '<button class="card" onclick="buka(' + p.id + ')"><div class="l">' + esc(julat(p)) + (p.peringkat ? ' · ' + esc(p.peringkat) : '') + (p.tutup ? ' · <span class="pill p-off">Ditutup 已停止</span>' : '') + '</div>' +
+      '<div class="u">' + esc(p.nama) + '</div><div class="l">' + p.bil + ' murid 学生 · ' + esc(p.tempat || '') + ' · ' + esc((p.guru || []).join(', ') || p.oleh) + '</div></button>';
+  });
+  main(h);
+}
+
+/* ================= 建立 / 修改 ================= */
+function edit(p) {
+  ED = p ? JSON.parse(JSON.stringify(p)) : { nama: '', peringkat: 'Daerah', mula: '', akhir: '', tempat: '', anjuran: '', kelolaan: '', insurans: '', guru: SAYA ? [SAYA] : [], tutup: false, ahli: [] };
+  var opt = PERINGKAT.map(function (x) { return '<option value="' + x[0] + '"' + (ED.peringkat === x[0] ? ' selected' : '') + '>' + x[0] + ' ' + x[1] + '</option>'; }).join('');
+  if (ED.peringkat && !PERINGKAT.some(function (x) { return x[0] === ED.peringkat; })) opt += '<option selected>' + esc(ED.peringkat) + '</option>';
+  main('<button class="back" onclick="' + (p ? 'buka(' + p.id + ')' : 'senarai()') + '">‹ Kembali 返回</button>' +
+    '<div class="box"><h2>' + (p ? 'Ubah pasukan 修改队伍' : 'Pasukan baharu 建立新队伍') + '</h2>' +
+    '<label class="f" for="e-nama">Nama program / pertandingan 比赛名称 *</label><input type="text" id="e-nama" value="' + esc(ED.nama) + '" placeholder="cth KEJOHANAN OLAHRAGA MSSD JOHOR BAHRU 2027" style="text-transform:uppercase">' +
+    '<div class="two"><div><label class="f" for="e-per">Peringkat 级别</label><select id="e-per">' + opt + '</select></div>' +
+    '<div><label class="f" for="e-tempat">Tempat 地点</label><input type="text" id="e-tempat" value="' + esc(ED.tempat) + '" style="text-transform:uppercase"></div></div>' +
+    '<div class="two"><div><label class="f" for="e-mula">Tarikh mula 开始日期 *</label><input type="date" id="e-mula" value="' + esc(ED.mula || '') + '"></div>' +
+    '<div><label class="f" for="e-akhir">Tarikh akhir 结束日期</label><input type="date" id="e-akhir" value="' + esc(ED.akhir || '') + '"></div></div>' +
+    '<div class="two"><div><label class="f" for="e-anjuran">Anjuran 主办单位</label><input type="text" id="e-anjuran" value="' + esc(ED.anjuran) + '" placeholder="cth PPD JOHOR BAHRU" style="text-transform:uppercase"></div>' +
+    '<div><label class="f" for="e-kelolaan">Kelolaan 承办单位</label><input type="text" id="e-kelolaan" value="' + esc(ED.kelolaan) + '" style="text-transform:uppercase"></div></div>' +
+    '<label class="f" for="e-ins">No. insurans takaful (jika ada) 保险号码（如有）</label><input type="text" id="e-ins" value="' + esc(ED.insurans) + '">' +
+    '<label class="f" for="e-gq">Guru pengiring 带队老师（boleh lihat & urus pasukan ini 也能查看和管理）</label>' +
+    '<div class="chips" id="e-guru"></div><input type="search" id="e-gq" placeholder="+ Tambah guru… 加老师（输入名字）" oninput="guruCari()" autocomplete="off"><div class="res" id="e-gres"></div>' +
+    (p ? '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="e-tutup"' + (ED.tutup ? ' checked' : '') + ' style="width:20px;height:20px"> Tutup borang ibu bapa 停止家长填写</label>' : '') +
+    '</div>' +
+    '<div class="box"><h2>Murid 学生 <span class="pill p-ok" id="e-bil"></span></h2>' +
+    '<p class="mut">Cari ikut no. murid, nama, nama Cina atau kelas (cth <b>4B</b> untuk seluruh kelas). 可用学号、名字、中文名或班级（例：<b>4B</b> 显示全班）搜索。</p>' +
+    '<input type="search" id="e-q" placeholder="No. murid / nama / kelas… 学号 / 名字 / 班级" oninput="muridCari()" autocomplete="off"><div class="res" id="e-res"></div>' +
+    '<h3>Senarai pasukan 队员名单</h3><div class="res" id="e-ahli"></div><div class="mut" id="e-kosong">Belum pilih murid. 还没选学生。</div></div>' +
+    '<div id="e-msg"></div><button class="btn full" id="e-save" onclick="simpan()">✓ Sahkan senarai &amp; simpan 确认名单并保存</button>');
+  guruPapar(); ahliPapar();
+}
+function guruPapar() {
+  $('e-guru').innerHTML = ED.guru.map(function (g, i) { return '<button type="button" class="on" onclick="ED.guru.splice(' + i + ',1);guruPapar()" aria-label="Buang ' + esc(g) + '">' + esc(g) + ' ×</button>'; }).join('') || '<span class="mut">Tiada 没有</span>';
+}
+function guruCari() {
+  var q = $('e-gq').value.trim().toUpperCase();
+  $('e-gres').innerHTML = q.length < 2 ? '' : GURU.filter(function (g) { return g.toUpperCase().indexOf(q) >= 0 && ED.guru.indexOf(g) < 0; }).slice(0, 8).map(function (g) {
+    return '<div class="row"><div class="n"><b>' + esc(g) + '</b></div><button class="x add" type="button" data-g="' + esc(g) + '" onclick="ED.guru.push(this.dataset.g);$(\'e-gq\').value=\'\';guruCari();guruPapar()" aria-label="Tambah">＋</button></div>';
+  }).join('');
+}
+function cariMurid(q) {
+  q = q.trim().toUpperCase(); if (!q) return [];
+  var L = M.murid || [];
+  if (/^[1-6][A-Z]$/.test(q)) return L.filter(function (m) { return m.k.toUpperCase() === q; });
+  return L.filter(function (m) { return m.no.toUpperCase() === q || m.no.toUpperCase().indexOf(q) === 0 || m.n.toUpperCase().indexOf(q) >= 0 || (m.z && m.z.indexOf(q) >= 0); }).slice(0, 40);
+}
+function ada(no) { return ED.ahli.some(function (a) { return a.no === no; }); }
+function muridCari() {
+  var r = cariMurid($('e-q').value), kelas = /^[1-6][A-Z]$/.test($('e-q').value.trim().toUpperCase());
+  $('e-res').innerHTML = (kelas && r.length ? '<div class="row"><div class="n"><b>Seluruh kelas ' + esc(r[0].k) + ' 全班 (' + r.length + ')</b></div><button class="btn sm" type="button" onclick="tambahSemua()">＋ Semua 全部</button></div>' : '') +
+    r.map(function (m) {
+      var on = ada(m.no);
+      return '<div class="row"><span class="k">' + esc(m.k) + '</span><div class="n"><b>' + esc(m.n) + '</b><span>' + esc(m.z || '') + ' · ' + esc(m.no) + '</span></div>' +
+        '<button class="x ' + (on ? 'del' : 'add') + '" type="button" data-no="' + esc(m.no) + '" onclick="tukar(this.dataset.no)" aria-label="' + (on ? 'Buang' : 'Tambah') + '">' + (on ? '✓' : '＋') + '</button></div>';
+    }).join('') || ($('e-q').value.trim().length > 1 ? '<div class="row mut">Tiada padanan 没有符合的学生</div>' : '');
+}
+function tukar(no) {
+  if (ada(no)) ED.ahli = ED.ahli.filter(function (a) { return a.no !== no; });
+  else { var m = (M.murid || []).filter(function (x) { return x.no === no; })[0]; ED.ahli.push({ no: m.no, nama: m.n, zh: m.z, kelas: m.k, j: m.j }); }
+  muridCari(); ahliPapar();
+}
+function tambahSemua() { cariMurid($('e-q').value).forEach(function (m) { if (!ada(m.no)) ED.ahli.push({ no: m.no, nama: m.n, zh: m.z, kelas: m.k, j: m.j }); }); muridCari(); ahliPapar(); }
+function ahliPapar() {
+  $('e-bil').textContent = ED.ahli.length + ' murid';
+  $('e-kosong').hidden = ED.ahli.length > 0;
+  $('e-ahli').innerHTML = ED.ahli.map(function (m, i) {
+    return '<div class="row"><span class="k">' + esc(m.kelas) + '</span><div class="n"><b>' + (i + 1) + '. ' + esc(m.nama) + '</b><span>' + esc(m.zh || '') + ' · ' + esc(m.no) + '</span></div>' +
+      '<button class="x del" type="button" data-no="' + esc(m.no) + '" onclick="tukar(this.dataset.no)" aria-label="Buang ' + esc(m.nama) + '">×</button></div>';
+  }).join('');
+}
+async function simpan() {
+  var b = $('e-save'), p = {
+    id: ED.id || null, nama: $('e-nama').value, peringkat: $('e-per').value, mula: $('e-mula').value, akhir: $('e-akhir').value,
+    tempat: $('e-tempat').value, anjuran: $('e-anjuran').value, kelolaan: $('e-kelolaan').value, insurans: $('e-ins').value,
+    guru: ED.guru, tutup: $('e-tutup') ? $('e-tutup').checked : false, ahli: ED.ahli.map(function (a) { return a.no; })
+  };
+  if (!p.nama.trim() || !p.mula || !p.ahli.length) { $('e-msg').innerHTML = '<div class="msg err">Sila isi nama pertandingan, tarikh mula dan pilih murid. 请填比赛名称、开始日期，并选学生。</div>'; return; }
+  if (p.akhir && p.akhir < p.mula) { $('e-msg').innerHTML = '<div class="msg err">Tarikh akhir sebelum tarikh mula. 结束日期早于开始日期。</div>'; return; }
+  var tukarInfo = ED.id && ['nama', 'peringkat', 'mula', 'akhir', 'tempat', 'anjuran', 'kelolaan', 'insurans'].some(function (k) {
+    return String(ED[k] || '').trim().toUpperCase() !== String(p[k] || '').trim().toUpperCase() && !(k === 'akhir' && !p.akhir); });
+  b.disabled = true; b.textContent = 'Menyimpan… 保存中…';
+  try {
+    var r = await rpc('kk_pasukan_simpan', { p: p });
+    await buka(r.id, tukarInfo);
+  } catch (e) { $('e-msg').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; b.disabled = false; b.textContent = '✓ Sahkan senarai & simpan 确认名单并保存'; }
+}
+
+/* ================= 一支队伍 ================= */
+async function buka(id, tukarInfo) {
+  main('<div class="box">Memuatkan… 加载中…</div>');
+  try { T = await rpc('kk_pasukan_buka', { p_id: id }); } catch (e) { return main('<button class="back" onclick="senarai()">‹ Kembali 返回</button><div class="msg err">' + esc(errT(e)) + '</div>'); }
+  var link = pautan(T.kod);
+  var r = [['Peringkat', T.peringkat], ['Tarikh', julat(T)], ['Tempat', T.tempat], ['Anjuran', T.anjuran], ['Kelolaan', T.kelolaan], ['Insurans', T.insurans], ['Guru pengiring', (T.guru || []).join(', ')]];
+  main('<button class="back" onclick="senarai()">‹ Semua pasukan 全部队伍</button>' +
+    '<div class="box"><h2>' + esc(T.nama) + '</h2><dl class="prog">' + r.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+    (T.tutup ? '<div class="msg warn" style="margin-top:10px">Borang ibu bapa ditutup. 家长同意书已停止填写。</div>' : '') +
+    '<div class="btns" style="margin-top:12px"><button class="btn sm ghost" onclick="edit(T)">✏️ Ubah maklumat / murid 修改资料或名单</button>' +
+    (T.padam ? '<button class="btn sm ghost" onclick="padam()">🗑 Padam 删除</button>' : '') + '</div></div>' +
+    (tukarInfo ? '<div class="msg warn" id="semulaMsg">Maklumat pertandingan telah diubah. Borang yang sudah dihantar masih guna maklumat lama. 比赛资料改了，已提交的同意书还是旧资料。 <button class="btn sm" onclick="semula()">🔄 Jana semula semua PDF 重新产生全部 PDF</button></div>' : '') +
+    '<div class="box"><h2>Pautan ibu bapa 家长链接</h2><p class="mut">Satu pautan untuk seluruh pasukan. Ibu bapa pilih nama anak, isi maklumat dan tandatangan. 全队共用一个链接：家长选孩子名字、填资料、签名。</p>' +
+    '<div class="linkbox"><input type="text" id="lk" value="' + esc(link) + '" readonly aria-label="Pautan ibu bapa 家长链接" onclick="this.select()"><button class="btn sm" onclick="salin(\'lk\')">Salin 复制</button></div>' +
+    '<div class="btns" style="margin-top:8px"><button class="btn sm gold" onclick="salinMesej()">📋 Salin mesej WhatsApp 复制 WhatsApp 通知</button><a class="btn sm ghost" href="' + esc(link) + '" target="_blank" rel="noopener">👁 Lihat borang 预览表格</a></div><div id="salinMsg" class="mut" style="margin-top:6px" aria-live="polite"></div></div>' +
+    '<div class="box"><h2>Status borang 填写状况 <span class="pill p-off" id="st-bil"></span></h2>' +
+    '<div class="btns noprint" style="margin-bottom:10px"><button class="btn sm" id="b-gabung" onclick="gabung()">🖨 Cetak semua borang 打印全部同意书</button>' +
+    '<button class="btn sm ghost" id="b-xlsx" onclick="xlsx()">📊 Excel (mail merge)</button><button class="btn sm ghost" onclick="sijil()">🎓 Cetak sijil 打印证书</button>' +
+    '<button class="btn sm ghost" onclick="salinBelum()">📋 Salin nama belum isi 复制未填名单</button><button class="btn sm ghost" onclick="status()">↻</button></div>' +
+    '<div id="st"><div class="mut">Memuatkan status… 读取中…</div></div></div>');
+  status();
+}
+async function status() {
+  try { ST = (await guruApi('senarai')).murid; } catch (e) { $('st').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; return; }
+  var by = {}; ST.forEach(function (s) { by[s.no] = s; });
+  var n = ST.filter(function (s) { return s.masa; }).length, amaran = ST.filter(function (s) { return s.amaran; }).length;
+  $('st-bil').textContent = n + ' / ' + T.ahli.length + ' sudah isi 已填';
+  $('st').innerHTML = (amaran ? '<div class="msg err">⚠️ ' + amaran + ' murid ada masalah kesihatan dilaporkan. Sila semak. ' + amaran + ' 位学生申报了健康问题，请查看。</div>' : '') +
+    '<div style="overflow-x:auto"><table class="st"><thead><tr><th>#</th><th>Murid 学生</th><th>Status</th><th>Ibu bapa 家长</th><th>Kesihatan 健康</th><th></th></tr></thead><tbody>' +
+    T.ahli.map(function (m, i) {
+      var s = by[m.no] || {};
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(m.nama) + '</b><br><span class="mut">' + esc(m.kelas) + (m.zh ? ' · ' + esc(m.zh) : '') + (s.mic ? ' · ' + esc(s.mic) : '') + '</span></td>' +
+        '<td>' + (s.masa ? '<span class="pill p-ok">✓ ' + esc(s.masa) + '</span>' : '<span class="pill p-no">Belum 未填</span>') + '</td>' +
+        '<td>' + (s.penjaga ? esc(s.penjaga) + '<br><a href="tel:' + esc(String(s.tel).replace(/[^\d+]/g, '')) + '">' + esc(s.tel) + '</a>' : '') + '</td>' +
+        '<td>' + (s.masa ? (s.amaran ? '<span class="pill p-bad">⚠️ ' + esc(s.sakit) + '</span>' : '<span class="mut">Tiada 无</span>') + (s.darah && s.darah.trim() ? '<br><span class="mut">Darah ' + esc(s.darah) + '</span>' : '') : '') + '</td>' +
+        '<td>' + (s.pdf ? '<button class="btn sm ghost" data-f="' + esc(s.pdf) + '" data-n="' + esc(m.kelas + ' ' + m.nama) + '" onclick="satuPdf(this)">📄 PDF</button>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function salin(id) { var el = $(id); el.select(); (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).catch(function () { document.execCommand('copy'); }); $('salinMsg').textContent = '✓ Disalin 已复制'; }
+function salinTeks(t, nota) {
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('salinMsg').textContent = '✓ ' + nota; },
+    function () { window.prompt('Salin 复制：', t); });
+}
+function salinMesej() {
+  var l = pautan(T.kod), tarikh = julat(T);
+  salinTeks('*SURAT KEBENARAN IBU BAPA · 家长同意书*\n' + T.nama + '\n' + tarikh + (T.tempat ? ' · ' + T.tempat : '') + '\n\n' +
+    'Ibu bapa/penjaga murid yang terpilih, sila isi maklumat dan tandatangan surat kebenaran melalui pautan ini (pilih nama anak anda):\n' +
+    '入选学生的家长，请打开以下链接，选孩子的名字，填写资料并签名：\n' + l + '\n\nTerima kasih 谢谢。', 'Mesej disalin. Tampal dalam WhatsApp. 已复制，贴到 WhatsApp 即可。');
+}
+function salinBelum() {
+  if (!ST) return;
+  var by = {}; ST.forEach(function (s) { by[s.no] = s; });
+  var l = T.ahli.filter(function (m) { return !(by[m.no] || {}).masa; });
+  if (!l.length) { $('salinMsg').textContent = '✓ Semua sudah isi 全部已填'; return; }
+  salinTeks('Belum isi surat kebenaran · 还没填同意书（' + T.nama + '）：\n' + l.map(function (m, i) { return (i + 1) + '. ' + m.kelas + ' ' + m.nama + (m.zh ? ' ' + m.zh : ''); }).join('\n') + '\n\n' + pautan(T.kod),
+    l.length + ' nama disalin 已复制');
+}
+async function satuPdf(btn) {
+  var t = btn.textContent; btn.disabled = true; btn.textContent = '…';
+  try { var d = await guruApi('pdf', { fail: btn.dataset.f }); bukaBlob(b64Blob(d.data, 'application/pdf'), d.nama); }
+  catch (e) { alert(errT(e)); }
+  btn.disabled = false; btn.textContent = t;
+}
+async function gabung() {
+  var b = $('b-gabung'), t = b.textContent; b.disabled = true; b.textContent = 'Menyediakan… 准备中…';
+  try {
+    var d = await guruApi('gabung'); if (!d.data.length) throw new Error('Belum ada borang dihantar. 还没有家长提交。');
+    await pdfLib();
+    var out = await PDFLib.PDFDocument.create();
+    for (var i = 0; i < d.data.length; i++) {
+      var src = await PDFLib.PDFDocument.load(Uint8Array.from(atob(d.data[i]), function (c) { return c.charCodeAt(0); }));
+      (await out.copyPages(src, src.getPageIndices())).forEach(function (p) { out.addPage(p); });
+    }
+    bukaBlob(new Blob([await out.save()], { type: 'application/pdf' }), namaFail('SURAT KEBENARAN ' + T.nama) + '.pdf');
+  } catch (e) { alert(errT(e)); }
+  b.disabled = false; b.textContent = t;
+}
+async function xlsx() {
+  var b = $('b-xlsx'), t = b.textContent; b.disabled = true; b.textContent = '…';
+  try { var d = await guruApi('xlsx'); muatTurun(b64Blob(d.data, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), namaFail('DATA ' + T.nama) + '.xlsx'); }
+  catch (e) { alert(errT(e)); }
+  b.disabled = false; b.textContent = t;
+}
+async function semula() {
+  var m = $('semulaMsg'); m.innerHTML = 'Menjana semula… 重新产生中（每份约 5 秒）…';
+  try { var d = await guruApi('semula'); m.className = 'msg ok'; m.textContent = '✓ ' + d.n + ' PDF dijana semula 已重新产生' + (d.siap ? '' : '（belum habis, tekan sekali lagi 还没完成，请再按一次）'); status(); }
+  catch (e) { m.className = 'msg err'; m.textContent = errT(e); }
+}
+async function padam() {
+  if (!confirm('Padam pasukan "' + T.nama + '"?\n删除这支队伍？（家长已提交的 PDF 仍保留在学校 Drive）')) return;
+  try { await rpc('kk_pasukan_padam', { p_id: T.id }); senarai(); } catch (e) { alert(errT(e)); }
+}
+</script>
+<script src="sijil.js?v=1"></script>
+<script>mula();</script>
+</body>
+</html>
