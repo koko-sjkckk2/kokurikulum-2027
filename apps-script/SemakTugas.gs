@@ -31,20 +31,55 @@ var BAHAN = [
   { tajuk: 'Ahli Rumah Sukan 2027', zh: '2027 老师色队名单', url: 'https://docs.google.com/document/d/178zU7T5axHffqlCR3gZDK0RptuNf8nxM4OPGsqPM0As/view' }
 ];
 
+// 2026-12-20（用户定）：Semak Tugas 只给登入的老师 / 校长 / 副校长（moe-dl 帐号且已在点名系统认领名字；
+// admins 表例外）。规则在 Supabase kk_saya_tugas()；网页用 POST {api:'data', token}。
+// 旧的 HtmlService 网页（Index.html）已停用：它用 google.script.run 叫 getData，等于不用登入就能拿资料。
+var SB_URL = 'https://hqldgeijhocmizqwvmwd.supabase.co';
+var SB_KEY = 'sb_publishable_vUvkGr1Z6E1ub3kNBpS90g_hd5n39hs';
+var LAMAN = 'https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/';
+var TUGAS_LOGIN = 'Sila log masuk dengan akaun MOE (moe-dl.edu.my). 请用 MOE 帐号登入。';
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
 function doGet(e) {
-  // ?api=data -> data JSON untuk laman GitHub Pages (tidak perlu log masuk Google)
-  if (e && e.parameter && e.parameter.api === 'data') {
-    return ContentService.createTextOutput(JSON.stringify(getData()))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Semak Tugas Kokurikulum 2027')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  if (e && e.parameter && e.parameter.api === 'data') return json_({ ok: false, login: true, ralat: TUGAS_LOGIN });
+  return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Sila guna laman baharu 请使用新网页：<a href="' + LAMAN + '">' + LAMAN + '</a></p>')
+    .setTitle('Semak Tugas Kokurikulum 2027');
 }
 
-/** Dipanggil oleh laman web. Pulangkan semua data yang diperlukan. */
-function getData() {
+function doPost(e) {
+  try {
+    var b = JSON.parse(e.postData.contents);
+    if (b.api !== 'data') throw new Error('api tidak sah');
+    semakLogin_(b.token);
+    return json_(getData_());
+  } catch (err) {
+    var o = { ok: false, ralat: String(err && err.message || err) };
+    if (err && err.login) o.login = true;
+    return json_(o);
+  }
+}
+
+function ralatLogin_(msg) { var x = new Error(msg || TUGAS_LOGIN); x.login = true; return x; }
+function semakLogin_(token) {   // 同一个 token 5 分钟内只问 Supabase 一次
+  if (!token) throw ralatLogin_();
+  var cache = CacheService.getScriptCache();
+  var key = 'tb_' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token))
+    .map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('');
+  if (cache.get(key)) return;
+  var r = UrlFetchApp.fetch(SB_URL + '/rest/v1/rpc/kk_saya_tugas', {
+    method: 'post', contentType: 'application/json', payload: '{}', muteHttpExceptions: true,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token }
+  });
+  if (r.getResponseCode() >= 300) throw ralatLogin_('Sesi log masuk tamat. Sila log masuk semula. 登入已过期，请重新登入。');
+  var d = JSON.parse(r.getContentText() || 'null');
+  if (!d || !d.boleh) throw ralatLogin_(d && d.sebab === 'bukan_moe' ? 'Hanya akaun MOE (moe-dl.edu.my). 只限 MOE 帐号，请用 moe-dl 帐号登入。'
+    : d && d.sebab === 'belum_tuntut' ? 'Sila pilih nama anda di Kehadiran dahulu. 请先在点名系统认领您的名字。' : TUGAS_LOGIN);
+  cache.put(key, '1', 300);
+}
+
+/** Semua data untuk laman Semak Tugas (hanya melalui doPost selepas log masuk). */
+function getData_() {
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var tz = 'Asia/Kuala_Lumpur'; // waktu Malaysia (GMT+8)
   return {
@@ -151,8 +186,8 @@ function readInfo_(ss, tz) {
   return out;
 }
 
-/** Dipanggil oleh laman web untuk gambar muka depan (foto guru & logo). */
-function getGambar() {
+/** (Lama) gambar muka depan untuk Index.html — kini fungsi dalaman sahaja. */
+function getGambar_() {
   return { foto: gambarCache_('foto', NAMA_FOTO), logo: gambarCache_('logo', NAMA_LOGO) };
 }
 
