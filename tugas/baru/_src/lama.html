@@ -705,8 +705,8 @@ function baruUnit(i) {
   var u = (BPIL || []).filter(function (x) { return x.id === id; })[0];
   if (!u) { g.style.display = 'none'; g.innerHTML = ''; return; }
   g.innerHTML = (u.kumpulan || []).map(function (k) {
-    return '<option value="' + k.id + '"' + (k.cadang ? ' selected' : '') + '>' + (k.cadang ? '⭐ ' : '') +
-      (k.no ? 'Kumpulan ' + k.no : 'Semua') + ' · ' + (k.guru || '—') + ' · ' + k.jumlah + ' murid' + (k.kelas ? ' (' + k.kelas + ')' : '') + (k.cadang ? ' · cadangan 建议' : '') + '</option>';
+    return '<option value="' + esc(k.id) + '"' + (k.cadang ? ' selected' : '') + '>' + (k.cadang ? '⭐ ' : '') +
+      (k.no ? 'Kumpulan ' + esc(k.no) : 'Semua') + ' · ' + esc(k.guru || '—') + ' · ' + esc(k.jumlah) + ' murid' + (k.kelas ? ' (' + esc(k.kelas) + ')' : '') + (k.cadang ? ' · cadangan 建议' : '') + '</option>';
   }).join('');
   g.style.display = 'block';
 }
@@ -737,7 +737,7 @@ function baruSenarai() {
 function baruPapar(l) {
   document.getElementById('bsen').innerHTML = (l && l.length) ? l.map(function (m) {
     return '<div class="mr"><div class="mn"><b>' + esc(m.nama) + '</b>' + (m.zh ? ' ' + esc(m.zh) : '') + ' <span class="tag">' + esc(m.kelas) + '</span> <span class="tag">' + esc(m.no) + '</span>' +
-      (m.padam ? ' <button onclick="baruPadam(\'' + esc(m.no) + '\', \'' + esc(m.nama).replace(/'/g, '') + '\')" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button>' : '') + '</div>' +
+      (m.padam ? ' <button data-no="' + esc(m.no) + '" data-nama="' + esc(m.nama) + '" onclick="baruPadam(this.dataset.no, this.dataset.nama)" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button>' : '') + '</div>' +
       '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return esc(a.zh) + (a.no ? ' 第' + a.no + '组' : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
   }).join('') : '<div class="none">Belum ada. 还没有。</div>';
 }

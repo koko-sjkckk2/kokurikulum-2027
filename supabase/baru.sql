@@ -65,6 +65,9 @@ declare v_no text := upper(trim(coalesce(p->>'no', ''))); v_nama text := upper(t
 begin
   if not kk_guru_masuk() then raise exception 'Sila log masuk Kehadiran. 请先登入点名系统。'; end if;
   if v_nama = '' then raise exception 'Sila isi nama. 请填名字。'; end if;
+  -- 2026-12-20（审计 S4）：学号只收字母、数字、-；名字不收 < > " ` \（会被放进网页）
+  if v_no <> '' and v_no !~ '^[A-Z0-9-]{1,15}$' then raise exception 'No. murid hanya huruf, nombor dan - . 学号只能有字母、数字和 -。'; end if;
+  if v_nama ~ '[<>"`\\]' or coalesce(p->>'zh', '') ~ '[<>"`\\]' then raise exception 'Nama tidak boleh ada < > " ` \\ . 名字不能有 < > " ` \\ 。'; end if;
   if v_kelas !~ '^[1-6][A-Z]$' then raise exception 'Kelas tidak sah (contoh 3B). 班级不正确（例：3B）。'; end if;
   v_t := substring(v_kelas from 1 for 1)::int;
   if v_no = '' then
