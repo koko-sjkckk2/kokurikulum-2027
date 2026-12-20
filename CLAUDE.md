@@ -175,6 +175,7 @@
 - AJK 学生信链接保存（2026-12-19）：kk_ajk_rekod 加 `surat` 栏；Apps Script 产生后调 `kk_ajk_surat`；AJK 页下面一直显示「Senarai AJK 名单」+「Surat AJK 学生委任信」两个链接（以前只有名单，返回后学生信链接就不见）
 
 ## ⚠️ 开学前清理（用户 2026-12-19 定）
+- 用户已加 QA Bug Hunter plugin（2026-12-20）：**等全部功能做好后才一次过检查整个系统**，现在不要跑
 - 2027-01-04 开学前一定要全部完整。现在老师 / Penyelaras 可以继续测试（红新月会 Tahun 3 的 AJK 是 Penyelaras 测试的，先留着）
 - 开学前要清掉所有测试资料：AJK（kk_ajk、kk_ajk_rekod + Drive 02 SENARAI…(SISTEM) 里的测试 PDF）、点名（kk_sesi / kk_hadir）、报告（kk_laporan + Drive 08/10/11）、校外比赛测试记录（Sheet + 证书）。清之前先列出来给用户确认
 
