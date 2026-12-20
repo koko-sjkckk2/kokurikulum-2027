@@ -1306,3 +1306,35 @@ function izinGuru_(b) {
 
 // 部署前在编辑器运行一次（建立模板、要求授权）
 function ujiIzin() { Logger.log(DriveApp.getFileById(izinTpl_()).getUrl()); }
+
+// ==================================================================
+//  每周备份（2026-12-20 用户定）：Supabase 免费版没有可下载备份。
+//  每星期日 22:00 → kk_sandaran(钥匙) → 2027 ›「11 SANDARAN DATA 2027 (SISTEM)」/sandaran_YYYY-MM-DD.json
+//  旧备份不删。第一次：在编辑器运行 sandaranSediakan()，把印出的 hash 写进 Supabase kk_rahsia。
+// ==================================================================
+var SANDARAN_NAME = '11 SANDARAN DATA 2027 (SISTEM)';
+function sandaranFolder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('ROOT_SANDARAN');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent = DriveApp.getFolderById(AJK_PARENT), it = parent.getFoldersByName(SANDARAN_NAME);
+  var root = it.hasNext() ? it.next() : parent.createFolder(SANDARAN_NAME);   // 在 2027 文件夹里，继承它的分享
+  props.setProperty('ROOT_SANDARAN', root.getId());
+  return root;
+}
+function sandaranSediakan() {   // 编辑器运行一次；可重复运行（不换钥匙、不重复触发器）
+  var props = PropertiesService.getScriptProperties(), k = props.getProperty('SANDARAN_KUNCI');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SANDARAN_KUNCI', k); }
+  var ada = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sandaranMingguan'; });
+  if (!ada) ScriptApp.newTrigger('sandaranMingguan').timeBased().everyWeeks(1).onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(22).create();
+  var h = ptHash_(k);
+  Logger.log("Supabase SQL: insert into kk_rahsia (nama, hash) values ('sandaran', '" + h + "') on conflict (nama) do update set hash = excluded.hash;");
+  return h;
+}
+function sandaranMingguan() {
+  var k = PropertiesService.getScriptProperties().getProperty('SANDARAN_KUNCI');
+  if (!k) throw new Error('Tiada SANDARAN_KUNCI — jalankan sandaranSediakan() dahulu. 请先运行 sandaranSediakan()。');
+  var d = rpcAnon_('kk_sandaran', { p_kunci: k });
+  var nama = 'sandaran_' + Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd') + '.json';
+  sandaranFolder_().createFile(Utilities.newBlob(JSON.stringify(d), 'application/json', nama));
+  return nama;
+}
