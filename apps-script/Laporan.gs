@@ -961,7 +961,7 @@ function gambarSatu_(id) {
 //  PASUKAN SEKOLAH 学校代表队 · 家长同意书（2026-12-20）
 //  队伍和名单在 Supabase（kk_pasukan / kk_pasukan_ahli，supabase/pasukan.sql）。
 //  家长资料（IC、地址、电话、健康申报、签名）只存在这里的 Drive：
-//    2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（**不分享**）/ 每个比赛一个文件夹：
+//    2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（继承 2027 文件夹的分享 = 全校老师；用户 2026-12-20 决定留在这里）/ 每个比赛一个文件夹：
 //      DATA … (Sheet，也是 sijil mail merge 的 Excel) + 每位学生一份已签名同意书 PDF + _TANDATANGAN/（签名图）
 //  家长：POST jenis 'izin'（不用登入，凭链接 kod）；状态 GET ?api=izin&kod=（只传回谁已填）
 //  老师：POST jenis 'izinguru' + 自己的 Supabase token（kk_pasukan_buka 检查权限）
@@ -989,7 +989,7 @@ function rpcAnon_(fn, args) {   // 不用登入的 RPC（只送 apikey）
   var t = r.getContentText(); return t ? JSON.parse(t) : null;
 }
 
-function izinRoot_() {   // 不分享：只有 moe-dl 拥有者看得到，老师经由系统下载
+function izinRoot_() {   // 放在 2027 文件夹里（继承它的分享）；不另外加 kongsi_
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('ROOT_IZIN');
   if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }

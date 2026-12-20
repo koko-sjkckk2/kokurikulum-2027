@@ -202,10 +202,11 @@
 - 老师页：`pasukan/`（Semak Tugas「Pengurusan Murid」金色按钮 Pasukan Sekolah，有锁；要先在同浏览器登入 hadir/）。`pasukan/sijil.js` = 打印证书工具（pdf.js 3.11.174 + pdf-lib 1.17.1 从 jsdelivr 载入；位置存 localStorage `sijil_<id>`；标准字体只支持拉丁字母，中文名不印）
 - 家长页：`izin/?k=<kod>`（绿色，同家长选填页风格，不用登入）。表格要全部回答 11 题健康问题；同一位学生再提交会取代旧的；「为另一个孩子填写」保留家长资料
 - 资料库 `supabase/pasukan.sql`：kk_pasukan（比赛资料、kod、guru = 带队老师 kk_guru 名字、tutup）、kk_pasukan_ahli（学号/名字/班级快照）；RPC kk_pasukan_murid（全校 1–6 年级含学号 + 老师名单）、kk_pasukan_senarai / buka / simpan / padam、kk_pasukan_awam(kod)（anon，只有比赛资料 + 名字班级）。权限：建立者、名单里的带队老师、kk_admin()；删除只限建立者或管理员
-- **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN，**不分享**）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod= 只回谁已填。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
+- **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN；文件夹 id 15kV0homOWPNurHYNzZjes4LGMpgpKMRo）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod= 只回谁已填。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
 - 模板：repo `apps-script/templat/izin.docx`（由 buat_templat.py 从 borang-asal.docx 产生，占位 <<P_NAMA>> 等）；Apps Script 第一次用时转成 Google 文档「TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)」（属性 IZIN_TPL），之后要改字直接改那份 Google 文档
 - 比赛资料改了 → 老师页会提示「重新产生全部 PDF」（用存起来的签名）
 - 上线（2026-12-20）：pasukan.sql 已在线上跑；Apps Script Version 28（IZIN_TPL_VER = 3：改 izin.docx 后把它加 1 再部署，下次使用时自动重建模板；raw.githubusercontent 的 main 有约 5 分钟缓存，推送后等几分钟再触发）
 - Google 文档会丢掉浮动文字框里的图片 → buat_templat.py 把校徽改成置中的普通图片，并删掉空行（Google 文档行距比 Word 大，要保持两页）
 - Sheet 写入一律在值前加 `'`（不然 RH「+」变公式 #ERROR!、日期自动转 Date）
 - **测试资料（要删）**：队伍 #1「UJIAN SISTEM (PADAM) KEJOHANAN CONTOH」（AGNES CHEW、AIDRIC CHEN HAO MIN；AGNES 有一份假家长资料）+ Drive「10 PASUKAN SEKOLAH 2027 (SISTEM)/2027-03-10 UJIAN SISTEM (PADAM) KEJOHANAN CONTOH (#1)」整个文件夹。留给用户看过再删
+- ⚠️ Drive 权限（2026-12-20 查过）：2027 文件夹（拥有者 g-64010786）分享给约 140 个 moe-dl 帐号（编辑者），「10 PASUKAN SEKOLAH 2027 (SISTEM)」继承这个分享 → 全校老师在 Drive 都能打开家长 IC/地址/健康资料。已告诉用户；**用户决定留在 2027 文件夹里，也不要设「限制访问」**——不要再提议搬走或限制。隐私页已改成「只有本校老师打得开」
