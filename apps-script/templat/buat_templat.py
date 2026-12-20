@@ -104,6 +104,11 @@ sel(d.tables[4].rows[0].cells[0], '<<TERPERINCI>>')
 teks(P[59], 'Tanda Tangan Peserta  & Nama:\t\t     Disahkan oleh Guru Besar :\t\t     Tarikh :')
 teks(P[62], '( <<M_NAMA>> )\t\t(\t\t\t\t)')
 
+# Lampiran 2「SEKIRANYA…」前面两行空行留一行
+for i in (55, 56):
+    if not P[i].text.strip() and not P[i]._p.findall('.//' + qn('w:drawing')) and P[57].text.startswith('SEKIRANYA'):
+        P[i]._p.getparent().remove(P[i]._p); break
+
 # 校徽：原本是浮动文字框里的图片，Google 文档转换时会消失 → 改成置中的普通图片
 import os
 from docx.shared import Cm
