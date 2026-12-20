@@ -37,13 +37,13 @@ kembali = function () { _kembali(); if (/^#\/murid\/./.test(location.hash)) loca
 var GB = null, GBI = {}, SL = {};
 var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 function gbSenarai() {
-  if (!GB) GB = fetch(CFG.laporanUrl + '?api=gambar', { credentials: 'omit' }).then(function (r) { return r.json(); })
+  if (!GB) GB = lapor({ jenis: 'baca', api: 'gambar' })   // 2026-12-20：要登入
     .then(function (d) { return d && d.gambar ? d.gambar : null; }).catch(function () { return null; });
   return GB;
 }
 function gbImej(id) {
-  if (!GBI[id]) GBI[id] = fetch(CFG.laporanUrl + '?api=gambar&id=' + encodeURIComponent(id), { credentials: 'omit' })
-    .then(function (r) { return r.json(); }).then(function (d) { return d && d.ok ? d.data : null; }).catch(function () { return null; });
+  if (!GBI[id]) GBI[id] = lapor({ jenis: 'baca', api: 'gambar', id: id })
+    .then(function (d) { return d && d.ok ? d.data : null; }).catch(function () { return null; });
   return GBI[id];
 }
 function slidesMula(k) {

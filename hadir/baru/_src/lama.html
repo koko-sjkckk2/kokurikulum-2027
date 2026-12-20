@@ -703,9 +703,19 @@
   }
 
   // ---------------- 流程 ----------------
+  // 从 Semak Tugas 来登入的（?kembali=tugas）：登入、认领名字后转回 Semak Tugas（2026-12-20）
+  function kembaliTugas() {
+    var k = null; try { k = localStorage.getItem('kk_kembali'); } catch (x) {}
+    if (k !== 'tugas') return false;
+    try { localStorage.removeItem('kk_kembali'); } catch (x) {}
+    location.replace('../tugas/');
+    return true;
+  }
+
   async function route() {
     var skipped = SKIP; try { skipped = skipped || localStorage.getItem('kk_skip_claim') === ME.email; } catch (x) {}
     if (!ME.nama && (!ME.admin || !skipped)) return showClaim();
+    if (kembaliTugas()) return;
     if (VIEW === 'laporan') return showLapList();
     if (VIEW === 'ajk') return showAjkList();
     if (VIEW === 'ringkasan') return showRingkasan();
@@ -728,6 +738,7 @@
   if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
   if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
   var qs = new URLSearchParams(location.search);
+  if (qs.get('kembali') === 'tugas') { try { localStorage.setItem('kk_kembali', 'tugas'); } catch (x) {} }
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }
   else start().catch(function (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); });
 })();

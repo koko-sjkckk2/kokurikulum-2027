@@ -210,6 +210,15 @@
   @media(max-width:600px){.ptm{grid-template-columns:3fr 1fr auto;padding:6px;border:1px solid #dde;border-radius:6px}
     .ptm .pn{grid-column:1;grid-row:1}.ptm .pk{grid-column:2;grid-row:1}.ptm .px{grid-column:3;grid-row:1}.ptm .pp{grid-column:1 / 3;grid-row:2}.ptm .ps{grid-column:3;grid-row:2}.ptm .pa{grid-column:1 / 4;grid-row:3}}
 
+  /* 登入画面（2026-12-20） */
+  .login .lbox{max-width:520px;margin:0 auto 24px}
+  .login .lbox h2{margin:0 0 8px;font-size:18px}
+  .login #lmsg{font-size:14px;line-height:1.6}
+  .login .masuk{display:block;text-align:center;background:#B51F2B;color:#fff;border-radius:10px;padding:14px;font-weight:bold;text-decoration:none;margin:12px 0 8px;min-height:48px}
+  .login .keluar{display:block;width:100%;background:#fff;border:1px solid #B51F2B;color:#B51F2B;border-radius:10px;padding:12px;font:inherit;font-weight:bold;cursor:pointer}
+  .login .keluar[hidden]{display:none}
+  .keluar2{margin-top:10px;background:none;border:1px solid #D9D1C8;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:#6B625A;cursor:pointer}
+  .lama{background:#FFF8E1;border-left:4px solid #C9A227;padding:8px 12px;font-size:13px;margin:8px 12px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -235,14 +244,29 @@
 </nav>
 <div class="mainc">
 <div id="loading" class="load">Memuatkan data… 资料加载中…</div>
+<section id="login" class="login" hidden>
+  <div class="hhero">
+    <div class="slides"><img class="on" src="../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
+    <div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
+  </div>
+  <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p></div>
+  <div class="wrap"><div class="box lbox">
+    <h2>Log masuk guru · 老师登入</h2>
+    <p id="lmsg"></p>
+    <a class="masuk" href="../hadir/?kembali=tugas">Log masuk dengan akaun MOE · 用 MOE 帐号登入</a>
+    <button type="button" id="lkeluar" class="keluar" onclick="logKeluar()" hidden>Log keluar · 登出（tukar akaun 换帐号）</button>
+    <p class="mut2">Log masuk melalui sistem Kehadiran (Google). Kali pertama: pilih nama anda sekali sahaja. 通过点名系统（Google）登入；第一次请认领您的名字。</p>
+  </div></div>
+</section>
 <div id="app" style="display:none">
+<div id="lama" class="lama" hidden></div>
 
 <section class="view" id="phome">
   <div class="hhero">
     <div class="slides" id="sl-utama" data-k="utama"><img class="on" src="../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
     <div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
   </div>
-  <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p><div class="chips" id="chips"></div></div>
+  <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p><div class="chips" id="chips"></div><button type="button" class="keluar2" onclick="logKeluar()">Log keluar · 登出</button></div>
   <div class="hcards">
     <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
     <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
@@ -374,7 +398,7 @@
             </div>
             <div class="two2">
               <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
-              <div><label>Diisi oleh 填写者 *</label><input id="f-oleh" maxlength="120"></div>
+              <div><label>Diisi oleh 填写者</label><div id="f-oleh-n" class="mut2" style="margin-top:6px;font-weight:bold">—</div></div>
             </div>
             <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-weight:bold;background:#fff8e6;border:1px solid #d4a017;border-radius:6px;padding:8px">
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
@@ -492,9 +516,8 @@ function start(data) {
     '<span class="chip">' + D.guru.length + ' guru</span>' +
     '<span class="chip">' + Object.keys(u).length + ' unit</span>' +
     '<span class="chip">Rabu 7.10 – 9.10 pagi</span>';
-  var last = null;
-  try { last = localStorage.getItem('kk_nama'); } catch (e) {}
-  if (last && findGuru(last)) { document.getElementById('q').value = last; show(last); }
+  var last = SAYA && SAYA.nama;   // 登入老师自己的任务（不再沿用上一位用这台电脑的人）
+  if (last && findGuru(last) && !document.getElementById('q').value) { document.getElementById('q').value = last; show(last); }
 }
 
 var AKT = '';
@@ -875,7 +898,7 @@ var SRT = null;
 function suratBuka() {
   if (SRT) return suratPapar();
   document.getElementById('srtout').innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
-  fetch(CFG.laporanUrl + '?api=surat&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); })
+  lapor({ jenis: 'baca', api: 'surat' })
     .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); SRT = d; suratPapar(); })
     .catch(function (e) { document.getElementById('srtout').innerHTML = '<div class="none">Gagal 加载失败：' + esc(e.message || e) + '</div>'; });
 }
@@ -897,8 +920,9 @@ function tab(n) { location.hash = n === 2 ? '#/murid' : '#/guru'; }
 /* ---------- Kelas Bakat 才艺班：先只列班名，老师按自己的班才读那一班的资料（Apps Script KK 2027 Laporan ?api=bakat） ---------- */
 var BK = null, BKSEL = '';
 function bApi(q) {
-  return fetch(CFG.laporanUrl + '?api=bakat' + (q || '') + '&_=' + Date.now(), {credentials: 'omit'})
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  var b = { jenis: 'baca', api: 'bakat' }, m = /kelas=([^&]*)/.exec(q || '');
+  if (m) b.kelas = decodeURIComponent(m[1]);
+  return lapor(b)
     .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); return d; });
 }
 var MV = '', MSIAP = false;
@@ -1058,14 +1082,14 @@ function ptHantar() {
   var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
     !murid.length || murid.some(function (m) { return !m.nama || !m.kelas || !m.pencapaian; }) ? 'murid, kelas & pencapaian 学生、班级和名次' :
-    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
+    !files.length ? 'sijil 证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
-    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+    return lapor({
       jenis: 'pt', jenisP: g('f-jenis'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'), diiktiraf: g('f-iktiraf'),
-      acara: g('f-acara'), penganjur: g('f-penganjur'), guru: g('f-guru'), oleh: g('f-oleh'),
-      murid: murid, sijil: sijil }) }).then(function (r) { return r.json(); });
+      acara: g('f-acara'), penganjur: g('f-penganjur'), guru: g('f-guru'),
+      murid: murid, sijil: sijil });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     ptSimpanSaya(d, g('f-nama'), murid.map(function (m) { return m.nama; }).join(', '));
@@ -1219,7 +1243,7 @@ function ptBacaSijil() {
   tunjuk();
   var baca = function (i) {   // 一张证书 → 文字
     return ptFail(fs[i], 1600).then(function (x) {
-      return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'ptocr', data: x.data }) }).then(function (r) { return r.json(); });
+      return lapor({ jenis: 'ptocr', data: x.data });
     }).then(function (d) { hasil[i] = d.ok ? (d.teks || '') : ''; }, function () { hasil[i] = ''; }).then(function () { selesai++; tunjuk(); });
   };
   var giliran = fs.map(function (f, i) { return i; }), kerja = function () { var i = giliran.shift(); return i == null ? Promise.resolve() : baca(i).then(kerja); };
@@ -1261,55 +1285,46 @@ function ptBacaSijil() {
   }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
 }
 /* ---------- 删除填错的记录：填写人（同一浏览器、周会前星期五 23:59 前）/ 管理员（登入点名系统）---------- */
-function ptSayaList() { try { return JSON.parse(localStorage.getItem('pt_saya') || '[]'); } catch (e) { return []; } }
-function ptSimpanSaya(d, tajuk, siapa) {
-  if (!d.kunci) return;
-  var l = ptSayaList(); l.unshift({ id: d.id, kunci: d.kunci, tutup: d.tutup, tajuk: tajuk, siapa: siapa, masa: new Date().toLocaleString('sv').slice(0, 16) });
-  try { localStorage.setItem('pt_saya', JSON.stringify(l.slice(0, 30))); } catch (e) {}
-  ptSaya();
-}
-function ptSaya() {
-  var el = document.getElementById('f-saya'), kini = new Date().toLocaleString('sv').slice(0, 16);
-  var l = ptSayaList().filter(function (x) { return x.tutup >= kini.slice(0, 10) + ' 00:00' || x.masa >= kini.slice(0, 10); });
-  if (!l.length) { el.innerHTML = ''; return; }
-  el.innerHTML = '<details' + (l.length ? ' open' : '') + ' style="background:#f6f8fa;border-radius:8px;padding:8px 10px"><summary style="cursor:pointer"><b>🗂 Rekod saya 我提交的记录（这部手机/电脑）</b></summary>' +
-    '<div class="mut2" style="margin:4px 0">Isi salah? Padam dan hantar semula sebelum tarikh tutup. 填错了？在截止前删除再重新提交。截止后请联络 GPK KK / Penyelaras。</div>' +
-    l.map(function (x) { var buka = kini <= x.tutup;
-      return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
-        '<div class="mut2">' + esc(x.masa) + ' · ' + (buka ? 'boleh padam hingga 可删除至 ' + esc(x.tutup) : 'tutup 已截止') + '</div></div>' +
-        (buka ? '<button class="dl" style="margin:0;color:#B51F2B;border-color:#B51F2B" onclick="ptPadam(\'' + x.id + '\')">🗑 Padam 删除</button>' : '') + '</div>'; }).join('') + '</details>';
+function ptSimpanSaya() { ptSaya(); }
+function ptSaya() {   // 2026-12-20：从服务器读「我（登入老师）在截止前还可以删除的记录」
+  var el = document.getElementById('f-saya');
+  if (SAYA) document.getElementById('f-oleh-n').textContent = SAYA.nama || SAYA.email;
+  lapor({ jenis: 'ptsaya' }).then(function (d) {
+    var l = (d && d.senarai) || [];
+    if (!l.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<details open style="background:#f6f8fa;border-radius:8px;padding:8px 10px"><summary style="cursor:pointer"><b>🗂 Rekod saya 我提交的记录</b></summary>' +
+      '<div class="mut2" style="margin:4px 0">Isi salah? Padam dan hantar semula sebelum tarikh tutup. 填错了？在截止前删除再重新提交。截止后请联络 GPK KK / Penyelaras。</div>' +
+      l.map(function (x) {
+        return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
+          '<div class="mut2">' + esc(x.masa) + ' · boleh padam hingga 可删除至 ' + esc(x.tutup) + '</div></div>' +
+          '<button class="dl" style="margin:0;color:#B51F2B;border-color:#B51F2B" data-id="' + esc(x.id) + '" data-t="' + esc(x.tajuk) + '" onclick="ptPadam(this.dataset.id, 0, this.dataset.t)">🗑 Padam 删除</button></div>';
+      }).join('') + '</details>';
+  }).catch(function () { el.innerHTML = ''; });
 }
 function ptPadam(id, admin, tajuk) {
-  var rek = ptSayaList().filter(function (x) { return x.id === id; })[0];
-  if (!confirm('Padam rekod ini? 确定删除这笔记录？\n\n' + (tajuk || (rek && rek.tajuk) || id) + '\n\n（同一次提交的所有学生都会删除，证书移到 Drive 垃圾桶）')) return;
-  var b = { jenis: 'ptpadam', id: id };
-  if (admin) { b.token = token(); if (!b.token) { alert('Sila log masuk Kehadiran dahulu. 请先在本浏览器登入点名系统。'); return; } }
-  else b.kunci = rek && rek.kunci;
-  fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
-    .then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
-      try { localStorage.setItem('pt_saya', JSON.stringify(ptSayaList().filter(function (x) { return x.id !== id; }))); } catch (e) {}
-      ptSaya(); alert('✓ Dipadam 已删除');
-      if (document.getElementById('ptv2').style.display === 'block') ptPerhimpunan();
-      if (document.getElementById('ptv4').style.display === 'block') ptSaks();
-    }).catch(function (e) { alert(e.message || e); });
+  if (!confirm('Padam rekod ini? 确定删除这笔记录？\n\n' + (tajuk || id) + '\n\nSemua murid dan sijil dalam rekod ini akan dipadam (sijil ke tong sampah Drive).\n同一次提交的所有学生都会删除，证书移到 Drive 垃圾桶。')) return;
+  lapor({ jenis: 'ptpadam', id: id, admin: !!admin }).then(function (d) {
+    if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
+    ptSaya(); alert('✓ Dipadam 已删除');
+    if (document.getElementById('ptv2').style.display === 'block') ptPerhimpunan();
+    if (document.getElementById('ptv4').style.display === 'block') ptSaks();
+  }).catch(function (e) { alert(e.message || e); });
 }
-function ptBtnPadam(id, tajuk) {   // 管理员（已在本浏览器登入点名系统）才显示；资料库再检查 kk_admin()
-  return token() ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#B51F2B;border-color:#B51F2B" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
+function ptBtnPadam(id, tajuk) {   // 管理员才显示；服务器再检查 kk_admin()
+  return SAYA && SAYA.admin ? ' <button class="dl" style="margin:0 0 0 6px;padding:1px 6px;font-size:12px;color:#B51F2B;border-color:#B51F2B" title="Padam (pentadbir) 管理员删除" onclick="ptPadam(\'' + esc(id) + '\',1,this.dataset.t)" data-t="' + esc(tajuk) + '">🗑</button>' : '';
 }
 function ptHantarLain() {
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
     !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
-    !files.length ? 'sijil 证书' : !g('f-oleh') ? 'diisi oleh 填写者' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
+    !files.length ? 'sijil 证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
-    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+    return lapor({
       jenis: 'pt', rekod: PT_REKOD, kategori: g('f-kat'), pertandingan: g('f-nama'), tarikh: g('f-tarikh'), peringkat: g('f-per'),
-      diiktiraf: g('f-iktiraf'), penganjur: g('f-penganjur'), siapa: g('f-siapa'), pencapaian: g('f-capai'), oleh: g('f-oleh'), sijil: sijil }) })
-      .then(function (r) { return r.json(); });
+      diiktiraf: g('f-iktiraf'), penganjur: g('f-penganjur'), siapa: g('f-siapa'), pencapaian: g('f-capai'), sijil: sijil });
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     ptSimpanSaya(d, g('f-nama'), g('f-siapa'));
@@ -1345,11 +1360,13 @@ function ptSaksPapar() {
   }
   rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
   out.innerHTML = lnk + '<div class="mut2">Jumlah 共 <b>' + rows.length + '</b> rekod</div>' + (rows.length ?
-    '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + head.map(function (h) { return '<th style="text-align:left">' + h + '</th>'; }).join('') + (token() ? '<th></th>' : '') + '</tr>' +
-    rows.map(function (x) { var id = x[x.length - 1]; return '<tr>' + x.slice(0, -1).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (token() ? '<td>' + ptBtnPadam(id, x[1]) + '</td>' : '') + '</tr>'; }).join('') + '</table>' : '<div class="none">Tiada rekod. 还没有记录。</div>');
+    '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + head.map(function (h) { return '<th style="text-align:left">' + h + '</th>'; }).join('') + (SAYA && SAYA.admin ? '<th></th>' : '') + '</tr>' +
+    rows.map(function (x) { var id = x[x.length - 1]; return '<tr>' + x.slice(0, -1).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (SAYA && SAYA.admin ? '<td>' + ptBtnPadam(id, x[1]) + '</td>' : '') + '</tr>'; }).join('') + '</table>' : '<div class="none">Tiada rekod. 还没有记录。</div>');
 }
 function ptGet(q) {
-  return fetch(CFG.laporanUrl + '?api=pt' + q + '&_=' + Date.now(), { credentials: 'omit' }).then(function (r) { return r.json(); })
+  var b = { jenis: 'baca', api: 'pt' };
+  String(q || '').replace(/&(\w+)=([^&]*)/g, function (a, k, v) { b[k] = decodeURIComponent(v); });
+  return lapor(b)
     .then(function (d) { if (!d.ok) throw new Error(d.ralat || 'ralat'); return d; });
 }
 function ptCetak(html) {
@@ -1437,21 +1454,91 @@ function fail(e) {
 
 
 var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec?api=data';
-var mula = false;
-try {
-  var c = localStorage.getItem('kk_data');
-  if (c) { start(JSON.parse(c)); mula = true; }
-} catch (e) {}
-fetch(API, {credentials: 'omit'})
-  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(function (d) {
-    try { localStorage.setItem('kk_data', JSON.stringify(d)); } catch (e) {}
-    var akt = AKT, q = document.getElementById('q').value;
-    start(d);
-    if (akt) { AKT = akt; renderAkt(); }
-    if (q && findGuru(q)) { document.getElementById('q').value = q; show(q); }
-  })
-  .catch(function (e) { if (!mula) fail(e); });
+/* ===== 登入（2026-12-20 用户定）：Semak Tugas 只给 moe-dl 老师 / 校长 / 副校长（admins 例外）=====
+   规则在 Supabase kk_saya_tugas()；资料由 Apps Script 用 token 检查（POST），网页只负责显示。 */
+var SAYA = null;
+var TB_KEY = 'sb-' + CFG.url.replace(/^https:\/\//, '').split('.')[0] + '-auth-token';
+function sesiSaya() { try { return JSON.parse(localStorage.getItem(TB_KEY) || 'null'); } catch (e) { return null; } }
+function segarToken() {   // token 快过期：用 refresh_token 换新的（和 hadir/ 同一份登入）
+  var s = sesiSaya();
+  if (!s || !s.refresh_token) return Promise.resolve(null);
+  return fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', credentials: 'omit',
+    headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.access_token) return null;
+      if (!d.expires_at && d.expires_in) d.expires_at = Math.floor(Date.now() / 1000) + d.expires_in;
+      try { localStorage.setItem(TB_KEY, JSON.stringify(d)); } catch (e) {}
+      return d.access_token;
+    }).catch(function () { return null; });
+}
+function tokenSah() { var t = token(); return t ? Promise.resolve(t) : segarToken(); }
+function lapor(b) {   // Apps Script「KK 2027 Laporan」：全部要带登入 token
+  return tokenSah().then(function (t) {
+    b.token = t;
+    return fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) });
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d && d.login) { tunjukLogin(null, d.ralat); throw new Error(d.ralat || 'Sila log masuk 请登入'); }
+    return d;
+  });
+}
+function tunjukLogin(sebab, nota) {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+  var el = document.getElementById('login'); el.hidden = false;
+  var msg = sebab === 'bukan_moe' ? 'Akaun <b>' + esc(SAYA && SAYA.email || '') + '</b> bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE.<br>这个帐号不是 MOE 帐号。Semak Tugas 只限 <b>moe-dl.edu.my</b> 帐号，请登出后用 MOE 帐号登入。<br><span class="mut2">Pernah memilih nama dengan Gmail peribadi? Minta GPK KK kosongkan padanan di Kehadiran › Akaun guru. 以前用个人 Gmail 认领了名字？请 GPK KK 在点名系统「Akaun guru」清除配对。</span>'
+    : sebab === 'belum_tuntut' ? 'Sila buka Kehadiran dan pilih nama anda dahulu (sekali sahaja). 请先在点名系统认领您的名字（只需一次）。'
+    : nota ? esc(nota) : 'Hanya guru, Guru Besar dan Penolong Kanan SJK (C) Kuo Kuang 2. Log masuk dengan akaun MOE (moe-dl.edu.my).<br>只限本校老师、校长和副校长。请用 MOE 帐号（moe-dl.edu.my）登入。';
+  document.getElementById('lmsg').innerHTML = msg;
+  document.getElementById('lkeluar').hidden = !(sebab === 'bukan_moe' || sebab === 'belum_tuntut');
+}
+function logKeluar() {   // 共用电脑：清掉登入、缓存的资料、名字、提交记录
+  [TB_KEY, 'kk_data', 'kk_nama', 'pt_saya'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  SAYA = null; D = null; P = null;
+  tunjukLogin();
+}
+function salahMuat(e, cache) {
+  var el = document.getElementById('loading');
+  el.style.display = 'block';
+  el.innerHTML = '⚠️ Gagal memuatkan data 资料加载失败：' + esc(e && e.message ? e.message : e) +
+    '<br><button class="dl" style="margin-top:10px" onclick="mulaApp()">🔄 Cuba lagi 重试</button>';
+  if (cache) {
+    el.style.display = 'none';
+    var n = document.getElementById('lama'); n.hidden = false;
+    n.innerHTML = '⚠️ Data luar talian · dikemas kini ' + esc(cache.masa) + ' 离线资料（更新于 ' + esc(cache.masa) + '） <button class="dl" style="margin:0 0 0 6px;padding:2px 8px" onclick="mulaApp()">🔄 Cuba lagi 重试</button>';
+  }
+}
+var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec';
+function mulaApp() {
+  var ld = document.getElementById('loading');
+  ld.style.display = 'block'; ld.textContent = 'Memuatkan data… 资料加载中…';
+  document.getElementById('login').hidden = true;
+  tokenSah().then(function (t) {
+    if (!t) return tunjukLogin();
+    return rpc('kk_saya_tugas').then(function (r) {
+      SAYA = r;
+      if (!r || !r.boleh) return tunjukLogin(r && r.sebab);
+      var cache = null;
+      try { cache = JSON.parse(localStorage.getItem('kk_data') || 'null'); } catch (e) {}
+      if (!cache || cache.email !== r.email || !cache.d) cache = null;   // 别人的缓存不用
+      if (cache) start(cache.d);
+      return tokenSah().then(function (t2) {
+        return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'data', token: t2 }) });
+      }).then(function (x) { if (!x.ok) throw new Error('HTTP ' + x.status); return x.json(); })
+        .then(function (d) {
+          if (d && d.login) return tunjukLogin(null, d.ralat);
+          if (!d || !d.guru) throw new Error((d && d.ralat) || 'ralat');
+          try { localStorage.setItem('kk_data', JSON.stringify({ email: r.email, masa: d.dikemaskini, d: d })); } catch (e) {}
+          document.getElementById('lama').hidden = true;
+          var akt = AKT, q = document.getElementById('q').value;
+          start(d);
+          if (akt) { AKT = akt; renderAkt(); }
+          if (q && findGuru(q)) { document.getElementById('q').value = q; show(q); }
+        }).catch(function (e) { salahMuat(e, cache); });
+    });
+  }).catch(function (e) { salahMuat(e, null); });
+}
+window.addEventListener('DOMContentLoaded', mulaApp);   // 等所有 script（含页面路由 route）载入后才开始
 </script>
 <script>
 /* ===== 2027 新版：页面切换（#/、#/guru、#/guru/info、#/murid/cari…，手机返回键也能用） ===== */
@@ -1493,13 +1580,13 @@ kembali = function () { _kembali(); if (/^#\/murid\/./.test(location.hash)) loca
 var GB = null, GBI = {}, SL = {};
 var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 function gbSenarai() {
-  if (!GB) GB = fetch(CFG.laporanUrl + '?api=gambar', { credentials: 'omit' }).then(function (r) { return r.json(); })
+  if (!GB) GB = lapor({ jenis: 'baca', api: 'gambar' })   // 2026-12-20：要登入
     .then(function (d) { return d && d.gambar ? d.gambar : null; }).catch(function () { return null; });
   return GB;
 }
 function gbImej(id) {
-  if (!GBI[id]) GBI[id] = fetch(CFG.laporanUrl + '?api=gambar&id=' + encodeURIComponent(id), { credentials: 'omit' })
-    .then(function (r) { return r.json(); }).then(function (d) { return d && d.ok ? d.data : null; }).catch(function () { return null; });
+  if (!GBI[id]) GBI[id] = lapor({ jenis: 'baca', api: 'gambar', id: id })
+    .then(function (d) { return d && d.ok ? d.data : null; }).catch(function () { return null; });
   return GBI[id];
 }
 function slidesMula(k) {
