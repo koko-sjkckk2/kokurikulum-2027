@@ -11,6 +11,19 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 🔒 Semak Tugas 只限登入 + 审计修正（2026-12-20，分支 audit-2026-12-20）
+- 用户定：**Semak Tugas（tugas/）整个要登入**：moe-dl 帐号且已在 hadir/ 认领名字（含校长、副校长；kk_admin 的 moe-dl 帐号也可）；`admins` 表（含 zhihangching95@gmail.com、nyihsheng@gmail.com）例外。hadir/、pasukan/ 照旧（任何 Google 帐号）；家长页、izin/ 照旧公开
+- 规则在 Supabase `kk_tugas_boleh()` / `kk_saya_tugas()`（carian.sql；sebab = log_masuk | bukan_moe | belum_tuntut）。`kk_senarai_penuh`、`kk_murid_cari` 不再给 anon；「公布结果」不再决定 Semak Tugas 能不能看
+- Apps Script「KK 2027 Laporan」：`?api=bakat|pt|surat|gambar` 的 GET 一律回「要登入」；改用 POST `{jenis:'baca', api, token, …}`（`tugasBoleh_` 问 kk_saya_tugas，按 token 缓存 5 分钟）。`pt`、`ptocr`、`ptpadam` 也要 token；提交者 = 登入老师（Sheet 最后加一栏「Emel pengisi」：murid 第 20 栏、Guru & Sekolah 第 15 栏；hash 栏位置不变）。新 POST `ptsaya`（我在截止前可删的记录，取代浏览器 kunci）。**不用**管理员核实（用户定）。`?api=rt`、`?api=izin` 照旧公开
+- 证书服务器检查：只收 JPG/PNG/PDF、每个 ≤ 5 MB、最多 30 张；次数限制 pt 30 次 / 10 分钟、ptocr 300 次 / 10 分钟（全脚本共用）
+- Apps Script「Semak Tugas Kokurikulum 2027」代码现在在 repo `apps-script/SemakTugas.gs`（2026-12-20 从编辑器原样复制后修改）：GET ?api=data → 要登入；POST `{api:'data', token}`；旧 HtmlService 网页（Index.html）停用，getData/getGambar 改私有
+- tugas/ 前端：登入画面（#login，按钮 → `../hadir/?kembali=tugas`，hadir 认领名字后自动转回）；启动改成 DOMContentLoaded 后 `mulaApp()`；缓存 kk_data 存 `{email, masa, d}`，只给同一 email，读取失败显示「离线资料（更新于…）」或「重试」；token 过期用 refresh_token 续期；「Log keluar 登出」清 Supabase token、kk_data、kk_nama、pt_saya
+- 插班生：学号只收 `^[A-Z0-9-]{1,15}$`，名字不收 `< > " \` \\`；删除按钮用 data-
+- 审计 2 小修正：打印空白（build.py 把 @media print 放最后）、同名不同班学生都加、超过 30 张证书先挡、提交后清空日期/级别/认可、换证书后旧 OCR 结果不填、改资料取消「已检查」、通告全显示、会议资料空有说明
+- 每周备份：`supabase/sandaran.sql`（kk_rahsia 存钥匙 SHA-256；`kk_sandaran(钥匙)` 回全部 public 表，排除 lookup_failures、kk_rahsia、check_hash）；Apps Script `sandaranSediakan()`（编辑器运行一次：建钥匙 + 星期日 22:00 触发器 + Logger 印出 insert SQL）、`sandaranMingguan()` 存 `sandaran_YYYY-MM-DD.json` 到 2027 ›「11 SANDARAN DATA 2027 (SISTEM)」，不删旧档
+- 测试：`bash tests/run.sh`（本机 PostgreSQL 16 载入全部 SQL + node 测 .gs + Chrome/playwright 假资料测 tugas/），不碰线上
+- 2026-12-20 只读查询：kk_guru 已认领 4 位（全是 moe-dl），120 位还没认领 → 上线后老师第一次要先在 hadir/ 认领名字
+
 ## 网址
 - 家长页：https://koko-sjkckk2.github.io/kokurikulum-2027/
 - 老师管理页：https://koko-sjkckk2.github.io/kokurikulum-2027/admin.html

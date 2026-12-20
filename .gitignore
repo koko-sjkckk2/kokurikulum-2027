@@ -3,3 +3,4 @@
 *.tsv
 *.xlsx
 supabase/private*.sql
+__pycache__/
