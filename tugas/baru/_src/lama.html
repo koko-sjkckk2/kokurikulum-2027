@@ -439,7 +439,11 @@ function renderInfo() {
 
 function renderBahan() {
   var b = D.bahan || [];
-  if (!b.length) { document.getElementById('bahan').innerHTML = ''; return; }
+  if (!b.length) {   // 审计 T20：没有资料也要说明
+    document.getElementById('bahan').innerHTML = '<div class="box"><div class="none">Tiada bahan mesyuarat buat masa ini. 目前没有会议资料。</div></div>';
+    if (document.getElementById('bahanS')) document.getElementById('bahanS').textContent = 'Tiada 没有';
+    return;
+  }
   document.getElementById('bahan').innerHTML = '<div class="box bhn"><h3>📂 Bahan Mesyuarat 会议资料</h3>' +
     b.map(function (x) {
       return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="ic">📊</span>' +
@@ -941,7 +945,7 @@ function ptHantar() {
   var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
     !murid.length || murid.some(function (m) { return !m.nama || !m.kelas || !m.pencapaian; }) ? 'murid, kelas & pencapaian 学生、班级和名次' :
-    !files.length ? 'sijil 证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
+    !files.length ? 'sijil 证书' : document.getElementById('f-sijil').files.length > 30 ? 'maksimum 30 sijil 最多 30 张证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
@@ -983,6 +987,7 @@ function ptSaiz() {
   isi.style.height = besar ? '70vh' : '32vh'; b.textContent = besar ? '🔍 Kecilkan 缩小' : '🔍 Besarkan 放大';
 }
 function ptLepasHantar() {
+  ['f-tarikh', 'f-per', 'f-iktiraf'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });   // 审计 T08：下一个比赛从空白开始
   document.getElementById('f-lihat').style.display = 'none'; document.getElementById('f-lihat-isi').innerHTML = '';
   document.getElementById('f-semak').checked = false;
   [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.classList.remove('auto'); e.style.background = ''; });
@@ -1091,9 +1096,20 @@ function ptUrai(raw, murid) {
   o.murid = (murid || []).filter(function (m) { var n = bersih(m.n); return (n.length >= 8 && TB.indexOf(n) >= 0) || (m.z && m.z.length >= 2 && raw.indexOf(m.z) >= 0); });
   return o;
 }
+var PT_BATCH = 0;
+['input', 'change'].forEach(function (ev) {   // 审计 T13：改了资料或证书，要重新打勾「已检查」
+  document.addEventListener(ev, function (e) {
+    var t = e.target; if (!t || t.id === 'f-semak' || !t.closest || !t.closest('#ptv1')) return;
+    var c = document.getElementById('f-semak'); if (c) c.checked = false;
+  }, true);
+});   // 审计 T13：换了证书，旧一批的读取结果不再填入
 function ptBacaSijil() {
-  var fs = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30), st = document.getElementById('f-ocr');
+  var fs = [].slice.call(document.getElementById('f-sijil').files), st = document.getElementById('f-ocr'), batch = ++PT_BATCH;
   if (!fs.length) return;
+  if (fs.length > 30) {   // 审计 T07：超过 30 张一开始就挡下
+    st.innerHTML = '⚠️ Maksimum 30 sijil sekali hantar (dipilih ' + fs.length + '). 一次最多 30 张证书（您选了 ' + fs.length + ' 张），请分开提交。';
+    return;
+  }
   // 换证书：先清掉上一次自动填的黄色格子和自动加的学生行，再重新填
   [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.value = ''; e.classList.remove('auto'); e.style.background = ''; });
   [].forEach.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); if (!x.n.value && !x.k.value && document.querySelectorAll('#f-murid .ptm').length > 1) r.remove(); });
@@ -1107,6 +1123,7 @@ function ptBacaSijil() {
   };
   var giliran = fs.map(function (f, i) { return i; }), kerja = function () { var i = giliran.shift(); return i == null ? Promise.resolve() : baca(i).then(kerja); };
   Promise.all([kerja(), kerja(), kerja(), PT_REKOD === 'murid' ? ptNamaSedia() : Promise.resolve([])]).then(function (h) {
+    if (batch !== PT_BATCH) return;
     var senarai = h[3] || [], isi = [], cadang = '', semua = hasil.map(function (raw) { return ptUrai(raw, senarai); });
     var o = semua.filter(function (x) { return x.nama || x.tarikh || x.peringkat; })[0] || semua[0] || {};   // 比赛资料取第一张读得到的
     if (ptAuto($('f-nama'), o.nama)) isi.push('nama 名称');
@@ -1124,7 +1141,7 @@ function ptBacaSijil() {
         if (!x.murid.length && fs.length > 1 && bacaKosong.indexOf(i + 1) < 0) tiadaNama.push(i + 1);
         x.murid.slice(0, 60).forEach(function (m) {
           var rows = [].slice.call(document.querySelectorAll('#f-murid .ptm'));
-          if (rows.some(function (r) { return ptBaris(r).n.value.toUpperCase() === m.n.toUpperCase(); })) return;
+          if (rows.some(function (r) { var b = ptBaris(r); return b.n.value.toUpperCase() === m.n.toUpperCase() && b.k.value.toUpperCase() === String(m.k).toUpperCase(); })) return;   // 审计 T06：同名不同班两位都要
           var row = rows.filter(function (r) { return !ptBaris(r).n.value; })[0] || ptMuridBaru(), b = ptBaris(row);
           ptAuto(b.n, m.n); ptAuto(b.k, m.k); ptAuto(b.p, x.pencapaian);
           if (fs.length > 1) { b.s.innerHTML = ptSijilPilih(i + 1); b.s.classList.add('auto'); b.s.style.background = '#fff6c2'; }
@@ -1177,7 +1194,7 @@ function ptHantarLain() {
   var guru = PT_REKOD === 'guru', files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
     !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
-    !files.length ? 'sijil 证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
+    !files.length ? 'sijil 证书' : document.getElementById('f-sijil').files.length > 30 ? 'maksimum 30 sijil 最多 30 张证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
   if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {

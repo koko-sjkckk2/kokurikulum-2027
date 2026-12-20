@@ -22,7 +22,6 @@ for i, ch in enumerate(mp):
     elif ch == '}':
         depth -= 1
         if depth == 0: end = i + 1; break
-keep_lines.append(mp[:end])
 rest = blk.replace(mp[:end], '')
 for ln in rest.split('\n'):
     t = ln.strip()
@@ -30,6 +29,7 @@ for ln in rest.split('\n'):
         keep_lines.append(ln)
     elif t.startswith('.ptm') is False and t.startswith('.ptm .'):
         keep_lines.append(ln)
+keep_lines.append(mp[:end])   # @media print 放最后，才不会被后面的 #print{display:none} 盖掉（审计 T01：打印空白）
 keep = '\n'.join(keep_lines) + '\n'
 
 # ---- script patches ----
@@ -58,7 +58,7 @@ rep("""function renderInfo() {
   var l = D.info || [], n = document.getElementById('infoN'), s = document.getElementById('infoS');
   n.textContent = l.length || ''; n.hidden = !l.length;
   s.textContent = l.length ? l[0].tajuk : 'Tiada pengumuman 目前没有通告';
-  document.getElementById('info').innerHTML = l.length ? l.slice(0, 5).map(function (i) {
+  document.getElementById('info').innerHTML = l.length ? l.map(function (i) {   // 全部显示（审计 T19：数字和看得到的要一样）
     return '<div class="it"><div class="d">' + esc(i.tarikh) + '</div><b>' + esc(i.tajuk) + '</b>' +
       (i.butiran ? '<div class="bt">' + esc(i.butiran) + '</div>' : '') + '</div>';
   }).join('') : '<div class="none">Tiada pengumuman. 目前没有通告。</div>';

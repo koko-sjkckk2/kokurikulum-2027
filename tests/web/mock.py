@@ -24,6 +24,7 @@ def serve():
 class Mock:
     def __init__(self, data_ok=True):
         self.data_ok = data_ok; self.calls = []; self.refresh_ok = True
+        self.ocr = lambda raw: raw; self.murid = []
     def attach(self, page):
         def supa(route):
             req = route.request; tok = (req.headers.get('authorization') or '').replace('Bearer ', '')
@@ -33,7 +34,7 @@ class Mock:
                 if not who: return route.fulfill(status=401, body='{"message":"JWT expired"}', content_type='application/json')
                 return route.fulfill(status=200, body=json.dumps(who), content_type='application/json')
             if fn == 'kk_senarai_penuh':
-                return route.fulfill(status=200, body=json.dumps({'boleh': bool(who and who['boleh']), 'unit': [], 'murid': [], 'rendah': [], 'jawatan': []}), content_type='application/json')
+                return route.fulfill(status=200, body=json.dumps({'boleh': bool(who and who['boleh']), 'unit': [], 'murid': self.murid, 'rendah': [], 'jawatan': []}), content_type='application/json')
             return route.fulfill(status=200, body='null', content_type='application/json')
         def auth(route):
             self.calls.append(('auth', route.request.url, route.request.post_data))
@@ -50,6 +51,11 @@ class Mock:
             if body.get('api') == 'data':
                 if not self.data_ok: return route.abort()
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(DATA))
+            if body.get('jenis') == 'ptocr':
+                import base64
+                raw = base64.b64decode(body['data'].split(',', 1)[1]).decode('latin-1')
+                self.calls.append(('ocr', raw[:40]))
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'teks': self.ocr(raw)}))
             if body.get('jenis') == 'ptsaya': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'senarai': []}))
             if body.get('jenis') == 'baca' and body.get('api') == 'gambar': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'gambar': {}}))
             return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'senarai': [], 'kelas': [], 'surat': []}))
