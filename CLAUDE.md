@@ -205,3 +205,7 @@
 - **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN，**不分享**）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod= 只回谁已填。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
 - 模板：repo `apps-script/templat/izin.docx`（由 buat_templat.py 从 borang-asal.docx 产生，占位 <<P_NAMA>> 等）；Apps Script 第一次用时转成 Google 文档「TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)」（属性 IZIN_TPL），之后要改字直接改那份 Google 文档
 - 比赛资料改了 → 老师页会提示「重新产生全部 PDF」（用存起来的签名）
+- 上线（2026-12-20）：pasukan.sql 已在线上跑；Apps Script Version 28（IZIN_TPL_VER = 3：改 izin.docx 后把它加 1 再部署，下次使用时自动重建模板；raw.githubusercontent 的 main 有约 5 分钟缓存，推送后等几分钟再触发）
+- Google 文档会丢掉浮动文字框里的图片 → buat_templat.py 把校徽改成置中的普通图片，并删掉空行（Google 文档行距比 Word 大，要保持两页）
+- Sheet 写入一律在值前加 `'`（不然 RH「+」变公式 #ERROR!、日期自动转 Date）
+- **测试资料（要删）**：队伍 #1「UJIAN SISTEM (PADAM) KEJOHANAN CONTOH」（AGNES CHEW、AIDRIC CHEN HAO MIN；AGNES 有一份假家长资料）+ Drive「10 PASUKAN SEKOLAH 2027 (SISTEM)/2027-03-10 UJIAN SISTEM (PADAM) KEJOHANAN CONTOH (#1)」整个文件夹。留给用户看过再删
