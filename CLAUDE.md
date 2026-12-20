@@ -2,6 +2,15 @@
 
 给接手的 Claude 看的交接说明。用户是学校的课外活动负责老师，说中文，偏好一步一步的指示和截图确认。
 
+## ▶ 最新状态（2026-12-20 下午，开新对话前）
+- 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
+- Apps Script「KK 2027 Laporan」目前 **Version 29**（编辑器 = repo `apps-script/Laporan.gs` 最新版）
+- 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
+- 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
+- 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
+- 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
+- 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
+
 ## 网址
 - 家长页：https://koko-sjkckk2.github.io/kokurikulum-2027/
 - 老师管理页：https://koko-sjkckk2.github.io/kokurikulum-2027/admin.html
@@ -117,7 +126,7 @@
   02 SENARAI NAMA AHLI JAWATANKUASA 2027 (SISTEM)（id 1lczDJZ-nAFRCKzDtGJX_E4ZrG87k1li3，AJK PDF）、KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM)（id 1iHY6O7MBC3DPJeFLbqS6sTdOPJA7NKVY）、
   SENARAI NAMA MURID KOKURIKULUM、TAKWIM & RANCANGAN TAHUNAN、OPR TEMPLATE 2027、PERANCANGAN STRATEGIK 2027、SUKAN TAHUNAN 2027、KEJOHANAN MERENTAS DESA 2027、VIDEO PEMBUKAAN SEKOLAH 2027
 - Drive 连接器常拒绝移动/删除非它建立的文件：改用内置浏览器 Drive 网页（视窗设 1280×900 比较好点）
-- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 24；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
+- 内置浏览器 Supabase 分页可直接跑 SQL（Monaco setValue → Run → 确认对话框）；Apps Script 编辑器可贴码 → Ctrl+S → Deploy › Manage deployments › 铅笔 › New version（目前 Version 29；编辑器网址要加 ?authuser=g-01010802@moe-dl.edu.my，否则 Access denied）
 
 ## 待办（2026-12-17）
 - AJK、Laporan 用户说不用测试
@@ -202,11 +211,11 @@
 - 用户定（2026-12-20）：自建网页手机签名（不用 Google Form）、Lampiran 2 健康申报也在网上填、**全队共用一个链接**（家长自己选孩子名字）、sijil 两种都要（Excel mail merge + 上载空白 sijil 拖位置产生 PDF）、模板改小学用词（Tingkatan → Tahun / Kelas、Pengetua → Guru Besar），其他字照原文
 - 老师页：`pasukan/`（Semak Tugas「Pengurusan Murid」金色按钮 Pasukan Sekolah，有锁；要先在同浏览器登入 hadir/）。`pasukan/sijil.js` = 打印证书工具（pdf.js 3.11.174 + pdf-lib 1.17.1 从 jsdelivr 载入；位置存 localStorage `sijil_<id>`；标准字体只支持拉丁字母，中文名不印）
 - 家长页：`izin/?k=<kod>`（绿色，同家长选填页风格，不用登入）。**2026-12-20 改：不列队员名单**，家长输入 2027 班级 + 学号或全名（或中文名）→ `kk_pasukan_cari(kod, q, kelas)` 完全符合才进入（错 20 次/10 分钟锁，同选填系统 lookup_failures）；`kk_pasukan_awam` 不再传 ahli；状态 `?api=izin&kod=&no=` 只问这一位。表格要全部回答 11 题健康问题；同一位学生再提交会取代旧的；「为另一个孩子填写」保留家长资料
-- 资料库 `supabase/pasukan.sql`：kk_pasukan（比赛资料、kod、guru = 带队老师 kk_guru 名字、tutup）、kk_pasukan_ahli（学号/名字/班级快照）；RPC kk_pasukan_murid（全校 1–6 年级含学号 + 老师名单）、kk_pasukan_senarai / buka / simpan / padam、kk_pasukan_awam(kod)（anon，只有比赛资料 + 名字班级）。权限：建立者、名单里的带队老师、kk_admin()；删除只限建立者或管理员
-- **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN；文件夹 id 15kV0homOWPNurHYNzZjes4LGMpgpKMRo）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod= 只回谁已填。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
+- 资料库 `supabase/pasukan.sql`：kk_pasukan（比赛资料、kod、guru = 带队老师 kk_guru 名字、tutup）、kk_pasukan_ahli（学号/名字/班级快照）；RPC kk_pasukan_murid（全校 1–6 年级含学号 + 老师名单）、kk_pasukan_senarai / buka / simpan / padam、kk_pasukan_awam(kod)（anon，只有比赛资料 + 人数，不传名单）、kk_pasukan_cari(kod, q, kelas)（anon，班级 + 学号/全名完全符合才回这一位）。权限：建立者、名单里的带队老师、kk_admin()；删除只限建立者或管理员
+- **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN；文件夹 id 15kV0homOWPNurHYNzZjes4LGMpgpKMRo）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod=&no= 只回这一位学生的提交时间。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
 - 模板：repo `apps-script/templat/izin.docx`（由 buat_templat.py 从 borang-asal.docx 产生，占位 <<P_NAMA>> 等）；Apps Script 第一次用时转成 Google 文档「TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)」（属性 IZIN_TPL），之后要改字直接改那份 Google 文档
 - 比赛资料改了 → 老师页会提示「重新产生全部 PDF」（用存起来的签名）
-- 上线（2026-12-20）：pasukan.sql 已在线上跑；Apps Script Version 28（IZIN_TPL_VER = 3：改 izin.docx 后把它加 1 再部署，下次使用时自动重建模板；raw.githubusercontent 的 main 有约 5 分钟缓存，推送后等几分钟再触发）
+- 上线（2026-12-20）：pasukan.sql 已在线上跑；Apps Script Version 28→29（29 = 家长页查找版；IZIN_TPL_VER = 3：改 izin.docx 后把它加 1 再部署，下次使用时自动重建模板；raw.githubusercontent 的 main 有约 5 分钟缓存，推送后等几分钟再触发）
 - Google 文档会丢掉浮动文字框里的图片 → buat_templat.py 把校徽改成置中的普通图片，并删掉空行（Google 文档行距比 Word 大，要保持两页）
 - Sheet 写入一律在值前加 `'`（不然 RH「+」变公式 #ERROR!、日期自动转 Date）
 - **测试资料（要删）**：队伍 #1「UJIAN SISTEM (PADAM) KEJOHANAN CONTOH」（AGNES CHEW、AIDRIC CHEN HAO MIN；AGNES 有一份假家长资料）+ Drive「10 PASUKAN SEKOLAH 2027 (SISTEM)/2027-03-10 UJIAN SISTEM (PADAM) KEJOHANAN CONTOH (#1)」整个文件夹。留给用户看过再删
