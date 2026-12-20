@@ -113,9 +113,22 @@
     <div id="tutup" class="err" hidden>Borang ini sudah ditutup. Sila hubungi guru pengiring.<br>这份同意书已停止填写，请联络带队老师。</div>
 
     <section class="card" id="s-pilih" aria-labelledby="h-pilih">
-      <h2 id="h-pilih">1. Pilih nama anak anda <span class="zh">选您孩子的名字</span></h2>
-      <input type="search" id="cari" placeholder="Cari nama / kelas… 搜索名字或班级" autocomplete="off" oninput="senaraiAnak()" hidden>
-      <div class="kids" id="kids" style="margin-top:8px"></div>
+      <h2 id="h-pilih">1. Cari anak anda <span class="zh">查找您的孩子</span></h2>
+      <div id="cariBox">
+        <p class="muted" style="margin:0 0 10px">Masukkan kelas 2027 dan nombor murid atau nama penuh anak anda. 请输入孩子的 2027 班级，以及学号或全名。</p>
+        <div class="row2" style="grid-template-columns:110px 1fr">
+          <div class="field"><label class="req" for="ckelas">Kelas <span class="zh">班级</span></label>
+            <input type="text" id="ckelas" placeholder="cth 4B" maxlength="3" autocomplete="off" style="text-transform:uppercase"></div>
+          <div class="field"><label class="req" for="cq">No. murid / nama penuh <span class="zh">学号 / 全名</span></label>
+            <input type="text" id="cq" placeholder="cth 24050 / TAN XI YAN" autocomplete="off" style="text-transform:uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();cari()}"></div>
+        </div>
+        <div id="cerr" class="err" hidden role="alert"></div>
+        <button class="btn" type="button" id="cbtn" onclick="cari()">Cari 查找</button>
+      </div>
+      <div id="anakBox" hidden>
+        <div class="kid" aria-pressed="true" style="cursor:default"><span class="k" id="ak"></span><span class="n" id="an"></span><span class="s" id="as"></span></div>
+        <button class="link" type="button" onclick="tukarAnak()">↺ Bukan anak ini? Cari semula 不是这位？重新查找</button>
+      </div>
     </section>
 
     <form id="borang" hidden onsubmit="hantar(event)" novalidate>
@@ -199,7 +212,7 @@
 
 <script src="../config.js"></script>
 <script>
-var CFG = window.KK_CONFIG, KOD = new URLSearchParams(location.search).get('k') || '', D = null, SIAP = {}, PILIH = null;
+var CFG = window.KK_CONFIG, KOD = new URLSearchParams(location.search).get('k') || '', D = null, PILIH = null;
 var SOALAN = [
   ['Pening atau sakit kepala yang teruk', '严重头晕或头痛'], ['Dilakukan pembedahan pada tubuh', '动过手术'],
   ['Bermasalah pernafasan atau asma', '呼吸问题或哮喘'], ['Mempunyai sakit sawan (epilepsi)', '癫痫'],
@@ -219,12 +232,8 @@ function mula() {
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) {
       if (!d || !d.ok) return salah('Pautan tidak sah atau pasukan sudah dipadam. 链接无效，或这支队伍已删除。');
-      D = d; papar(); status();
+      D = d; papar();
     }).catch(function (e) { salah('Gagal memuatkan. Sila cuba lagi. 加载失败，请稍后再试。<br><small>' + esc(e.message) + '</small>'); });
-}
-function status() {
-  return fetch(CFG.laporanUrl + '?api=izin&kod=' + encodeURIComponent(KOD) + '&_=' + Date.now(), { credentials: 'omit' })
-    .then(function (r) { return r.json(); }).then(function (s) { if (s && s.ok) { SIAP = s.siap || {}; senaraiAnak(); } }).catch(function () {});
 }
 function papar() {
   $('load').hidden = true; $('app').hidden = false;
@@ -234,8 +243,6 @@ function papar() {
   $('prog').innerHTML = r.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
   document.title = D.nama + ' · Surat Kebenaran';
   if (D.tutup) { $('tutup').hidden = false; $('s-pilih').hidden = true; return; }
-  $('cari').hidden = (D.ahli || []).length < 12;
-  senaraiAnak();
   $('soalan').innerHTML = SOALAN.map(function (s, i) {
     return '<div class="hq"><div class="q" id="sq' + i + '">' + (i + 1) + '. ' + esc(s[0]) + ' <span class="zh">' + esc(s[1]) + '</span></div>' +
       '<div class="yn" role="radiogroup" aria-labelledby="sq' + i + '"><label><input type="radio" name="k' + i + '" value="1" onchange="amaran()"><span>Ya 是</span></label>' +
@@ -247,24 +254,39 @@ function papar() {
     return '<label><input type="radio" name="rh" value="' + x[0] + '"><span>' + x[1] + '</span></label>'; }).join('');
   sigMula();
 }
-function senaraiAnak() {
-  if (!D) return;
-  var q = ($('cari').value || '').trim().toUpperCase();
-  var l = (D.ahli || []).filter(function (m) { return !q || (m.nama + ' ' + m.zh + ' ' + m.kelas).toUpperCase().indexOf(q) >= 0; });
-  $('kids').innerHTML = l.map(function (m) {
-    return '<button type="button" class="kid" aria-pressed="' + (PILIH && PILIH.no === m.no) + '" data-no="' + esc(m.no) + '" onclick="pilih(this.dataset.no)">' +
-      '<span class="k">' + esc(m.kelas) + '</span><span class="n">' + esc(m.nama) + (m.zh ? '<small>' + esc(m.zh) + '</small>' : '') + '</span>' +
-      (SIAP[m.no] ? '<span class="s">✓ Sudah diisi 已填</span>' : '') + '</button>';
-  }).join('') || '<div class="muted">Tiada padanan 没有符合的名字</div>';
+function cari() {
+  var k = $('ckelas').value.replace(/\s/g, '').toUpperCase(), q = $('cq').value.trim();
+  $('cerr').hidden = true;
+  if (!/^[1-6][A-Z]$/.test(k) || !q) { $('cerr').hidden = false; $('cerr').textContent = 'Sila isi kelas (cth 4B) dan nombor murid atau nama penuh. 请填班级（例：4B）和学号或全名。'; return; }
+  var b = $('cbtn'); b.disabled = true; b.textContent = 'Mencari… 查找中…';
+  fetch(CFG.url + '/rest/v1/rpc/kk_pasukan_cari', { method: 'POST', credentials: 'omit', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kod: KOD, p_q: q, p_kelas: k }) })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      if (!d.ok) { $('cerr').hidden = false; $('cerr').textContent = d.msg || 'Tidak dijumpai. 找不到。'; return; }
+      pilih(d.murid);
+    })
+    .catch(function (e) { $('cerr').hidden = false; $('cerr').textContent = 'Gagal 失败：' + e.message; })
+    .then(function () { b.disabled = false; b.textContent = 'Cari 查找'; });
 }
-function pilih(no) {
-  PILIH = (D.ahli || []).filter(function (m) { return m.no === no; })[0];
-  senaraiAnak();
-  $('borang').hidden = false; $('siap').hidden = true;
-  $('anak').innerHTML = '<dt>Nama</dt><dd>' + esc(PILIH.nama) + (PILIH.zh ? ' ' + esc(PILIH.zh) : '') + '</dd><dt>Kelas</dt><dd>' + esc(PILIH.kelas) + '</dd>';
-  $('pernah').hidden = !SIAP[PILIH.no];
-  $('pernah').innerHTML = 'Borang untuk murid ini sudah dihantar pada ' + esc(SIAP[PILIH.no] || '') + '. Jika hantar semula, borang baharu akan menggantikan yang lama.<br>这位学生 ' + esc(SIAP[PILIH.no] || '') + ' 已经提交过。再提交会取代旧的一份。';
+function pilih(m) {
+  PILIH = m;
+  $('cariBox').hidden = true; $('anakBox').hidden = false;
+  $('ak').textContent = m.kelas; $('an').innerHTML = esc(m.nama) + (m.zh ? '<small>' + esc(m.zh) + '</small>' : ''); $('as').textContent = '';
+  $('borang').hidden = false; $('siap').hidden = true; $('pernah').hidden = true;
+  $('anak').innerHTML = '<dt>Nama</dt><dd>' + esc(m.nama) + (m.zh ? ' ' + esc(m.zh) : '') + '</dd><dt>Kelas</dt><dd>' + esc(m.kelas) + '</dd>';
+  // 只问这一位有没有填过
+  fetch(CFG.laporanUrl + '?api=izin&kod=' + encodeURIComponent(KOD) + '&no=' + encodeURIComponent(m.no) + '&_=' + Date.now(), { credentials: 'omit' })
+    .then(function (r) { return r.json(); }).then(function (s) {
+      if (!s || !s.ok || !s.masa || PILIH !== m) return;
+      $('as').textContent = '✓ Sudah diisi 已填';
+      $('pernah').hidden = false;
+      $('pernah').innerHTML = 'Borang untuk murid ini sudah dihantar pada ' + esc(s.masa) + '. Jika hantar semula, borang baharu akan menggantikan yang lama.<br>这位学生 ' + esc(s.masa) + ' 已经提交过。再提交会取代旧的一份。';
+    }).catch(function () {});
   setTimeout(function () { $('borang').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); sigUkur(); }, 50);
+}
+function tukarAnak() {
+  PILIH = null; $('borang').hidden = true; $('siap').hidden = true; $('anakBox').hidden = true; $('cariBox').hidden = false;
+  $('cq').value = ''; $('cq').focus();
 }
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
 function adaUbah() { $('penyakit').hidden = val('ada') !== '1'; if (!$('penyakit').hidden) $('penyakit').focus(); }
@@ -324,7 +346,7 @@ function hantar(e) {
   if (err.length) { $('ralat2').hidden = false; $('ralat2').innerHTML = '<b>Sila lengkapkan 请填好：</b><br>' + err.map(esc).join('<br>'); $('ralat2').scrollIntoView({ block: 'center' }); return; }
   $('ralat2').hidden = true;
   var b = $('btn'); b.disabled = true; b.textContent = 'Menghantar… 提交中（约 10–20 秒）';
-  var body = { jenis: 'izin', kod: KOD, no: PILIH.no, nama: g('nama'), ic: g('ic'), alamat1: g('alamat1'), alamat2: g('alamat2'), tel: g('tel'), telRumah: g('telRumah'),
+  var body = { jenis: 'izin', kod: KOD, no: PILIH.no, kelas: PILIH.kelas, nama: g('nama'), ic: g('ic'), alamat1: g('alamat1'), alamat2: g('alamat2'), tel: g('tel'), telRumah: g('telRumah'),
     mic: g('mic'), ada: val('ada') === '1', penyakit: g('penyakit'), tetanus: val('tetanus'), tetTarikh: g('tetTarikh'),
     k: SOALAN.map(function (s, i) { return val('k' + i) === '1'; }), darah: val('darah') || '', rh: val('rh') || '', terperinci: g('terperinci'),
     akuan: true, tt: sigPng() };
@@ -332,21 +354,20 @@ function hantar(e) {
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) throw new Error(d.ralat || 'Gagal');
-      SIAP[PILIH.no] = d.masa;
+      $('as').textContent = '✓ Sudah diisi 已填';
       $('borang').hidden = true; $('siap').hidden = false;
       $('siapt').innerHTML = 'Surat kebenaran untuk <b>' + esc(d.nama) + '</b> telah diterima (' + esc(d.masa) + '). Terima kasih.<br><b>' + esc(d.nama) + '</b> 的同意书已收到，谢谢。';
       $('siap').scrollIntoView({ block: 'center' });
-      senaraiAnak();
     })
     .catch(function (e) { $('ralat2').hidden = false; $('ralat2').textContent = 'Gagal dihantar 提交失败：' + (e.message || e); })
     .then(function () { b.disabled = false; b.textContent = 'Hantar 提交'; });
 }
 function lagi() {   // 兄弟姐妹：家长资料留着，只清学生和健康部分
-  PILIH = null; $('siap').hidden = true; $('borang').hidden = true;
+  tukarAnak(); $('ckelas').value = '';
   ['mic', 'penyakit', 'tetTarikh', 'terperinci'].forEach(function (id) { $(id).value = ''; });
   Array.prototype.forEach.call(document.querySelectorAll('#borang input[type=radio]'), function (r) { r.checked = false; });
   $('akuan').checked = false; $('penyakit').hidden = true; $('tetTarikh').hidden = true; $('amaran').hidden = true;
-  sigKosong(); senaraiAnak();
+  sigKosong();
   $('s-pilih').scrollIntoView({ block: 'start' });
 }
 mula();

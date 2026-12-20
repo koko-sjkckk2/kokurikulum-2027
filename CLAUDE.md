@@ -201,7 +201,7 @@
 - 用户要求：带队每次都要家长同意书。老师建队伍 → 选学生 → 家长用链接填资料 + 手机签名 → 自动产生已签名同意书 PDF；比赛回来印 sijil
 - 用户定（2026-12-20）：自建网页手机签名（不用 Google Form）、Lampiran 2 健康申报也在网上填、**全队共用一个链接**（家长自己选孩子名字）、sijil 两种都要（Excel mail merge + 上载空白 sijil 拖位置产生 PDF）、模板改小学用词（Tingkatan → Tahun / Kelas、Pengetua → Guru Besar），其他字照原文
 - 老师页：`pasukan/`（Semak Tugas「Pengurusan Murid」金色按钮 Pasukan Sekolah，有锁；要先在同浏览器登入 hadir/）。`pasukan/sijil.js` = 打印证书工具（pdf.js 3.11.174 + pdf-lib 1.17.1 从 jsdelivr 载入；位置存 localStorage `sijil_<id>`；标准字体只支持拉丁字母，中文名不印）
-- 家长页：`izin/?k=<kod>`（绿色，同家长选填页风格，不用登入）。表格要全部回答 11 题健康问题；同一位学生再提交会取代旧的；「为另一个孩子填写」保留家长资料
+- 家长页：`izin/?k=<kod>`（绿色，同家长选填页风格，不用登入）。**2026-12-20 改：不列队员名单**，家长输入 2027 班级 + 学号或全名（或中文名）→ `kk_pasukan_cari(kod, q, kelas)` 完全符合才进入（错 20 次/10 分钟锁，同选填系统 lookup_failures）；`kk_pasukan_awam` 不再传 ahli；状态 `?api=izin&kod=&no=` 只问这一位。表格要全部回答 11 题健康问题；同一位学生再提交会取代旧的；「为另一个孩子填写」保留家长资料
 - 资料库 `supabase/pasukan.sql`：kk_pasukan（比赛资料、kod、guru = 带队老师 kk_guru 名字、tutup）、kk_pasukan_ahli（学号/名字/班级快照）；RPC kk_pasukan_murid（全校 1–6 年级含学号 + 老师名单）、kk_pasukan_senarai / buka / simpan / padam、kk_pasukan_awam(kod)（anon，只有比赛资料 + 名字班级）。权限：建立者、名单里的带队老师、kk_admin()；删除只限建立者或管理员
 - **家长个人资料不进 Supabase、不进 repo**：Apps Script「KK 2027 Laporan」POST jenis 'izin' → Drive 2027 ›「10 PASUKAN SEKOLAH 2027 (SISTEM)」（脚本属性 ROOT_IZIN；文件夹 id 15kV0homOWPNurHYNzZjes4LGMpgpKMRo）/「日期 比赛 (#id)」/ Sheet「DATA …」（全部栏位文字格式，也是 mail merge Excel）+「班级 名字.pdf」+ _TANDATANGAN/TT 学号.png。GET ?api=izin&kod= 只回谁已填。老师 POST jenis 'izinguru'（token；buat = senarai | pdf | gabung | xlsx | semula），PDF/Excel 以 base64 传回网页，老师不用 Drive 权限
 - 模板：repo `apps-script/templat/izin.docx`（由 buat_templat.py 从 borang-asal.docx 产生，占位 <<P_NAMA>> 等）；Apps Script 第一次用时转成 Google 文档「TEMPLAT SURAT KEBENARAN IBU BAPA (SISTEM)」（属性 IZIN_TPL），之后要改字直接改那份 Google 文档

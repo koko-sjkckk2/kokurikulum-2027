@@ -54,7 +54,7 @@ function doGet(e) {
   if (p.api === 'pt') return json_(ptBaca_(p));
   if (p.api === 'surat') return json_(suratSenarai_());
   if (p.api === 'gambar') return json_(p.id ? gambarSatu_(p.id) : { ok: true, gambar: gambarSenarai_() });
-  if (p.api === 'izin') return json_(izinStatus_(p.kod));
+  if (p.api === 'izin') return json_(izinStatus_(p.kod, p.no));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -1119,8 +1119,9 @@ function izinHantar_(b) {
   var p = rpcAnon_('kk_pasukan_awam', { p_kod: String(b.kod || '') });
   if (!p || !p.ok) throw new Error('Pautan tidak sah. 链接不正确。');
   if (p.tutup) throw new Error('Borang sudah ditutup. 这份同意书已停止填写，请联络带队老师。');
-  var m = (p.ahli || []).filter(function (a) { return a.no === String(b.no || ''); })[0];
-  if (!m) throw new Error('Sila pilih nama murid. 请选孩子的名字。');
+  var c = rpcAnon_('kk_pasukan_cari', { p_kod: String(b.kod || ''), p_q: String(b.no || ''), p_kelas: String(b.kelas || '') });
+  var m = c && c.ok ? c.murid : null;
+  if (!m || m.no !== String(b.no || '')) throw new Error('Murid tidak dijumpai. 找不到这位学生。');
   var d = {
     nama: t(b.nama, 120).toUpperCase(), ic: t(b.ic, 20), alamat1: t(b.alamat1, 150).toUpperCase(), alamat2: t(b.alamat2, 150).toUpperCase(),
     tel: t(b.tel, 20), telRumah: t(b.telRumah, 20), mic: t(b.mic, 20).toUpperCase(),
@@ -1168,15 +1169,14 @@ function izinData_(p) {   // {no: {row, d}}
   return { F: F, o: o };
 }
 
-// 家长页：谁已经填了（只传学号和时间）
-function izinStatus_(kod) {
+// 家长页：只问一位学生（家长已用班级 + 学号/名字找到的那一位）有没有填过，只回提交时间
+function izinStatus_(kod, no) {
   var p = rpcAnon_('kk_pasukan_awam', { p_kod: String(kod || '') });
   if (!p || !p.ok) return { ok: false, ralat: 'Pautan tidak sah. 链接不正确。' };
   var props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('IZIN_F_' + p.id + '_S')) return { ok: true, siap: {} };
-  var D = izinData_(p), siap = {};
-  Object.keys(D.o).forEach(function (no) { siap[no] = D.o[no].d.masa; });
-  return { ok: true, siap: siap };
+  if (!no || !props.getProperty('IZIN_F_' + p.id + '_S')) return { ok: true, masa: '' };
+  var x = izinData_(p).o[String(no)];
+  return { ok: true, masa: x ? x.d.masa : '' };
 }
 
 function izinFail_(F, id) {   // 只限这个比赛文件夹里的 PDF

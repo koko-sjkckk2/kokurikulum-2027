@@ -246,7 +246,7 @@ async function buka(id, tukarInfo) {
     '<div class="btns" style="margin-top:12px"><button class="btn sm ghost" onclick="edit(T)">✏️ Ubah maklumat / murid 修改资料或名单</button>' +
     (T.padam ? '<button class="btn sm ghost" onclick="padam()">🗑 Padam 删除</button>' : '') + '</div></div>' +
     (tukarInfo ? '<div class="msg warn" id="semulaMsg">Maklumat pertandingan telah diubah. Borang yang sudah dihantar masih guna maklumat lama. 比赛资料改了，已提交的同意书还是旧资料。 <button class="btn sm" onclick="semula()">🔄 Jana semula semua PDF 重新产生全部 PDF</button></div>' : '') +
-    '<div class="box"><h2>Pautan ibu bapa 家长链接</h2><p class="mut">Satu pautan untuk seluruh pasukan. Ibu bapa pilih nama anak, isi maklumat dan tandatangan. 全队共用一个链接：家长选孩子名字、填资料、签名。</p>' +
+    '<div class="box"><h2>Pautan ibu bapa 家长链接</h2><p class="mut">Satu pautan untuk seluruh pasukan. Ibu bapa masukkan kelas dan nombor murid / nama penuh anak, isi maklumat dan tandatangan. 全队共用一个链接：家长输入孩子的班级和学号（或全名），填资料、签名。名单不会显示给家长。</p>' +
     '<div class="linkbox"><input type="text" id="lk" value="' + esc(link) + '" readonly aria-label="Pautan ibu bapa 家长链接" onclick="this.select()"><button class="btn sm" onclick="salin(\'lk\')">Salin 复制</button></div>' +
     '<div class="btns" style="margin-top:8px"><button class="btn sm gold" onclick="salinMesej()">📋 Salin mesej WhatsApp 复制 WhatsApp 通知</button><a class="btn sm ghost" href="' + esc(link) + '" target="_blank" rel="noopener">👁 Lihat borang 预览表格</a></div><div id="salinMsg" class="mut" style="margin-top:6px" aria-live="polite"></div></div>' +
     '<div class="box"><h2>Status borang 填写状况 <span class="pill p-off" id="st-bil"></span></h2>' +
@@ -280,8 +280,8 @@ function salinTeks(t, nota) {
 function salinMesej() {
   var l = pautan(T.kod), tarikh = julat(T);
   salinTeks('*SURAT KEBENARAN IBU BAPA · 家长同意书*\n' + T.nama + '\n' + tarikh + (T.tempat ? ' · ' + T.tempat : '') + '\n\n' +
-    'Ibu bapa/penjaga murid yang terpilih, sila isi maklumat dan tandatangan surat kebenaran melalui pautan ini (pilih nama anak anda):\n' +
-    '入选学生的家长，请打开以下链接，选孩子的名字，填写资料并签名：\n' + l + '\n\nTerima kasih 谢谢。', 'Mesej disalin. Tampal dalam WhatsApp. 已复制，贴到 WhatsApp 即可。');
+    'Ibu bapa/penjaga murid yang terpilih, sila isi maklumat dan tandatangan surat kebenaran melalui pautan ini (masukkan kelas dan nombor murid / nama penuh anak anda):\n' +
+    '入选学生的家长，请打开以下链接，输入孩子的班级和学号（或全名），填写资料并签名：\n' + l + '\n\nTerima kasih 谢谢。', 'Mesej disalin. Tampal dalam WhatsApp. 已复制，贴到 WhatsApp 即可。');
 }
 function salinBelum() {
   if (!ST) return;

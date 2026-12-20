@@ -137,21 +137,43 @@ begin
   delete from kk_pasukan where id = p_id;
 end $$;
 
--- 家长页（不用登入）：比赛资料 + 队员名字和班级（没有其他个人资料）
+-- 家长页（不用登入）：只有比赛资料和人数，不传队员名单（2026-12-20 用户：家长自己输入孩子学号/名字，不列名单）
 create or replace function kk_pasukan_awam(p_kod text) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true,
       'id', p.id, 'nama', p.nama, 'peringkat', p.peringkat, 'mula', p.mula, 'akhir', p.akhir,
       'tempat', p.tempat, 'anjuran', p.anjuran, 'kelolaan', p.kelolaan, 'insurans', p.insurans, 'guru', p.guru, 'tutup', p.tutup,
-      'ahli', coalesce((select jsonb_agg(jsonb_build_object('no', a.no, 'nama', a.nama, 'zh', a.zh, 'kelas', a.kelas, 'j', a.j)
-                        order by a.kelas, a.nama) from kk_pasukan_ahli a where a.pasukan_id = p.id), '[]'::jsonb))
+      'bil', (select count(*) from kk_pasukan_ahli a where a.pasukan_id = p.id))
   from kk_pasukan p where p.kod = p_kod and length(p_kod) >= 10;
 $$;
 
+-- 家长输入 2027 班级 + 学号或全名（同选填系统：错太多次锁 10 分钟）→ 只传回这一位
+create or replace function kk_pasukan_cari(p_kod text, p_q text, p_kelas text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare v_id bigint; q text := upper(regexp_replace(trim(coalesce(p_q, '')), '\s+', ' ', 'g'));
+  k text := upper(replace(coalesce(p_kelas, ''), ' ', '')); m jsonb;
+begin
+  if too_many_failures() then
+    return jsonb_build_object('ok', false, 'msg', 'Terlalu banyak cubaan, sila cuba lagi selepas 10 minit. 输入错误太多次，请 10 分钟后再试。');
+  end if;
+  select id into v_id from kk_pasukan where kod = p_kod and length(p_kod) >= 10;
+  if v_id is null then return jsonb_build_object('ok', false, 'msg', 'Pautan tidak sah. 链接不正确。'); end if;
+  select jsonb_build_object('no', a.no, 'nama', a.nama, 'zh', a.zh, 'kelas', a.kelas, 'j', a.j) into m
+  from kk_pasukan_ahli a
+  where a.pasukan_id = v_id and upper(replace(a.kelas, ' ', '')) = k and q <> ''
+    and (upper(a.no) = q or upper(regexp_replace(trim(a.nama), '\s+', ' ', 'g')) = q or (a.zh <> '' and a.zh = trim(p_q)))
+  limit 1;
+  if m is null then
+    perform note_failure();
+    return jsonb_build_object('ok', false, 'msg', 'Tiada dalam senarai pasukan ini. Sila semak kelas dan nombor murid / nama penuh. 这支队伍没有这位学生，请检查班级和学号/全名。');
+  end if;
+  return jsonb_build_object('ok', true, 'murid', m);
+end $$;
+
 revoke execute on function kk_pasukan_boleh(bigint), kk_pasukan_murid(), kk_pasukan_senarai(), kk_pasukan_buka(bigint),
-  kk_pasukan_simpan(jsonb), kk_pasukan_padam(bigint), kk_pasukan_awam(text) from public, anon, authenticated;
+  kk_pasukan_simpan(jsonb), kk_pasukan_padam(bigint), kk_pasukan_awam(text), kk_pasukan_cari(text, text, text) from public, anon, authenticated;
 grant execute on function kk_pasukan_boleh(bigint), kk_pasukan_murid(), kk_pasukan_senarai(), kk_pasukan_buka(bigint),
   kk_pasukan_simpan(jsonb), kk_pasukan_padam(bigint) to authenticated;
-grant execute on function kk_pasukan_awam(text) to anon, authenticated;
+grant execute on function kk_pasukan_awam(text), kk_pasukan_cari(text, text, text) to anon, authenticated;
 
 select 'pasukan ok' as status;
