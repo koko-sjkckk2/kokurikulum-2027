@@ -140,6 +140,7 @@ begin
                left join kk_ajk j on j.kumpulan_id = a.kumpulan_id and j.no = a.no
                group by a.no) s));
 end $$;
-grant execute on function kk_senarai_penuh() to anon, authenticated;
+revoke execute on function kk_senarai_penuh() from public, anon;
+grant execute on function kk_senarai_penuh() to authenticated;   -- 2026-12-20：只限登入（kk_tugas_boleh）
 
 select count(*) as kumpulan from kk_kumpulan;

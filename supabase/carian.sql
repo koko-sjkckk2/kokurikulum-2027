@@ -1,14 +1,31 @@
 -- =====================================================================
 --  Semak Tugas「Pengurusan Murid」：查询学生课外活动 + 全校名单（班级 / 团体）打印（2026-12-16）
 --  资料来自 kk_ahli（2027 全校三至六年级，含小组老师）。可重复运行。
---  谁可以看：「公布结果」= 是 之后任何人；之前只有已登入点名系统的老师 / 管理员。
+--  谁可以看（2026-12-20 用户定）：只有登入的老师 / 校长 / 副校长 —— kk_tugas_boleh()。
+--  「公布结果」不再决定 Semak Tugas 能不能看（家长页另外用 public_record）。
 -- =====================================================================
+
+-- Semak Tugas 登入规则：moe-dl 帐号且已在点名系统认领名字（或是点名 / 报告管理员）；
+-- admins 表里的帐号（含 GPK KK 两个个人 Gmail）例外。
+create or replace function kk_tugas_boleh() returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_admin()
+      or (kk_email() like '%@moe-dl.edu.my' and (kk_nama_saya() is not null or kk_admin()));
+$$;
+
+-- 网页用：能不能进 + 原因（bukan_moe 不是 moe-dl 帐号 / belum_tuntut 还没认领名字）
+create or replace function kk_saya_tugas() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('boleh', kk_tugas_boleh(), 'nama', kk_nama_saya(), 'email', kk_email(), 'admin', kk_admin(),
+    'sebab', case when kk_tugas_boleh() then null
+                  when kk_email() = '' then 'log_masuk'
+                  when kk_email() not like '%@moe-dl.edu.my' then 'bukan_moe'
+                  else 'belum_tuntut' end);
+$$;
 
 create or replace function kk_boleh_senarai() returns boolean
 language sql stable security definer set search_path = public as $$
-  select lower(setting('公布结果')) in ('是', 'yes', 'ya', 'true')
-      or kk_admin()
-      or kk_nama_saya() is not null;
+  select kk_tugas_boleh();
 $$;
 
 -- 查询学生：姓名（国文 / 中文）或 2027 班级
@@ -57,7 +74,7 @@ begin
                from kk_murid_rendah r), '[]'::jsonb));
 end $$;
 
-revoke execute on function kk_boleh_senarai(), kk_murid_cari(text), kk_senarai_penuh() from public;
-grant execute on function kk_boleh_senarai(), kk_murid_cari(text), kk_senarai_penuh() to anon, authenticated;
+revoke execute on function kk_boleh_senarai(), kk_murid_cari(text), kk_senarai_penuh(), kk_tugas_boleh(), kk_saya_tugas() from public, anon;
+grant execute on function kk_boleh_senarai(), kk_murid_cari(text), kk_senarai_penuh(), kk_tugas_boleh(), kk_saya_tugas() to authenticated;
 
 select kk_murid_cari('3A') is not null as ok;
