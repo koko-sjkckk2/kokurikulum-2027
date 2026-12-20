@@ -124,12 +124,12 @@ for p in d.paragraphs:
     from docx.text.paragraph import Paragraph
     np_ = OxmlElement('w:p'); p._p.addnext(np_)
     q = Paragraph(np_, p._parent); q.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    q.add_run().add_picture(LOGO, width=Cm(2.0))
+    q.add_run().add_picture(LOGO, width=Cm(1.8))
     kosong = []
     nxt = np_.getnext()
     while nxt is not None and nxt.tag == qn('w:p') and not ''.join(nxt.itertext()).strip() and not nxt.findall('.//' + qn('w:drawing')):
         kosong.append(nxt); nxt = nxt.getnext()
-    for e in kosong[:-1]:   # 留一行空行
+    for e in kosong:   # 空行全删（Google 文档行距较大，要保持两页）
         e.getparent().remove(e)
 
 d.save(out)

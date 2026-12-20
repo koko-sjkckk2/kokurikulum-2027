@@ -970,7 +970,7 @@ function gambarSatu_(id) {
 var IZIN_NAME = '10 PASUKAN SEKOLAH 2027 (SISTEM)';
 var IZIN_TPL_URL = 'https://raw.githubusercontent.com/koko-sjkckk2/kokurikulum-2027/main/apps-script/templat/izin.docx';
 var IZIN_SEKOLAH = 'SJK (C) KUO KUANG 2';
-var IZIN_TPL_VER = '2';   // 改了 repo 的 izin.docx 就加 1：下次使用时自动重建 Google 文档模板（旧的移到垃圾桶）
+var IZIN_TPL_VER = '3';   // 改了 repo 的 izin.docx 就加 1：下次使用时自动重建 Google 文档模板（旧的移到垃圾桶）
 var IZIN_SOALAN = ['Pening / sakit kepala teruk', 'Pembedahan pada tubuh', 'Masalah pernafasan / asma', 'Sawan (epilepsi)',
   'Alahan bisa, ubatan, air laut', 'Diabetes / tekanan darah tinggi', 'Kecederaan tulang', 'Mabuk laut / pergerakan',
   'Sakit jantung', 'Masalah buah pinggang', 'Penyakit berjangkit / cirit-birit (1 bulan lalu)'];
