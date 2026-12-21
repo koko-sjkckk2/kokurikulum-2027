@@ -9,8 +9,10 @@ KUMP = [{'id': 11, 'unit': 'U2', 'kat': '制服团体', 'zh': '童子军', 'bm':
         {'id': 31, 'unit': 'C1', 'kat': '学会', 'zh': '华文学会', 'bm': 'P. Bahasa Cina', 'no': 1, 'label': '5A', 'lapor': '5', 'guru': 'GURU A', 'sendiri': True}]
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    def buka(tok='TOK_MOE', m=None, hash='', w=390):
-        ctx = br.new_context(viewport={'width': w, 'height': 844}); pg = ctx.new_page(); m = m or Mock(); m.attach(pg)
+    def buka(tok='TOK_MOE', m=None, hash='', w=390, jam=None):
+        ctx = br.new_context(viewport={'width': w, 'height': 844})
+        if jam: ctx.add_init_script('(() => { const N = Date.parse("%s"); Date.now = () => N; })()' % jam)
+        pg = ctx.new_page(); m = m or Mock(); m.attach(pg)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE + '/tugas/manifest.webmanifest'); pg.evaluate('s => { localStorage.clear(); localStorage.setItem(s[0], s[1]); }', [KEY, sesi(tok)])
         pg.goto(BASE + '/tugas/' + hash); pg.wait_for_timeout(1600); return ctx, pg, m, errs
@@ -130,5 +132,30 @@ with sync_playwright() as p:
         assert pos[0] < pos[1] < pos[2], '活动按钮在我的任务上面、搜索框在下面：%s' % pos
         ctx.close()
     test('教师管理：活动选择在最上面', t12)
+    def r1():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        pg.evaluate("document.getElementById('f-msg').innerHTML = '✓ Berjaya dihantar 已提交'; ptLepasHantar();")
+        assert pg.is_visible('#f-msg') and 'Berjaya' in pg.inner_text('#f-msg'), '提交成功的讯息要看得到'
+        ctx.close()
+    test('审查 I1：提交成功后讯息看得到', r1)
+    def r2():
+        m = guru_m(); m.takwim = []
+        ctx, pg, m, errs = buka(m=m, jam='2027-01-14T02:00:00Z')   # 星期四
+        q = [c[1] for c in m.calls if c[0] == 'takwim']
+        assert pg.evaluate('tglIni()') == '2027-01-14'
+        assert q and all('tarikh=gte.2027-01-11' in u for u in q), '我这星期要从这星期一开始找：%s' % q
+        ctx.close()
+    test('审查 I2：星期四、五还看得到这星期（从星期一找）', r2)
+    def r3():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        assert pg.evaluate("document.querySelector('#ptnav button.on') && document.querySelector('#ptnav button.on').textContent").startswith('①')
+        ctx.close()
+    test('审查：一打开表格第 1 步就标亮', r3)
+    def r4():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/guru')
+        pg.evaluate("show('GURU B')"); assert 'GURU B' in pg.inner_text('#out')
+        pg.click('#saya-btn'); assert 'GURU A' in pg.inner_text('#out'), '要能回到自己的任务'
+        ctx.close()
+    test('审查：查别的老师后可以回到自己的任务', r4)
     br.close()
 done()

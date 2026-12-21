@@ -121,7 +121,7 @@ function homeSaya() {
 }
 function mingguSaya() {
   var el = document.getElementById('minggu');
-  return Promise.all([rpc('kk_saya'), takwimDari(tglIni())]).then(function (h) {
+  return Promise.all([rpc('kk_saya'), takwimDari(isninIni())]).then(function (h) {   // 从这星期一找：星期四、五还看得到这星期（点名到星期五）
     var kump = ((h[0] && h[0].kumpulan) || []).filter(function (k) { return k.sendiri; });
     if (!kump.length) return;
     var t = (h[1] || []).filter(function (t) { return kump.some(function (k) { return k.kat === t.slot1 || k.kat === t.slot2; }); })[0];
@@ -161,3 +161,12 @@ function semuaSekolah() {
     });
   });
 }
+
+// 查别的老师后，一键回到自己的任务（审查 2026-12-21）
+var _showAsal = show;
+show = function (n) {
+  _showAsal(n);
+  var b = document.getElementById('saya-btn');
+  if (b) b.hidden = !SAYA || !SAYA.nama || String(n).toUpperCase() === String(SAYA.nama).toUpperCase();
+};
+function showSaya() { document.getElementById('q').value = ''; show(SAYA.nama); }

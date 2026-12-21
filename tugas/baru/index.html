@@ -320,6 +320,7 @@
   <div class="wrap">
     <div id="gmenu">
       <div id="akt" class="akt" role="group" aria-label="Pilih aktiviti 选择活动" style="margin-bottom:10px"></div>
+      <button type="button" id="saya-btn" class="keluar2" style="margin:0 0 10px" onclick="showSaya()" hidden>‹ Tugas saya 回到我的任务</button>
       <div id="out"></div>
       <div class="box">
         <label class="lbl" for="q">Cari guru lain · 查别的老师</label>
@@ -454,9 +455,9 @@
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
             </label>
             <button class="dl" id="f-hantar" style="background:#B51F2B;color:#fff;border-color:#B51F2B;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
-            <div id="f-msg" style="margin-top:8px"></div>
             <button type="button" class="ptback" style="margin-top:8px" onclick="ptLangkah(2)">‹ Ubah maklumat 修改资料</button>
             </div>
+            <div id="f-msg" style="margin-top:8px"></div>
             <div id="f-saya" style="margin-top:14px"></div>
           </div>
           <div id="ptv2" class="box" style="display:none">
@@ -1074,7 +1075,7 @@ function ptBuka() {
   if (!ptSiap) {
     ptSiap = true;
     document.getElementById('f-per').innerHTML = '<option value="">— Pilih 选择 —</option>' + PT_PER.map(function (x) { return '<option>' + x + '</option>'; }).join('');
-    ptMuridBaru(); ptRekod('murid');
+    ptMuridBaru(); ptRekod('murid'); ptLangkah(1);
     var d = new Date(), isn = new Date(d); isn.setDate(d.getDate() + (8 - d.getDay()) % 7);   // 下一个星期一（今天是星期一就今天）
     document.getElementById('p-tarikh').value = iso(isn); ptDariAuto(); document.getElementById('c-bulan').value = iso(d).slice(0, 7);
   }
@@ -1759,7 +1760,7 @@ function homeSaya() {
 }
 function mingguSaya() {
   var el = document.getElementById('minggu');
-  return Promise.all([rpc('kk_saya'), takwimDari(tglIni())]).then(function (h) {
+  return Promise.all([rpc('kk_saya'), takwimDari(isninIni())]).then(function (h) {   // 从这星期一找：星期四、五还看得到这星期（点名到星期五）
     var kump = ((h[0] && h[0].kumpulan) || []).filter(function (k) { return k.sendiri; });
     if (!kump.length) return;
     var t = (h[1] || []).filter(function (t) { return kump.some(function (k) { return k.kat === t.slot1 || k.kat === t.slot2; }); })[0];
@@ -1799,6 +1800,15 @@ function semuaSekolah() {
     });
   });
 }
+
+// 查别的老师后，一键回到自己的任务（审查 2026-12-21）
+var _showAsal = show;
+show = function (n) {
+  _showAsal(n);
+  var b = document.getElementById('saya-btn');
+  if (b) b.hidden = !SAYA || !SAYA.nama || String(n).toUpperCase() === String(SAYA.nama).toUpperCase();
+};
+function showSaya() { document.getElementById('q').value = ''; show(SAYA.nama); }
 </script>
 </body>
 </html>

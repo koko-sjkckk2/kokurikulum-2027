@@ -271,9 +271,9 @@
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
             </label>
             <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
-            <div id="f-msg" style="margin-top:8px"></div>
             <button type="button" class="ptback" style="margin-top:8px" onclick="ptLangkah(2)">‹ Ubah maklumat 修改资料</button>
             </div>
+            <div id="f-msg" style="margin-top:8px"></div>
             <div id="f-saya" style="margin-top:14px"></div>
           </div>
           <div id="ptv2" class="box" style="display:none">
@@ -893,7 +893,7 @@ function ptBuka() {
   if (!ptSiap) {
     ptSiap = true;
     document.getElementById('f-per').innerHTML = '<option value="">— Pilih 选择 —</option>' + PT_PER.map(function (x) { return '<option>' + x + '</option>'; }).join('');
-    ptMuridBaru(); ptRekod('murid');
+    ptMuridBaru(); ptRekod('murid'); ptLangkah(1);
     var d = new Date(), isn = new Date(d); isn.setDate(d.getDate() + (8 - d.getDay()) % 7);   // 下一个星期一（今天是星期一就今天）
     document.getElementById('p-tarikh').value = iso(isn); ptDariAuto(); document.getElementById('c-bulan').value = iso(d).slice(0, 7);
   }
