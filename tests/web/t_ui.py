@@ -106,5 +106,15 @@ with sync_playwright() as p:
         assert vis3(pg) == [False, False, True], '只差打勾就留在第 3 步'
         ctx.close()
     test('校外比赛：提交时缺资料回到对应步骤', t9)
+    def t10():
+        ctx, pg, m, errs = buka(m=guru_m())
+        h = pg.evaluate("""(() => { const e = document.getElementById('foot'), c = getComputedStyle(e);
+          return Math.round((e.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight)); })()""")
+        assert h == 1, '首页底部说明一行就好：%s 行' % h
+        pg.goto(BASE + '/tugas/#/guru'); pg.wait_for_timeout(600)
+        h2 = pg.evaluate("document.getElementById('sl-guru').getBoundingClientRect().height")
+        assert 0 < h2 <= 160, '底部照片变矮：%s px' % h2
+        ctx.close()
+    test('底部：说明一行、照片变矮', t10)
     br.close()
 done()

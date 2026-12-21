@@ -368,9 +368,8 @@ function start(data) {
   D = data;
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  document.getElementById('foot').textContent =
-    'Data terus daripada Google Sheet Kokurikulum · dibuka ' + D.dikemaskini +
-    ' · Ada pertanyaan atau kesilapan? Sila rujuk PK Kokurikulum, En. Ching Zhi Hang · 有任何问题请询问课外活动副校长 陈智航副校长';
+  document.getElementById('foot').textContent =   // 2026-12-21：一行就好
+    'Dikemas kini 更新 ' + D.dikemaskini + ' · Pertanyaan 问题：GPK KK';
   renderInfo();
   renderBahan();
   renderAkt();

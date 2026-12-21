@@ -154,8 +154,8 @@
   /* 照片轮播 */
   .slides{position:relative;overflow:hidden;background:#3a2a22}
   .hhero .slides{position:absolute;inset:0}
-  .foot-sl{height:170px;margin-top:8px}
-  @media (min-width:700px){.foot-sl{height:240px}}
+  .foot-sl{height:120px;margin-top:8px}   /* 2026-12-21：底部照片变矮 */
+  @media (min-width:700px){.foot-sl{height:160px}}
   .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
   .slides img.on{opacity:1}
   .dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;z-index:2}
@@ -555,9 +555,8 @@ function start(data) {
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   route();
-  document.getElementById('foot').textContent =
-    'Data terus daripada Google Sheet Kokurikulum · dibuka ' + D.dikemaskini +
-    ' · Ada pertanyaan atau kesilapan? Sila rujuk PK Kokurikulum, En. Ching Zhi Hang · 有任何问题请询问课外活动副校长 陈智航副校长';
+  document.getElementById('foot').textContent =   // 2026-12-21：一行就好
+    'Dikemas kini 更新 ' + D.dikemaskini + ' · Pertanyaan 问题：GPK KK';
   renderInfo();
   renderBahan();
   renderAkt();
