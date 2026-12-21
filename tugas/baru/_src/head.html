@@ -195,6 +195,20 @@
   .login .keluar[hidden]{display:none}
   .keluar2{margin-top:10px;background:none;border:1px solid #D9D1C8;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:#6B625A;cursor:pointer}
   .lama{background:#FFF8E1;border-left:4px solid #C9A227;padding:8px 12px;font-size:13px;margin:8px 12px;border-radius:6px}
+  /* 2026-12-21 学生管理：每星期三两大按钮 + 其他列表 */
+  .mhd{margin:4px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut)}
+  .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .big2 .bt{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:112px;border-radius:16px;padding:16px 14px;text-decoration:none}
+  .big2 .bt.hadir{background:var(--red);color:#fff}.big2 .bt.lap{background:var(--gold);color:var(--goldtx)}
+  .big2 .bt .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+  .big2 .bt.hadir .ic svg{stroke:#fff}
+  .big2 .bt b{display:block;font-size:17px;font-weight:800}.big2 .bt small{display:block;font-size:12px;opacity:.9;margin-top:2px}
+  .lst{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .lst .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;min-height:60px}
+  .lst .li:first-child{border-top:0}
+  .lst .li .ic{width:36px;height:36px;border-radius:10px;background:var(--goldbg);display:flex;align-items:center;justify-content:center;flex:none}
+  .lst .li b{display:block;font-size:15px}.lst .li small{display:block;font-size:12px;color:var(--mut)}
+  .lst .li:after{content:'›';margin-left:auto;color:var(--mut);font-size:20px}
 </style>
 </head>
 <body>

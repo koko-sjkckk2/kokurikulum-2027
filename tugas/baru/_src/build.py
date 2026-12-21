@@ -4,8 +4,7 @@ src = open('/home/claude/kokurikulum-2027/tugas/baru/_src/lama.html').read()   #
 # ---- pieces from the old page (kept verbatim) ----
 mview = src[src.index('      <div id="mview" style="display:none">'):src.index('\n      <div id="print"></div>')]
 assert mview.count('<div') == mview.count('</div>')
-mview = mview.replace('<button class="dl" style="margin:0 0 10px" onclick="kembali()">‹ Kembali 返回</button>',
-                      '<a class="back" href="#/murid">‹ Kembali 返回</a>')
+mview = mview.replace('<button class="dl" style="margin:0 0 10px" onclick="kembali()">‹ Kembali 返回</button>', '')   # 2026-12-21：只留顶上返回箭头
 mview = mview.replace('<div id="vmurid" style="display:none">', '<div id="vmurid" style="display:none">', 1)
 script = src[src.index('<script>\nvar D = null;'):]
 script = script[:script.index('</script>') + len('</script>')]

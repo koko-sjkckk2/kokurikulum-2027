@@ -19,6 +19,11 @@ function route() {
     if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
     else kembali();
   }
+  // 2026-12-21：只留顶上返回箭头 → 分页里回上一层（教师 / 学生管理），菜单页回首页
+  ['guru', 'murid'].forEach(function (k) {
+    var h = document.querySelector('#p' + k + ' .home');
+    if (h) h.setAttribute('href', pg === k && sub ? '#/' + k : '#/');
+  });
   var r = '#/' + (pg ? pg + (sub ? '/' + sub : '') : '');
   Array.prototype.forEach.call(document.querySelectorAll('.side a.n'), function (a) {
     var d = a.getAttribute('data-r');

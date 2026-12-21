@@ -230,6 +230,20 @@
   .login .keluar[hidden]{display:none}
   .keluar2{margin-top:10px;background:none;border:1px solid #D9D1C8;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:#6B625A;cursor:pointer}
   .lama{background:#FFF8E1;border-left:4px solid #C9A227;padding:8px 12px;font-size:13px;margin:8px 12px;border-radius:6px}
+  /* 2026-12-21 学生管理：每星期三两大按钮 + 其他列表 */
+  .mhd{margin:4px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut)}
+  .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .big2 .bt{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:112px;border-radius:16px;padding:16px 14px;text-decoration:none}
+  .big2 .bt.hadir{background:var(--red);color:#fff}.big2 .bt.lap{background:var(--gold);color:var(--goldtx)}
+  .big2 .bt .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+  .big2 .bt.hadir .ic svg{stroke:#fff}
+  .big2 .bt b{display:block;font-size:17px;font-weight:800}.big2 .bt small{display:block;font-size:12px;opacity:.9;margin-top:2px}
+  .lst{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .lst .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;min-height:60px}
+  .lst .li:first-child{border-top:0}
+  .lst .li .ic{width:36px;height:36px;border-radius:10px;background:var(--goldbg);display:flex;align-items:center;justify-content:center;flex:none}
+  .lst .li b{display:block;font-size:15px}.lst .li small{display:block;font-size:12px;color:var(--mut)}
+  .lst .li:after{content:'›';margin-left:auto;color:var(--mut);font-size:20px}
 </style>
 </head>
 <body>
@@ -308,7 +322,6 @@
       </div>
     </div>
     <div id="gsub" hidden>
-      <a class="back" href="#/guru">‹ Kembali 返回</a>
       <div class="box info" id="gs-info"><h2>Pengumuman · 通告</h2><div id="info"></div></div>
       <div class="box" id="gs-surat">
         <h2>Surat Lantikan &amp; Penubuhan 2027 · 委任信 / 成立信</h2>
@@ -329,20 +342,24 @@
   </div></header>
   <div class="wrap">
       <div id="mmenu">
-      <div class="tiles">
-        <a class="tile" href="../../hadir/"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span><span><b>Kehadiran (Rabu)</b><small>点名 · 只点缺席</small></span></a>
-        <a class="tile" href="../../hadir/?m=ajk"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><span><b>AJK Murid</b><small>学生职位 · PDF</small></span></a>
-        <a class="tile" href="../../hadir/?m=laporan"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg></span><span><b>Laporan &amp; OPR</b><small>活动当天交报告和 OPR</small></span></a>
-        <a class="tile" href="#/murid/bakat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><span><b>Kelas Bakat</b><small>才艺班 · 名单和回馈金</small></span></a>
-        <a class="tile" href="#/murid/pt"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><span><b>Pertandingan Luar</b><small>校外比赛 · 周会颁奖 · 每月之星</small></span></a>
-        <a class="tile" href="../../pasukan/"><svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Perlu log masuk 要登入"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></span><span><b>Pasukan Sekolah</b><small>学校代表队 · 家长同意书 · sijil</small></span></a>
-        <a class="tile" href="#/murid/cari"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><span><b>Cari Murid</b><small>查询学生 · 插班生</small></span></a>
-        <a class="tile" href="#/murid/cetak"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><span><b>Cetak Senarai</b><small>打印名单 PDF（班级 / 团体 / AJK）</small></span></a>
-        <p class="lknote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Perlu log masuk moe-dl · 要用 moe-dl 帐号登入</p>
+      <p class="mhd">SETIAP RABU · 每星期三</p>
+      <div class="big2">
+        <a class="bt hadir" href="../../hadir/"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span><span><b>Kehadiran (Rabu)</b><small>点名 · 只点缺席</small></span></a>
+        <a class="bt lap" href="../../hadir/?m=laporan"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg></span><span><b>Laporan &amp; OPR</b><small>活动当天交报告和 OPR</small></span></a>
+      </div>
+      <p class="mhd">LAIN-LAIN · 其他</p>
+      <div class="lst">
+        <a class="li" href="#/murid/pt"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><span><b>Pertandingan Luar</b><small>校外比赛 · 周会颁奖 · 每月之星</small></span></a>
+        <a class="li" href="../../pasukan/"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></span><span><b>Pasukan Sekolah</b><small>学校代表队 · 家长同意书 · sijil</small></span></a>
+        <a class="li" href="../../hadir/?m=ajk"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><span><b>AJK Murid</b><small>学生职位 · PDF</small></span></a>
+        <a class="li" href="#/murid/bakat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><span><b>Kelas Bakat</b><small>才艺班 · 名单和回馈金</small></span></a>
+        <a class="li" href="#/murid/cari"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><span><b>Cari Murid</b><small>查询学生 · 插班生</small></span></a>
+        <a class="li" href="#/murid/cetak"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><span><b>Cetak Senarai</b><small>打印名单 PDF（班级 / 团体 / AJK）</small></span></a>
+      </div>
       </div>
       </div>
       <div id="mview" style="display:none">
-        <a class="back" href="#/murid">‹ Kembali 返回</a>
+        
         <div id="vbakat" class="box" style="display:none">
           <b>🎨 Kelas Bakat 2027 · 才艺班</b>
           <label style="display:block;margin-top:8px">Pilih kelas bakat anda 选择您负责的才艺班</label>
@@ -1596,6 +1613,11 @@ function route() {
     if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
     else kembali();
   }
+  // 2026-12-21：只留顶上返回箭头 → 分页里回上一层（教师 / 学生管理），菜单页回首页
+  ['guru', 'murid'].forEach(function (k) {
+    var h = document.querySelector('#p' + k + ' .home');
+    if (h) h.setAttribute('href', pg === k && sub ? '#/' + k : '#/');
+  });
   var r = '#/' + (pg ? pg + (sub ? '/' + sub : '') : '');
   Array.prototype.forEach.call(document.querySelectorAll('.side a.n'), function (a) {
     var d = a.getAttribute('data-r');

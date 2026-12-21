@@ -61,5 +61,26 @@ with sync_playwright() as p:
         assert pg.input_value('#q') == '', '搜索框不要预先填自己的名字'
         assert not errs, errs; ctx.close()
     test('教师管理：自己的任务在上，查别的老师在下', t5)
+    def t6():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid')
+        big = pg.eval_on_selector_all('#pmurid .big2 a', 'l => l.map(a => a.getAttribute("href"))')
+        assert len(big) == 2 and 'hadir/' in big[0] and 'm=laporan' in big[1], big
+        assert pg.eval_on_selector_all('#pmurid .lst a', 'l => l.length') == 6
+        assert not pg.query_selector('#pmurid svg.lk'), '不要锁图示'
+        assert 'Perlu log masuk' not in pg.inner_text('#pmurid'), '不要登入提示'
+        assert pg.get_attribute('#pmurid .home', 'href') == '#/'
+        ctx.close()
+    test('学生管理：两大按钮 + 6 项列表，没有锁和登入提示', t6)
+    def t7():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        assert 'Kembali 返回' not in pg.inner_text('#pmurid'), '只留顶上返回'
+        assert pg.get_attribute('#pmurid .home', 'href') == '#/murid', pg.get_attribute('#pmurid .home', 'href')
+        pg.goto(BASE + '/tugas/#/guru/info'); pg.wait_for_timeout(800)
+        assert 'Kembali 返回' not in pg.inner_text('#pguru')
+        assert pg.get_attribute('#pguru .home', 'href') == '#/guru'
+        pg.goto(BASE + '/tugas/#/guru'); pg.wait_for_timeout(500)
+        assert pg.get_attribute('#pguru .home', 'href') == '#/'
+        assert not errs, errs; ctx.close()
+    test('分页只留顶上返回，箭头回上一层', t7)
     br.close()
 done()
