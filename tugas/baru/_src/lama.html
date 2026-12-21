@@ -370,7 +370,7 @@ function start(data) {
     '<span class="chip">🏅 ' + Object.keys(u).length + ' unit</span>' +
     '<span class="chip">🗓 Rabu 7.10 – 9.10 pagi</span>';
   var last = SAYA && SAYA.nama;   // 登入老师自己的任务（不再沿用上一位用这台电脑的人）
-  if (last && findGuru(last) && !document.getElementById('q').value) { document.getElementById('q').value = last; show(last); }
+  if (last && findGuru(last) && !document.getElementById('q').value) show(last);   // 自己的任务；搜索框留给「查别的老师」
 }
 
 var AKT = '';

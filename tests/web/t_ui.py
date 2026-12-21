@@ -52,5 +52,14 @@ with sync_playwright() as p:
         ctx, pg, m, errs = buka(m=guru_m())
         assert not pg.is_visible('#semua'), '一般老师没有全校卡'; ctx.close()
     test('一般老师：没有全校卡', t4)
+    def t5():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/guru')
+        assert 'GURU A' in pg.inner_text('#out'), '一进来就显示自己的任务'
+        pos = pg.evaluate("[document.getElementById('out'), document.getElementById('q')].map(e => e.getBoundingClientRect().top)")
+        assert pos[0] < pos[1], '我的任务要在搜索框上面：%s' % pos
+        assert 'Cari guru lain' in pg.get_attribute('#q', 'placeholder')
+        assert pg.input_value('#q') == '', '搜索框不要预先填自己的名字'
+        assert not errs, errs; ctx.close()
+    test('教师管理：自己的任务在上，查别的老师在下', t5)
     br.close()
 done()
