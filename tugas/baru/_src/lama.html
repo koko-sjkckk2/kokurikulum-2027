@@ -1409,7 +1409,7 @@ function mulaApp() {
       var cache = null;
       try { cache = JSON.parse(localStorage.getItem('kk_data') || 'null'); } catch (e) {}
       if (!cache || cache.email !== r.email || !cache.d) cache = null;   // 别人的缓存不用
-      if (cache) start(cache.d);
+      if (cache) { start(cache.d); if (typeof homeSaya === 'function') homeSaya(); }
       return tokenSah().then(function (t2) {
         return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'data', token: t2 }) });
       }).then(function (x) { if (!x.ok) throw new Error('HTTP ' + x.status); return x.json(); })
@@ -1420,6 +1420,7 @@ function mulaApp() {
           document.getElementById('lama').hidden = true;
           var akt = AKT, q = document.getElementById('q').value;
           start(d);
+          if (typeof homeSaya === 'function') homeSaya();
           if (akt) { AKT = akt; renderAkt(); }
           if (q && findGuru(q)) { document.getElementById('q').value = q; show(q); }
         }).catch(function (e) { salahMuat(e, cache); });

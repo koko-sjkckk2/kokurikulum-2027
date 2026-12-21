@@ -25,6 +25,7 @@ class Mock:
     def __init__(self, data_ok=True):
         self.data_ok = data_ok; self.calls = []; self.refresh_ok = True
         self.ocr = lambda raw: raw; self.murid = []
+        self.saya = {}; self.rumah = {}; self.takwim = []; self.ringkasan = []; self.ringkasan_lap = []
     def attach(self, page):
         def supa(route):
             req = route.request; tok = (req.headers.get('authorization') or '').replace('Bearer ', '')
@@ -33,6 +34,14 @@ class Mock:
             if fn == 'kk_saya_tugas':
                 if not who: return route.fulfill(status=401, body='{"message":"JWT expired"}', content_type='application/json')
                 return route.fulfill(status=200, body=json.dumps(who), content_type='application/json')
+            if fn == 'kk_saya':
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(self.saya.get(tok, {'login': True, 'nama': who and who['nama'], 'admin': bool(who and who['admin']), 'kumpulan': []})))
+            if fn == 'kk_rumah':
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(self.rumah or {'takwim': None, 'sesi': {}, 'laporan': {}}))
+            if fn == 'kk_ringkasan':
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(self.ringkasan))
+            if fn == 'kk_ringkasan_laporan':
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(self.ringkasan_lap))
             if fn == 'kk_senarai_penuh':
                 return route.fulfill(status=200, body=json.dumps({'boleh': bool(who and who['boleh']), 'unit': [], 'murid': self.murid, 'rendah': [], 'jawatan': []}), content_type='application/json')
             return route.fulfill(status=200, body='null', content_type='application/json')
@@ -61,6 +70,10 @@ class Mock:
             return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'senarai': [], 'kelas': [], 'surat': []}))
         page.route('**/rest/v1/rpc/**', supa)
         page.route('**/auth/v1/**', auth)
+        def takwim(route):
+            self.calls.append(('takwim', route.request.url))
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps(self.takwim))
+        page.route('**/rest/v1/kk_takwim**', takwim)
         page.route('https://script.google.com/**', gs)
         page.route('https://fonts.googleapis.com/**', lambda r: r.abort())
         page.route('https://fonts.gstatic.com/**', lambda r: r.abort())

@@ -1,0 +1,56 @@
+# 界面优化（2026-12-21）
+import sys, os, json; sys.path.insert(0, os.path.dirname(__file__))
+from mock import *
+srv, BASE = serve()
+KEY = 'sb-%s-auth-token' % REF
+TAKWIM = [{'tarikh': '2027-01-13', 'minggu': 'M0', 'slot1': '运动与球类', 'slot2': '制服团体', 'aktif': True}]
+KUMP = [{'id': 11, 'unit': 'U2', 'kat': '制服团体', 'zh': '童子军', 'bm': 'Pengakap', 'no': 1, 'label': '3A+3N', 'lapor': '3', 'guru': 'GURU A', 'sendiri': True},
+        {'id': 21, 'unit': 'S3', 'kat': '运动与球类', 'zh': '排球', 'bm': 'Bola Tampar', 'no': 2, 'label': '4B', 'lapor': '4', 'guru': 'GURU A', 'sendiri': True},
+        {'id': 31, 'unit': 'C1', 'kat': '学会', 'zh': '华文学会', 'bm': 'P. Bahasa Cina', 'no': 1, 'label': '5A', 'lapor': '5', 'guru': 'GURU A', 'sendiri': True}]
+with sync_playwright() as p:
+    br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    def buka(tok='TOK_MOE', m=None, hash='', w=390):
+        ctx = br.new_context(viewport={'width': w, 'height': 844}); pg = ctx.new_page(); m = m or Mock(); m.attach(pg)
+        errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(BASE + '/tugas/manifest.webmanifest'); pg.evaluate('s => { localStorage.clear(); localStorage.setItem(s[0], s[1]); }', [KEY, sesi(tok)])
+        pg.goto(BASE + '/tugas/' + hash); pg.wait_for_timeout(1600); return ctx, pg, m, errs
+    def guru_m():
+        m = Mock(); m.takwim = TAKWIM; m.saya = {'TOK_MOE': {'login': True, 'nama': 'GURU A', 'admin': False, 'kumpulan': KUMP}}
+        m.rumah = {'takwim': TAKWIM[0], 'sesi': {}, 'laporan': {'11': {'saya': True, 'status': None}, '21': {'saya': False}}}
+        return m
+
+    def t1():
+        ctx, pg, m, errs = buka(m=guru_m())
+        assert pg.inner_text('#hnama') == 'GURU A', pg.inner_text('#hnama')
+        t = pg.inner_text('#minggu')
+        assert '13/1' in t and 'Pengakap' in t and 'Bola Tampar' in t, t
+        assert 'P. Bahasa Cina' not in t and '华文学会' not in t, '学会那天没活动，不显示：' + t
+        assert '轮到你写报告' in t, t
+        assert not errs, errs; ctx.close()
+    test('首页：欢迎 + 我这星期卡（两个单位都列出，轮到写报告）', t1)
+
+    def t2():
+        m = Mock(); m.takwim = TAKWIM; m.saya = {'TOK_ADM': {'login': True, 'nama': None, 'admin': True, 'kumpulan': []}}
+        ctx, pg, m, errs = buka('TOK_ADM', m)
+        assert not pg.is_visible('#minggu'), '没有组别 → 没有我这星期卡'
+        assert not errs, errs; ctx.close()
+    test('没有组别：不显示我这星期卡、不出错', t2)
+
+    def t3():
+        m = Mock(); m.takwim = TAKWIM
+        m.saya = {'TOK_ADM': {'login': True, 'nama': 'GPK', 'admin': True, 'kumpulan': []}}
+        m.ringkasan = [{'id': 1, 'kat': '运动与球类', 'dihantar': True}, {'id': 2, 'kat': '制服团体', 'dihantar': False}, {'id': 3, 'kat': '学会', 'dihantar': False}]
+        m.ringkasan_lap = [{'unit': 'S1', 'jadual': True, 'status': 'dihantar'}, {'unit': 'U2', 'jadual': True, 'status': 'draf'}, {'unit': 'C1', 'jadual': False, 'status': None}]
+        ctx, pg, m, errs = buka('TOK_ADM', m)
+        assert pg.is_visible('#semua'), '管理员要有全校卡'
+        t = pg.inner_text('#semua'); assert t.count('1 / 2') == 2, t
+        assert 'hadir/' in pg.get_attribute('#semua', 'href')
+        assert not errs, errs; ctx.close()
+    test('管理员：全校这星期卡（只算当天有活动的组）', t3)
+
+    def t4():
+        ctx, pg, m, errs = buka(m=guru_m())
+        assert not pg.is_visible('#semua'), '一般老师没有全校卡'; ctx.close()
+    test('一般老师：没有全校卡', t4)
+    br.close()
+done()
