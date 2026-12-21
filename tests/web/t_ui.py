@@ -116,5 +116,19 @@ with sync_playwright() as p:
         assert 0 < h2 <= 160, '底部照片变矮：%s px' % h2
         ctx.close()
     test('底部：说明一行、照片变矮', t10)
+    def t11():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/guru')
+        assert not pg.is_visible('#sl-murid'), '学生页的照片不能出现在教师页'
+        pg.goto(BASE + '/tugas/#/'); pg.wait_for_timeout(500)
+        assert not pg.is_visible('#sl-murid') and not pg.is_visible('#sl-guru'), '首页不显示其他页的照片'
+        assert pg.evaluate("getComputedStyle(document.querySelector('#phome .hband .hsapa')).backgroundColor") in ('rgba(0, 0, 0, 0)', 'transparent'), '欢迎字不要有底色'
+        ctx.close()
+    test('版面：各页照片不外漏、欢迎字没有底色', t11)
+    def t12():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/guru')
+        pos = pg.evaluate("[document.getElementById('akt'), document.getElementById('out'), document.getElementById('q')].map(e => e.getBoundingClientRect().top)")
+        assert pos[0] < pos[1] < pos[2], '活动按钮在我的任务上面、搜索框在下面：%s' % pos
+        ctx.close()
+    test('教师管理：活动选择在最上面', t12)
     br.close()
 done()
