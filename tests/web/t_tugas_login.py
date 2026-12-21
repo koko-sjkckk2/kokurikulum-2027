@@ -86,7 +86,7 @@ with sync_playwright() as p:
         ctx, pg, m, errs = buka({KEY: sesi('TOK_ADM')}, hash='#/murid/pt')
         pg.wait_for_timeout(800)
         assert not pg.query_selector('#f-oleh') or not vis(pg, '#f-oleh'), '不用再打填写者名字'
-        assert 'GPK' in pg.inner_text('#ptv1'), '显示登入老师名字'
+        assert 'GPK' in pg.text_content('#f-oleh-n'), '显示登入老师名字'
         assert not errs, errs; ctx.close()
     test('校外比赛：填写者 = 登入老师', t10)
     br.close()

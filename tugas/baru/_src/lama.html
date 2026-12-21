@@ -205,6 +205,8 @@
             </div>
           </div>
           <div id="ptv1" class="box" style="display:none">
+            <div class="ptnav" id="ptnav"><button type="button" onclick="ptLangkah(1)">① Sijil 证书</button><button type="button" onclick="ptLangkah(2)">② Semak 检查</button><button type="button" onclick="ptLangkah(3)">③ Hantar 提交</button></div>
+            <div id="pts1">
             <div style="background:#fdecea;border-left:5px solid #c0392b;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
               <b>📣 Peraturan perhimpunan 周会规则</b><br>
               Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.<br>
@@ -223,6 +225,8 @@
               <div class="mut2" style="font-size:12px">Boleh pilih banyak sijil sekali gus (maks 30) — contoh: setiap murid satu sijil. 可以一次选多张（最多 30 张），例如每位学生各一张。</div>
               <div id="f-ocr" class="mut2" style="margin-top:4px">💡 Sijil akan dipaparkan di atas semasa anda mengisi. 证书会固定显示在上方，一边看一边填；系统也会自动读取，黄色格子 = 自动填，请检查。</div>
             </div>
+            <button type="button" class="ptnext" onclick="ptLangkah(2)">Seterusnya 下一步 ›</button>
+            </div>
             <div id="f-lihat" style="display:none;position:sticky;top:0;z-index:20;background:#fff;border:1px solid #ccd;border-radius:8px;padding:6px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
                 <span id="f-lihat-kecil" style="display:flex;gap:4px;flex-wrap:wrap"></span>
@@ -230,7 +234,8 @@
               </div>
               <div id="f-lihat-isi" style="height:32vh;overflow:auto;text-align:center;background:#f6f6f6;border-radius:6px"></div>
             </div>
-            <div style="font-weight:bold;margin:2px 0 4px">② Isi maklumat 填写资料</div>
+            <div id="pts2" hidden>
+            <div style="font-weight:bold;margin:2px 0 4px">② Semak & isi maklumat 检查并填写资料</div>
             <div class="ol" style="display:none"><div id="fg-kat"><label>Kategori 类别 *</label><select id="f-kat">
               <option value="">— Pilih 选择 —</option><option>Pertandingan 参赛得奖</option><option>Hakim / Penilai / Pengacara / Penceramah 裁判·评审·主持·讲师</option><option>Kursus / Kejurulatihan 教练·领导课程</option></select></div></div>
             <label id="fl-nama">Nama pertandingan 比赛名称 *</label><input id="f-nama" maxlength="200">
@@ -257,12 +262,18 @@
               <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
               <div><label>Diisi oleh 填写者</label><div id="f-oleh-n" class="mut2" style="margin-top:6px;font-weight:bold">—</div></div>
             </div>
+            <div class="ptbtn"><button type="button" class="ptback" onclick="ptLangkah(1)">‹ Sijil 证书</button><button type="button" class="ptnext" onclick="ptLangkah(3)">Seterusnya 下一步 ›</button></div>
+            </div>
+            <div id="pts3" hidden>
+            <div id="ptring" class="ptring"></div>
             <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-weight:bold;background:#fff8e6;border:1px solid #d4a017;border-radius:6px;padding:8px">
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
             </label>
             <button class="dl" id="f-hantar" style="background:#c0392b;color:#fff;border-color:#c0392b;font-size:15px;padding:10px 18px" onclick="ptHantar()">Hantar 提交</button>
             <div id="f-msg" style="margin-top:8px"></div>
+            <button type="button" class="ptback" style="margin-top:8px" onclick="ptLangkah(2)">‹ Ubah maklumat 修改资料</button>
+            </div>
             <div id="f-saya" style="margin-top:14px"></div>
           </div>
           <div id="ptv2" class="box" style="display:none">
@@ -856,6 +867,29 @@ var PT_PEN = ['Johan 冠军', 'Naib Johan 亚军', 'Ketiga 季军', 'Keempat 第
   'Pingat Emas 金奖', 'Pingat Perak 银奖', 'Pingat Gangsa 铜奖', 'Penyertaan 参与'];
 var ptSiap = false;
 function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+// 2026-12-21：填成绩分 3 步（① 证书 → ② 检查资料 → ③ 摘要 + 提交）；送出的资料和检查不变
+function ptLangkah(n) {
+  [1, 2, 3].forEach(function (i) { document.getElementById('pts' + i).hidden = i !== n; });
+  [].forEach.call(document.querySelectorAll('#ptnav button'), function (b, i) { b.classList.toggle('on', i + 1 === n); });
+  if (n === 3) ptRingkas();
+  var v = document.getElementById('ptv1'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'start' });
+}
+function ptRingkas() {
+  var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  var sj = document.getElementById('f-sijil').files.length, siapa;
+  if (PT_REKOD === 'murid') {
+    siapa = [].map.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); return [x.n.value.trim(), x.k.value.trim(), x.p.value]; })
+      .filter(function (m) { return m[0]; }).map(function (m) { return '<li>' + esc(m[0]) + ' (' + esc(m[1] || '—') + ') · ' + esc(m[2] || '—') + '</li>'; }).join('');
+  } else siapa = '<li>' + esc(g('f-siapa') || '—') + ' · ' + esc(g('f-capai') || '—') + '</li>';
+  document.getElementById('ptring').innerHTML = '<b>' + esc(g('f-nama') || '—') + '</b>' +
+    '<div class="mut2">' + esc(g('f-tarikh') || '—') + ' · ' + esc(g('f-per') || '—') + ' · Diiktiraf 认可: ' + esc(g('f-iktiraf') || '—') + ' · ' + sj + ' sijil 证书</div>' +
+    '<ul>' + (siapa || '<li>—</li>') + '</ul>';
+}
+function ptSalah(err) {   // 缺什么就回到那一步
+  if (/semakan/.test(err)) return;
+  ptLangkah(/sijil/.test(err) ? 1 : 2);
+  alert('Sila lengkapkan 请填写：' + err);
+}
 function ptBuka() {
   if (!ptSiap) {
     ptSiap = true;
@@ -949,7 +983,7 @@ function ptHantar() {
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
     !murid.length || murid.some(function (m) { return !m.nama || !m.kelas || !m.pencapaian; }) ? 'murid, kelas & pencapaian 学生、班级和名次' :
     !files.length ? 'sijil 证书' : document.getElementById('f-sijil').files.length > 30 ? 'maksimum 30 sijil 最多 30 张证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
-  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
+  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; ptSalah(err); return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
     return lapor({
@@ -990,6 +1024,7 @@ function ptSaiz() {
   isi.style.height = besar ? '70vh' : '32vh'; b.textContent = besar ? '🔍 Kecilkan 缩小' : '🔍 Besarkan 放大';
 }
 function ptLepasHantar() {
+  ptLangkah(1);
   ['f-tarikh', 'f-per', 'f-iktiraf'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });   // 审计 T08：下一个比赛从空白开始
   document.getElementById('f-lihat').style.display = 'none'; document.getElementById('f-lihat-isi').innerHTML = '';
   document.getElementById('f-semak').checked = false;
@@ -1198,7 +1233,7 @@ function ptHantarLain() {
   var err = guru && !g('f-kat') ? 'kategori 类别' : !g('f-nama') ? 'nama program 名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' :
     !g('f-iktiraf') ? 'pengiktirafan 认可' : !g('f-siapa') ? (guru ? 'nama guru 老师姓名' : 'unit 单位') : !g('f-capai') ? 'pencapaian 成绩' :
     !files.length ? 'sijil 证书' : document.getElementById('f-sijil').files.length > 30 ? 'maksimum 30 sijil 最多 30 张证书' : !document.getElementById('f-semak').checked ? '✔ semakan 打勾确认已检查' : '';
-  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
+  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; ptSalah(err); return; }
   btn.disabled = true; btn.textContent = 'Menghantar… 提交中…'; msg.innerHTML = '';
   Promise.all(files.map(function (f) { return ptFail(f, files.length > 8 ? 1200 : 1600, true); })).then(function (sijil) {
     return lapor({

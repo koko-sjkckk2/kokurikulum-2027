@@ -82,5 +82,29 @@ with sync_playwright() as p:
         assert pg.get_attribute('#pguru .home', 'href') == '#/'
         assert not errs, errs; ctx.close()
     test('分页只留顶上返回，箭头回上一层', t7)
+    def vis3(pg): return [pg.is_visible('#pts%d' % i) for i in (1, 2, 3)]
+    def t8():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        assert vis3(pg) == [True, False, False], vis3(pg)
+        pg.evaluate('ptLangkah(2)'); assert vis3(pg) == [False, True, False], vis3(pg)
+        pg.evaluate("""document.getElementById('f-nama').value = 'KEJOHANAN CATUR';
+          var b = ptBaris(document.querySelector('#f-murid .ptm')); b.n.value = 'TAN AH KOW'; b.k.value = '4A';""")
+        pg.evaluate('ptLangkah(3)'); assert vis3(pg) == [False, False, True], vis3(pg)
+        t = pg.inner_text('#ptring'); assert 'KEJOHANAN CATUR' in t and 'TAN AH KOW' in t, t
+        assert not errs, errs; ctx.close()
+    test('校外比赛：3 步，第 3 步有摘要', t8)
+    def t9():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        pg.on('dialog', lambda d: d.dismiss())
+        pg.evaluate("""const dt = new DataTransfer(); dt.items.add(new File(['%PDF-1.4 x'], 'a.pdf', {type: 'application/pdf'}));
+          document.getElementById('f-sijil').files = dt.files; ptLangkah(3); document.getElementById('f-semak').checked = true; ptHantar();""")
+        pg.wait_for_timeout(300)
+        assert vis3(pg) == [False, True, False], '缺资料要回到第 2 步：%s' % vis3(pg)
+        pg.evaluate("ptLangkah(3); ptSalah('sijil 证书')"); pg.wait_for_timeout(300)
+        assert vis3(pg) == [True, False, False], '没证书要回到第 1 步'
+        pg.evaluate("ptLangkah(3); ptSalah('✔ semakan 打勾确认已检查')")
+        assert vis3(pg) == [False, False, True], '只差打勾就留在第 3 步'
+        ctx.close()
+    test('校外比赛：提交时缺资料回到对应步骤', t9)
     br.close()
 done()
