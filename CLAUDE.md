@@ -11,6 +11,16 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 🎨 界面优化（2026-12-21，已上线）
+- 用户看效果图后确认（设计 docs/superpowers/specs/2026-12-21-ui-design.md）：只改 Semak Tugas 界面，功能/资料/权限不变
+- 首页：「Selamat datang + 名字」（#hnama）+ 登出；「我这星期」卡（#minggu，extra.js mingguSaya：kk_saya 自己的组 + kk_takwim 从这星期一起第一个有我 kat 的星期三 + kk_rumah 状态；地点 = D.tempat[单位 bm/zh]）；管理员（SAYA.admin）多「全校这星期」卡（#semua，semuaSekolah：kk_ringkasan / kk_ringkasan_laporan 只算当天有活动的 kat）
+- 教师管理：一进来显示自己的任务（#out 在搜索框上面，搜索框 = 查别的老师，不预填）；查别人后有「‹ 回到我的任务」（#saya-btn，extra.js 包了 show()）
+- 学生管理：.big2 两大按钮（点名、报告）+ .lst 列表 6 项；拿掉锁图示和登入提示；分页拿掉「Kembali 返回」，顶上箭头在分页回上一层（route() 改 .home href）
+- 校外比赛填成绩分 3 步（#pts1 证书 / #pts2 检查资料 / #pts3 摘要 #ptring + 打勾 + 提交；ptLangkah(n)；提交缺资料 ptSalah() 回对应步骤）；#f-msg 在步骤外面
+- 底部：说明一行（Pertanyaan 问题：GPK KK）、照片 120px（电脑 160px）
+- 测试：tests/web/t_ui.py（16 项）
+- 还没做的小问题：上载证书出错停在第 3 步；分页箭头 aria-label 仍写首页；星期日/假期管理员卡与老师卡可能不同星期三；步骤与登出按钮约 30–34px 高；首页卡读取失败要重新整理
+
 ## 🔒 Semak Tugas 只限登入 + 审计修正（2026-12-20，已上线）
 - 用户定：**Semak Tugas（tugas/）整个要登入**：moe-dl 帐号且已在 hadir/ 认领名字（含校长、副校长；kk_admin 的 moe-dl 帐号也可）；`admins` 表（含 zhihangching95@gmail.com、nyihsheng@gmail.com）例外。hadir/、pasukan/ 照旧（任何 Google 帐号）；家长页、izin/ 照旧公开
 - 规则在 Supabase `kk_tugas_boleh()` / `kk_saya_tugas()`（carian.sql；sebab = log_masuk | bukan_moe | belum_tuntut）。`kk_senarai_penuh`、`kk_murid_cari` 不再给 anon；「公布结果」不再决定 Semak Tugas 能不能看
