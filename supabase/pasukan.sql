@@ -84,7 +84,8 @@ begin
       'id', p.id, 'kod', p.kod, 'nama', p.nama, 'peringkat', p.peringkat, 'mula', p.mula, 'akhir', p.akhir,
       'tempat', p.tempat, 'anjuran', p.anjuran, 'kelolaan', p.kelolaan, 'insurans', p.insurans,
       'guru', p.guru, 'tutup', p.tutup, 'padam', kk_admin() or lower(p.oleh) = lower(coalesce(auth.jwt() ->> 'email', '')),
-      'ahli', coalesce((select jsonb_agg(jsonb_build_object('no', a.no, 'nama', a.nama, 'zh', a.zh, 'kelas', a.kelas, 'j', a.j)
+      'ahli', coalesce((select jsonb_agg(jsonb_build_object('no', a.no, 'nama', a.nama, 'zh', a.zh, 'kelas', a.kelas, 'j', a.j,
+                          'ic', exists (select 1 from kk_ic i where i.no = a.no))   -- 2026-12-22：系统有没有 IC（家长要用 IC 找孩子）
                         order by a.susunan, a.kelas, a.nama) from kk_pasukan_ahli a where a.pasukan_id = p.id), '[]'::jsonb))
     from kk_pasukan p where p.id = p_id);
 end $$;

@@ -95,3 +95,16 @@ begin
   perform kk_baru_padam('BARUIC1');
   assert not exists (select 1 from kk_ic where no = 'BARUIC1'), '删除插班生连指纹一起删';
 end $$;
+
+-- 老师打开队伍：每位队员带 ic = 系统里有没有 IC（没有的话家长找不到）
+update kk_pasukan set oleh = 'g-8@moe-dl.edu.my' where id = 9901;
+insert into kk_pasukan_ahli (pasukan_id, no, nama, kelas) values (9901, 'TEMPX', 'TANPA IC', '3C') on conflict do nothing;
+do $$
+declare r jsonb;
+begin
+  perform tt_as('g-8@moe-dl.edu.my');
+  r := kk_pasukan_buka(9901);
+  assert (select (x->>'ic')::boolean from jsonb_array_elements(r->'ahli') x where x->>'no' = '91003'), '有 IC → true';
+  assert not (select (x->>'ic')::boolean from jsonb_array_elements(r->'ahli') x where x->>'no' = 'TEMPX'), '没有 IC → false';
+  assert not exists (select 1 from jsonb_array_elements(r->'ahli') x where x ? 'hash'), '不传指纹';
+end $$;
