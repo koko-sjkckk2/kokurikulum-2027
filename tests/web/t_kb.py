@@ -35,15 +35,14 @@ with sync_playwright() as p:
 
     def t1():
         ctx, pg, errs, calls = buka('/')
-        assert pg.locator('#tab-kb').count() == 1, '有才艺班分页按钮'
-        assert not pg.is_visible('#tab-kb'), '「显示在家长页」= 否 → 平时不显示'
+        assert pg.locator('#go-kb').count() == 1, '有才艺班分页按钮'
+        assert not pg.is_visible('#go-kb'), '「显示在家长页」= 否 → 平时不显示'
         ctx.close()
     test('平时（未开放）不显示才艺班分页', t1)
 
     def t2():
         ctx, pg, errs, calls = buka('/#bakat')
-        assert pg.is_visible('#tab-kb') and pg.is_visible('#view-kb'), '网址 #bakat 直接打开才艺班'
-        assert pg.get_attribute('#tab-kb', 'aria-selected') == 'true'
+        assert pg.is_visible('#view-kb'), '网址 #bakat 直接打开才艺班'
         assert not pg.is_visible('#view-pick')
         t = pg.inner_text('#view-kb')
         assert '费用缴交说明' in t and '开课当天交给教练' in t, '最上面有通知'
@@ -115,9 +114,9 @@ with sync_playwright() as p:
     def t8():
         d = dict(DATA); d['tunjuk'] = True
         ctx, pg, errs, calls = buka('/', data=d)
-        assert pg.is_visible('#tab-kb'), '「显示在家长页」= 是 → 显示分页按钮'
-        assert pg.is_visible('#view-pick'), '但一般网址照旧打开选填'
+        assert pg.is_visible('#go-kb'), '「显示在家长页」= 是 → 显示分页按钮'
+        assert pg.is_visible('#view-home'), '一般网址打开首页'
         ctx.close()
-    test('显示 = 是 → 出现分页按钮（不改原本开哪一页）', t8)
+    test('显示 = 是 → 首页出现才艺班按钮', t8)
     br.close()
 done()

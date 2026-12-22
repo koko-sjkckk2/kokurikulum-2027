@@ -161,6 +161,20 @@
   .kb-notis { list-style: none; padding: 0; margin: 0 0 16px; }
   .kb-notis li { font-size: 14px; border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin-bottom: 10px; }
   .kb-notis b { display: block; color: var(--ink); }
+  /* app 式首页（2026-12-22）：大按钮，按进去才显示内容 */
+  header.top { padding-bottom: 18px; }
+  .home-go { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .go { flex: 1 1 150px; min-width: 0; display: grid; gap: 4px; align-content: start; text-align: left; cursor: pointer;
+    background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; padding: 16px; font-size: 16px; }
+  .go .ic { font-size: 26px; line-height: 1; }
+  .go b { font-size: 17px; line-height: 1.3; }
+  .go small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .go.big { order: -1; flex-basis: 100%; background: var(--brand); color: var(--brand-ink); border-color: var(--brand); padding: 22px 20px; }
+  .go.big b { font-size: 21px; }
+  .go.big small { color: inherit; opacity: .9; font-size: 14px; }
+  .go:hover { border-color: var(--brand); }
+  .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 600;
+    padding: 8px 0; margin: -8px 0 10px; min-height: 44px; cursor: pointer; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -175,17 +189,30 @@
         <p class="sub">Pemilihan Aktiviti Kokurikulum 2027</p>
       </div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button role="tab" id="tab-pick" aria-selected="true" data-view="pick">选填<small>Pilih</small></button>
-      <button role="tab" id="tab-list" aria-selected="false" data-view="list">活动一览<small>Senarai</small></button>
-      <button role="tab" id="tab-check" aria-selected="false" data-view="check">查询结果<small>Semak</small></button>
-      <button role="tab" id="tab-kb" aria-selected="false" data-view="kb" hidden>才艺班<small>Kelas Bakat</small></button>
-    </nav>
   </div>
 </header>
 
 <main class="wrap">
   <div id="boot" class="loading"><span class="spin"></span> 载入中 Memuatkan…</div>
+  <section id="view-home" hidden>
+    <div class="home-go">
+      <button type="button" class="go" id="go-pick" data-view="pick" hidden><span class="ic" aria-hidden="true">✏️</span><b>选填志愿 Pilih Aktiviti</b><small id="go-pick-s"></small></button>
+      <button type="button" class="go" id="go-check" data-view="check"><span class="ic" aria-hidden="true">🔍</span><b>查询孩子的课外活动<br>Semak Keputusan</b><small id="go-check-s">输入学号和班级 Masukkan nombor murid dan kelas</small></button>
+      <button type="button" class="go" id="go-kb" data-view="kb" hidden><span class="ic" aria-hidden="true">🎨</span><b>才艺班招生</b><small>Kelas Bakat · 报名方式</small></button>
+      <button type="button" class="go" id="go-list" data-view="list"><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
+    </div>
+    <section class="gallery" aria-label="2026 课外活动成就">
+      <h2>2026 年课外活动成就 <span class="bm">Pencapaian Kokurikulum 2026</span></h2>
+      <div class="strip">
+        <figure><img src="img/koir.jpg" alt="合唱团在 Genta Suara 全国赛领奖" loading="lazy"><figcaption><b>合唱团 Koir</b>Genta Suara 全国赛 第 4 名<br><span>Tempat ke-4 Peringkat Kebangsaan</span></figcaption></figure>
+        <figure><img src="img/pancaragam.jpg" alt="管乐团在 MIMAC 获奖合照" loading="lazy"><figcaption><b>管乐团 Pancaragam</b>MIMAC 比赛获奖<br><span>Pertandingan MIMAC</span></figcaption></figure>
+        <figure><img src="img/olahraga.jpg" alt="田径队手持校旗合照" loading="lazy"><figcaption><b>田径 Olahraga</b>MSSZ 田径赛<br><span>Kejohanan Olahraga MSSZ</span></figcaption></figure>
+        <figure><img src="img/bola-keranjang.jpg" alt="篮球队在 MSSM 篮球赛合照" loading="lazy"><figcaption><b>篮球 Bola Keranjang</b>MSSM 全国篮球赛<br><span>Kejohanan Bola Keranjang MSSM</span></figcaption></figure>
+      </div>
+    </section>
+  </section>
+
+  <button type="button" class="back" id="b-home" hidden>‹ 首页 Laman Utama</button>
 
   <section id="view-pick" hidden>
     <div id="status"></div>
@@ -228,15 +255,6 @@
 
     <div id="done" hidden></div>
 
-    <section class="gallery" aria-label="2026 课外活动成就">
-      <h2>2026 年课外活动成就 <span class="bm">Pencapaian Kokurikulum 2026</span></h2>
-      <div class="strip">
-        <figure><img src="img/koir.jpg" alt="合唱团在 Genta Suara 全国赛领奖" loading="lazy"><figcaption><b>合唱团 Koir</b>Genta Suara 全国赛 第 4 名<br><span>Tempat ke-4 Peringkat Kebangsaan</span></figcaption></figure>
-        <figure><img src="img/pancaragam.jpg" alt="管乐团在 MIMAC 获奖合照" loading="lazy"><figcaption><b>管乐团 Pancaragam</b>MIMAC 比赛获奖<br><span>Pertandingan MIMAC</span></figcaption></figure>
-        <figure><img src="img/olahraga.jpg" alt="田径队手持校旗合照" loading="lazy"><figcaption><b>田径 Olahraga</b>MSSZ 田径赛<br><span>Kejohanan Olahraga MSSZ</span></figcaption></figure>
-        <figure><img src="img/bola-keranjang.jpg" alt="篮球队在 MSSM 篮球赛合照" loading="lazy"><figcaption><b>篮球 Bola Keranjang</b>MSSM 全国篮球赛<br><span>Kejohanan Bola Keranjang MSSM</span></figcaption></figure>
-      </div>
-    </section>
   </section>
 
   <section id="view-list" hidden>
@@ -293,7 +311,7 @@
   var CAT_BM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
   var RANK = ['第一志愿', '第二志愿', '第三志愿'];
   var state = null, skew = 0, student = null, picks = {}, listGrade = 0;
-  var KB = null, KB_MAU = /^#bakat\b/i.test(location.hash) || /[?&]bakat\b/i.test(location.search);
+  var KB = null, KB_GAGAL = false, KB_MAU = /^#bakat\b/i.test(location.hash) || /[?&]bakat\b/i.test(location.search);
 
   /* 呼叫 Supabase 数据库函数：失败会自动重试两次 */
   var CFG = window.KK_CONFIG || {};
@@ -361,16 +379,45 @@
   function want(cat) { return Math.min(3, state.activities.filter(function (a) { return a.cat === cat && eligible(a, student); }).length); }
 
   /* 分页 */
-  function show(view) {
-    ['pick', 'list', 'check', 'kb'].forEach(function (v) {
-      $('view-' + v).hidden = v !== view;
-      $('tab-' + v).setAttribute('aria-selected', v === view ? 'true' : 'false');
-    });
-    if (view === 'list') renderList();
+  /* 页面：首页（大按钮）→ 按进去才显示；网址 #pilih #senarai #semak #bakat，手机返回键回首页 */
+  var HASH = { pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat' };
+  function dariHash() {
+    var x = location.hash.toLowerCase();
+    for (var v in HASH) if (x.indexOf(HASH[v]) === 0) return v;
+    return 'home';
   }
-  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) {
+  function show(view, dariUrl) {
+    ['home', 'pick', 'list', 'check', 'kb'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
+    $('b-home').hidden = view === 'home';
+    if (!dariUrl && dariHash() !== view) {
+      if (view === 'home') history.pushState(null, '', location.pathname + location.search);
+      else location.hash = HASH[view];
+    }
+    if (view === 'list') renderList();
+    if (view === 'kb') $('go-kb').hidden = false;
+    if (!dariUrl) window.scrollTo(0, 0);
+  }
+  function siap() { return state || KB_GAGAL || KB_MAU; }
+  window.addEventListener('hashchange', function () { if (siap()) show(dariHash(), true); });
+  window.addEventListener('popstate', function () { if (siap()) show(dariHash(), true); });
+  Array.prototype.forEach.call(document.querySelectorAll('.go'), function (b) {
     b.addEventListener('click', function () { show(b.dataset.view); });
   });
+  $('b-home').addEventListener('click', function () {
+    if (history.length > 1 && dariHash() !== 'home' && sudahTekan) history.back(); else show('home');
+  });
+  var sudahTekan = false;
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.go')) sudahTekan = true; }, true);
+  // 首页按钮：开放期间「选填」是大按钮；截止后「查询」是大按钮
+  function rumah() {
+    var p = phase();
+    $('go-pick').hidden = p === 'after';
+    $('go-pick').classList.toggle('big', p !== 'after');
+    $('go-check').classList.toggle('big', p === 'after');
+    $('go-pick-s').textContent = p === 'before' ? '将于 ' + fmt(state.openAt) + ' 开放 Dibuka' : (state.closeAt ? '截止 Tutup：' + fmt(state.closeAt) : '');
+    $('go-check-s').textContent = state.published ? '结果已公布，输入学号和班级查看。Keputusan telah diumumkan.' :
+      (state.resultDate ? '结果将于 ' + state.resultDate + ' 公布 · Keputusan pada ' + state.resultDate : '查看已提交的志愿 Semak pilihan');
+  }
 
   /* 开始 */
   call('getState').then(function (s) {
@@ -386,9 +433,9 @@
     [$('f-class'), $('c-class')].forEach(function (sel) { s.classes.forEach(function (c) { sel.appendChild(h('option', { value: c, text: c })); }); });
     $('boot').hidden = true;
     tick(); setInterval(tick, 1000);
-    show(KB_MAU ? 'kb' : (s.published && phase() !== 'open' ? 'check' : 'pick'));
+    show(dariHash(), true);
   }, function () {
-    if (KB_MAU) { $('boot').hidden = true; show('kb'); return; }   // 选填系统读不到，才艺班照样能看
+    if (KB_MAU) { KB_GAGAL = true; $('boot').hidden = true; show('kb', true); return; }   // 选填系统读不到，才艺班照样能看
     $('boot').textContent = '载入失败，请重新打开网页。Gagal dimuatkan, sila buka semula.';
   });
 
@@ -396,11 +443,11 @@
      「通知」分页「显示在家长页」= 是 才出现分页按钮；网址 #bakat 一律直接打开（发给家长的链接） */
   function kbMula() {
     var url = CFG.laporanUrl; if (!url) return;
-    if (KB_MAU) { $('tab-kb').hidden = false; $('boot').hidden = true; show('kb'); }
+    if (KB_MAU) { $('go-kb').hidden = false; $('boot').hidden = true; show('kb', true); }   // #bakat 不用等选填资料
     fetch(url + '?api=kb', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok) throw new Error((d && d.ralat) || 'gagal');
       KB = d;
-      if (d.tunjuk) $('tab-kb').hidden = false;
+      if (d.tunjuk) $('go-kb').hidden = false;
       var ul = $('kb-notis'); clear(ul);
       (d.notis || []).forEach(function (n) { ul.appendChild(h('li', null, [n.tajuk ? h('b', { text: n.tajuk }) : null, n.isi])); });
       var s = null; try { s = localStorage.getItem('kb_sesi'); } catch (e) {}
@@ -511,7 +558,7 @@
       var busyForm = !$('f-pick').hidden || !$('done').hidden;
       $('f-find').hidden = p !== 'open' || busyForm;
       if (p !== 'open') $('f-pick').hidden = true;
-      lastPhase = p;
+      lastPhase = p; rumah();
     }
     if (p === 'before') {
       var t = Math.max(0, Math.floor((state.openAt - Date.now() - skew) / 1000));
