@@ -195,6 +195,15 @@
   #opr-tutup { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; z-index: 51; min-height: 44px; border: 0; border-radius: 99px;
     padding: 8px 16px; background: rgba(255,255,255,.92); color: #000; font-size: 15px; font-weight: 700; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .opr-show img { transition: none; } }
+  /* 首页自动轮播（OPR 预览、成就照片；2026-12-23） */
+  .pusing { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--line); border-radius: 12px; overflow: hidden; touch-action: pan-y; }
+  .pusing.tinggi { aspect-ratio: 3 / 4; background: var(--surface); border: 1px solid var(--line); margin: 6px 0 2px; }
+  .pusing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; cursor: zoom-in; }
+  .pusing.tinggi img { object-fit: contain; cursor: pointer; }
+  .pusing img.on { opacity: 1; }
+  .kad-opr { flex: none; width: 100%; margin: 4px 0 8px; }
+  #capai-cap b { display: block; } #capai-no { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .pusing img { transition: none; } }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -219,17 +228,14 @@
       <button type="button" class="go" id="go-pick" data-view="pick" hidden><span class="ic" aria-hidden="true">✏️</span><b>选填志愿 Pilih Aktiviti</b><small id="go-pick-s"></small></button>
       <button type="button" class="go" id="go-check" data-view="check"><span class="ic" aria-hidden="true">🔍</span><b>查询孩子的课外活动<br>Semak Keputusan</b><small id="go-check-s">输入学号和班级 Masukkan nombor murid dan kelas</small></button>
       <button type="button" class="go" id="go-kb" data-view="kb" hidden><span class="ic" aria-hidden="true">🎨</span><b>才艺班招生</b><small>Kelas Bakat · 报名方式</small></button>
-      <button type="button" class="go" id="go-opr" data-view="opr" hidden><span class="ic" aria-hidden="true">📸</span><b>本周活动 OPR</b><small id="go-opr-s">Aktiviti Minggu Ini</small></button>
-      <button type="button" class="go" id="go-list" data-view="list" hidden><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
+            <button type="button" class="go" id="go-list" data-view="list" hidden><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
     </div>
-    <section class="gallery" aria-label="2026 课外活动成就">
-      <h2>2026 年课外活动成就 <span class="bm">Pencapaian Kokurikulum 2026</span></h2>
-      <div class="strip">
-        <figure><img src="img/koir.jpg" alt="合唱团在 Genta Suara 全国赛领奖" loading="lazy"><figcaption><b>合唱团 Koir</b>Genta Suara 全国赛 第 4 名<br><span>Tempat ke-4 Peringkat Kebangsaan</span></figcaption></figure>
-        <figure><img src="img/pancaragam.jpg" alt="管乐团在 MIMAC 获奖合照" loading="lazy"><figcaption><b>管乐团 Pancaragam</b>MIMAC 比赛获奖<br><span>Pertandingan MIMAC</span></figcaption></figure>
-        <figure><img src="img/olahraga.jpg" alt="田径队手持校旗合照" loading="lazy"><figcaption><b>田径 Olahraga</b>MSSZ 田径赛<br><span>Kejohanan Olahraga MSSZ</span></figcaption></figure>
-        <figure><img src="img/bola-keranjang.jpg" alt="篮球队在 MSSM 篮球赛合照" loading="lazy"><figcaption><b>篮球 Bola Keranjang</b>MSSM 全国篮球赛<br><span>Kejohanan Bola Keranjang MSSM</span></figcaption></figure>
-      </div>
+    <button type="button" class="go kad-opr" id="go-opr" data-view="opr" hidden><b>📸 本周活动 OPR</b><small id="go-opr-s">Aktiviti Minggu Ini</small>
+      <span class="pusing tinggi" id="go-opr-show"></span><small>按这里看全部 Tekan untuk lihat semua ›</small></button>
+    <section class="gallery" aria-label="课外活动成就">
+      <h2>🏆 课外活动成就 <span class="bm">Pencapaian Kokurikulum</span></h2>
+      <div class="pusing" id="capai-show"></div>
+      <div class="opr-info"><div id="capai-cap"></div><span id="capai-no" class="muted"></span></div>
     </section>
   </section>
 
@@ -587,6 +593,7 @@
       var sel = $('opr-m'); clear(sel);
       d.minggu.forEach(function (w) { sel.appendChild(h('option', { value: w.m, text: w.m + ' · ' + tkh(w.tarikh) + '（' + w.n + ' 份）' })); });
       sel.value = d.pilih;
+      if (!m) OPR_RUMAH.isi(d.opr.map(function (o) { return { id: o.id, v: o.v, alt: o.unit + ' Tahun ' + o.tahun }; }));
       oprSusun(0);
     }).catch(function () {
       if (OPR) { clear($('opr-cap')); $('opr-cap').appendChild(h('span', { class: 'err', text: '读取失败，请稍后再试。Gagal dimuatkan.' })); $('opr-load').hidden = true; }
@@ -654,6 +661,67 @@
     });
   })();
   oprMula();
+
+  /* 首页自动轮播（2026-12-23）：只在首页显示时跑，3 秒换一张，手指滑可换，按过停 8 秒；减少动态效果时不自动跑 */
+  function Pusing(box, o) {
+    var l = [], i = 0, img = {}, rehat = 0, self = {};
+    function gambar(x) {
+      if (img[x.id]) return img[x.id];
+      var el = h('img', { alt: x.alt || '' }); img[x.id] = el; box.appendChild(el);
+      if (o.klik) el.addEventListener('click', function (e) { o.klik(el, e); });
+      o.muat(x).then(function (src) { if (src) el.src = src; else delete img[x.id]; }, function () { delete img[x.id]; });
+      return el;
+    }
+    function pergi(k) {
+      if (!l.length) return;
+      i = (k % l.length + l.length) % l.length;
+      var el = gambar(l[i]); if (l.length > 1) gambar(l[(i + 1) % l.length]);
+      Array.prototype.forEach.call(box.querySelectorAll('img'), function (x) { x.classList.toggle('on', x === el); });
+      if (o.tukar) o.tukar(l[i], i, l.length);
+    }
+    self.isi = function (list) { l = list || []; img = {}; while (box.firstChild) box.removeChild(box.firstChild); pergi(0); };
+    var x0 = null;
+    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; rehat = Date.now() + 8000; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { e.preventDefault(); rehat = Date.now() + 8000; pergi(i + (dx < 0 ? 1 : -1)); }
+    });
+    if (OPR_GERAK) setInterval(function () {
+      if (l.length < 2 || document.hidden || Date.now() < rehat || !$('opr-full').hidden || !o.aktif()) return;
+      pergi(i + 1);
+    }, 3000);
+    return self;
+  }
+  function diRumah() { return !$('view-home').hidden; }
+  function besar(src) { if (!src) return; $('opr-full-img').src = src; $('opr-full').hidden = false; }
+  function thumb(api, x) {
+    return fetch(CFG.laporanUrl + '?api=' + api + '&id=' + encodeURIComponent(x.id) + '&v=' + x.v, { credentials: 'omit' })
+      .then(function (r) { return r.json(); }).then(function (r) { return r && r.ok && /^data:image\//.test(r.data) ? r.data : null; });
+  }
+  // 课外活动成就：Drive「PENCAPAIAN 课外活动成就（家长页）」；读不到就用原本 4 张
+  var CAPAI_ASAL = [
+    { id: 'koir', src: 'img/koir.jpg', tajuk: '合唱团 Koir', isi: 'Genta Suara 全国赛 第 4 名 · Tempat ke-4 Peringkat Kebangsaan' },
+    { id: 'pancaragam', src: 'img/pancaragam.jpg', tajuk: '管乐团 Pancaragam', isi: 'MIMAC 比赛获奖 · Pertandingan MIMAC' },
+    { id: 'olahraga', src: 'img/olahraga.jpg', tajuk: '田径 Olahraga', isi: 'MSSZ 田径赛 · Kejohanan Olahraga MSSZ' },
+    { id: 'bk', src: 'img/bola-keranjang.jpg', tajuk: '篮球 Bola Keranjang', isi: 'MSSM 全国篮球赛 · Kejohanan Bola Keranjang MSSM' }];
+  var CAPAI = Pusing($('capai-show'), {
+    muat: function (x) { return x.src ? Promise.resolve(x.src) : thumb('capaiimg', x); },
+    aktif: diRumah, klik: function (el) { besar(el.src); },
+    tukar: function (x, i, n) {
+      var c = $('capai-cap'); clear(c); c.appendChild(h('b', { text: x.tajuk })); if (x.isi) c.appendChild(h('span', { class: 'muted', text: x.isi }));
+      $('capai-no').textContent = n > 1 ? (i + 1) + ' / ' + n : '';
+    }
+  });
+  (function () {
+    var url = CFG.laporanUrl;
+    if (!url) { CAPAI.isi(CAPAI_ASAL); return; }
+    fetch(url + '?api=capai', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      var l = d && d.ok && d.gambar ? d.gambar.map(function (x) { return { id: x.id, v: x.v, tajuk: x.tajuk, isi: x.isi, alt: x.tajuk }; }) : [];
+      CAPAI.isi(l.length ? l : CAPAI_ASAL);
+    }).catch(function () { CAPAI.isi(CAPAI_ASAL); });
+  })();
+  // 首页 OPR 预览（按整张卡进入 OPR 页）
+  var OPR_RUMAH = Pusing($('go-opr-show'), { muat: function (x) { return thumb('oprimg', x); }, aktif: diRumah });
 
   function phase() {
     var now = Date.now() + skew;

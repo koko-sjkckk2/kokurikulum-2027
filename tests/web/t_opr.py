@@ -37,6 +37,11 @@ with sync_playwright() as p:
         assert pg.is_visible('#go-opr') and 'M3' in pg.inner_text('#go-opr'), '首页有本周 OPR 按钮'
         y = lambda s: pg.locator(s).bounding_box()['y']
         assert y('#go-check') < y('#go-opr'), '在查询下面'
+        pg.wait_for_timeout(300)
+        assert pg.locator('#go-opr img.on').count() == 1, '首页直接看到 OPR 图片'
+        assert pg.locator('#go-opr img').count() <= 2, '首页只先读一两张'
+        pg.wait_for_timeout(3300)
+        assert pg.locator('#go-opr img').count() >= 2, '3 秒换下一张'
         ctx.close()
         ctx, pg, errs, calls = buka(kosong=True)
         assert not pg.is_visible('#go-opr'), '还没有 OPR → 不出现'

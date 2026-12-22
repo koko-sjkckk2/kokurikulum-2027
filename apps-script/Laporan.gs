@@ -57,6 +57,8 @@ function doGet(e) {
   if (p.api === 'kbposter') return json_(kbPoster_(p.id));
   if (p.api === 'opr') return json_(oprAwam_(p.m));               // 家长页「本周活动 OPR」（公开）
   if (p.api === 'oprimg') return json_(oprImg_(p.id));
+  if (p.api === 'capai') return json_(capaiAwam_());             // 家长页首页「课外活动成就」照片（公开）
+  if (p.api === 'capaiimg') return json_(capaiImg_(p.id));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -1473,4 +1475,32 @@ function oprImg_(id) {
   Object.keys(idx).forEach(function (k) { idx[k].forEach(function (o) { if (o.id === id) ada = true; }); });
   if (!ada) return { ok: false, ralat: 'Tiada. 没有这张 OPR。' };
   return thumb_(id, 'opr');
+}
+
+// ------------------------------------------------------------------
+//  家长页首页「课外活动成就」（2026-12-23，用户定：放进 Drive 文件夹就更新，3 秒自动轮播）
+//  文件夹 09 GAMBAR LAMAN WEB 2027 ›「PENCAPAIAN 课外活动成就（家长页）」；文件名 = 「标题 · 内容」；新放的排前面
+var CAPAI_FOLDER = '1dx_BoyDZydwjKDvmDdLMHy2K9GtECaHM';
+function capaiSenarai_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('capai');
+  if (c) return JSON.parse(c);
+  var l = [], it = DriveApp.getFolderById(CAPAI_FOLDER).getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    if (!/^image\//.test(f.getMimeType())) continue;
+    var t = f.getName().replace(/\.[a-z0-9]+$/i, '').trim(), i = t.indexOf(' · ');
+    l.push({ id: f.getId(), tajuk: i < 0 ? t : t.slice(0, i).trim(), isi: i < 0 ? '' : t.slice(i + 3).trim(),
+             t: f.getDateCreated().getTime(), v: f.getLastUpdated().getTime() });
+  }
+  l.sort(function (a, b) { return b.t - a.t; });
+  try { cache.put('capai', JSON.stringify(l), 120); } catch (x) {}
+  return l;
+}
+function capaiAwam_() {
+  return { ok: true, gambar: capaiSenarai_().map(function (g) { return { id: g.id, tajuk: g.tajuk, isi: g.isi, v: g.v }; }) };
+}
+function capaiImg_(id) {
+  var ada = capaiSenarai_().some(function (g) { return g.id === id; });
+  if (!ada) return { ok: false, ralat: 'Tiada. 没有这张照片。' };
+  return thumb_(id, 'capai');
 }

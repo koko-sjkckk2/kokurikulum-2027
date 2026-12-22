@@ -9,10 +9,17 @@ TUTUP = {'school': 'SJK(C) KUO KUANG 2', 'title': '2027 课外活动选填', 'cl
 BUKA = dict(TUTUP, closeAt=9000000000000)
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    def buka(path, kb=KB, state=TUTUP):
+    PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+    def buka(path, kb=KB, state=TUTUP, capai=None):
         ctx = br.new_context(viewport={'width': 400, 'height': 860}); pg = ctx.new_page(); pg.set_default_timeout(5000)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.route('**/script.google.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(kb)))
+        def gs(r):
+            u = r.request.url
+            if 'api=capaiimg' in u: d = {'ok': True, 'data': PNG}
+            elif 'api=capai' in u: d = capai if capai is not None else {'ok': False}
+            else: d = kb
+            r.fulfill(status=200, content_type='application/json', body=json.dumps(d))
+        pg.route('**/script.google.com/**', gs)
         stub = 'window.supabase={createClient:function(){return{rpc:function(n){return Promise.resolve(' + json.dumps({'data': state}) + ');}}}};'
         pg.route('https://cdn.jsdelivr.net/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=stub))
         pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
@@ -86,6 +93,34 @@ with sync_playwright() as p:
         assert pg.locator('#view-home .gallery').count() == 1, '成就照片在首页'
         ctx.close()
     test('2026 成就照片放首页', t6)
+
+    CAP = {'ok': True, 'gambar': [{'id': 'G1', 'tajuk': '乒乓 Ping Pong', 'isi': 'MSSD 冠军', 'v': 1}, {'id': 'G2', 'tajuk': '武术 Wushu', 'isi': '州赛', 'v': 1}]}
+    def t8():
+        ctx, pg, errs = buka('/', capai=CAP)
+        pg.wait_for_timeout(300)
+        assert '乒乓 Ping Pong' in pg.inner_text('#capai-cap') and 'MSSD 冠军' in pg.inner_text('#capai-cap')
+        assert pg.locator('#capai-show img.on').get_attribute('src').startswith('data:image/'), '照片读进来'
+        pg.wait_for_timeout(3300)
+        assert '武术 Wushu' in pg.inner_text('#capai-cap'), '3 秒换下一张'
+        pg.click('#capai-show img.on'); pg.wait_for_timeout(200)
+        assert pg.is_visible('#opr-full'), '按照片放大'
+        assert not errs, errs
+        ctx.close()
+    test('成就照片读 Drive 文件夹，3 秒自动换，按了放大', t8)
+
+    def t9():
+        ctx, pg, errs = buka('/')
+        assert '合唱团' in pg.inner_text('#capai-cap'), '读不到就用原本 4 张'
+        assert 'img/koir.jpg' in pg.locator('#capai-show img.on').get_attribute('src')
+        ctx.close()
+    test('Drive 读不到 / 没照片 → 显示原本 4 张', t9)
+
+    def t10():
+        ctx, pg, errs = buka('/', capai=CAP)
+        pg.click('#go-check'); pg.wait_for_timeout(3400)
+        assert '乒乓' in pg.inner_text('#capai-cap'), '不在首页就不跑'
+        ctx.close()
+    test('离开首页时成就照片不跑', t10)
 
     def t7():
         ctx, pg, errs = buka('/')
