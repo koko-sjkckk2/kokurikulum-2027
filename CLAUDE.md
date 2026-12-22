@@ -4,12 +4,23 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 30**（2026-12-20 Semak Tugas 登入版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
-- 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
+- Apps Script「KK 2027 Laporan」目前 **Version 31**（2026-12-22 同意书用 IC 版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；2 位临时学号学生的 IC；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
+
+## 🪪 学生 IC · PASUKAN 同意书用 IC 找孩子（2026-12-22，已上线）
+- 用户定：**只有 PASUKAN 用 IC**（选填家长页、点名、学生名单照旧用学号）；插班生表格要填 IC（必填）
+- `supabase/ic.sql`：`kk_ic(no, hash)` 只存 sha256(盐:正规化 IC) 前 16 字，不存 IC 原文；盐在 `kk_rahsia`（nama = ic_garam）。IC 资料**绝不放 repo**
+- 2026-12-22 已导入 2027 年 1–6 年级的指纹（来源：学校总表 Sheet「Senarai Nama Murid 2026」+ 一年级名单 xlsx）。还有 2 位临时学号学生没有 IC，等用户给；补的时候在 SQL 用 `kk_ic_hash()` 算（要用户同意）
+- 有 1 位二年级学生的系统学号和学校总表不同、3 位 2026 名单有但系统没有：已告诉用户，等回复（细节不写在这里，因为 repo 公开）
+- 家长页 izin/：只输入孩子 IC → `kk_pasukan_cari_ic(kod, ic)`；**错 5 次锁 10 分钟**（表 kk_ic_gagal，和选填系统的 20 次分开）；找到回凭证 `tanda`；「孩子身份证」格自动填、不能改（证书印这个）
+- Apps Script `izinHantar_` 改用 `kk_pasukan_sah(kod, no, tanda, mic)`（不计错误次数）；旧 `kk_pasukan_cari` 已 revoke，函数留着
+- 插班生 `kk_baru_tambah` 要 `ic`（已属别人 → 拒绝）；`kk_baru_padam` 一起删 kk_ic
+- 老师 Pasukan 页：队员带 `ic`（系统有没有 IC），没有就显示 ⚠️；家长说明 / WhatsApp 文字改成输入孩子身份证号码
+- 测试：tests/sql/t_ic.sql、tests/gs/t_izin.js、tests/web/t_izin.py、t_pasukan_ic.py、t_baru.py
 
 ## 🎨 界面优化（2026-12-21，已上线）
 - 用户看效果图后确认（设计 docs/superpowers/specs/2026-12-21-ui-design.md）：只改 Semak Tugas 界面，功能/资料/权限不变
