@@ -24,6 +24,14 @@ with sync_playwright() as p:
     def t1():
         ctx, pg, errs = buka(OK)
         assert pg.is_visible('#c-jenis'), '先选年级'
+        b34 = pg.locator('#c-jenis button[data-t="34"]'); b56 = pg.locator('#c-jenis button[data-t="56"]')
+        assert b34.bounding_box()['height'] >= 70 and b56.bounding_box()['height'] >= 70, '大按钮'
+        bg = lambda l: l.evaluate('e => getComputedStyle(e).backgroundColor')
+        pg.click('#c-jenis button[data-t="34"]'); c34 = bg(b34)
+        pg.click('#c-jenis button[data-t="56"]'); c56 = bg(b56)
+        assert c34 != c56, '两个年级用不同颜色：' + c34 + ' / ' + c56
+        assert pg.evaluate("getComputedStyle(document.getElementById('b-check')).backgroundColor") == c56, '查询按钮跟着变颜色'
+        pg.click('#c-jenis button[data-t="34"]')
         assert pg.is_visible('#c-class') and not pg.is_visible('#c-nama'), '默认三、四年级：学号 + 2026 班级'
         pg.click('#c-jenis button[data-t="56"]')
         assert pg.is_visible('#c-nama') and not pg.is_visible('#c-class'), '五、六年级：学号 + 全名'
