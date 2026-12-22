@@ -4,12 +4,20 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 31**（2026-12-22 同意书用 IC 版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 32**（2026-12-22 家长页才艺班版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
+
+## 🎨 家长页「才艺班」分页（2026-12-22，已上线、默认隐藏）
+- 用户要：招生时家长一个链接看到全部才艺班 + 报名方式（取代 31 页 PDF）；教练不会填表，资料由 GPK KK 改 Sheet
+- 资料：Drive 06 KELAS BAKAT 2027 › Sheet「才艺班招生资料 2027（家长页）」1GHW1Qs4qdRTFXWk-VP_RgGGfjIoGAxYdDo0TkRQ7Zqk（分页「才艺班」一班一时段一行，已填 2026 年资料；「通知」分页 = 最上面说明 +「显示在家长页」是/否）；海报文件夹 1vdpkdmQRSMlJMNhMt5Zy7STKXvu3Hk8U（文件名 = 海报文件名或班名，多张「名字 2」）
+- Apps Script `?api=kb`（公开，缓存 2 分钟，停办不传）/ `?api=kbposter&id=`（只限海报文件夹，`thumb_` 与 gambar 共用）
+- index.html：分页 #tab-kb / #view-kb；「显示在家长页」=是 才出现按钮；网址 `#bakat` 一律直接打开（给家长的链接）；报名按钮按链接类型（表格 / WhatsApp wa.me / Telegram），满额无按钮
+- 待用户：改成 2027 资料（开课日期、编程班星期一/五、羽球 WhatsApp 号码、国标舞教练）、放海报、7/1 前改「显示」=是；Telegram 机器人发 73 班群还没做
+- 测试：tests/gs/t_kb.js、tests/web/t_kb.py
 
 ## 🪪 学生 IC · PASUKAN 同意书用 IC 找孩子（2026-12-22，已上线）
 - 用户定：**只有 PASUKAN 用 IC**（选填家长页、点名、学生名单照旧用学号）；插班生表格要填 IC（必填）
