@@ -4,7 +4,7 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 33**（2026-12-23 家长页 OPR 版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 34**（2026-12-23 家长页成就照片版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
@@ -16,7 +16,8 @@
 - 网址：#semak 查询、#bakat 才艺班、#opr 本周 OPR、#senarai 活动一览、#pilih 选填（顶上分页已拿掉）
 - 标题「课外活动资讯站 · Info Kokurikulum 2027」（用户定；不再用资料库 title 设置覆盖）；「活动一览」截止后不显示（用户说没用）
 - **本周活动 OPR**（用户定：公开给所有人看、3 秒自动轮播）：Apps Script `?api=opr[&m=M3]`（列 Drive LAPORAN & OPR (SISTEM)/11 OPR/M?/领域/团体/ 的 OPR_*.png，不算 TANPA MINGGU，缓存 2 分钟）、`?api=oprimg&id=`（只限列出的文件，thumb_）。首页 #go-opr 有 OPR 才出现；轮播可滑/箭头、按过停 8 秒、减少动态效果不自动跑、按图全屏、选星期/领域。开学前清测试 OPR 时家长页也会跟着消失
-- 测试：tests/web/t_rumah.py、t_opr.py、tests/gs/t_opr.js
+- **首页自动轮播（2026-12-23，Version 34）**：OPR 预览卡（#go-opr 里的 #go-opr-show，按卡进 OPR 页）+「🏆 课外活动成就」（#capai-show）都 3 秒换一张，只在首页显示时跑（`Pusing()`）。成就照片 = Drive 09 GAMBAR LAMAN WEB 2027 ›「PENCAPAIAN 课外活动成就（家长页）」1dx_BoyDZydwjKDvmDdLMHy2K9GtECaHM（文件名「标题 · 内容」，新放的在前；Apps Script `?api=capai` / `?api=capaiimg&id=`，缓存 2 分钟）；读不到就用 img/ 原本 4 张
+- 测试：tests/web/t_rumah.py、t_opr.py、tests/gs/t_opr.js、t_capai.js
 - 用户想以后建自己的 skill（例：每周检查谁没交报告、开学前清测试资料）—— 等他想好
 
 ## 🎨 家长页「才艺班」分页（2026-12-22，已上线、默认隐藏）
