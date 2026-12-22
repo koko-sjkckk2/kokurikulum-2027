@@ -4,7 +4,7 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 34**（2026-12-23 家长页成就照片版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 35**（2026-12-23 家长页通告版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
@@ -20,6 +20,8 @@
 - 里面的页面：固定绿色顶栏 #appbar（大返回键 #b-home + 页名 JUDUL[view]），大标题 header.top 只在首页显示（2026-12-23）
 - **查询加 2027 五、六年级**（2026-12-23，用户定：学号 + 孩子全名，组别一起显示）：查询页先选「三、四年级 / 五、六年级」(#c-jenis)；五六年级 → `kk_semak_atas(p_no, p_nama)`（supabase/atas.sql，已在线上跑；读 kk_ahli，英文或中文全名，大小写/空格/标点不管；错误共用 lookup_failures **7 次**/10 分钟（2026-12-23 用户把原本 20 次改成 7 次，选填 / 三四年级查询一起）；要「公布结果」=是）→ 活动 + 第几组 + 负责老师
 - 测试：tests/web/t_rumah.py、t_opr.py、t_atas.py、tests/gs/t_opr.js、t_capai.js、tests/sql/t_atas.sql
+- **通告**（2026-12-23，Version 35）：Sheet「通告 PENGUMUMAN（家长页）」153w9e5EmSo_zUBbrEn7_57HbPUFSYOQ8lu21XOmGHaY（09 GAMBAR LAMAN WEB 2027，分页「通告」：显示在家长页 是/否 | 日期 | 标题 | 内容 | 链接 | 按钮文字 | 截止日期 | 置顶）；Apps Script `?api=notis`（缓存 2 分钟，只收 http(s) 链接）；首页 #notis-home 在查询下面，最多 3 则（置顶在前），按进去 #notis 看全部。第 2 行是例子（显示=否）
+- **下一步（用户 2026-12-23 定，明天继续）**：Telegram 机器人发 73 班群（用户要在 Telegram 建 bot、把它加进班群）
 - 用户想以后建自己的 skill（例：每周检查谁没交报告、开学前清测试资料）—— 等他想好
 
 ## 🎨 家长页「才艺班」分页（2026-12-22，已上线、默认隐藏）

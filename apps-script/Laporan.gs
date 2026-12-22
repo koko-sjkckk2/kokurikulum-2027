@@ -57,6 +57,7 @@ function doGet(e) {
   if (p.api === 'kbposter') return json_(kbPoster_(p.id));
   if (p.api === 'opr') return json_(oprAwam_(p.m));               // 家长页「本周活动 OPR」（公开）
   if (p.api === 'oprimg') return json_(oprImg_(p.id));
+  if (p.api === 'notis') return json_(notisAwam_());             // 家长页首页「通告」（公开）
   if (p.api === 'capai') return json_(capaiAwam_());             // 家长页首页「课外活动成就」照片（公开）
   if (p.api === 'capaiimg') return json_(capaiImg_(p.id));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
@@ -1503,4 +1504,38 @@ function capaiImg_(id) {
   var ada = capaiSenarai_().some(function (g) { return g.id === id; });
   if (!ada) return { ok: false, ralat: 'Tiada. 没有这张照片。' };
   return thumb_(id, 'capai');
+}
+
+// ------------------------------------------------------------------
+//  家长页首页「通告」（2026-12-23）：Sheet「通告 PENGUMUMAN（家长页）」（09 GAMBAR LAMAN WEB 2027）
+//  栏：显示在家长页（是/否）| 日期 | 标题 | 内容 | 链接 | 按钮文字 | 截止日期（过了不显示）| 置顶（是/否）
+//  ?api=notis → { notis:[{tarikh,tajuk,isi,pautan,label,pin}] }（置顶在前，其他新到旧；缓存 2 分钟）
+var NOTIS_SHEET = '153w9e5EmSo_zUBbrEn7_57HbPUFSYOQ8lu21XOmGHaY';
+function notisTarikh_(x) {
+  x = String(x == null ? '' : x).trim();
+  var m = x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = x.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+function notisAwam_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('notis_awam');
+  if (c) return JSON.parse(c);
+  var sh = SpreadsheetApp.openById(NOTIS_SHEET).getSheetByName('通告');
+  var v = sh ? sh.getDataRange().getDisplayValues() : [], l = [];
+  var kini = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd');
+  function t(x) { return String(x == null ? '' : x).trim(); }
+  for (var i = 1; i < v.length; i++) {
+    var r = v[i];
+    if (t(r[0]) !== '是' || !t(r[2])) continue;
+    var tamat = notisTarikh_(r[6]);
+    if (tamat && tamat < kini) continue;
+    var u = t(r[4]);
+    l.push({ tarikh: notisTarikh_(r[1]), tajuk: t(r[2]), isi: t(r[3]), pautan: /^https?:\/\/\S+$/i.test(u) ? u : '', label: t(r[5]), pin: t(r[7]) === '是' });
+  }
+  l.sort(function (a, b) { return (b.pin - a.pin) || (a.tarikh < b.tarikh ? 1 : a.tarikh > b.tarikh ? -1 : 0); });
+  var o = { ok: true, notis: l };
+  try { cache.put('notis_awam', JSON.stringify(o), 120); } catch (x) {}
+  return o;
 }

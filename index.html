@@ -222,6 +222,20 @@
   #f-check.t56 #b-check { background: #b8520f; }
   #f-check.t34 input:focus, #f-check.t34 select:focus { border-color: #1d5fa8; }
   #f-check.t56 input:focus { border-color: #b8520f; }
+  /* 通告（2026-12-23） */
+  .ncard { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px 8px; margin: 4px 0 12px; }
+  .ncard h2 { font-size: 17px; margin-bottom: 4px; }
+  .ntem { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 0; font: inherit; color: var(--ink); cursor: pointer; }
+  .ntem:first-child { border-top: 0; }
+  .ntem .nd { font-size: 12px; color: var(--muted); }
+  .ntem b { display: block; font-size: 16px; }
+  .ntem .ni { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .nsemua { display: block; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; }
+  .nfull { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .nfull.pin { border: 2px solid var(--gold); }
+  .nfull h3 { margin: 2px 0 6px; font-size: 18px; }
+  .nfull .ni { white-space: pre-line; font-size: 15px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .nfull .btn { text-decoration: none; min-height: 44px; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -249,6 +263,11 @@
       <button type="button" class="go" id="go-kb" data-view="kb" hidden><span class="ic" aria-hidden="true">🎨</span><b>才艺班招生</b><small>Kelas Bakat · 报名方式</small></button>
             <button type="button" class="go" id="go-list" data-view="list" hidden><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
     </div>
+    <section class="ncard" id="notis-home" hidden aria-label="通告">
+      <h2>📢 通告 <span class="bm">Pengumuman</span></h2>
+      <div id="notis-top"></div>
+      <button type="button" class="nsemua" id="notis-semua" hidden>查看全部通告 Lihat semua ›</button>
+    </section>
     <button type="button" class="go kad-opr" id="go-opr" data-view="opr" hidden><b>📸 本周活动 OPR</b><small id="go-opr-s">Aktiviti Minggu Ini</small>
       <span class="pusing tinggi" id="go-opr-show"></span><small>按这里看全部 Tekan untuk lihat semua ›</small></button>
     <section class="gallery" aria-label="课外活动成就">
@@ -343,6 +362,10 @@
       <p class="err" id="e-check" role="alert"></p>
     </form>
     <div id="check-out"></div>
+  </section>
+
+  <section id="view-notis" hidden>
+    <div id="notis-list"></div>
   </section>
 
   <section id="view-opr" hidden>
@@ -456,15 +479,15 @@
 
   /* 分页 */
   /* 页面：首页（大按钮）→ 按进去才显示；网址 #pilih #senarai #semak #bakat，手机返回键回首页 */
-  var JUDUL = { pick: '选填志愿 Pilih Aktiviti', list: '活动一览 Senarai', check: '查询课外活动 Semak', kb: '才艺班招生 Kelas Bakat', opr: '本周活动 OPR' };
-  var HASH = { pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat', opr: '#opr' };
+  var JUDUL = { notis: '通告 Pengumuman', pick: '选填志愿 Pilih Aktiviti', list: '活动一览 Senarai', check: '查询课外活动 Semak', kb: '才艺班招生 Kelas Bakat', opr: '本周活动 OPR' };
+  var HASH = { notis: '#notis', pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat', opr: '#opr' };
   function dariHash() {
     var x = location.hash.toLowerCase();
     for (var v in HASH) if (x.indexOf(HASH[v]) === 0) return v;
     return 'home';
   }
   function show(view, dariUrl) {
-    ['home', 'pick', 'list', 'check', 'kb', 'opr'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
+    ['home', 'pick', 'list', 'check', 'kb', 'opr', 'notis'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
     $('appbar').hidden = view === 'home';
     document.querySelector('header.top').hidden = view !== 'home';
     $('appbar-t').textContent = JUDUL[view] || '';
@@ -693,6 +716,35 @@
     });
   })();
   oprMula();
+
+  /* 通告（2026-12-23）：Apps Script ?api=notis（Sheet「通告 PENGUMUMAN（家长页）」）；首页最多 3 则，按进去看全部 */
+  function tglDMY(t) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : ''; }
+  function notisMula() {
+    if (!CFG.laporanUrl) return;
+    fetch(CFG.laporanUrl + '?api=notis', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      var l = (d && d.ok && d.notis) || [];
+      if (!l.length) return;
+      var top = $('notis-top'); clear(top);
+      l.slice(0, 3).forEach(function (n, i) {
+        var b = h('button', { type: 'button', class: 'ntem' }, [h('span', { class: 'nd', text: (n.pin ? '📌 ' : '') + tglDMY(n.tarikh) }), h('b', { text: n.tajuk }), n.isi ? h('span', { class: 'ni', text: n.isi }) : null]);
+        b.addEventListener('click', function () { show('notis'); var el = $('nf-' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); });
+        top.appendChild(b);
+      });
+      $('notis-semua').hidden = l.length <= 3;
+      $('notis-semua').textContent = '查看全部通告（' + l.length + ' 则）Lihat semua ›';
+      var box = $('notis-list'); clear(box);
+      l.forEach(function (n, i) {
+        var u = kbUrl(n.pautan);
+        box.appendChild(h('article', { class: 'nfull' + (n.pin ? ' pin' : ''), id: 'nf-' + i }, [
+          h('span', { class: 'muted', text: (n.pin ? '📌 ' : '') + tglDMY(n.tarikh) }), h('h3', { text: n.tajuk }),
+          n.isi ? h('div', { class: 'ni', text: n.isi }) : null,
+          u ? h('a', { class: 'btn', href: u, target: '_blank', rel: 'noopener', text: n.label || '打开链接 Buka pautan' }) : null]));
+      });
+      $('notis-home').hidden = false;
+    }).catch(function () {});
+  }
+  $('notis-semua').addEventListener('click', function () { show('notis'); });
+  notisMula();
 
   /* 首页自动轮播（2026-12-23）：只在首页显示时跑，3 秒换一张，手指滑可换，按过停 8 秒；减少动态效果时不自动跑 */
   function Pusing(box, o) {
