@@ -199,7 +199,7 @@
       <button type="button" class="go" id="go-pick" data-view="pick" hidden><span class="ic" aria-hidden="true">✏️</span><b>选填志愿 Pilih Aktiviti</b><small id="go-pick-s"></small></button>
       <button type="button" class="go" id="go-check" data-view="check"><span class="ic" aria-hidden="true">🔍</span><b>查询孩子的课外活动<br>Semak Keputusan</b><small id="go-check-s">输入学号和班级 Masukkan nombor murid dan kelas</small></button>
       <button type="button" class="go" id="go-kb" data-view="kb" hidden><span class="ic" aria-hidden="true">🎨</span><b>才艺班招生</b><small>Kelas Bakat · 报名方式</small></button>
-      <button type="button" class="go" id="go-list" data-view="list"><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
+      <button type="button" class="go" id="go-list" data-view="list" hidden><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
     </div>
     <section class="gallery" aria-label="2026 课外活动成就">
       <h2>2026 年课外活动成就 <span class="bm">Pencapaian Kokurikulum 2026</span></h2>
@@ -412,6 +412,7 @@
   function rumah() {
     var p = phase();
     $('go-pick').hidden = p === 'after';
+    $('go-list').hidden = p === 'after';   // 活动一览只在选填前 / 开放期间有用
     $('go-pick').classList.toggle('big', p !== 'after');
     $('go-check').classList.toggle('big', p === 'after');
     $('go-pick-s').textContent = p === 'before' ? '将于 ' + fmt(state.openAt) + ' 开放 Dibuka' : (state.closeAt ? '截止 Tutup：' + fmt(state.closeAt) : '');

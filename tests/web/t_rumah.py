@@ -26,13 +26,12 @@ with sync_playwright() as p:
         assert not [v for v in VIEWS if pg.is_visible(v)], '首页不显示其他内容'
         assert pg.is_visible('#go-check') and 'big' in pg.get_attribute('#go-check', 'class'), '查询是大按钮'
         assert not pg.is_visible('#go-pick'), '截止后没有选填按钮'
-        assert pg.is_visible('#go-list') and not pg.is_visible('#go-kb'), '才艺班「显示」= 否 → 不出现'
+        assert not pg.is_visible('#go-list'), '截止后不显示活动一览'
+        assert not pg.is_visible('#go-kb'), '才艺班「显示」= 否 → 不出现'
         assert '2027-01-01' in pg.inner_text('#go-check'), '查询按钮写公布日期'
-        y = lambda s: pg.locator(s).bounding_box()['y']
-        assert y('#go-check') < y('#go-list'), '查询在最上面'
         assert not errs, errs
         ctx.close()
-    test('截止后：首页只有查询大按钮 + 活动一览', t1)
+    test('截止后：首页只有查询大按钮（没有活动一览）', t1)
 
     def t2():
         ctx, pg, errs = buka('/')
@@ -42,8 +41,8 @@ with sync_playwright() as p:
         assert pg.is_visible('#b-home'), '里面有返回按钮'
         pg.click('#b-home'); pg.wait_for_timeout(150)
         assert pg.is_visible('#view-home') and not pg.is_visible('#view-check')
-        pg.click('#go-list'); pg.wait_for_timeout(150)
-        assert pg.is_visible('#view-list')
+        pg.click('#go-check'); pg.wait_for_timeout(150)
+        assert pg.is_visible('#view-check')
         pg.go_back(); pg.wait_for_timeout(200)
         assert pg.is_visible('#view-home') and not pg.is_visible('#view-list'), '手机返回键回首页'
         ctx.close()
@@ -54,6 +53,7 @@ with sync_playwright() as p:
         assert pg.is_visible('#go-pick') and 'big' in pg.get_attribute('#go-pick', 'class'), '开放期间选填是大按钮'
         y = lambda s: pg.locator(s).bounding_box()['y']
         assert y('#go-pick') < y('#go-check')
+        assert pg.is_visible('#go-list'), '开放期间才有活动一览'
         pg.click('#go-pick'); pg.wait_for_timeout(150)
         assert pg.is_visible('#view-pick') and pg.is_visible('#f-find')
         ctx.close()
