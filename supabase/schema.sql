@@ -245,7 +245,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
---  防止乱猜学号：同一个 IP 10 分钟内猜错 20 次，就暂停 10 分钟
+--  防止乱猜学号：同一个 IP 10 分钟内猜错 7 次（2026-12-23 用户定，原本 20），就暂停 10 分钟
 -- ---------------------------------------------------------------------
 
 create table if not exists lookup_failures (
@@ -263,7 +263,7 @@ $$;
 
 create or replace function too_many_failures() returns boolean
 language sql stable security definer set search_path = public as $$
-  select count(*) >= 20 from lookup_failures where ip = client_ip() and at > now() - interval '10 minutes';
+  select count(*) >= 7 from lookup_failures where ip = client_ip() and at > now() - interval '10 minutes';
 $$;
 
 create or replace function note_failure() returns void

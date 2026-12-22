@@ -30,7 +30,7 @@ revoke execute on function kk_ic_hash(text) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
 --  PASUKAN SEKOLAH 家长同意书：家长输入孩子 IC → 只回这支队伍里的这一位（2026-12-22 用户定）
---  错 5 次锁 10 分钟（按 IP；自己的计数，不影响选填系统 lookup_failures 的 20 次）
+--  错 5 次锁 10 分钟（按 IP；自己的计数，不影响选填系统 lookup_failures 的 7 次）
 -- ---------------------------------------------------------------------
 create table if not exists kk_ic_gagal (
   ip text not null,

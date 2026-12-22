@@ -25,9 +25,12 @@ begin
   r := kk_semak_atas('94001', 'ANAK TAHUN EMPAT');
   assert not (r->>'ok')::boolean and r->>'msg' like '%三%四年级%', '三、四年级用原本的查询: ' || r::text;
   assert (select count(*) from lookup_failures where ip = '9.9.8.1') = 1, '名字不对算一次错；四年级那次不算';
-  for i in 1..19 loop perform kk_semak_atas('95001', 'SALAH'); end loop;
+  for i in 1..5 loop perform kk_semak_atas('95001', 'SALAH'); end loop;
   r := kk_semak_atas('95001', 'TAN AH KOW');
-  assert not (r->>'ok')::boolean and r->>'msg' like '%10%', '错 20 次锁 10 分钟（和原本查询同一个计数）';
+  assert (r->>'ok')::boolean, '错 6 次还可以查';
+  perform kk_semak_atas('95001', 'SALAH');
+  r := kk_semak_atas('95001', 'TAN AH KOW');
+  assert not (r->>'ok')::boolean and r->>'msg' like '%10%', '错 7 次锁 10 分钟（和原本查询同一个计数）';
   delete from lookup_failures where ip = '9.9.8.1';
   update settings set value = '否' where key = '公布结果';
   r := kk_semak_atas('95001', 'TAN AH KOW');

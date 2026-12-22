@@ -12,7 +12,7 @@ do $$ begin
   assert not has_function_privilege('authenticated', 'kk_ic_hash(text)', 'execute'), 'authenticated 不能直接算指纹';
 end $$;
 
--- 家长同意书：用孩子 IC 找（只回这支队伍里的这一位）；错 5 次锁 10 分钟（另一个计数，不影响选填系统的 20 次）
+-- 家长同意书：用孩子 IC 找（只回这支队伍里的这一位）；错 5 次锁 10 分钟（另一个计数，不影响选填系统的 7 次）
 insert into kk_ic (no, hash) values ('91001', kk_ic_hash('150101-01-1111')), ('91002', kk_ic_hash('150202-02-2222')), ('91003', kk_ic_hash('K3951234A'));
 insert into kk_pasukan (id, kod, nama) values (9901, 'KODUJI-IC-12345', 'UJI IC');
 insert into kk_pasukan_ahli (pasukan_id, no, nama, zh, kelas, j) values

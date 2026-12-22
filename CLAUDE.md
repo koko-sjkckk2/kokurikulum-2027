@@ -18,7 +18,7 @@
 - **本周活动 OPR**（用户定：公开给所有人看、3 秒自动轮播）：Apps Script `?api=opr[&m=M3]`（列 Drive LAPORAN & OPR (SISTEM)/11 OPR/M?/领域/团体/ 的 OPR_*.png，不算 TANPA MINGGU，缓存 2 分钟）、`?api=oprimg&id=`（只限列出的文件，thumb_）。首页 #go-opr 有 OPR 才出现；轮播可滑/箭头、按过停 8 秒、减少动态效果不自动跑、按图全屏、选星期/领域。开学前清测试 OPR 时家长页也会跟着消失
 - **首页自动轮播（2026-12-23，Version 34）**：OPR 预览卡（#go-opr 里的 #go-opr-show，按卡进 OPR 页）+「🏆 课外活动成就」（#capai-show）都 3 秒换一张，只在首页显示时跑（`Pusing()`）。成就照片 = Drive 09 GAMBAR LAMAN WEB 2027 ›「PENCAPAIAN 课外活动成就（家长页）」1dx_BoyDZydwjKDvmDdLMHy2K9GtECaHM（文件名「标题 · 内容」，新放的在前；Apps Script `?api=capai` / `?api=capaiimg&id=`，缓存 2 分钟）；读不到就用 img/ 原本 4 张
 - 里面的页面：固定绿色顶栏 #appbar（大返回键 #b-home + 页名 JUDUL[view]），大标题 header.top 只在首页显示（2026-12-23）
-- **查询加 2027 五、六年级**（2026-12-23，用户定：学号 + 孩子全名，组别一起显示）：查询页先选「三、四年级 / 五、六年级」(#c-jenis)；五六年级 → `kk_semak_atas(p_no, p_nama)`（supabase/atas.sql，已在线上跑；读 kk_ahli，英文或中文全名，大小写/空格/标点不管；错误共用 lookup_failures 20 次/10 分钟；要「公布结果」=是）→ 活动 + 第几组 + 负责老师
+- **查询加 2027 五、六年级**（2026-12-23，用户定：学号 + 孩子全名，组别一起显示）：查询页先选「三、四年级 / 五、六年级」(#c-jenis)；五六年级 → `kk_semak_atas(p_no, p_nama)`（supabase/atas.sql，已在线上跑；读 kk_ahli，英文或中文全名，大小写/空格/标点不管；错误共用 lookup_failures **7 次**/10 分钟（2026-12-23 用户把原本 20 次改成 7 次，选填 / 三四年级查询一起）；要「公布结果」=是）→ 活动 + 第几组 + 负责老师
 - 测试：tests/web/t_rumah.py、t_opr.py、t_atas.py、tests/gs/t_opr.js、t_capai.js、tests/sql/t_atas.sql
 - 用户想以后建自己的 skill（例：每周检查谁没交报告、开学前清测试资料）—— 等他想好
 

@@ -2,7 +2,7 @@
 --  家长页「查询」：2027 五、六年级（2026-12-23，用户定：学号 + 孩子名字，显示活动 + 组别）
 --  五、六年级没有参加选填，活动和组别在点名系统 kk_ahli（全校 3–6 年级）。
 --  三、四年级照旧用 lookup_student（学号 + 2026 班级）。
---  错误次数和原本查询共用 lookup_failures（20 次 / 10 分钟）。可重复运行。
+--  错误次数和原本查询共用 lookup_failures（7 次 / 10 分钟）。可重复运行。
 -- =====================================================================
 create or replace function kk_nama_norm(p text) returns text
 language sql immutable set search_path = public as $$
