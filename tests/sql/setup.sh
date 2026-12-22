@@ -11,7 +11,7 @@ su postgres -c "$PGBIN/pg_ctl -D $D -o '-p 5499 -k /tmp' -l /tmp/kkpg.log status
   su postgres -c "$PGBIN/pg_ctl -D $D -o '-p 5499 -k /tmp' -l /tmp/kkpg.log -w start" >/dev/null
 psql -q -c "drop database if exists kk" -c "create database kk" postgres
 for f in tests/sql/stub.sql supabase/schema.sql supabase/kehadiran.sql supabase/laporan.sql supabase/ajk.sql \
-         supabase/baru.sql supabase/carian.sql supabase/pasukan.sql supabase/surat.sql $( [ -f supabase/sandaran.sql ] && echo supabase/sandaran.sql ) ${EXTRA_SQL}; do
+         supabase/baru.sql supabase/carian.sql supabase/pasukan.sql supabase/surat.sql supabase/sandaran.sql supabase/ic.sql ${EXTRA_SQL}; do
   psql -q -v ON_ERROR_STOP=1 -d kk -f "$f" >/dev/null 2>/tmp/kkpg-load.err || { echo "LOAD FAIL: $f"; cat /tmp/kkpg-load.err; exit 1; }
 done
 echo "setup ok"
