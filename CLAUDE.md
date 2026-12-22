@@ -11,6 +11,11 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 🏠 家长页 app 式首页（2026-12-22，已上线）
+- index.html 一打开 = 首页 #view-home：大按钮（截止后「查询」#go-check，开放期间「选填」#go-pick）+ 才艺班 #go-kb（显示=是 才出现）+ 活动一览 #go-list + 2026 成就照片；按进去才显示，「‹ 首页」#b-home / 手机返回键回首页
+- 网址：#semak 查询、#bakat 才艺班、#senarai 活动一览、#pilih 选填（顶上分页已拿掉）
+- 测试：tests/web/t_rumah.py
+
 ## 🎨 家长页「才艺班」分页（2026-12-22，已上线、默认隐藏）
 - 用户要：招生时家长一个链接看到全部才艺班 + 报名方式（取代 31 页 PDF）；教练不会填表，资料由 GPK KK 改 Sheet
 - 资料：Drive 06 KELAS BAKAT 2027 › Sheet「才艺班招生资料 2027（家长页）」1GHW1Qs4qdRTFXWk-VP_RgGGfjIoGAxYdDo0TkRQ7Zqk（分页「才艺班」一班一时段一行，已填 2026 年资料；「通知」分页 = 最上面说明 +「显示在家长页」是/否）；海报文件夹 1vdpkdmQRSMlJMNhMt5Zy7STKXvu3Hk8U（文件名 = 海报文件名或班名，多张「名字 2」）
