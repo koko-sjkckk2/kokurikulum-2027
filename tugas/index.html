@@ -502,6 +502,7 @@
                 <input id="bkelas" placeholder="Kelas 2027 班级 * (cth 3B)" autocomplete="off" oninput="baruKelas()" style="text-transform:uppercase">
                 <select id="bj"><option value="">Jantina 性别 *</option><option value="L">L 男</option><option value="P">P 女</option></select>
               </div>
+              <input id="bic" placeholder="No. KP / MyKid 身份证号码 *（只存加密指纹，PASUKAN 家长同意书用）" autocomplete="off" style="margin-top:6px;text-transform:uppercase">
               <input id="bno" placeholder="No. murid 学号（可空，系统自动给 BARU001…）" autocomplete="off" style="margin-top:6px">
               <div id="bakt" style="margin-top:8px"></div>
               <button class="dl" id="bbtn" onclick="baruSimpan()" style="margin-top:8px">➕ Simpan & masukkan ke kumpulan 保存并分组</button>
@@ -917,8 +918,9 @@ function baruUnit(i) {
 }
 function baruSimpan() {
   var v = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('bmsg');
-  var b = {nama: v('bnama'), zh: v('bzh'), kelas: v('bkelas').toUpperCase(), j: v('bj'), no: v('bno'), kumpulan: []};
+  var b = {nama: v('bnama'), zh: v('bzh'), kelas: v('bkelas').toUpperCase(), j: v('bj'), no: v('bno'), ic: v('bic'), kumpulan: []};
   if (!b.nama || !b.kelas || !b.j) { msg.innerHTML = '<div class="none">Sila isi nama, kelas dan jantina. 请填名字、班级和性别。</div>'; return; }
+  if (b.ic.replace(/[^0-9A-Za-z]/g, '').length < 6) { msg.innerHTML = '<div class="none">Sila isi No. KP / MyKid murid. 请填学生的身份证号码。</div>'; return; }
   if (parseInt(b.kelas, 10) >= 3) {
     [0, 1, 2].forEach(function (i) { var u = document.getElementById('bu' + i), g = document.getElementById('bg' + i); if (u && u.value && g.value) b.kumpulan.push(parseInt(g.value, 10)); });
     if (!b.kumpulan.length) { msg.innerHTML = '<div class="none">Sila pilih sekurang-kurangnya satu aktiviti. 请至少选一个活动。</div>'; return; }
@@ -926,7 +928,7 @@ function baruSimpan() {
   var btn = document.getElementById('bbtn'); btn.disabled = true; msg.innerHTML = '<div class="none">Menyimpan… 保存中…</div>';
   rpc('kk_baru_tambah', {p: b}).then(function (r) {
     msg.innerHTML = '<div style="color:#0a7d3c;font-weight:700">✓ Disimpan 已保存：' + esc(b.nama) + ' (' + esc(r.no) + ')' + (r.unit ? ' · ' + r.unit + ' aktiviti 个活动' : '') + '</div>';
-    ['bnama', 'bzh', 'bkelas', 'bno', 'bj'].forEach(function (id) { document.getElementById(id).value = ''; });
+    ['bnama', 'bzh', 'bkelas', 'bno', 'bj', 'bic'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('bakt').innerHTML = ''; BPIL = null;
     baruMuatSemula();
   }).catch(function (e) { msg.innerHTML = '<div class="none">Gagal 失败：' + esc(e.message || e) + '</div>'; })

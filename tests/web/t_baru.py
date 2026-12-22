@@ -22,5 +22,17 @@ with sync_playwright() as p:
           var g = document.createElement('select'); g.id = 'bg9'; document.body.appendChild(g); baruUnit(9); }""")
         assert pg.query_selector('#bg9 b') is None and '&lt;b' in pg.inner_html('#bg9'), pg.inner_html('#bg9')
     test('组别选项的老师名 / 班级有 esc()', t2)
+    def t3():
+        pg.evaluate("window.LAST = null; rpc = function (fn, a) { if (fn === 'kk_baru_tambah') window.LAST = [fn, a]; return Promise.resolve(fn === 'kk_baru_tambah' ? {no: 'X1', unit: 0} : []); }")
+        assert pg.query_selector('#bic') is not None, '要有 IC 格'
+        pg.evaluate("['bnama','bkelas','bj','bic'].forEach(function(i){document.getElementById(i).value='';}); document.getElementById('bnama').value='ALI'; document.getElementById('bkelas').value='1A'; document.getElementById('bj').value='L'; baruSimpan()")
+        pg.wait_for_timeout(100)
+        assert pg.evaluate('window.LAST') is None, '没 IC 不送出: ' + json.dumps(pg.evaluate('window.LAST')) + ' msg=' + pg.inner_text('#bmsg')
+        assert 'KP' in pg.inner_text('#bmsg') or '身份证' in pg.inner_text('#bmsg'), pg.inner_text('#bmsg')
+        pg.evaluate("document.getElementById('bic').value='190505-05-5555'; baruSimpan()"); pg.wait_for_timeout(200)
+        last = pg.evaluate('window.LAST')
+        assert last and last[0] == 'kk_baru_tambah' and last[1]['p']['ic'] == '190505-05-5555', last
+        assert pg.input_value('#bic') == '', '保存后清空 IC 格'
+    test('插班生一定要填 IC，并送出', t3)
     br.close()
 done()

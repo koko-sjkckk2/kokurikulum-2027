@@ -61,6 +61,7 @@ create or replace function kk_baru_tambah(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_no text := upper(trim(coalesce(p->>'no', ''))); v_nama text := upper(trim(coalesce(p->>'nama', '')));
   v_kelas text := upper(trim(coalesce(p->>'kelas', ''))); v_t int; kid int; u text; n int := 0;
+  v_ic text := kk_ic_hash(p->>'ic');
   v_oleh text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
   if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;   -- 2026-12-20：同 Semak Tugas 规则
@@ -70,6 +71,9 @@ begin
   if v_nama ~ '[<>"`\\]' or coalesce(p->>'zh', '') ~ '[<>"`\\]' then raise exception 'Nama tidak boleh ada < > " ` \\ . 名字不能有 < > " ` \\ 。'; end if;
   if v_kelas !~ '^[1-6][A-Z]$' then raise exception 'Kelas tidak sah (contoh 3B). 班级不正确（例：3B）。'; end if;
   v_t := substring(v_kelas from 1 for 1)::int;
+  -- 2026-12-22：一定要填 IC（PASUKAN 家长同意书用 IC 找孩子）；只存指纹（ic.sql）
+  if length(coalesce(kk_ic_norm(p->>'ic'), '')) < 6 or v_ic is null then raise exception 'Sila isi No. KP / MyKid murid. 请填学生的身份证号码。'; end if;
+  if exists (select 1 from kk_ic where hash = v_ic) then raise exception 'No. KP ini sudah didaftarkan untuk murid lain. 这个身份证号码已经属于另一位学生。'; end if;
   if v_no = '' then
     v_no := 'BARU' || lpad((coalesce((select max(substring(x from 5)::int) from (
               select no as x from kk_ahli where no ~ '^BARU\d+$' union select no from kk_murid_rendah where no ~ '^BARU\d+$') z), 0) + 1)::text, 3, '0');
@@ -80,6 +84,7 @@ begin
   if v_t <= 2 then
     insert into kk_murid_rendah (no, nama, zh, kelas, tahun, j, baru, baru_oleh)
     values (v_no, v_nama, coalesce(p->>'zh', ''), v_kelas, v_t, coalesce(p->>'j', ''), now(), v_oleh);
+    insert into kk_ic (no, hash) values (v_no, v_ic) on conflict (no) do update set hash = excluded.hash, dikemaskini = now();
     return jsonb_build_object('ok', true, 'no', v_no, 'unit', 0);
   end if;
   for kid in select (jsonb_array_elements_text(coalesce(p->'kumpulan', '[]'::jsonb)))::int loop
@@ -90,6 +95,7 @@ begin
     n := n + 1;
   end loop;
   if n = 0 then raise exception 'Sila pilih sekurang-kurangnya satu aktiviti. 请至少选一个活动。'; end if;
+  insert into kk_ic (no, hash) values (v_no, v_ic) on conflict (no) do update set hash = excluded.hash, dikemaskini = now();
   return jsonb_build_object('ok', true, 'no', v_no, 'unit', n);
 end $$;
 
@@ -129,6 +135,7 @@ begin
   delete from kk_ahli where no = p_no and baru is not null; get diagnostics n = row_count;
   delete from kk_murid_rendah where no = p_no and baru is not null; get diagnostics m = row_count;
   if n + m = 0 then raise exception 'Bukan murid baru / tidak dijumpai. 找不到这位插班生。'; end if;
+  delete from kk_ic where no = p_no;
   return jsonb_build_object('ok', true);
 end $$;
 

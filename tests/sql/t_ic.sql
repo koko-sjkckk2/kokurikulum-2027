@@ -76,3 +76,22 @@ end $$;
 do $$ begin
   assert has_function_privilege('anon', 'kk_pasukan_sah(text, text, text, text)', 'execute'), 'Apps Script（anon）可以用';
 end $$;
+
+-- 插班生：一定要填 IC（只存指纹）；IC 已属于别的学生 → 拒绝；删除插班生连指纹一起删
+insert into kk_guru (nama, email) values ('GURU IC', 'g-8@moe-dl.edu.my') on conflict do nothing;
+do $$
+declare ok boolean; r jsonb;
+begin
+  perform tt_as('g-8@moe-dl.edu.my');
+  begin perform kk_baru_tambah('{"nama":"TANPA IC","kelas":"1A","j":"L"}'); ok := true; exception when others then ok := false; end;
+  assert not ok, '没有 IC 要拒绝';
+  begin perform kk_baru_tambah('{"nama":"IC PENDEK","kelas":"1A","j":"L","ic":"12-3"}'); ok := true; exception when others then ok := false; end;
+  assert not ok, 'IC 太短要拒绝';
+  begin perform kk_baru_tambah('{"nama":"IC SAMA","kelas":"1A","j":"L","ic":"150101-01-1111"}'); ok := true; exception when others then ok := false; end;
+  assert not ok, 'IC 已经是别的学生（91001）要拒绝';
+  r := kk_baru_tambah('{"no":"BARUIC1","nama":"MURID IC","kelas":"2A","j":"P","ic":"190505-05-5555"}');
+  assert (select hash from kk_ic where no = 'BARUIC1') = kk_ic_hash('190505055555'), '存了指纹';
+  assert length((select hash from kk_ic where no = 'BARUIC1')) = 16, '只存 16 字指纹';
+  perform kk_baru_padam('BARUIC1');
+  assert not exists (select 1 from kk_ic where no = 'BARUIC1'), '删除插班生连指纹一起删';
+end $$;
