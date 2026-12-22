@@ -55,6 +55,8 @@ function doGet(e) {
   if (p.api === 'izin') return json_(izinStatus_(p.kod, p.no));
   if (p.api === 'kb') return json_(kbAwam_());                 // 家长页「才艺班」分页（公开）
   if (p.api === 'kbposter') return json_(kbPoster_(p.id));
+  if (p.api === 'opr') return json_(oprAwam_(p.m));               // 家长页「本周活动 OPR」（公开）
+  if (p.api === 'oprimg') return json_(oprImg_(p.id));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -1411,4 +1413,64 @@ function sandaranMingguan() {
   var nama = 'sandaran_' + Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd') + '.json';
   sandaranFolder_().createFile(Utilities.newBlob(JSON.stringify(d), 'application/json', nama));
   return nama;
+}
+
+// ------------------------------------------------------------------
+//  家长页「本周活动 OPR」（2026-12-22，用户定：公开给所有人看，3 秒自动轮播）
+//  读 Drive「KOKURIKULUM 2027 · LAPORAN & OPR (SISTEM) / 11 OPR / M? / 领域 / 团体 /」里的 OPR_*.png
+//    ?api=opr[&m=M3] → { minggu:[{m,tarikh,n}]（新到旧）, pilih, opr:[{id,kat,unit,tahun,v}] }（缓存 2 分钟；不算 TANPA MINGGU）
+//    ?api=oprimg&id= → 缩图（只限上面列出的文件）
+var OPR_KAT = { 'BADAN BERUNIFORM': '制服团体', 'KELAB & PERSATUAN': '学会', 'SUKAN & PERMAINAN': '运动与球类' };
+var OPR_SUSUN = ['制服团体', '学会', '运动与球类'];
+function oprIndeks_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('opr_idx');
+  if (c) return JSON.parse(c);
+  var idx = {}, id = PropertiesService.getScriptProperties().getProperty('ROOT');
+  var root = null;
+  if (id) { try { root = DriveApp.getFolderById(id); if (root.isTrashed()) root = null; } catch (x) { root = null; } }
+  var it0 = root ? root.getFoldersByName('11 OPR') : null;
+  if (it0 && it0.hasNext()) {
+    var mi = it0.next().getFolders();
+    while (mi.hasNext()) {
+      var mf = mi.next(), m = mf.getName();
+      if (!/^M\d{1,2}$/.test(m)) continue;
+      var l = [], ki = mf.getFolders();
+      while (ki.hasNext()) {
+        var kf = ki.next(), kat = OPR_KAT[kf.getName()] || kf.getName(), ui = kf.getFolders();
+        while (ui.hasNext()) {
+          var uf = ui.next(), fi = uf.getFiles();
+          while (fi.hasNext()) {
+            var f = fi.next(), n = f.getName();
+            if (f.getMimeType() !== 'image/png' || !/^OPR_/.test(n)) continue;
+            var t = n.match(/_(\d{4}-\d{2}-\d{2})_/), th = n.match(/_TAHUN ([^.]+)\.png$/i);
+            l.push({ id: f.getId(), kat: kat, unit: uf.getName(), tahun: th ? th[1] : '', tarikh: t ? t[1] : '', v: f.getLastUpdated().getTime() });
+          }
+        }
+      }
+      if (!l.length) continue;
+      l.sort(function (a, b) {
+        var x = OPR_SUSUN.indexOf(a.kat) - OPR_SUSUN.indexOf(b.kat); if (x) return x;
+        return a.unit < b.unit ? -1 : a.unit > b.unit ? 1 : (a.tahun < b.tahun ? -1 : a.tahun > b.tahun ? 1 : 0);
+      });
+      idx[m] = l;
+    }
+  }
+  try { cache.put('opr_idx', JSON.stringify(idx), 120); } catch (x) {}
+  return idx;
+}
+function oprAwam_(m) {
+  var idx = oprIndeks_();
+  var minggu = Object.keys(idx).map(function (k) {
+    var t = idx[k].map(function (o) { return o.tarikh; }).filter(String).sort();
+    return { m: k, tarikh: t.length ? t[t.length - 1] : '', n: idx[k].length };
+  }).sort(function (a, b) { return +b.m.slice(1) - +a.m.slice(1); });
+  var pilih = idx[m] ? m : (minggu.length ? minggu[0].m : null);
+  var opr = (pilih ? idx[pilih] : []).map(function (o) { return { id: o.id, kat: o.kat, unit: o.unit, tahun: o.tahun, v: o.v }; });
+  return { ok: true, minggu: minggu, pilih: pilih, opr: opr };
+}
+function oprImg_(id) {
+  var idx = oprIndeks_(), ada = false;
+  Object.keys(idx).forEach(function (k) { idx[k].forEach(function (o) { if (o.id === id) ada = true; }); });
+  if (!ada) return { ok: false, ralat: 'Tiada. 没有这张 OPR。' };
+  return thumb_(id, 'opr');
 }

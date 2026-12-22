@@ -175,6 +175,26 @@
   .go:hover { border-color: var(--brand); }
   .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 600;
     padding: 8px 0; margin: -8px 0 10px; min-height: 44px; cursor: pointer; }
+  /* 本周活动 OPR 轮播（2026-12-22，3 秒自动换） */
+  .opr-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .opr-bar select { width: auto; flex: 1 1 200px; font-size: 15px; padding: 10px 12px; }
+  #opr-kat { margin-bottom: 12px; }
+  .opr-show { position: relative; aspect-ratio: 1 / 1.414; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; touch-action: pan-y; }
+  .opr-show img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s; cursor: zoom-in; }
+  .opr-show img.on { opacity: 1; z-index: 1; }
+  .opr-show .loading { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; }
+  .opr-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.45); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+  #opr-prev { left: 8px; } #opr-next { right: 8px; }
+  .opr-info { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 15px; }
+  .opr-info b { display: block; } #opr-no { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .opr-prog { height: 4px; border-radius: 4px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .opr-prog i { display: block; height: 100%; background: var(--brand); }
+  #opr-full { position: fixed; inset: 0; z-index: 50; background: #000; overflow: auto; touch-action: pinch-zoom pan-x pan-y; }
+  #opr-full img { display: block; width: 100%; height: auto; }
+  #opr-tutup { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; z-index: 51; min-height: 44px; border: 0; border-radius: 99px;
+    padding: 8px 16px; background: rgba(255,255,255,.92); color: #000; font-size: 15px; font-weight: 700; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .opr-show img { transition: none; } }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -199,6 +219,7 @@
       <button type="button" class="go" id="go-pick" data-view="pick" hidden><span class="ic" aria-hidden="true">✏️</span><b>选填志愿 Pilih Aktiviti</b><small id="go-pick-s"></small></button>
       <button type="button" class="go" id="go-check" data-view="check"><span class="ic" aria-hidden="true">🔍</span><b>查询孩子的课外活动<br>Semak Keputusan</b><small id="go-check-s">输入学号和班级 Masukkan nombor murid dan kelas</small></button>
       <button type="button" class="go" id="go-kb" data-view="kb" hidden><span class="ic" aria-hidden="true">🎨</span><b>才艺班招生</b><small>Kelas Bakat · 报名方式</small></button>
+      <button type="button" class="go" id="go-opr" data-view="opr" hidden><span class="ic" aria-hidden="true">📸</span><b>本周活动 OPR</b><small id="go-opr-s">Aktiviti Minggu Ini</small></button>
       <button type="button" class="go" id="go-list" data-view="list" hidden><span class="ic" aria-hidden="true">📋</span><b>活动一览</b><small>Senarai Aktiviti · 名额</small></button>
     </div>
     <section class="gallery" aria-label="2026 课外活动成就">
@@ -290,6 +311,26 @@
     <div id="check-out"></div>
   </section>
 
+  <section id="view-opr" hidden>
+    <h2>本周活动 OPR <span class="bm">Laporan Aktiviti Kokurikulum</span></h2>
+    <div class="opr-bar"><label for="opr-m" class="muted">星期 Minggu</label><select id="opr-m"></select></div>
+    <div class="filter" id="opr-kat">
+      <button type="button" data-k="" aria-pressed="true">全部 Semua</button>
+      <button type="button" data-k="制服团体" aria-pressed="false">制服团体</button>
+      <button type="button" data-k="学会" aria-pressed="false">学会</button>
+      <button type="button" data-k="运动与球类" aria-pressed="false">运动</button>
+    </div>
+    <div class="opr-show" id="opr-show" aria-live="polite">
+      <div class="loading" id="opr-load"><span><span class="spin"></span> 载入中 Memuatkan…</span></div>
+      <button type="button" class="opr-nav" id="opr-prev" aria-label="上一张 Sebelum">‹</button>
+      <button type="button" class="opr-nav" id="opr-next" aria-label="下一张 Seterusnya">›</button>
+    </div>
+    <div class="opr-info"><div id="opr-cap"></div><span id="opr-no"></span></div>
+    <div class="opr-prog"><i id="opr-prog"></i></div>
+    <p class="muted" style="margin-top:10px">每 3 秒自动换一张；左右滑或按箭头可自己看，按图片放大。Leret atau tekan gambar untuk besarkan.</p>
+  </section>
+  <div id="opr-full" hidden><button type="button" id="opr-tutup">✕ 关闭 Tutup</button><img id="opr-full-img" alt=""></div>
+
   <section id="view-kb" hidden>
     <h2>才艺班招生 <span class="bm">Kelas Bakat</span></h2>
     <p class="muted">所有才艺班一律直接向教练或导师报名，先到先得。Pendaftaran terus dengan jurulatih.</p>
@@ -380,14 +421,14 @@
 
   /* 分页 */
   /* 页面：首页（大按钮）→ 按进去才显示；网址 #pilih #senarai #semak #bakat，手机返回键回首页 */
-  var HASH = { pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat' };
+  var HASH = { pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat', opr: '#opr' };
   function dariHash() {
     var x = location.hash.toLowerCase();
     for (var v in HASH) if (x.indexOf(HASH[v]) === 0) return v;
     return 'home';
   }
   function show(view, dariUrl) {
-    ['home', 'pick', 'list', 'check', 'kb'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
+    ['home', 'pick', 'list', 'check', 'kb', 'opr'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
     $('b-home').hidden = view === 'home';
     if (!dariUrl && dariHash() !== view) {
       if (view === 'home') history.pushState(null, '', location.pathname + location.search);
@@ -395,6 +436,7 @@
     }
     if (view === 'list') renderList();
     if (view === 'kb') $('go-kb').hidden = false;
+    oprAktif(view === 'opr');
     if (!dariUrl) window.scrollTo(0, 0);
   }
   function siap() { return state || KB_GAGAL || KB_MAU; }
@@ -525,6 +567,93 @@
     b.addEventListener('click', function () { kbSesi(b.dataset.s); });
   });
   kbMula();
+
+  /* 本周活动 OPR（2026-12-22，用户定：公开、3 秒自动轮播）：Apps Script ?api=opr 列出 Drive「11 OPR / M?」的 OPR 图片 */
+  var OPR = null, OPR_BACA = false, OPR_L = [], OPR_I = 0, OPR_KAT = '', OPR_T = null, OPR_REHAT = 0, OPR_IMG = {}, OPR_ON = false;
+  var OPR_GERAK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var BULAN = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+  function tkh(t) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? (+m[3]) + '/' + BULAN[+m[2] - 1] + '/' + m[1] : ''; }
+  var OPR_KAT_BM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
+  function oprMula(m) {
+    var url = CFG.laporanUrl; if (!url) return;
+    OPR_BACA = true;
+    if (OPR) { $('opr-load').hidden = false; }
+    fetch(url + '?api=opr' + (m ? '&m=' + encodeURIComponent(m) : ''), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.minggu) throw new Error('gagal');
+      OPR = d;
+      if (!d.minggu.length) { $('go-opr').hidden = true; return; }
+      $('go-opr').hidden = false;
+      var a = d.minggu[0]; $('go-opr-s').textContent = a.m + ' · ' + tkh(a.tarikh) + ' · ' + a.n + ' 份 OPR';
+      var sel = $('opr-m'); clear(sel);
+      d.minggu.forEach(function (w) { sel.appendChild(h('option', { value: w.m, text: w.m + ' · ' + tkh(w.tarikh) + '（' + w.n + ' 份）' })); });
+      sel.value = d.pilih;
+      oprSusun(0);
+    }).catch(function () {
+      if (OPR) { clear($('opr-cap')); $('opr-cap').appendChild(h('span', { class: 'err', text: '读取失败，请稍后再试。Gagal dimuatkan.' })); $('opr-load').hidden = true; }
+    });
+  }
+  function oprSusun(i) {
+    OPR_L = OPR.opr.filter(function (o) { return !OPR_KAT || o.kat === OPR_KAT; });
+    Array.prototype.forEach.call(document.querySelectorAll('#opr-show img'), function (x) { x.remove(); });
+    OPR_IMG = {};
+    oprPergi(i);
+  }
+  function oprGambar(o) {
+    if (OPR_IMG[o.id]) return OPR_IMG[o.id];
+    var img = h('img', { alt: o.unit + ' Tahun ' + o.tahun + ' OPR' });
+    OPR_IMG[o.id] = img; $('opr-show').insertBefore(img, $('opr-prev'));
+    img.addEventListener('click', function () { if (!img.src) return; $('opr-full-img').src = img.src; $('opr-full').hidden = false; oprRehat(); });
+    fetch(CFG.laporanUrl + '?api=oprimg&id=' + encodeURIComponent(o.id) + '&v=' + o.v, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.ok && /^data:image\//.test(r.data)) img.src = r.data; else delete OPR_IMG[o.id];
+      if (OPR_L[OPR_I] === o) $('opr-load').hidden = !!img.src;
+    }, function () { delete OPR_IMG[o.id]; });
+    return img;
+  }
+  function oprPergi(i) {
+    var n = OPR_L.length, cap = $('opr-cap'); clear(cap);
+    if (!n) { $('opr-no').textContent = ''; $('opr-load').hidden = true; cap.appendChild(h('span', { class: 'muted', text: '这一类这星期还没有 OPR。Tiada lagi.' })); return; }
+    OPR_I = (i % n + n) % n;
+    var o = OPR_L[OPR_I], img = oprGambar(o);
+    if (n > 1) oprGambar(OPR_L[(OPR_I + 1) % n]);   // 先读下一张
+    Array.prototype.forEach.call(document.querySelectorAll('#opr-show img'), function (x) { x.classList.toggle('on', x === img); });
+    $('opr-load').hidden = !!img.src;
+    cap.appendChild(h('b', { text: o.unit + ' · Tahun ' + o.tahun }));
+    cap.appendChild(h('span', { class: 'muted', text: o.kat + ' ' + (OPR_KAT_BM[o.kat] || '') }));
+    $('opr-no').textContent = (OPR_I + 1) + ' / ' + n;
+    $('opr-prog').style.width = ((OPR_I + 1) / n * 100) + '%';
+    $('opr-prev').hidden = $('opr-next').hidden = n < 2;
+  }
+  function oprRehat() { OPR_REHAT = Date.now() + 8000; }   // 家长自己按 → 停 8 秒才继续
+  function oprAktif(on) {
+    OPR_ON = on;
+    if (on && !OPR && !OPR_BACA) oprMula();
+    if (on && OPR) oprPergi(OPR_I);
+    clearInterval(OPR_T); OPR_T = null;
+    if (on && OPR_GERAK) OPR_T = setInterval(function () {
+      if (!OPR_ON || document.hidden || !$('opr-full').hidden || Date.now() < OPR_REHAT || OPR_L.length < 2) return;
+      oprPergi(OPR_I + 1);
+    }, 3000);
+  }
+  $('opr-next').addEventListener('click', function () { oprRehat(); oprPergi(OPR_I + 1); });
+  $('opr-prev').addEventListener('click', function () { oprRehat(); oprPergi(OPR_I - 1); });
+  $('opr-m').addEventListener('change', function () { oprRehat(); oprMula(this.value); });
+  Array.prototype.forEach.call(document.querySelectorAll('#opr-kat button'), function (b) {
+    b.addEventListener('click', function () {
+      OPR_KAT = b.dataset.k; oprRehat();
+      Array.prototype.forEach.call(document.querySelectorAll('#opr-kat button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (OPR) oprSusun(0);
+    });
+  });
+  $('opr-tutup').addEventListener('click', function () { $('opr-full').hidden = true; $('opr-full-img').removeAttribute('src'); oprRehat(); });
+  (function () {   // 左右滑
+    var x0 = null, sh = $('opr-show');
+    sh.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; oprRehat(); }, { passive: true });
+    sh.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { oprRehat(); oprPergi(OPR_I + (dx < 0 ? 1 : -1)); }
+    });
+  })();
+  oprMula();
 
   function phase() {
     var now = Date.now() + skew;
