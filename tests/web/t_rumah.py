@@ -86,5 +86,13 @@ with sync_playwright() as p:
         assert pg.locator('#view-home .gallery').count() == 1, '成就照片在首页'
         ctx.close()
     test('2026 成就照片放首页', t6)
+
+    def t7():
+        ctx, pg, errs = buka('/')
+        assert pg.inner_text('#title') == '课外活动资讯站' and pg.title() == '课外活动资讯站', pg.inner_text('#title')
+        assert 'Info Kokurikulum 2027' in pg.inner_text('header'), '副标题'
+        assert '选填' not in pg.inner_text('header'), '标题不再写选填（资料库的 title 设置不覆盖）'
+        ctx.close()
+    test('标题 = 课外活动资讯站', t7)
     br.close()
 done()

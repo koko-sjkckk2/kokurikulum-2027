@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027 课外活动选填</title>
+<title>课外活动资讯站</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -185,8 +185,8 @@
       <img src="img/logo.png" alt="国光二校校徽 Lencana SJK(C) Kuo Kuang 2" width="72" height="72">
       <div>
         <div class="school" id="school">&nbsp;</div>
-        <h1 id="title">2027 课外活动选填</h1>
-        <p class="sub">Pemilihan Aktiviti Kokurikulum 2027</p>
+        <h1 id="title">课外活动资讯站</h1>
+        <p class="sub">Info Kokurikulum 2027</p>
       </div>
     </div>
   </div>
@@ -423,7 +423,6 @@
   call('getState').then(function (s) {
     state = s; skew = s.now - Date.now();
     $('school').textContent = s.school || ' ';
-    if (s.title) { $('title').textContent = s.title; document.title = s.title; }
     if (s.notice) { $('notice').textContent = s.notice; $('notice').hidden = false; }
     $('declare-text').textContent = s.declaration || '我确认以上志愿。Saya mengesahkan pilihan ini.';
     if (s.needCode) {
