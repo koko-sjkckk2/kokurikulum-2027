@@ -301,16 +301,25 @@
 
   <section id="view-check" hidden>
     <form id="f-check" autocomplete="off">
-      <h2>查询志愿和结果 <span class="bm">Semak pilihan & keputusan</span></h2>
+      <h2>查询孩子的课外活动 <span class="bm">Semak aktiviti kokurikulum</span></h2>
+      <p class="muted" style="margin-bottom:6px">孩子 2027 年读几年级？Anak tahun berapa pada 2027?</p>
+      <div class="filter" id="c-jenis">
+        <button type="button" data-t="34" aria-pressed="true">三、四年级 Tahun 3–4</button>
+        <button type="button" data-t="56" aria-pressed="false">五、六年级 Tahun 5–6</button>
+      </div>
       <div class="row2">
         <div class="field">
           <label for="c-no">学号 Nombor Murid</label>
           <input type="text" id="c-no" inputmode="numeric">
         </div>
-        <div class="field">
+        <div class="field" id="c-34">
           <label for="c-class">班级 Kelas (2026)</label>
           <select id="c-class"><option value="">请选择 Pilih</option></select>
         </div>
+      </div>
+      <div class="field" id="c-56" hidden>
+        <label for="c-nama">孩子全名（英文或中文）Nama penuh murid</label>
+        <input type="text" id="c-nama" autocomplete="off" placeholder="例如 TAN AH KOW 或 陈亚九">
       </div>
       <div class="field code-field" hidden>
         <label for="c-code" class="code-label">核对码</label>
@@ -380,6 +389,7 @@
   var RPC = {
     getState: function () { return ['get_state', {}]; },
     lookupStudent: function (no, k, code) { return ['lookup_student', { p_no: no, p_class: k, p_code: code || null }]; },
+    semakAtas: function (no, nama) { return ['kk_semak_atas', { p_no: no, p_nama: nama }]; },
     checkResult: function (no, k, code) { return ['lookup_student', { p_no: no, p_class: k, p_code: code || null }]; },
     submitChoice: function (no, k, picks, agreed, code) { return ['submit_choice', { p_no: no, p_class: k, p_choices: picks, p_agreed: agreed, p_code: code || null }]; }
   };
@@ -922,9 +932,45 @@
   }
 
   /* 查询 */
+  /* 2027 五、六年级（2026-12-23）：学号 + 孩子全名，资料来自点名系统（活动 + 组别 + 老师） */
+  var C_JENIS = '34';
+  Array.prototype.forEach.call(document.querySelectorAll('#c-jenis button'), function (b) {
+    b.addEventListener('click', function () {
+      C_JENIS = b.dataset.t;
+      Array.prototype.forEach.call(document.querySelectorAll('#c-jenis button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('c-34').hidden = C_JENIS !== '34'; $('c-56').hidden = C_JENIS !== '56';
+      if (C_JENIS === '56') Array.prototype.forEach.call(document.querySelectorAll('#f-check .code-field'), function (el) { el.hidden = true; });
+      else if (state && state.needCode) Array.prototype.forEach.call(document.querySelectorAll('#f-check .code-field'), function (el) { el.hidden = false; });
+      $('e-check').textContent = ''; clear($('check-out'));
+    });
+  });
+  function semakAtas() {
+    var err = $('e-check'), out = $('check-out');
+    var no = $('c-no').value.trim(), nama = $('c-nama').value.trim();
+    if (!no || !nama) { err.textContent = '请填学号和孩子的全名。Sila isi nombor murid dan nama penuh.'; return; }
+    busy($('b-check'), true, '查询中…');
+    call('semakAtas', no, nama).then(function (res) {
+      busy($('b-check'), false);
+      if (!res || !res.ok) { err.textContent = (res && res.msg) || NET; return; }
+      var m = res.murid, dl = h('dl', { class: 'result' });
+      (res.aktiviti || []).forEach(function (a) {
+        var lain = [];
+        if (a.kumpulan) lain.push('第 ' + a.kumpulan + ' 组' + (a.label ? '（' + a.label + '）' : ''));
+        if (a.guru) lain.push('负责老师：' + a.guru);
+        dl.appendChild(h('dt', { text: a.kat }));
+        dl.appendChild(h('dd', null, [h('span', { class: 'final', text: a.zh }), ' ', h('span', { class: 'bm', text: a.bm }),
+          lain.length ? h('div', { class: 'muted', text: lain.join(' · ') }) : null]));
+      });
+      if (!dl.firstChild) dl.appendChild(h('dd', { text: '还没有活动记录，请联络班主任。Tiada rekod.' }));
+      var stu = h('div', { class: 'student' }, [h('div', { class: 'name', text: m.zh || m.nama }), m.zh ? h('div', { class: 'bm', text: m.nama }) : null,
+        h('div', { class: 'chips' }, [h('span', { class: 'chip', text: '2027 · ' + m.kelas })])]);
+      out.appendChild(h('div', { class: 'card' }, [h('h2', { text: '2027 课外活动 Aktiviti Kokurikulum 2027' }), stu, dl]));
+    }, function () { busy($('b-check'), false); err.textContent = NET; });
+  }
   $('f-check').addEventListener('submit', function (e) {
     e.preventDefault();
     var err = $('e-check'), out = $('check-out'); err.textContent = ''; clear(out);
+    if (C_JENIS === '56') { semakAtas(); return; }
     var no = $('c-no').value.trim(), k = $('c-class').value;
     if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
     busy($('b-check'), true, '查询中…');
