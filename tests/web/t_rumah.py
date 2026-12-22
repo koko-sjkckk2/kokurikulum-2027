@@ -129,5 +129,20 @@ with sync_playwright() as p:
         assert '选填' not in pg.inner_text('header'), '标题不再写选填（资料库的 title 设置不覆盖）'
         ctx.close()
     test('标题 = 课外活动资讯站', t7)
+
+    def t11():
+        ctx, pg, errs = buka('/')
+        assert not pg.is_visible('#appbar'), '首页没有返回顶栏'
+        pg.click('#go-check'); pg.wait_for_timeout(150)
+        assert pg.is_visible('#appbar') and '查询' in pg.inner_text('#appbar-t'), '里面的页面有顶栏 + 页名'
+        assert not pg.is_visible('header.top'), '大标题收起来'
+        bb = pg.locator('#b-home').bounding_box()
+        assert bb['height'] >= 44 and bb['width'] >= 44, '返回键够大'
+        pg.evaluate('document.body.style.minHeight="3000px"'); pg.mouse.wheel(0, 1500); pg.wait_for_timeout(200)
+        assert pg.locator('#b-home').bounding_box()['y'] < 60, '往下滑返回键还在顶上'
+        pg.click('#b-home'); pg.wait_for_timeout(150)
+        assert pg.is_visible('#view-home') and pg.is_visible('header.top')
+        ctx.close()
+    test('里面的页面：固定在顶上的返回键 + 页名', t11)
     br.close()
 done()

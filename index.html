@@ -173,8 +173,6 @@
   .go.big b { font-size: 21px; }
   .go.big small { color: inherit; opacity: .9; font-size: 14px; }
   .go:hover { border-color: var(--brand); }
-  .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 600;
-    padding: 8px 0; margin: -8px 0 10px; min-height: 44px; cursor: pointer; }
   /* 本周活动 OPR 轮播（2026-12-22，3 秒自动换） */
   .opr-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .opr-bar select { width: auto; flex: 1 1 200px; font-size: 15px; padding: 10px 12px; }
@@ -204,6 +202,13 @@
   .kad-opr { flex: none; width: 100%; margin: 4px 0 8px; }
   #capai-cap b { display: block; } #capai-no { white-space: nowrap; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { .pusing img { transition: none; } }
+  /* 里面的页面：固定顶栏 + 返回键（2026-12-23） */
+  #appbar { position: sticky; top: 0; z-index: 20; background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    padding-top: env(safe-area-inset-top, 0px); }
+  #appbar .wrap { display: flex; align-items: center; gap: 6px; min-height: 56px; padding-left: max(6px, env(safe-area-inset-left, 0px)); }
+  #b-home { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 34px; line-height: 1; cursor: pointer; padding: 0 0 4px; }
+  #b-home:active { background: rgba(255,255,255,.15); }
+  #appbar-t { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -221,6 +226,7 @@
   </div>
 </header>
 
+<div id="appbar" hidden><div class="wrap"><button type="button" id="b-home" aria-label="返回首页 Kembali">‹</button><span id="appbar-t"></span></div></div>
 <main class="wrap">
   <div id="boot" class="loading"><span class="spin"></span> 载入中 Memuatkan…</div>
   <section id="view-home" hidden>
@@ -239,7 +245,6 @@
     </section>
   </section>
 
-  <button type="button" class="back" id="b-home" hidden>‹ 首页 Laman Utama</button>
 
   <section id="view-pick" hidden>
     <div id="status"></div>
@@ -427,6 +432,7 @@
 
   /* 分页 */
   /* 页面：首页（大按钮）→ 按进去才显示；网址 #pilih #senarai #semak #bakat，手机返回键回首页 */
+  var JUDUL = { pick: '选填志愿 Pilih Aktiviti', list: '活动一览 Senarai', check: '查询课外活动 Semak', kb: '才艺班招生 Kelas Bakat', opr: '本周活动 OPR' };
   var HASH = { pick: '#pilih', list: '#senarai', check: '#semak', kb: '#bakat', opr: '#opr' };
   function dariHash() {
     var x = location.hash.toLowerCase();
@@ -435,7 +441,9 @@
   }
   function show(view, dariUrl) {
     ['home', 'pick', 'list', 'check', 'kb', 'opr'].forEach(function (v) { $('view-' + v).hidden = v !== view; });
-    $('b-home').hidden = view === 'home';
+    $('appbar').hidden = view === 'home';
+    document.querySelector('header.top').hidden = view !== 'home';
+    $('appbar-t').textContent = JUDUL[view] || '';
     if (!dariUrl && dariHash() !== view) {
       if (view === 'home') history.pushState(null, '', location.pathname + location.search);
       else location.hash = HASH[view];
