@@ -26,11 +26,15 @@ class Mock:
         self.data_ok = data_ok; self.calls = []; self.refresh_ok = True
         self.ocr = lambda raw: raw; self.murid = []
         self.saya = {}; self.rumah = {}; self.takwim = []; self.ringkasan = []; self.ringkasan_lap = []
+        self.gagal = {}   # 例：{'kk_rumah': 1} → 前 1 次回 500
     def attach(self, page):
         def supa(route):
             req = route.request; tok = (req.headers.get('authorization') or '').replace('Bearer ', '')
             fn = req.url.split('/rpc/')[-1].split('?')[0]; self.calls.append(('rpc', fn, tok))
             who = ORANG.get(tok)
+            if self.gagal.get(fn):
+                self.gagal[fn] -= 1
+                return route.fulfill(status=500, body='{"message":"boom"}', content_type='application/json')
             if fn == 'kk_saya_tugas':
                 if not who: return route.fulfill(status=401, body='{"message":"JWT expired"}', content_type='application/json')
                 return route.fulfill(status=200, body=json.dumps(who), content_type='application/json')

@@ -22,7 +22,7 @@ function route() {
   // 2026-12-21：只留顶上返回箭头 → 分页里回上一层（教师 / 学生管理），菜单页回首页
   ['guru', 'murid'].forEach(function (k) {
     var h = document.querySelector('#p' + k + ' .home');
-    if (h) h.setAttribute('href', pg === k && sub ? '#/' + k : '#/');
+    if (h) { var naik = pg === k && sub; h.setAttribute('href', naik ? '#/' + k : '#/'); h.setAttribute('aria-label', naik ? 'Kembali 返回上一层' : 'Laman Utama 首页'); }
   });
   var r = '#/' + (pg ? pg + (sub ? '/' + sub : '') : '');
   Array.prototype.forEach.call(document.querySelectorAll('.side a.n'), function (a) {
@@ -105,7 +105,8 @@ if (RM.addEventListener) RM.addEventListener('change', function () { Object.keys
 var HOME_SUDAH = false;
 function tglIni() { var d = new Date(Date.now() + 8 * 3600e3); return d.toISOString().slice(0, 10); }   // 马来西亚日期
 function tglPendek(s) { var p = String(s).split('-'); return (+p[2]) + '/' + (+p[1]); }
-function isninIni() { var d = new Date(tglIni() + 'T00:00:00Z'), w = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() - w + 1); return d.toISOString().slice(0, 10); }
+// 星期六、日 → 看下星期（老师卡、管理员卡用同一个起点，2026-12-23）
+function isninIni() { var d = new Date(tglIni() + 'T00:00:00Z'), w = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() - w + 1 + (w >= 6 ? 7 : 0)); return d.toISOString().slice(0, 10); }
 function takwimDari(dari) {
   return tokenSah().then(function (t) {
     return fetch(CFG.url + '/rest/v1/kk_takwim?select=tarikh,minggu,slot1,slot2&aktif=is.true&tarikh=gte.' + dari + '&order=tarikh&limit=40',
@@ -116,8 +117,17 @@ var SLOT_MASA = { 1: '7.10 – 8.10', 2: '8.10 – 9.10' };
 function homeSaya() {
   if (HOME_SUDAH || !SAYA) return; HOME_SUDAH = true;
   document.getElementById('hnama').textContent = SAYA.nama || String(SAYA.email || '').split('@')[0].toUpperCase();
-  mingguSaya().catch(function () {});
-  if (SAYA.admin) semuaSekolah().catch(function () {});
+  kadMuat('minggu', mingguSaya);
+  if (SAYA.admin) kadMuat('semua', semuaSekolah);
+}
+// 首页卡读取失败：显示「重试」，不用重新整理整页（2026-12-23）
+function kadMuat(id, fn) {
+  fn().catch(function () {
+    var el = document.getElementById(id);
+    el.innerHTML = '<h3>Gagal dimuatkan · 读取失败</h3><button type="button" class="ulang">Cuba lagi 重试</button>';
+    el.hidden = false;
+    el.querySelector('.ulang').onclick = function (e) { e.preventDefault(); e.stopPropagation(); el.innerHTML = '<p class="sm">Memuatkan… 读取中…</p>'; kadMuat(id, fn); };
+  });
 }
 function mingguSaya() {
   var el = document.getElementById('minggu');

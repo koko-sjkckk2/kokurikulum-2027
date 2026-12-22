@@ -886,6 +886,12 @@ function ptRingkas() {
     '<div class="mut2">' + esc(g('f-tarikh') || '—') + ' · ' + esc(g('f-per') || '—') + ' · Diiktiraf 认可: ' + esc(g('f-iktiraf') || '—') + ' · ' + sj + ' sijil 证书</div>' +
     '<ul>' + (siapa || '<li>—</li>') + '</ul>';
 }
+// 提交失败：证书的问题回到第 1 步（2026-12-23）
+function ptGagal(e) {
+  var t = String((e && e.message) || e), msg = document.getElementById('f-msg');
+  msg.innerHTML = '<span class="pill hi">' + esc(t) + '</span>';
+  if (/sijil|证书/i.test(t)) { ptLangkah(1); if (msg.scrollIntoView) msg.scrollIntoView({ block: 'center' }); }
+}
 function ptSalah(err) {   // 缺什么就回到那一步
   if (/semakan/.test(err)) return;
   ptLangkah(/sijil/.test(err) ? 1 : 2);
@@ -997,7 +1003,7 @@ function ptHantar() {
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
-  }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; })
+  }).catch(ptGagal)
     .then(function () { btn.disabled = false; btn.textContent = 'Hantar 提交'; });
 }
 /* ---------- 证书自动读取（Google Drive 文字识别 + 对照 3–6 年级学生名单）---------- */

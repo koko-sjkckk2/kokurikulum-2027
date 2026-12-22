@@ -157,5 +157,48 @@ with sync_playwright() as p:
         pg.click('#saya-btn'); assert 'GURU A' in pg.inner_text('#out'), '要能回到自己的任务'
         ctx.close()
     test('审查：查别的老师后可以回到自己的任务', r4)
+    def u1():
+        ctx, pg, m, errs = buka(m=guru_m())
+        a = pg.locator('#phome a.ent.info')
+        assert a.count() == 1 and '课外活动资讯站' in a.inner_text() and a.get_attribute('href') == '../', a.get_attribute('href') if a.count() else 'tiada'
+        ctx.close()
+    test('首页：课外活动资讯站入口', u1)
+    def u2():
+        for jam, isnin in [('2027-01-16T02:00:00Z', '2027-01-18'), ('2027-01-17T02:00:00Z', '2027-01-18'), ('2027-01-15T02:00:00Z', '2027-01-11')]:
+            m = guru_m(); m.takwim = []; m.saya['TOK_ADM'] = {'login': True, 'nama': None, 'admin': True, 'kumpulan': []}
+            ctx, pg, m, errs = buka(m=m, jam=jam)
+            q = [c[1] for c in m.calls if c[0] == 'takwim']
+            assert q and all('tarikh=gte.' + isnin in u for u in q), jam + ' → ' + str(q)
+            ctx.close()
+    test('星期六、日看下星期（老师卡、管理员卡同一个星期三）', u2)
+    def u3():
+        m = guru_m(); m.gagal = {'kk_rumah': 1}
+        ctx, pg, m, errs = buka(m=m)
+        assert pg.is_visible('#minggu') and pg.locator('#minggu button.ulang').count() == 1, '读取失败显示重试：' + pg.inner_text('#minggu')
+        pg.click('#minggu button.ulang'); pg.wait_for_timeout(800)
+        assert 'Pengakap' in pg.inner_text('#minggu'), '重试成功'
+        ctx.close()
+    test('首页卡读取失败可以重试（不用重新整理）', u3)
+    def u4():
+        ctx, pg, m, errs = buka(m=guru_m())
+        h = pg.locator('#phome .keluar2').bounding_box()['height']
+        assert h >= 44, '登出按钮 %s' % h
+        ctx.close()
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        hs = pg.evaluate("[...document.querySelectorAll('#ptnav button')].map(b => b.getBoundingClientRect().height)")
+        assert min(hs) >= 44, '步骤按钮 %s' % hs
+        assert pg.get_attribute('#pmurid .home', 'aria-label').startswith('Kembali'), '分页的箭头 = 返回上一层'
+        pg.goto(BASE + '/tugas/#/murid'); pg.wait_for_timeout(300)
+        assert '首页' in pg.get_attribute('#pmurid .home', 'aria-label')
+        ctx.close()
+    test('按钮够大；箭头的读屏文字跟着变', u4)
+    def u5():
+        ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid/pt')
+        pg.evaluate("ptLangkah(3); ptGagal(new Error('Sijil 2 melebihi 5 MB. 证书超过 5 MB。'))")
+        assert pg.is_visible('#pts1') and '5 MB' in pg.inner_text('#f-msg'), '证书出错回第 1 步'
+        pg.evaluate("ptLangkah(3); ptGagal(new Error('Rangkaian 网络'))")
+        assert pg.is_visible('#pts3'), '别的错误留在第 3 步'
+        ctx.close()
+    test('上载证书出错回到第 1 步', u5)
     br.close()
 done()

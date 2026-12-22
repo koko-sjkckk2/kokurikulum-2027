@@ -49,7 +49,7 @@
 - 校外比赛填成绩分 3 步（#pts1 证书 / #pts2 检查资料 / #pts3 摘要 #ptring + 打勾 + 提交；ptLangkah(n)；提交缺资料 ptSalah() 回对应步骤）；#f-msg 在步骤外面
 - 底部：说明一行（Pertanyaan 问题：GPK KK）、照片 120px（电脑 160px）
 - 测试：tests/web/t_ui.py（16 项）
-- 还没做的小问题：上载证书出错停在第 3 步；分页箭头 aria-label 仍写首页；星期日/假期管理员卡与老师卡可能不同星期三；步骤与登出按钮约 30–34px 高；首页卡读取失败要重新整理
+- 2026-12-23 小问题已修：证书出错（ptGagal：讯息含 Sijil/证书）回第 1 步；箭头 aria-label 跟着「返回上一层 / 首页」；星期六、日 isninIni 看下星期（老师卡、管理员卡同起点）；登出、步骤按钮 ≥ 44px；首页卡读取失败显示「重试」（kadMuat）。首页 + 电脑版侧边菜单加「课外活动资讯站」入口（新分页开家长页）
 
 ## 🔒 Semak Tugas 只限登入 + 审计修正（2026-12-20，已上线）
 - 用户定：**Semak Tugas（tugas/）整个要登入**：moe-dl 帐号且已在 hadir/ 认领名字（含校长、副校长；kk_admin 的 moe-dl 帐号也可）；`admins` 表（含 zhihangching95@gmail.com、nyihsheng@gmail.com）例外。hadir/、pasukan/ 照旧（任何 Google 帐号）；家长页、izin/ 照旧公开
