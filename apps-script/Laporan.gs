@@ -53,6 +53,8 @@ function doGet(e) {
   // 2026-12-20（用户定）：Semak Tugas 的资料只给登入的老师 → 改用 POST {jenis:'baca', api, token}
   if (TUGAS_API.indexOf(p.api) >= 0) return json_({ ok: false, login: true, ralat: TUGAS_LOGIN });
   if (p.api === 'izin') return json_(izinStatus_(p.kod, p.no));
+  if (p.api === 'kb') return json_(kbAwam_());                 // 家长页「才艺班」分页（公开）
+  if (p.api === 'kbposter') return json_(kbPoster_(p.id));
   return json_({ ok: true, app: 'KK 2027 Laporan', masa: new Date().toISOString() });
 }
 
@@ -1010,7 +1012,12 @@ function gambarSatu_(id) {
   var s = gambarSenarai_(), ada = null;
   Object.keys(s).forEach(function (k) { s[k].forEach(function (x) { if (x.id === id) ada = x; }); });
   if (!ada) return { ok: false, ralat: 'Gambar tidak dijumpai. 找不到这张照片。' };
-  var cache = CacheService.getScriptCache(), key = 'gb_' + id + '_' + ada.v;
+  return thumb_(id, ada.v);
+}
+
+// Drive 缩图 → base64（CacheService 分块缓存 6 小时）。照片/海报都用这个，不用公开分享。
+function thumb_(id, v) {
+  var cache = CacheService.getScriptCache(), key = 'gb_' + id + '_' + v;
   var n = cache.get(key + '_n');
   if (n) {
     var keys = []; for (var i = 0; i < +n; i++) keys.push(key + '_' + i);
@@ -1033,6 +1040,65 @@ function gambarSatu_(id) {
     cache.putAll(put, 21600);
   } catch (e) {}
   return { ok: true, data: data };
+}
+
+// ------------------------------------------------------------------
+//  家长页「才艺班」分页（2026-12-22）：一个链接看到全部才艺班的招生资料和报名方式（取代 31 页 PDF）
+//  资料 = Sheet「才艺班招生资料 2027（家长页）」（06 KELAS BAKAT 2027）：分页「才艺班」一班一行、「通知」最上面的说明
+//  海报 = 文件夹「海报 POSTER（家长页才艺班）」：文件名 = 海报文件名（空白就用才艺班名字），可「名字 2」多张
+//    ?api=kb               → { tunjuk, notis:[{tajuk,isi}], kelas:[…] }（公开，缓存 2 分钟；「停办」不传回）
+//    ?api=kbposter&id=…    → 海报缩图，只限这个文件夹
+// ------------------------------------------------------------------
+var KB_SHEET = '1GHW1Qs4qdRTFXWk-VP_RgGGfjIoGAxYdDo0TkRQ7Zqk';
+var KB_POSTER = '1vdpkdmQRSMlJMNhMt5Zy7STKXvu3Hk8U';
+
+function kbPosterSenarai_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('kb_poster');
+  if (c) return JSON.parse(c);
+  var l = [], it = DriveApp.getFolderById(KB_POSTER).getFiles();
+  while (it.hasNext()) {
+    var f = it.next();
+    if (!/^image\//.test(f.getMimeType())) continue;
+    l.push({ id: f.getId(), t: f.getName().replace(/\.[a-z0-9]+$/i, '').trim(), v: f.getLastUpdated().getTime() });
+  }
+  l.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+  cache.put('kb_poster', JSON.stringify(l), 120);
+  return l;
+}
+
+function kbAwam_() {
+  var cache = CacheService.getScriptCache(), c = cache.get('kb_awam');
+  if (c) return JSON.parse(c);
+  var book = SpreadsheetApp.openById(KB_SHEET);
+  var v = book.getSheetByName('才艺班').getDataRange().getDisplayValues();
+  var poster = kbPosterSenarai_(), kelas = [];
+  function t(x) { return String(x == null ? '' : x).trim(); }
+  for (var r = 1; r < v.length; r++) {
+    var w = v[r].map(t);
+    if (!w[3] || w[12] === '停办') continue;
+    var kunci = w[13] || w[3];
+    kelas.push({
+      sesi: /上午/.test(w[0]) ? 'pagi' : 'petang', hari: w[1], masa: w[2], zh: w[3], bm: w[4], guru: w[5], tel: w[6], yuran: w[7],
+      pautan: w[8], wa: w[9], lain: w[10], nota: w[11], status: w[12] || '开放',
+      poster: poster.filter(function (p) { return p.t === kunci || (p.t.indexOf(kunci + ' ') === 0 && /^\d+$/.test(p.t.slice(kunci.length + 1))); })
+                    .map(function (p) { return p.id; })
+    });
+  }
+  var tunjuk = false, notis = [], sn = book.getSheetByName('通知');
+  if (sn) sn.getDataRange().getDisplayValues().slice(1).forEach(function (x) {
+    var a = t(x[0]), b = t(x[1]);
+    if (a === '显示在家长页') tunjuk = b === '是';
+    else if (a || b) notis.push({ tajuk: a, isi: b });
+  });
+  var out = { ok: true, tunjuk: tunjuk, notis: notis, kelas: kelas };
+  cache.put('kb_awam', JSON.stringify(out), 120);
+  return out;
+}
+
+function kbPoster_(id) {
+  var ada = kbPosterSenarai_().filter(function (p) { return p.id === id; })[0];
+  if (!ada) return { ok: false, ralat: 'Poster tidak dijumpai. 找不到这张海报。' };
+  return thumb_(id, ada.v);
 }
 
 // ==================================================================

@@ -145,6 +145,21 @@
   .spin { display: inline-block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -3px; }
   @keyframes s { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+  /* 才艺班分页（2026-12-22） */
+  .kb-day { margin: 22px 0 8px; font-size: 16px; padding-bottom: 6px; border-bottom: 2px solid var(--brand); }
+  .kb { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .kb .zh { font-weight: 700; font-size: 17px; }
+  .kb .bm { font-size: 12px; color: var(--muted); }
+  .kb dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 10px; font-size: 14px; }
+  .kb dt { color: var(--muted); } .kb dd { margin: 0; overflow-wrap: anywhere; }
+  .kb .acts { display: grid; gap: 8px; }
+  .kb .acts .btn { min-height: 44px; text-decoration: none; }
+  .kb .full { display: inline-block; background: var(--warn-soft); color: var(--warn); border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 700; }
+  .kb .nota { font-size: 14px; color: var(--gold); margin: 0 0 8px; }
+  .kb .poster img { display: block; width: 100%; border-radius: 10px; margin-top: 8px; }
+  .kb-notis { list-style: none; padding: 0; margin: 0 0 16px; }
+  .kb-notis li { font-size: 14px; border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin-bottom: 10px; }
+  .kb-notis b { display: block; color: var(--ink); }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 30px; }
 </style>
 </head>
@@ -163,6 +178,7 @@
       <button role="tab" id="tab-pick" aria-selected="true" data-view="pick">选填<small>Pilih</small></button>
       <button role="tab" id="tab-list" aria-selected="false" data-view="list">活动一览<small>Senarai</small></button>
       <button role="tab" id="tab-check" aria-selected="false" data-view="check">查询结果<small>Semak</small></button>
+      <button role="tab" id="tab-kb" aria-selected="false" data-view="kb" hidden>才艺班<small>Kelas Bakat</small></button>
     </nav>
   </div>
 </header>
@@ -254,6 +270,17 @@
     </form>
     <div id="check-out"></div>
   </section>
+
+  <section id="view-kb" hidden>
+    <h2>才艺班招生 <span class="bm">Kelas Bakat</span></h2>
+    <p class="muted">所有才艺班一律直接向教练或导师报名，先到先得。Pendaftaran terus dengan jurulatih.</p>
+    <ul class="kb-notis" id="kb-notis"></ul>
+    <div class="filter" id="kb-sesi">
+      <button type="button" data-s="pagi" aria-pressed="false">上午班 3–6 年级</button>
+      <button type="button" data-s="petang" aria-pressed="false">下午班 1–2 年级</button>
+    </div>
+    <div id="kb-list"><p class="muted">请先选上午班或下午班。Pilih sesi dahulu.</p></div>
+  </section>
 </main>
 <footer class="wrap">如有疑问，请联络班主任。Sebarang pertanyaan, sila hubungi guru kelas.<br><a href="admin.html" style="color:inherit">老师登录</a></footer>
 
@@ -265,6 +292,7 @@
   var CAT_BM = { '制服团体': 'Badan Beruniform', '学会': 'Kelab & Persatuan', '运动与球类': 'Sukan & Permainan' };
   var RANK = ['第一志愿', '第二志愿', '第三志愿'];
   var state = null, skew = 0, student = null, picks = {}, listGrade = 0;
+  var KB = null, KB_MAU = /^#bakat\b/i.test(location.hash) || /[?&]bakat\b/i.test(location.search);
 
   /* 呼叫 Supabase 数据库函数：失败会自动重试两次 */
   var CFG = window.KK_CONFIG || {};
@@ -333,7 +361,7 @@
 
   /* 分页 */
   function show(view) {
-    ['pick', 'list', 'check'].forEach(function (v) {
+    ['pick', 'list', 'check', 'kb'].forEach(function (v) {
       $('view-' + v).hidden = v !== view;
       $('tab-' + v).setAttribute('aria-selected', v === view ? 'true' : 'false');
     });
@@ -357,8 +385,98 @@
     [$('f-class'), $('c-class')].forEach(function (sel) { s.classes.forEach(function (c) { sel.appendChild(h('option', { value: c, text: c })); }); });
     $('boot').hidden = true;
     tick(); setInterval(tick, 1000);
-    show(s.published && phase() !== 'open' ? 'check' : 'pick');
-  }, function () { $('boot').textContent = '载入失败，请重新打开网页。Gagal dimuatkan, sila buka semula.'; });
+    show(KB_MAU ? 'kb' : (s.published && phase() !== 'open' ? 'check' : 'pick'));
+  }, function () {
+    if (KB_MAU) { $('boot').hidden = true; show('kb'); return; }   // 选填系统读不到，才艺班照样能看
+    $('boot').textContent = '载入失败，请重新打开网页。Gagal dimuatkan, sila buka semula.';
+  });
+
+  /* 才艺班分页（2026-12-22）：资料来自 Apps Script ?api=kb（Sheet「才艺班招生资料 2027（家长页）」）
+     「通知」分页「显示在家长页」= 是 才出现分页按钮；网址 #bakat 一律直接打开（发给家长的链接） */
+  function kbMula() {
+    var url = CFG.laporanUrl; if (!url) return;
+    if (KB_MAU) { $('tab-kb').hidden = false; $('boot').hidden = true; show('kb'); }
+    fetch(url + '?api=kb', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.ralat) || 'gagal');
+      KB = d;
+      if (d.tunjuk) $('tab-kb').hidden = false;
+      var ul = $('kb-notis'); clear(ul);
+      (d.notis || []).forEach(function (n) { ul.appendChild(h('li', null, [n.tajuk ? h('b', { text: n.tajuk }) : null, n.isi])); });
+      var s = null; try { s = localStorage.getItem('kb_sesi'); } catch (e) {}
+      if (s === 'pagi' || s === 'petang') kbSesi(s);
+    }).catch(function () {
+      if (KB_MAU) { clear($('kb-list')); $('kb-list').appendChild(h('p', { class: 'err', text: '资料读取失败，请稍后重新打开。Gagal dimuatkan, sila cuba lagi.' })); }
+    });
+  }
+  var HARI = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六'], HARI_BM = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+  function kbUrl(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; }
+  function kbWa(n) { var d = String(n || '').replace(/\D/g, ''); if (!d) return ''; if (d.charAt(0) === '0') d = '6' + d; return 'https://wa.me/' + d; }
+  function kbLabel(u) {
+    if (/t\.me\//i.test(u)) return '加入 Telegram 群 Sertai Telegram';
+    if (/wa\.me|wa\.link|whatsapp\.com/i.test(u)) return 'WhatsApp 报名 Daftar';
+    if (/forms\.gle|docs\.google\.com\/forms/i.test(u)) return '填报名表格 Borang Pendaftaran';
+    return '打开报名链接 Daftar';
+  }
+  function kbSesi(s) {
+    try { localStorage.setItem('kb_sesi', s); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('#kb-sesi button'), function (b) { b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false'); });
+    var box = $('kb-list'); clear(box);
+    if (!KB) { box.appendChild(h('p', { class: 'muted', text: '载入中 Memuatkan…' })); return; }
+    var l = KB.kelas.filter(function (k) { return k.sesi === s; });
+    if (!l.length) { box.appendChild(h('p', { class: 'muted', text: '还没有资料。Belum ada maklumat.' })); return; }
+    HARI.forEach(function (hr, i) {
+      var hari = l.filter(function (k) { return k.hari === hr; });
+      if (!hari.length) return;
+      box.appendChild(h('h3', { class: 'kb-day', text: hr + ' ' + HARI_BM[i] }));
+      hari.forEach(function (k) { box.appendChild(kbKad(k)); });
+    });
+    var lain = l.filter(function (k) { return HARI.indexOf(k.hari) < 0; });
+    if (lain.length) { box.appendChild(h('h3', { class: 'kb-day', text: '其他 Lain-lain' })); lain.forEach(function (k) { box.appendChild(kbKad(k)); }); }
+  }
+  function kbKad(k) {
+    var dl = h('dl');
+    function row(a, b) { if (b) { dl.appendChild(h('dt', { text: a })); dl.appendChild(h('dd', null, [b])); } }
+    row('时间', k.masa);
+    var guru = null;
+    if (k.guru || k.tel) {
+      guru = h('span', { text: k.guru || '' });
+      String(k.tel || '').split(/[、,，\/]/).forEach(function (t) {
+        var d = t.replace(/\D/g, ''); if (d.length < 9) return;
+        guru.appendChild(document.createTextNode(' '));
+        guru.appendChild(h('a', { href: 'tel:' + d, text: t.trim() }));
+      });
+    }
+    row('教练', guru);
+    row('费用', k.yuran);
+    var acts = h('div', { class: 'acts' });
+    var daftar = kbUrl(k.pautan) || kbWa(k.wa);
+    if (k.status === '满额') acts.appendChild(h('span', { class: 'full', text: '已满额 Penuh' }));
+    else if (daftar) acts.appendChild(h('a', { class: 'btn', href: daftar, target: '_blank', rel: 'noopener', text: kbUrl(k.pautan) ? kbLabel(daftar) : 'WhatsApp 报名 Daftar' }));
+    var lain = kbUrl(k.lain);
+    if (lain && k.status !== '满额') acts.appendChild(h('a', { class: 'btn ghost', href: lain, target: '_blank', rel: 'noopener', text: kbLabel(lain) }));
+    var card = h('div', { class: 'kb' }, [h('div', { class: 'zh', text: k.zh }), k.bm ? h('div', { class: 'bm', text: k.bm }) : null, dl,
+      k.nota ? h('p', { class: 'nota', text: k.nota }) : null, acts]);
+    if (k.poster && k.poster.length) {
+      var pb = h('button', { type: 'button', class: 'btn ghost', text: '看海报 Lihat Poster' }), pv = h('div', { class: 'poster' });
+      pb.addEventListener('click', function () {
+        if (pv.dataset.ada) { pv.hidden = !pv.hidden; return; }
+        pv.dataset.ada = '1'; busy(pb, true, '读取中…');
+        Promise.all(k.poster.map(function (id) {
+          return fetch(CFG.laporanUrl + '?api=kbposter&id=' + encodeURIComponent(id), { credentials: 'omit' }).then(function (r) { return r.json(); });
+        })).then(function (rs) {
+          rs.forEach(function (r) { if (r && r.ok && /^data:image\//.test(r.data)) pv.appendChild(h('img', { src: r.data, alt: k.zh + ' 海报', loading: 'lazy' })); });
+          if (!pv.firstChild) pv.appendChild(h('p', { class: 'muted', text: '海报读取失败。Poster gagal dimuatkan.' }));
+        }, function () { pv.dataset.ada = ''; pv.appendChild(h('p', { class: 'muted', text: '海报读取失败，请再按一次。' })); })
+          .then(function () { busy(pb, false); });
+      });
+      acts.appendChild(pb); card.appendChild(pv);
+    }
+    return card;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#kb-sesi button'), function (b) {
+    b.addEventListener('click', function () { kbSesi(b.dataset.s); });
+  });
+  kbMula();
 
   function phase() {
     var now = Date.now() + skew;
