@@ -147,7 +147,7 @@ language sql stable security definer set search_path = public as $$
   from kk_pasukan p where p.kod = p_kod and length(p_kod) >= 10;
 $$;
 
--- 家长输入 2027 班级 + 学号或全名（同选填系统：错太多次锁 10 分钟）→ 只传回这一位
+-- 旧：家长输入 2027 班级 + 学号或全名（2026-12-22 起不开放，留着函数不删）
 create or replace function kk_pasukan_cari(p_kod text, p_q text, p_kelas text) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare v_id bigint; q text := upper(regexp_replace(trim(coalesce(p_q, '')), '\s+', ' ', 'g'));
@@ -174,6 +174,7 @@ revoke execute on function kk_pasukan_boleh(bigint), kk_pasukan_murid(), kk_pasu
   kk_pasukan_simpan(jsonb), kk_pasukan_padam(bigint), kk_pasukan_awam(text), kk_pasukan_cari(text, text, text) from public, anon, authenticated;
 grant execute on function kk_pasukan_boleh(bigint), kk_pasukan_murid(), kk_pasukan_senarai(), kk_pasukan_buka(bigint),
   kk_pasukan_simpan(jsonb), kk_pasukan_padam(bigint) to authenticated;
-grant execute on function kk_pasukan_awam(text), kk_pasukan_cari(text, text, text) to anon, authenticated;
+grant execute on function kk_pasukan_awam(text) to anon, authenticated;
+-- kk_pasukan_cari（班级 + 学号/名字）2026-12-22 起不再开放：家长改用孩子 IC（ic.sql 的 kk_pasukan_cari_ic）
 
 select 'pasukan ok' as status;

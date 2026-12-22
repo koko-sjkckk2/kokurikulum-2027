@@ -1197,7 +1197,9 @@ function izinHantar_(b) {
   var p = rpcAnon_('kk_pasukan_awam', { p_kod: String(b.kod || '') });
   if (!p || !p.ok) throw new Error('Pautan tidak sah. 链接不正确。');
   if (p.tutup) throw new Error('Borang sudah ditutup. 这份同意书已停止填写，请联络带队老师。');
-  var c = rpcAnon_('kk_pasukan_cari', { p_kod: String(b.kod || ''), p_q: String(b.no || ''), p_kelas: String(b.kelas || '') });
+  // 2026-12-22：家长用孩子 IC 找到孩子时拿到凭证（tanda）；这里核对凭证 + 表格里的孩子 IC（证书印的就是这个）
+  if (!/^[0-9a-f]{32}$/i.test(String(b.tanda || ''))) throw new Error('Sila cari anak semula. 请重新用身份证号码查找孩子。');
+  var c = rpcAnon_('kk_pasukan_sah', { p_kod: String(b.kod || ''), p_no: String(b.no || ''), p_tanda: String(b.tanda || ''), p_mic: String(b.mic || '') });
   var m = c && c.ok ? c.murid : null;
   if (!m || m.no !== String(b.no || '')) throw new Error('Murid tidak dijumpai. 找不到这位学生。');
   var d = {

@@ -11,3 +11,68 @@ do $$ begin
   assert not has_function_privilege('anon', 'kk_ic_hash(text)', 'execute'), 'anon 不能直接算指纹';
   assert not has_function_privilege('authenticated', 'kk_ic_hash(text)', 'execute'), 'authenticated 不能直接算指纹';
 end $$;
+
+-- 家长同意书：用孩子 IC 找（只回这支队伍里的这一位）；错 5 次锁 10 分钟（另一个计数，不影响选填系统的 20 次）
+insert into kk_ic (no, hash) values ('91001', kk_ic_hash('150101-01-1111')), ('91002', kk_ic_hash('150202-02-2222')), ('91003', kk_ic_hash('K3951234A'));
+insert into kk_pasukan (id, kod, nama) values (9901, 'KODUJI-IC-12345', 'UJI IC');
+insert into kk_pasukan_ahli (pasukan_id, no, nama, zh, kelas, j) values
+  (9901, '91001', 'ANAK SATU', '一号', '4B', 'L'), (9901, '91003', 'ANAK LUAR', '', '5C', 'P');
+do $$
+declare r jsonb; i int;
+begin
+  perform tt_as(null);
+  perform set_config('request.headers', '{"x-forwarded-for":"9.9.9.1"}', false);
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '150101-01-1111');
+  assert (r->>'ok')::boolean and r->'murid'->>'no' = '91001' and r->'murid'->>'nama' = 'ANAK SATU' and r->'murid'->>'kelas' = '4B', 'IC 对就找到: ' || r::text;
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', ' 150101011111 ');
+  assert (r->>'ok')::boolean, '没有 - 也可以';
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', 'k3951234a');
+  assert (r->>'ok')::boolean and r->'murid'->>'no' = '91003', '护照小写也可以';
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '150202-02-2222');
+  assert not (r->>'ok')::boolean, '本校学生但不在这支队伍 → 找不到';
+  r := kk_pasukan_cari_ic('SALAH-KOD-123456', '150101-01-1111');
+  assert not (r->>'ok')::boolean, '链接错';
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '');
+  assert not (r->>'ok')::boolean, '空的不行';
+  assert (select count(*) from kk_ic_gagal where ip = '9.9.9.1') = 2, '空的不算错；不在队伍、链接错各算 1 次，现在 = ' || (select count(*) from kk_ic_gagal where ip = '9.9.9.1');
+  for i in 1..3 loop perform kk_pasukan_cari_ic('KODUJI-IC-12345', '999999-99-9999'); end loop;
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '150101-01-1111');
+  assert not (r->>'ok')::boolean and r->>'msg' like '%10%', '错 5 次后连对的也锁: ' || r::text;
+  assert not too_many_failures(), '选填系统的计数不受影响';
+  perform set_config('request.headers', '{"x-forwarded-for":"9.9.9.2"}', false);
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '150101-01-1111');
+  assert (r->>'ok')::boolean, '别的 IP 不受影响';
+  -- 结果不带 IC / 指纹
+  assert not (r->'murid' ? 'hash') and not (r->'murid' ? 'ic'), '不回传 IC 或指纹';
+end $$;
+do $$ begin
+  assert has_function_privilege('anon', 'kk_pasukan_cari_ic(text, text)', 'execute'), '家长（anon）可以用';
+  assert not has_function_privilege('anon', 'kk_pasukan_cari(text, text, text)', 'execute'), '旧的学号/名字查找不再开放';
+  assert not has_table_privilege('anon', 'kk_ic_gagal', 'select'), 'anon 不能读错误记录';
+end $$;
+
+-- 找到后给一张凭证（tanda）；提交时 Apps Script 用 kk_pasukan_sah(kod, no, tanda) 核对，不计错误次数
+do $$
+declare r jsonb; s jsonb; t text; i int;
+begin
+  perform tt_as(null);
+  perform set_config('request.headers', '{"x-forwarded-for":"9.9.9.3"}', false);
+  r := kk_pasukan_cari_ic('KODUJI-IC-12345', '150101-01-1111');
+  t := r->>'tanda';
+  assert length(t) = 32, '有 32 字的凭证: ' || coalesce(t, 'null');
+  s := kk_pasukan_sah('KODUJI-IC-12345', '91001', t, '150101-01-1111');
+  assert not (kk_pasukan_sah('KODUJI-IC-12345', '91001', t, '150202-02-2222')->>'ok')::boolean, '表格里的孩子 IC 要和这位学生一样';
+  assert (s->>'ok')::boolean and s->'murid'->>'nama' = 'ANAK SATU' and s->'murid'->>'kelas' = '4B', '凭证对 → 回学生: ' || s::text;
+  assert not (kk_pasukan_sah('KODUJI-IC-12345', '91003', t, '150101011111')->>'ok')::boolean, '凭证只对这位学生';
+  assert not (kk_pasukan_sah('SALAH-KOD-123456', '91001', t, '150101011111')->>'ok')::boolean, '凭证只对这支队伍';
+  assert not (kk_pasukan_sah('KODUJI-IC-12345', '91001', 'x', '150101011111')->>'ok')::boolean, '乱填不行';
+  assert not (kk_pasukan_sah('KODUJI-IC-12345', '91001', null, '150101011111')->>'ok')::boolean, '空的不行';
+  delete from kk_pasukan_ahli where pasukan_id = 9901 and no = '91001';
+  assert not (kk_pasukan_sah('KODUJI-IC-12345', '91001', t, '150101011111')->>'ok')::boolean, '被移出队伍后凭证失效';
+  perform set_config('request.headers', '{"x-forwarded-for":"9.9.9.4"}', false);
+  for i in 1..10 loop perform kk_pasukan_sah('KODUJI-IC-12345', '91001', 'salah', '150101011111'); end loop;
+  assert (select count(*) from kk_ic_gagal where ip = '9.9.9.4') = 0, 'kk_pasukan_sah 不计错误（不会把大家锁住）';
+end $$;
+do $$ begin
+  assert has_function_privilege('anon', 'kk_pasukan_sah(text, text, text, text)', 'execute'), 'Apps Script（anon）可以用';
+end $$;

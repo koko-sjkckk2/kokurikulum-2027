@@ -115,13 +115,9 @@
     <section class="card" id="s-pilih" aria-labelledby="h-pilih">
       <h2 id="h-pilih">1. Cari anak anda <span class="zh">查找您的孩子</span></h2>
       <div id="cariBox">
-        <p class="muted" style="margin:0 0 10px">Masukkan kelas 2027 dan nombor murid atau nama penuh anak anda. 请输入孩子的 2027 班级，以及学号或全名。</p>
-        <div class="row2" style="grid-template-columns:110px 1fr">
-          <div class="field"><label class="req" for="ckelas">Kelas <span class="zh">班级</span></label>
-            <input type="text" id="ckelas" placeholder="cth 4B" maxlength="3" autocomplete="off" style="text-transform:uppercase"></div>
-          <div class="field"><label class="req" for="cq">No. murid / nama penuh <span class="zh">学号 / 全名</span></label>
-            <input type="text" id="cq" placeholder="cth 24050 / TAN XI YAN" autocomplete="off" style="text-transform:uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();cari()}"></div>
-        </div>
+        <p class="muted" style="margin:0 0 10px">Masukkan No. Kad Pengenalan (MyKid) anak anda. 请输入孩子的身份证号码（MyKid）。</p>
+        <div class="field"><label class="req" for="cic">No. KP / MyKid anak <span class="zh">孩子的身份证号码</span></label>
+          <input type="text" id="cic" placeholder="cth 170101-01-1234" autocomplete="off" maxlength="20" style="text-transform:uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();cari()}"></div>
         <div id="cerr" class="err" hidden role="alert"></div>
         <button class="btn" type="button" id="cbtn" onclick="cari()">Cari 查找</button>
       </div>
@@ -155,7 +151,7 @@
         <h2 id="h-m">3. Maklumat murid <span class="zh">学生资料</span></h2>
         <dl class="prog" id="anak" style="margin-bottom:12px"></dl>
         <div class="field"><label class="req" for="mic">No. KP / Sijil Lahir murid <span class="zh">孩子的身份证/报生纸号码</span></label>
-          <input type="text" id="mic" inputmode="numeric" placeholder="cth 170101-01-1234" autocomplete="off" required></div>
+          <input type="text" id="mic" placeholder="cth 170101-01-1234" autocomplete="off" readonly required></div>
         <div class="field"><span class="q req" id="q-ada">Penyakit kronik / berjangkit <span class="zh">慢性病/传染病</span></span>
           <div class="yn" role="radiogroup" aria-labelledby="q-ada">
             <label><input type="radio" name="ada" value="0" onchange="adaUbah()"><span>Tiada 没有</span></label>
@@ -255,21 +251,22 @@ function papar() {
   sigMula();
 }
 function cari() {
-  var k = $('ckelas').value.replace(/\s/g, '').toUpperCase(), q = $('cq').value.trim();
+  var ic = $('cic').value.trim();
   $('cerr').hidden = true;
-  if (!/^[1-6][A-Z]$/.test(k) || !q) { $('cerr').hidden = false; $('cerr').textContent = 'Sila isi kelas (cth 4B) dan nombor murid atau nama penuh. 请填班级（例：4B）和学号或全名。'; return; }
+  if (!/[0-9A-Za-z]{6,}/.test(ic.replace(/[^0-9A-Za-z]/g, ''))) { $('cerr').hidden = false; $('cerr').textContent = 'Sila isi No. KP / MyKid anak (cth 170101-01-1234). 请填孩子的身份证号码（例：170101-01-1234）。'; return; }
   var b = $('cbtn'); b.disabled = true; b.textContent = 'Mencari… 查找中…';
-  fetch(CFG.url + '/rest/v1/rpc/kk_pasukan_cari', { method: 'POST', credentials: 'omit', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kod: KOD, p_q: q, p_kelas: k }) })
+  fetch(CFG.url + '/rest/v1/rpc/kk_pasukan_cari_ic', { method: 'POST', credentials: 'omit', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kod: KOD, p_ic: ic }) })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (d) {
       if (!d.ok) { $('cerr').hidden = false; $('cerr').textContent = d.msg || 'Tidak dijumpai. 找不到。'; return; }
-      pilih(d.murid);
+      d.murid.tanda = d.tanda; pilih(d.murid, ic);
     })
     .catch(function (e) { $('cerr').hidden = false; $('cerr').textContent = 'Gagal 失败：' + e.message; })
     .then(function () { b.disabled = false; b.textContent = 'Cari 查找'; });
 }
-function pilih(m) {
+function pilih(m, ic) {
   PILIH = m;
+  $('mic').value = ic || ''; $('mic').readOnly = true;   // 证书印的就是这个 IC：和查找时一样，不能改
   $('cariBox').hidden = true; $('anakBox').hidden = false;
   $('ak').textContent = m.kelas; $('an').innerHTML = esc(m.nama) + (m.zh ? '<small>' + esc(m.zh) + '</small>' : ''); $('as').textContent = '';
   $('borang').hidden = false; $('siap').hidden = true; $('pernah').hidden = true;
@@ -286,7 +283,7 @@ function pilih(m) {
 }
 function tukarAnak() {
   PILIH = null; $('borang').hidden = true; $('siap').hidden = true; $('anakBox').hidden = true; $('cariBox').hidden = false;
-  $('cq').value = ''; $('cq').focus();
+  $('cic').value = ''; $('mic').value = ''; $('cic').focus();
 }
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
 function adaUbah() { $('penyakit').hidden = val('ada') !== '1'; if (!$('penyakit').hidden) $('penyakit').focus(); }
@@ -346,7 +343,7 @@ function hantar(e) {
   if (err.length) { $('ralat2').hidden = false; $('ralat2').innerHTML = '<b>Sila lengkapkan 请填好：</b><br>' + err.map(esc).join('<br>'); $('ralat2').scrollIntoView({ block: 'center' }); return; }
   $('ralat2').hidden = true;
   var b = $('btn'); b.disabled = true; b.textContent = 'Menghantar… 提交中（约 10–20 秒）';
-  var body = { jenis: 'izin', kod: KOD, no: PILIH.no, kelas: PILIH.kelas, nama: g('nama'), ic: g('ic'), alamat1: g('alamat1'), alamat2: g('alamat2'), tel: g('tel'), telRumah: g('telRumah'),
+  var body = { jenis: 'izin', kod: KOD, no: PILIH.no, kelas: PILIH.kelas, tanda: PILIH.tanda, nama: g('nama'), ic: g('ic'), alamat1: g('alamat1'), alamat2: g('alamat2'), tel: g('tel'), telRumah: g('telRumah'),
     mic: g('mic'), ada: val('ada') === '1', penyakit: g('penyakit'), tetanus: val('tetanus'), tetTarikh: g('tetTarikh'),
     k: SOALAN.map(function (s, i) { return val('k' + i) === '1'; }), darah: val('darah') || '', rh: val('rh') || '', terperinci: g('terperinci'),
     akuan: true, tt: sigPng() };
@@ -363,8 +360,8 @@ function hantar(e) {
     .then(function () { b.disabled = false; b.textContent = 'Hantar 提交'; });
 }
 function lagi() {   // 兄弟姐妹：家长资料留着，只清学生和健康部分
-  tukarAnak(); $('ckelas').value = '';
-  ['mic', 'penyakit', 'tetTarikh', 'terperinci'].forEach(function (id) { $(id).value = ''; });
+  tukarAnak();
+  ['penyakit', 'tetTarikh', 'terperinci'].forEach(function (id) { $(id).value = ''; });
   Array.prototype.forEach.call(document.querySelectorAll('#borang input[type=radio]'), function (r) { r.checked = false; });
   $('akuan').checked = false; $('penyakit').hidden = true; $('tetTarikh').hidden = true; $('amaran').hidden = true;
   sigKosong();
