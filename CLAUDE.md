@@ -15,7 +15,7 @@
 - 用户定：**只有 PASUKAN 用 IC**（选填家长页、点名、学生名单照旧用学号）；插班生表格要填 IC（必填）
 - `supabase/ic.sql`：`kk_ic(no, hash)` 只存 sha256(盐:正规化 IC) 前 16 字，不存 IC 原文；盐在 `kk_rahsia`（nama = ic_garam）。IC 资料**绝不放 repo**
 - 2026-12-22 已导入 2027 年 1–6 年级的指纹（来源：学校总表 Sheet「Senarai Nama Murid 2026」+ 一年级名单 xlsx）。2 位临时学号学生的 IC 已于同日补上（共 2525 笔）；以后补 IC 可在 SQL 用 `kk_ic_hash()` 算（要用户同意）
-- 有 1 位二年级学生的系统学号和学校总表不同、3 位 2026 名单有但系统没有：已告诉用户，等回复（细节不写在这里，因为 repo 公开）
+- 1 位二年级学生的学号已按学校总表更正；3 位 2026 名单有但系统没有：用户说应该已离校，不加
 - 家长页 izin/：只输入孩子 IC → `kk_pasukan_cari_ic(kod, ic)`；**错 5 次锁 10 分钟**（表 kk_ic_gagal，和选填系统的 20 次分开）；找到回凭证 `tanda`；「孩子身份证」格自动填、不能改（证书印这个）
 - Apps Script `izinHantar_` 改用 `kk_pasukan_sah(kod, no, tanda, mic)`（不计错误次数）；旧 `kk_pasukan_cari` 已 revoke，函数留着
 - 插班生 `kk_baru_tambah` 要 `ic`（已属别人 → 拒绝）；`kk_baru_padam` 一起删 kk_ic
