@@ -31,6 +31,7 @@
 - 用 QA Bug Hunter 全系统检查，9 项全部修正；测试 tests/sql/t_qa.sql、tests/gs/t_qa.js、tests/web/t_qa.py
 - 认领名字（kk_tuntut / kk_guru_belum）只收 moe-dl Google 帐号（admins 例外）；**GB、PK 1、PK HEM、P.PAGI 不能自己认领**，由 GPK 在 hadir/「Akaun guru」按「Tetapkan 设定」填 moe-dl 电邮
 - 2026-12-23 用户给电邮，6 位行政已在线上设定好（GB、PK 1、PK HEM、P.PAGI + 新加 **DEE KA SIEW = PK Petang 下午班副校长**、**NYAN LEE LING = P.Petang 下午班主任**（不带课外活动；不是 NG YEAN LING，她是普通老师））；电邮只在资料库，不写进 repo
+- **2026-12-23 全部 121 位老师的 MOE 电邮已预先配对**（用户同意；来源：学校 Google Sites ERPH 页的「Pautan Folder Guru Sesi Pagi / Petang」分页 2027）→ 老师登入直接进来，不用认领名字。新老师 / 换老师：在 hadir/「Akaun guru」设定电邮
 - 旧函数 pengurusan_murid 已收回全部权限（会传回学生全名）——不要再开放
 - 报告照片固定 4 格：网页传 4 格（没换 = ''），Laporan.gs 逐格合并旧照片；kk_laporan.foto 可能有 ''
 - 同意书「重新产生全部」分批：izinguru semula 传 dari，回 seterus，网页自动接着做
