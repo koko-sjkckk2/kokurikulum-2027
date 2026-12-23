@@ -11,6 +11,14 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 👩‍🏫 老师调走 · 重新分配（2026-12-23，用户确认后已改线上 + Sheet）
+- 五位调走：LOH FONG YEE、TEO BOON LEE、CHANG AI LENG、TON MEE LAN、LEE CHEOW YIN（没有新老师进来）→ kk_guru 已删，DATA KOKURIKULUM 2027 的 Tugasan Guru / Tugasan Aktiviti 已改
+- 篮球：Ketua LEE CHEW HUAN（秋芳）、副 KEK PEI SHI、三年级组 NGOI FEE MIN（慧敏，从足球调来）；足球五年级组 → Ketua LIAW YIEN WEA。女篮：Ketua TEOH WOON CHYI、副 CHONG ERN PING
+- Ketua 接组：排球第 6 组 DIVIONNE、英文第 10 组 JOAN LIM、STEM 第 14 组 LIM CHYE KOON、少年军第 17 组 RANNI。STEM 第 9 组、少年军第 15 组取消，56 位学生分到同年级其他组（组号跳号是正常的，不要重编）
+- 用户定：LIM WEE PU 不动、SHERRI 留在田径、Penyelaras / SU（SOH SHI PING、WONG SIEW JING、HO SUET LIAN）不带组；Buddhi → TIEW EE HUI；**古筝（星期二）还没有人**
+- 蓝队 Ketua CHEOH SIOW WEI、副 KOH PEI WEN；田径初赛补 UMI、DIVIONNE（100 米）、HO WOEI LUN（标枪）；越野赛跑不补
+- 还没做：重做有关委任信 / 成立信 PDF，更新 Merentas Desa / Sukantara / Rumah Sukan 的 Drive 文件里的旧名字
+
 ## 🔎 QA 检查 + 修正（2026-12-23，用户「马上全部问题都修复」）
 - 用 QA Bug Hunter 全系统检查，9 项全部修正；测试 tests/sql/t_qa.sql、tests/gs/t_qa.js、tests/web/t_qa.py
 - 认领名字（kk_tuntut / kk_guru_belum）只收 moe-dl Google 帐号（admins 例外）；**GB、PK 1、PK HEM、P.PAGI 不能自己认领**，由 GPK 在 hadir/「Akaun guru」按「Tetapkan 设定」填 moe-dl 电邮
