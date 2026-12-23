@@ -192,7 +192,7 @@ function julatTarikh(s) {
 function lagiHari(a) {
   var ini = tglIni(); if (a.mula <= ini) return 'Hari ini 今天';
   var n = Math.round((Date.parse(a.mula) - Date.parse(ini)) / 864e5);
-  return n === 1 ? 'Esok 明天' : n + ' hari lagi 天后';
+  return n === 1 ? 'Esok 明天' : n + ' hari lagi · ' + n + ' 天后';
 }
 var DATANG_SEMUA = false;
 function datangPapar(l) {
@@ -202,10 +202,9 @@ function datangPapar(l) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     var url = /^https?:\/\//i.test(a.url || '') ? a.url : '';
     return '<div class="ev1' + (a.rutin ? ' rutin' : '') + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><b>' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</b>' +
+      '<div class="kn"><span class="lg">' + lagiHari(a) + '</span><b>' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</b>' +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') +
-      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka dokumen 打开文件 ›</a>' : '') + '</div>' +
-      '<span class="lg">' + lagiHari(a) + '</span></div>';
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka dokumen 打开文件 ›</a>' : '') + '</div></div>';
   }).join('') + (l.length > had ? '<button type="button" class="semua">' + (DATANG_SEMUA ? 'Tutup 收起' : 'Lihat semua ' + l.length + ' 查看全部') + '</button>' : '');
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
