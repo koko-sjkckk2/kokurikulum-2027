@@ -111,3 +111,14 @@
   details.rk-u table.r{border-top:1px solid var(--line)}
   details.rk-u table.r td:first-child,details.rk-u table.r th:first-child{padding-left:14px}
   @media (prefers-reduced-motion: reduce){details.rk-u summary::after{transition:none}}
+  /* Sasaran PAJSK 2027 */
+  .sas{padding:12px 0;border-bottom:1px solid var(--line)}.sas:last-child{border-bottom:0}
+  .sas .h{display:flex;gap:8px;align-items:flex-start}.sas .h .n{flex:1;min-width:0}.sas .h .n b{display:block;font-size:15px;line-height:1.3}
+  .sas .h .n small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .sas input,.sas select,.sm input,.sm select{width:100%;min-height:44px;padding:9px 10px;font-size:15px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
+  .sas .f,.sm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.sas .f .ip,.sm .ip{grid-column:1/-1}
+  .sas.bad{background:var(--nob);margin:0 -10px;padding:12px 10px;border-radius:10px}.sas .ht{font-size:12px;color:var(--warn);margin-top:6px}.sas .ht:empty{display:none}
+  .td{flex:0 0 auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}.td.hijau{background:var(--okb);color:var(--ok)}.td.kuning{background:var(--warnb);color:var(--warn)}.td.merah{background:var(--nob);color:var(--no)}
+  .xg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .xg button{min-height:52px;padding:8px 4px;font-size:12px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.3}
+  .xg button:active{background:var(--goldbg)}

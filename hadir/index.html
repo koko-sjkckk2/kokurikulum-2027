@@ -124,6 +124,17 @@
   details.rk-u table.r{border-top:1px solid var(--line)}
   details.rk-u table.r td:first-child,details.rk-u table.r th:first-child{padding-left:14px}
   @media (prefers-reduced-motion: reduce){details.rk-u summary::after{transition:none}}
+  /* Sasaran PAJSK 2027 */
+  .sas{padding:12px 0;border-bottom:1px solid var(--line)}.sas:last-child{border-bottom:0}
+  .sas .h{display:flex;gap:8px;align-items:flex-start}.sas .h .n{flex:1;min-width:0}.sas .h .n b{display:block;font-size:15px;line-height:1.3}
+  .sas .h .n small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .sas input,.sas select,.sm input,.sm select{width:100%;min-height:44px;padding:9px 10px;font-size:15px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
+  .sas .f,.sm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.sas .f .ip,.sm .ip{grid-column:1/-1}
+  .sas.bad{background:var(--nob);margin:0 -10px;padding:12px 10px;border-radius:10px}.sas .ht{font-size:12px;color:var(--warn);margin-top:6px}.sas .ht:empty{display:none}
+  .td{flex:0 0 auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}.td.hijau{background:var(--okb);color:var(--ok)}.td.kuning{background:var(--warnb);color:var(--warn)}.td.merah{background:var(--nob);color:var(--no)}
+  .xg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .xg button{min-height:52px;padding:8px 4px;font-size:12px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.3}
+  .xg button:active{background:var(--goldbg)}
 </style>
 </head>
 <body>
@@ -144,6 +155,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="../config.js?v=13"></script>
+<script src="../hadir/sasaran.js?v=1"></script>
 <script>
 (function () {
   var CFG = window.KK_CONFIG || {};
@@ -230,7 +242,7 @@
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };
   }
   function tabsHtml() {
-    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位']];
+    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位'], ['sasaran', 'Sasaran PAJSK', '目标']];
     if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
@@ -631,6 +643,118 @@
     draw();
   }
 
+
+  // ---------------- Sasaran PAJSK 2027（2026-12-23）：每位 4–6 年级学生的目标；截止 = 第一次活动（同 AJK）----------------
+  var TANDA = { hijau: '🟢 Sudah A 已稳拿 A', kuning: '🟡 Kurang 0–5 markah 差一点', merah: '🔴 Kurang > 5 markah 差较多' };
+  function tkh(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  async function showSasList() {
+    $('foot').classList.add('hide'); showWho();
+    main(tabsHtml() + '<div class="load">Memuatkan… 加载中…</div>'); bindTabs();
+    var r;
+    try { r = await rpc('kk_sasaran_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
+    var l = r.kumpulan || [], isi = 0, jum = 0;
+    l.forEach(function (x) { isi += x.isi; jum += x.jumlah; });
+    var html = '<div class="box"><b>Sasaran PAJSK 2027 · Tarikh akhir 截止：' + tkh(r.tarikh) + '</b>' +
+      '<div class="mut" style="margin-top:4px">Isi sasaran setiap murid Tahun 4–6: pertandingan, peringkat (sekurang-kurangnya Sekolah) dan pencapaian (sekurang-kurangnya Sagu Hati). Jawatan diambil daripada AJK. ' +
+      '每位四至六年级学生填目标比赛、级别（至少校级）、名次（至少 Saguhati）；职位用 AJK 页选的。</div>' +
+      '<div style="margin-top:8px"><b>' + isi + ' / ' + jum + '</b> murid sudah diisi 位学生已填</div></div>';
+    if (r.sekolah) {
+      var p = KKSAS.ramal(r.sekolah), s = r.sekolah;
+      if (p) html += '<div class="box"><h2>Seluruh sekolah 全校 · ETR ' + p.etr.toFixed(2) + '</h2>' +
+        '<div class="mut">Ramalan jika prestasi 2026 dikekalkan 照 2026 年表现预估：GPS <b>' + p.gps.toFixed(2) + '</b> · A ' + p.A + ' / ' + p.N + '</div>' +
+        (p.kurang ? '<div class="msg warn" style="margin-top:8px">Perlu <b>' + p.kurang + '</b> murid lagi mendapat A untuk ETR ' + p.etr.toFixed(2) + '. 要达到 ETR，还要多 <b>' + p.kurang + '</b> 人拿 A。</div>'
+          : '<div class="msg ok" style="margin-top:8px">✓ Sudah mencapai ETR. 已达到 ETR。</div>') +
+        '<div class="mut">🟢 ' + s.hijau + ' · 🟡 ' + s.kuning + ' · 🔴 ' + s.merah + ' (Tahun 5–6) · Tahun 4: ' + s.t4 + '</div>' +
+        '<div class="mut" style="margin-top:4px">🟡 dengan sasaran Zon ke atas 黄色学生目标在区级以上：<b>' + s.kuning_naik + ' / ' + s.kuning + '</b></div>' +
+        '<h2 style="margin-top:12px">Muat turun Excel 下载（format 2026）</h2><div class="xg">' +
+        [4, 5, 6].map(function (t) { return ['制服团体', '学会', '运动与球类'].map(function (k) {
+          return '<button data-x="' + t + '|' + k + '">Tahun ' + t + '<br>' + esc(KBM[k]) + '</button>'; }).join(''); }).join('') +
+        '</div><div id="x-msg"></div></div>';
+    }
+    if (!l.length) html += '<div class="box">Tiada kumpulan Tahun 4–6. 你没有四至六年级的组。</div>';
+    html += '<div class="cards">' + l.map(function (x) {
+      var st = x.isi >= x.jumlah ? '<span class="pill p-ok">✓ ' + x.isi + ' / ' + x.jumlah + '</span>'
+        : x.isi ? '<span class="pill p-off">' + x.isi + ' / ' + x.jumlah + ' · belum lengkap 未完成</span>' : '<span class="pill p-no">0 / ' + x.jumlah + ' · Belum 未填</span>';
+      return '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k">' + esc(x.zh) + '</div>' +
+        '<div class="u">' + esc(x.bm) + '</div><div class="l">' + (x.no ? 'Kumpulan ' + x.no + ' · ' + esc(x.label || '') + ' · ' : 'Semua ahli 全体 · ') + esc(x.guru || '') + '</div>' + st + '</button>';
+    }).join('') + '</div>';
+    main(tabsHtml() + html); bindTabs();
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (b) { b.onclick = function () { showSas(+b.getAttribute('data-id')); }; });
+    var EKS = null;
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-x]'), function (b) {
+      b.onclick = async function () {
+        var a = b.getAttribute('data-x').split('|');
+        try {
+          if (!EKS) { $('x-msg').innerHTML = '<div class="mut">Memuatkan… 加载中…</div>'; EKS = await rpc('kk_sasaran_eksport'); }
+          var f = KKSAS.fail(EKS, +a[0], a[1]);
+          if (!f.sheets.length) { $('x-msg').innerHTML = '<div class="msg warn">Tiada murid. 没有学生。</div>'; return; }
+          KKSAS.muatTurun(f.nama, KKSAS.xlsx(f.sheets)); $('x-msg').innerHTML = '';
+        } catch (e) { $('x-msg').innerHTML = '<div class="msg err">' + esc(errText(e)) + '</div>'; }
+      };
+    });
+  }
+
+  async function showSas(id) {
+    main('<div class="load">Memuatkan… 加载中…</div>');
+    var c;
+    try { c = await rpc('kk_sasaran_buka', { p_kumpulan: id }); } catch (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); return; }
+    var ro = c.boleh ? '' : ' disabled';
+    var cad = KKSAS.SARANAN[c.kat] || [];
+    function opt(list, v, kosong) {
+      return '<option value="">' + kosong + '</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+    }
+    var html = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">Sasaran PAJSK 2027 · ' + esc(c.zh) + ' · Tarikh akhir 截止 ' + tkh(c.tarikh) + '</div>' +
+      '<h2 style="margin:2px 0">' + esc(c.bm) + '</h2><div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' + esc(c.label || '') + ' · ' : '') + c.ahli.length + ' murid Tahun 4–6</div>' +
+      '<div class="mut" style="margin-top:6px">🟢 sudah A 已稳拿 A · 🟡 kurang 0–5 markah：sasaran sekurang-kurangnya <b>Zon / Daerah</b> 建议至少区级 · 🔴 kurang lebih 5 markah 差较多（Tahun 5–6，berdasarkan PAJSK 2026）</div></div>' +
+      '<datalist id="s-cad">' + cad.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+    if (c.boleh && c.ahli.length) html += '<div class="box"><b>Isi semua sekaligus 全组套用</b><div class="mut" style="margin:2px 0 6px">Hanya murid yang belum diisi. 只填还没填的学生，之后可以逐个改。</div>' +
+      '<div class="sm"><input class="ip" id="sm-p" list="s-cad" placeholder="Pertandingan sasaran 目标比赛" maxlength="120">' +
+      '<select id="sm-pr">' + opt(c.peringkat, '', 'Peringkat 级别') + '</select><select id="sm-pc">' + opt(c.pencapaian, '', 'Pencapaian 名次') + '</select></div>' +
+      '<button class="btn ghost full" id="sm-go" style="margin-top:8px">Isi 套用</button></div>';
+    html += '<div class="box">' + (c.ahli.length ? c.ahli.map(function (a) {
+      return '<div class="sas" data-no="' + esc(a.no) + '"><div class="h"><div class="n"><b>' + esc(a.kelas) + ' · ' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</b>' +
+        '<small>' + esc(a.jawatan || 'AHLI AKTIF') + '</small></div>' + (a.tanda ? '<span class="td ' + esc(a.tanda) + '" title="' + esc(TANDA[a.tanda] || '') + '">' + esc({ hijau: '🟢 A', kuning: '🟡 Hampir A 差一点', merah: '🔴 Perlu usaha 差较多' }[a.tanda] || '') + '</span>' : '') + '</div>' +
+        '<div class="f"><input class="ip" list="s-cad" maxlength="120" placeholder="Pertandingan sasaran 目标比赛" value="' + esc(a.p || '') + '"' + ro + '>' +
+        '<select class="ipr"' + ro + '>' + opt(c.peringkat, a.pr, 'Peringkat 级别') + '</select><select class="ipc"' + ro + '>' + opt(c.pencapaian, a.pc, 'Pencapaian 名次') + '</select></div><div class="ht"></div></div>';
+    }).join('') : '<div class="mut">Tiada murid Tahun 4–6. 这组没有四至六年级学生。</div>') + '</div>' +
+      (c.boleh ? '<div id="s-msg"></div><button class="btn full" id="s-save">Simpan · 保存</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>');
+    main(html);
+    $('bk').onclick = function () { showSasList(); };
+    var byNo = {}; c.ahli.forEach(function (a) { byNo[a.no] = a; });
+    function baca(el) { var a = byNo[el.getAttribute('data-no')]; return { no: a.no, tanda: a.tanda, p: el.querySelector('.ip').value.trim(), pr: el.querySelector('.ipr').value, pc: el.querySelector('.ipc').value }; }
+    function semak(el) {
+      var r = baca(el);
+      el.querySelector('.ht').textContent = KKSAS.perluNaik(r) ? '⚠️ Cadangan: sasaran sekurang-kurangnya ZON / DAERAH 建议目标至少区级' : '';
+      el.classList.toggle('bad', KKSAS.keadaan(r) === 'separuh');
+    }
+    var rows = Array.prototype.slice.call(document.querySelectorAll('.sas'));
+    rows.forEach(function (el) { semak(el); Array.prototype.forEach.call(el.querySelectorAll('input,select'), function (i) { i.oninput = i.onchange = function () { semak(el); }; }); });
+    if (!c.boleh) return;
+    if ($('sm-go')) $('sm-go').onclick = function () {
+      var p = $('sm-p').value.trim(), pr = $('sm-pr').value, pc = $('sm-pc').value;
+      rows.forEach(function (el) {
+        if (KKSAS.keadaan(baca(el)) !== 'kosong') return;
+        el.querySelector('.ip').value = p; el.querySelector('.ipr').value = pr; el.querySelector('.ipc').value = pc; semak(el);
+      });
+    };
+    function msg(t, k) { $('s-msg').innerHTML = '<div class="msg ' + (k || '') + '">' + t + '</div>'; }
+    $('s-save').onclick = async function () {
+      var data = rows.map(baca);
+      var sep = data.filter(function (r) { return KKSAS.keadaan(r) === 'separuh'; });
+      if (sep.length) { msg('Lengkapkan ketiga-tiga ruangan bagi ' + sep.length + ' murid (bertanda merah). 有 ' + sep.length + ' 位学生的比赛、级别、名次三项没填齐（红色底）。', 'err'); return; }
+      var naik = data.filter(KKSAS.perluNaik);
+      if (naik.length && !confirm(naik.length + ' murid 🟡/🔴 masih sasaran peringkat Sekolah. Cadangan sekurang-kurangnya Zon / Daerah. Simpan juga?\n' + naik.length + ' 位 🟡/🔴 学生目标还是校级，建议至少区级。照样保存？')) return;
+      var b = this; b.disabled = true;
+      try {
+        c = await rpc('kk_sasaran_simpan', { p_kumpulan: id, p: data.map(function (r) { return { no: r.no, p: r.p, pr: r.pr, pc: r.pc }; }) });
+        var n = data.filter(function (r) { return KKSAS.keadaan(r) === 'lengkap'; }).length;
+        msg('✓ Disimpan 已保存（' + n + ' / ' + data.length + '）', 'ok');
+      } catch (e) { msg(esc(errText(e)), 'err'); }
+      b.disabled = false;
+    };
+  }
+
   // ---------------- 总览（GPK KK / 主任）：2026-12-19 改成「点名 / 报告」切换 + 分类 + 按单位折叠 ----------------
   var RK = { sek: 'hadir', kat: '', belum: false, buka: {} };
   try { var rk0 = JSON.parse(localStorage.getItem('kk_rk') || 'null'); if (rk0) { RK.sek = rk0.sek || 'hadir'; RK.kat = rk0.kat || ''; RK.belum = !!rk0.belum; } } catch (e) {}
@@ -756,6 +880,7 @@
     if (kembaliTugas()) return;
     if (VIEW === 'laporan') return showLapList();
     if (VIEW === 'ajk') return showAjkList();
+    if (VIEW === 'sasaran') return showSasList();
     if (VIEW === 'ringkasan') return showRingkasan();
     if (VIEW === 'guru' && ME.admin) return showGuru();
     return showHome();
@@ -770,11 +895,13 @@
     if (!ME.login) return showLogin();
     if (MODE === 'laporan') VIEW = 'laporan';
     else if (MODE === 'ajk') VIEW = 'ajk';
+    else if (MODE === 'sasaran') VIEW = 'sasaran';
     else if ((ME.admin || ME.lihat) && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
     route();
   }
   if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
   if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
+  if (MODE === 'sasaran') { document.querySelector('header h1').textContent = 'Sasaran PAJSK 2027'; document.querySelector('header .s').textContent = '学生 PAJSK 目标 · SJK (C) Kuo Kuang 2'; document.title = 'Sasaran PAJSK · Kokurikulum 2027'; }
   var qs = new URLSearchParams(location.search);
   if (qs.get('kembali') === 'tugas') { try { localStorage.setItem('kk_kembali', 'tugas'); } catch (x) {} }
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }
