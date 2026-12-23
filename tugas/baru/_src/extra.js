@@ -9,13 +9,14 @@ function route() {
     document.getElementById(id).classList.toggle('on', id === (pg ? 'p' + pg : 'phome'));
   });
   if (pg === 'guru') {
-    var ok = ['info', 'surat', 'bahan', 'foto', 'fb'].indexOf(sub) >= 0;
+    var ok = ['info', 'surat', 'bahan', 'foto', 'fb', 'tele'].indexOf(sub) >= 0;
     document.getElementById('gmenu').hidden = ok;
     document.getElementById('gsub').hidden = !ok;
-    ['info', 'surat', 'bahan', 'foto', 'fb'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
+    ['info', 'surat', 'bahan', 'foto', 'fb', 'tele'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
     if (sub === 'surat') suratBuka();
     if (sub === 'foto') fotoBuka();
     if (sub === 'fb') fbBuka();
+    if (sub === 'tele') teleBuka();
   }
   if (pg === 'murid') {
     if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
@@ -250,6 +251,7 @@ var FB_J = 'aktiviti', FB_SIAP = false, FB_L = null, FB_TAB = 'baru', FB_BOLEH =
 function fbSemak() {   // 首页：FB 老师看到「待发文」卡 + 菜单
   lapor({ jenis: 'baca', api: 'fbboleh' }, true).then(function (d) {
     FB_BOLEH = !!(d && d.boleh);
+    if (d && d.tele) { document.getElementById('tele-link').hidden = false; document.getElementById('tele-side').hidden = false; }
     if (!FB_BOLEH) return;
     document.getElementById('fb-link').hidden = false; document.getElementById('fb-side').hidden = false;
     return fbMuat().then(function () {
@@ -457,3 +459,130 @@ function fbGambar(box, x) {   // 预览：前 8 张小图（原图在 Drive）
     });
   }).catch(function () {});
 }
+
+/* ===== Telegram 班群通告（2026-12-23）：只有 GPK KK；写 → 预览 → 确认发送；记录、重发失败、收回 ===== */
+var TELE_HURUF = { 1: 'ABCDEFGHIJK', 2: 'ABCDEFGHIJKL', 3: 'ABCDEFGHIJ', 4: 'ABCDEFGHIJKL', 5: 'ABCDEFGHIJKLMN', 6: 'ABCDEFGHIJKMN' };   // 2027 班级（72 班）
+var TELE_TH = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级' };
+var TELE = null, TELE_P = {}, TELE_ID = '', TELE_SIBUK = false;   // TELE_P = 选了的班 {3A:1}
+function teleKelas(t) { return Object.keys(TELE_HURUF).filter(function (x) { return !t || x === String(t); }).reduce(function (l, x) { return l.concat(TELE_HURUF[x].split('').map(function (h) { return x + h; })); }, []); }
+function teleEl(id) { return document.getElementById(id); }
+function teleAktif() { return TELE.kump.filter(function (k) { return k.sah && k.status !== 'keluar'; }); }
+function teleSasar() { return teleAktif().filter(function (k) { return TELE_P[k.kelas]; }); }
+function teleUuid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8); }
+function teleBuka() {
+  if (TELE) { telePapar(); return; }
+  teleEl('tl-status').textContent = 'Memuatkan… 读取中…';
+  lapor({ jenis: 'baca', api: 'tele' }).then(function (d) {
+    if (!d.ok) throw new Error(d.ralat); TELE = d; telePapar();
+  }).catch(function (e) {
+    teleEl('tl-status').innerHTML = esc(e.message || e) + '<br><button type="button" class="tlb" id="tl-ulang">Cuba lagi 重试</button>';
+    teleEl('tl-ulang').onclick = function () { teleBuka(); };
+  });
+}
+function telePapar() {
+  teleEl('tl-status').innerHTML = TELE.ralatTele ? '⚠️ ' + esc(TELE.ralatTele) : '';
+  teleEl('tl-tulis').hidden = false; teleEl('tl-lihat').hidden = true;
+  telePilihan(); teleKumpulan(); teleRekod();
+}
+function telePilihan() {
+  var ada = {}; teleAktif().forEach(function (k) { ada[k.kelas] = 1; });
+  var semua = teleKelas(), penuh = function (l) { return l.every(function (k) { return TELE_P[k]; }); };
+  var b = function (t, teks, on) { return '<button type="button" data-t="' + t + '" aria-pressed="' + on + '">' + teks + '</button>'; };
+  teleEl('tl-tahun').innerHTML = b('0', '全校', penuh(semua)) + Object.keys(TELE_TH).map(function (t) { return b(t, TELE_TH[t], penuh(teleKelas(t))); }).join('');
+  teleEl('tl-kelas').innerHTML = semua.map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + !!TELE_P[k] + '"' + (ada[k] ? '' : ' class="tiada"') + '>' + k + '</button>'; }).join('');
+  var n = teleSasar().length, p = Object.keys(TELE_P).filter(function (k) { return TELE_P[k]; }), x = p.filter(function (k) { return !ada[k]; });
+  teleEl('tl-kira').innerHTML = p.length ? '选了 ' + p.length + ' 班 · 会发到 <b>' + n + '</b> 个班群' + (x.length ? '<br><span class="w">还没连接，收不到：' + x.join('、') + '</span>' : '') : '还没选班级';
+}
+function teleSasaranTeks() {
+  var p = teleKelas().filter(function (k) { return TELE_P[k]; });
+  if (p.length === teleKelas().length) return '全校';
+  var l = [], baki = p.slice();
+  Object.keys(TELE_TH).forEach(function (t) { var a = teleKelas(t); if (a.every(function (k) { return TELE_P[k]; })) { l.push(TELE_TH[t]); baki = baki.filter(function (k) { return k[0] !== t; }); } });
+  return l.concat(baki).join('、');
+}
+function teleKumpulan() {
+  var ada = {}, h = ''; teleAktif().forEach(function (k) { ada[k.kelas] = (ada[k.kelas] || 0) + 1; });
+  var semua = teleKelas(), belum = semua.filter(function (k) { return !ada[k]; }), baru = TELE.kump.filter(function (k) { return !k.sah && k.status !== 'keluar'; });
+  var bukan = teleAktif().filter(function (k) { return k.status !== 'admin'; });
+  h += '<div class="tlr"><span>已连接</span><b>' + (semua.length - belum.length) + ' / ' + semua.length + ' 班</b></div>';
+  if (bukan.length) h += '<div class="tlr"><span>机器人不是管理员<br><small>可能发不出去</small></span><span class="w">' + bukan.map(function (k) { return esc(k.kelas); }).join('、') + '</span></div>';
+  if (belum.length) h += '<details><summary>还没连接 ' + belum.length + ' 班</summary><div class="mut2">' + belum.join('、') + '</div></details>';
+  if (baru.length) {
+    var kenal = baru.filter(function (k) { return k.kelas; });
+    h += '<h3 class="tlh">新班群，请确认（' + baru.length + '）</h3>' + baru.map(function (k) {
+      return '<div class="tlr"><span class="tln">' + esc(k.nama) + '</span><span class="tla"><select data-id="' + esc(k.id) + '" aria-label="班级 ' + esc(k.nama) + '"><option value="">班级</option>' +
+        semua.map(function (c) { return '<option' + (c === k.kelas ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select><button type="button" class="tlb" data-sah="' + esc(k.id) + '">确认</button></span></div>';
+    }).join('') + (kenal.length > 1 ? '<button type="button" class="tlb penuh" id="tl-sahsemua">全部确认（' + kenal.length + ' 个已认出班级）</button>' : '');
+  }
+  var aktif = teleAktif().sort(function (a, b) { return a.kelas < b.kelas ? -1 : a.kelas > b.kelas ? 1 : 0; });
+  if (aktif.length) h += '<details><summary>看已连接的班群</summary>' + aktif.map(function (k) { return '<div class="tlr"><span class="tln"><b>' + esc(k.kelas) + '</b> ' + esc(k.nama) + '</span><button type="button" class="tlb" data-buang="' + esc(k.id) + '">停用</button></div>'; }).join('') + '</details>';
+  teleEl('tl-kump').innerHTML = h;
+}
+function teleSimpanKump(l) {
+  if (TELE_SIBUK) return; TELE_SIBUK = true; teleEl('tl-kmsg').textContent = 'Menyimpan… 保存中…';
+  lapor({ jenis: 'telekump', senarai: l }).then(function (d) { if (!d.ok) throw new Error(d.ralat); TELE.kump = d.kump; teleEl('tl-kmsg').textContent = '✓ 已保存'; telePilihan(); teleKumpulan(); })
+    .catch(function (e) { teleEl('tl-kmsg').textContent = '⚠️ ' + (e.message || e); }).then(function () { TELE_SIBUK = false; });
+}
+function teleRekod() {
+  teleEl('tl-rekod').innerHTML = TELE.rekod.length ? TELE.rekod.map(function (r) {
+    var h = '<div class="tlk"><div class="tlr"><span class="tln"><b>' + esc(r.tajuk) + '</b><br><small>' + esc(r.masa) + ' · ' + esc(r.kelas) + '</small></span><b>' +
+      (r.status === 'ditarik' ? '已收回' : r.status === 'sedang' ? '发送中…' : r.ok + ' / ' + r.bil + (r.ok === r.bil ? ' ✓' : '')) + '</b></div>';
+    if (r.gagal.length) h += '<div class="w">发不出去：' + r.gagal.map(function (g) { return esc(g.k); }).join('、') + '<br><small>' + esc(teleSebab(r.gagal[0].e)) + '</small></div>';
+    if (r.takPasti.length && r.status !== 'sedang') h += '<div class="w">不确定有没有发到，请进群看：' + r.takPasti.map(esc).join('、') + '</div>';
+    if (r.padam && r.status !== 'ditarik') h += '<div class="w">收回了 ' + r.padam + ' 班，其余收不回</div>';
+    var b = '';
+    if (r.status === 'siap' && r.gagal.length && !r.padam) b += '<button type="button" class="tlb" data-ulang="' + esc(r.id) + '">重发失败的 ' + r.gagal.length + ' 班</button> ';
+    if (r.status !== 'ditarik' && r.ok > r.padam && Date.now() - r.ms < 47.5 * 3600e3) b += '<button type="button" class="tlb" data-tarik="' + esc(r.id) + '">收回</button>';
+    return h + b + '</div>';
+  }).join('') : '<div class="mut2">还没发过通告</div>';
+}
+function teleSebab(e) {
+  e = String(e || '');
+  if (/not enough rights|CHAT_WRITE_FORBIDDEN|administrator/i.test(e)) return '机器人还不是这个群的管理员，或没有发信息的权限';
+  if (/kicked|not a member|chat not found/i.test(e)) return '机器人已经不在这个群里';
+  return e;
+}
+function telePratonton() {
+  var t = teleEl('tl-tajuk').value.trim(), i = teleEl('tl-isi').value.trim(), u = teleEl('tl-url').value.trim(), n = teleSasar().length, m = teleEl('tl-msg');
+  m.textContent = !t || !i ? '请填标题和内容' : u && !/^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(u) ? '链接要以 https:// 开头' : !n ? '选的班级还没有连接班群' : '';
+  if (m.textContent) return;
+  TELE_ID = teleUuid();
+  teleEl('tl-bub').innerHTML = '<b>📢 ' + esc(t) + '</b>\n\n' + esc(i) + (u ? '<span class="ln">打开链接 Buka pautan</span>' : '');
+  teleEl('tl-siapa').textContent = teleSasaranTeks(); teleEl('tl-bil').textContent = n + ' 个';
+  var b = teleEl('tl-hantar'); b.textContent = '确认发送到 ' + n + ' 个班群'; b.disabled = false; teleEl('tl-hmsg').textContent = '';
+  teleEl('tl-tulis').hidden = true; teleEl('tl-lihat').hidden = false; window.scrollTo(0, 0);
+}
+function teleGanti(r) { TELE.rekod = [r].concat(TELE.rekod.filter(function (x) { return x.id !== r.id; })).sort(function (a, b) { return b.ms - a.ms; }); teleRekod(); }
+function teleHantar() {
+  if (TELE_SIBUK) return; TELE_SIBUK = true;
+  var b = teleEl('tl-hantar'); b.disabled = true; teleEl('tl-balik').disabled = true; teleEl('tl-hmsg').textContent = 'Menghantar… 发送中，请不要关掉这一页';
+  lapor({ jenis: 'telehantar', id: TELE_ID, tajuk: teleEl('tl-tajuk').value.trim(), isi: teleEl('tl-isi').value.trim(), url: teleEl('tl-url').value.trim(),
+    kelas: Object.keys(TELE_P).filter(function (k) { return TELE_P[k]; }), bil: teleSasar().length, sasaran: teleSasaranTeks() }, true).then(function (d) {
+    if (!d.ok) { teleEl('tl-hmsg').textContent = '⚠️ ' + (d.ralat || '系统没有回应，请先看发送记录'); b.disabled = false; return; }
+    teleGanti(d.rekod); ['tl-tajuk', 'tl-isi', 'tl-url'].forEach(function (k) { teleEl(k).value = ''; }); TELE_P = {}; telePilihan();
+    teleEl('tl-tulis').hidden = false; teleEl('tl-lihat').hidden = true;
+    teleEl('tl-msg').textContent = d.rekod.ok === d.rekod.bil ? '✓ 已发到 ' + d.rekod.ok + ' 个班群' : '发到 ' + d.rekod.ok + ' / ' + d.rekod.bil + ' 个班群，请看下面的发送记录';
+  }).catch(function () {   // 网络断了：可能已经发了 → 同一个 ID 再按也不会重复发
+    teleEl('tl-hmsg').textContent = '⚠️ 网络中断，不确定有没有发出去。请重新整理这一页，看「发送记录」再决定。';
+  }).then(function () { TELE_SIBUK = false; teleEl('tl-balik').disabled = false; });
+}
+function teleTindak(btn, jenis, id) {
+  if (btn.dataset.pasti !== '1') { btn.dataset.pasti = '1'; btn.textContent = jenis === 'teletarik' ? '确定从全部班群收回？再按一次' : '确定重发？再按一次'; return; }
+  if (TELE_SIBUK) return; TELE_SIBUK = true; btn.disabled = true; btn.textContent = '处理中…';
+  lapor({ jenis: jenis, id: id }).then(function (d) { if (!d.ok) throw new Error(d.ralat); teleGanti(d.rekod); })
+    .catch(function (e) { btn.disabled = false; btn.dataset.pasti = ''; btn.textContent = '⚠️ ' + (e.message || e); }).then(function () { TELE_SIBUK = false; });
+}
+document.getElementById('gs-tele').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset;
+  if (d.t !== undefined) { var l = teleKelas(d.t === '0' ? '' : d.t), on = !l.every(function (k) { return TELE_P[k]; }); l.forEach(function (k) { TELE_P[k] = on; }); telePilihan(); }
+  else if (d.k) { TELE_P[d.k] = !TELE_P[d.k]; telePilihan(); }
+  else if (b.id === 'tl-next') telePratonton();
+  else if (b.id === 'tl-balik') { teleEl('tl-tulis').hidden = false; teleEl('tl-lihat').hidden = true; }
+  else if (b.id === 'tl-hantar') teleHantar();
+  else if (b.id === 'tl-segar') { TELE = null; teleBuka(); }
+  else if (d.sah) { var s = teleEl('tl-kump').querySelector('select[data-id="' + d.sah + '"]'); if (!s.value) { teleEl('tl-kmsg').textContent = '请先选班级'; return; } teleSimpanKump([{ id: d.sah, kelas: s.value, sah: true }]); }
+  else if (b.id === 'tl-sahsemua') teleSimpanKump(Array.prototype.filter.call(teleEl('tl-kump').querySelectorAll('select'), function (s) { return s.value; }).map(function (s) { return { id: s.dataset.id, kelas: s.value, sah: true }; }));
+  else if (d.buang) { var k = TELE.kump.filter(function (x) { return x.id === d.buang; })[0]; teleSimpanKump([{ id: k.id, kelas: k.kelas, sah: false }]); }
+  else if (d.ulang) teleTindak(b, 'teleulang', d.ulang);
+  else if (d.tarik) teleTindak(b, 'teletarik', d.tarik);
+});

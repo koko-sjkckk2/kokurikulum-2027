@@ -133,6 +133,10 @@ function doPost(e) {
     if (body.jenis === 'fbfoto') return json_(fbFoto_(body));
     if (body.jenis === 'fbsiap') return json_(fbSiap_(body));
     if (body.jenis === 'fbstatus') return json_(fbStatus_(body));
+    if (body.jenis === 'telekump') return json_(teleKump_(body));
+    if (body.jenis === 'telehantar') return json_(teleHantar_(body));
+    if (body.jenis === 'teleulang') return json_(teleUlang_(body));
+    if (body.jenis === 'teletarik') return json_(teleTarik_(body));
     return json_(jana_(body));
   } catch (err) {
     var o = { ok: false, ralat: String(err && err.message || err) };
@@ -168,7 +172,8 @@ function tugasBoleh_(token) {   // → {nama, email, admin}；不合格 throw（
 }
 function tugasBaca_(b) {   // POST {jenis:'baca', api, token, …原本 GET 的参数}
   var saya = tugasBoleh_(b.token);
-  if (b.api === 'fbboleh') return { ok: true, boleh: fbBoleh_(saya) };
+  if (b.api === 'fbboleh') return { ok: true, boleh: fbBoleh_(saya), tele: teleBoleh_(saya) };
+  if (b.api === 'tele') return teleBaca_(b);
   if (b.api === 'fb' || b.api === 'fbfoto' || b.api === 'fbthumb') return fbBaca_(b, saya);
   if (b.api === 'bakat') return bakatKelas_(b.kelas);
   if (b.api === 'pt') return ptBaca_(b);
@@ -1722,4 +1727,228 @@ function fbStatus_(b) {
     sh.getRange(x.r, FB_C.status + 1, 1, 4).setNumberFormat('@').setValues([[st, b.teks == null ? x.v[FB_C.teks] : String(b.teks).slice(0, 5000), saya.nama || saya.email, masa]]);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+// ------------------------------------------------------------------
+//  Telegram 班群通告（2026-12-23 用户定）：GPK KK 写一次 → 机器人 @sjkckk2_bot 发到选的班群
+//  · 只有 TELE_EMEL 能用（不是全部管理员）；token 在脚本属性 TELE_TOKEN，绝不写进代码 / 记录 / 错误讯息
+//  · 机器人被加进群（my_chat_member）→ 每小时 + 打开页面时用 getUpdates 收；新群要 GPK 确认班级才会收到通告
+//  · 只要求 my_chat_member 更新，所以不会收到、也不会保存群里的聊天
+//  · 资料 Sheet「DATA TELEGRAM 2027」放在脚本帐号自己的 Drive（不分享给其他老师）
+// ------------------------------------------------------------------
+var TELE_EMEL = ['zhihangching95@gmail.com', 'g-01010802@moe-dl.edu.my'];
+var TELE_KH = ['Chat ID', 'Nama kumpulan', 'Kelas', 'Status', 'Sah', 'Dikemas kini'];
+var TELE_HH = ['ID', 'Masa', 'Tajuk', 'Isi', 'Pautan', 'Kelas', 'Bil', 'Keputusan (JSON)', 'Status', 'Oleh', 'ms'];
+function teleBoleh_(saya) { return TELE_EMEL.indexOf(String(saya.email || '').toLowerCase()) >= 0; }
+function teleSaya_(b) {
+  var s = tugasBoleh_(b.token);
+  if (!teleBoleh_(s)) throw new Error('Hanya GPK Kokurikulum. 只有课外活动副校长可以用。');
+  return s;
+}
+function teleToken_() {
+  var t = String(PropertiesService.getScriptProperties().getProperty('TELE_TOKEN') || '').trim();
+  if (!t) throw new Error('TELE_TOKEN belum diisi. 还没放机器人 token（脚本属性 TELE_TOKEN）。');
+  if (!/^\d{5,}:[\w-]{30,}$/.test(t)) throw new Error('TELE_TOKEN tidak betul. 机器人 token 格式不对，请重新贴一次。');
+  return t;
+}
+// 一次送多个请求 → [{ok, result} | {ok:false, kod, sebab, tunggu, pindah, takPasti}]
+function teleApi_(fn, senarai) {
+  var t = teleToken_(), out;
+  try {
+    out = UrlFetchApp.fetchAll(senarai.map(function (p) {
+      return { url: 'https://api.telegram.org/bot' + t + '/' + fn, method: 'post', contentType: 'application/json', payload: JSON.stringify(p), muteHttpExceptions: true };
+    }));
+  } catch (x) {   // 错误讯息可能带网址（含 token）→ 不传出去
+    return senarai.map(function () { return { ok: false, kod: 0, sebab: 'Rangkaian 网络中断', takPasti: true }; });
+  }
+  return out.map(function (r) {
+    var d; try { d = JSON.parse(r.getContentText()); } catch (x) { return { ok: false, kod: r.getResponseCode(), sebab: 'Telegram ' + r.getResponseCode(), takPasti: true }; }
+    if (d.ok) return { ok: true, result: d.result };
+    var p = d.parameters || {};
+    return { ok: false, kod: d.error_code, sebab: String(d.description || '').split(t).join('***').slice(0, 120), tunggu: p.retry_after || 0, pindah: p.migrate_to_chat_id ? String(p.migrate_to_chat_id) : '' };
+  });
+}
+function teleSheet_(nama) {   // nama = Kumpulan | Hantar
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('TELE_SHEET'), ss;
+  if (id) { ss = SpreadsheetApp.openById(id); }   // 打不开就报错：不可以静静开新的，不然班群名单会不见
+  else {
+    ss = SpreadsheetApp.create('DATA TELEGRAM 2027');
+    var a = ss.getSheets()[0]; a.setName('Kumpulan'); a.getRange(1, 1, 1, TELE_KH.length).setValues([TELE_KH]).setFontWeight('bold'); a.setFrozenRows(1);
+    var h = ss.insertSheet('Hantar'); h.getRange(1, 1, 1, TELE_HH.length).setValues([TELE_HH]).setFontWeight('bold'); h.setFrozenRows(1);
+    props.setProperty('TELE_SHEET', ss.getId());
+  }
+  return ss.getSheetByName(nama);
+}
+function teleBaris_(sh, n) {
+  return sh.getDataRange().getDisplayValues().slice(1).map(function (v, i) { return { r: i + 2, v: v.slice(0, n) }; }).filter(function (x) { return x.v[0]; });
+}
+function teleTulis_(sh, r, row) { sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row]); }
+function teleKini_() { return Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'); }
+function teleTekaKelas_(nama) {   // 「2027 3A 家长群」→ 3A；认不到或有两个不同的班 → ''
+  var re = /(^|[^A-Z0-9])([1-6])\s?([A-N])(?![A-Z0-9])/g, m, l = [], s = String(nama || '').toUpperCase();
+  while ((m = re.exec(s))) { var k = m[2] + m[3]; if (l.indexOf(k) < 0) l.push(k); re.lastIndex = m.index + m[0].length; }
+  return l.length === 1 ? l[0] : '';
+}
+// 收「机器人被加进 / 移出群」的更新
+function teleKemas_() {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var props = PropertiesService.getScriptProperties(), sh = teleSheet_('Kumpulan'), l = teleBaris_(sh, TELE_KH.length);
+    for (var pusingan = 0; pusingan < 5; pusingan++) {
+      var r = teleApi_('getUpdates', [{ offset: +(props.getProperty('TELE_OFFSET') || 0), limit: 100, timeout: 0, allowed_updates: ['my_chat_member'] }])[0];
+      if (!r.ok) throw new Error('Telegram: ' + r.sebab);
+      if (!r.result.length) break;
+      r.result.forEach(function (u) {
+        var c = u.my_chat_member && u.my_chat_member.chat, s = u.my_chat_member && u.my_chat_member.new_chat_member;
+        if (!c || !s || ['group', 'supergroup', 'channel'].indexOf(c.type) < 0) return;
+        var id = String(c.id), st = s.status === 'administrator' ? 'admin' : (s.status === 'left' || s.status === 'kicked') ? 'keluar' : 'ahli';
+        var x = l.filter(function (y) { return y.v[0] === id; })[0];
+        if (!x) {
+          if (st === 'keluar') return;
+          x = { r: l.length ? l[l.length - 1].r + 1 : 2, v: [id, '', '', '', '', ''] }; l.push(x);
+          x.v[2] = teleTekaKelas_(c.title); x.v[4] = 'Tidak';
+        } else if (x.v[3] === 'keluar' && st !== 'keluar') x.v[4] = 'Tidak';   // 移出后再加 → 要重新确认
+        x.v[1] = String(c.title || '').slice(0, 120); x.v[3] = st; x.v[5] = teleKini_();
+        teleTulis_(sh, x.r, x.v);
+      });
+      props.setProperty('TELE_OFFSET', String(r.result[r.result.length - 1].update_id + 1));
+      if (r.result.length < 100) break;
+    }
+    return l;
+  } finally { lock.releaseLock(); }
+}
+function teleJadual() { try { teleKemas_(); } catch (x) { Logger.log(String(x && x.message)); } }   // 每小时（Telegram 只保留 24 小时）
+function teleSediakan() {   // 编辑器运行一次：建 Sheet + 每小时触发器 + 检查 token
+  teleSheet_('Kumpulan');
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'teleJadual'; })) ScriptApp.newTrigger('teleJadual').timeBased().everyHours(1).create();
+  var r = teleApi_('getMe', [{}])[0];
+  Logger.log(r.ok ? 'OK @' + r.result.username : 'GAGAL: ' + r.sebab);
+}
+function teleKumpAwam_(l) { return l.map(function (x) { return { id: x.v[0], nama: x.v[1], kelas: x.v[2], status: x.v[3], sah: x.v[4] === 'Ya' }; }); }
+function teleRekodAwam_(x) {
+  var k = []; try { k = JSON.parse(x.v[7] || '[]'); } catch (e) {}
+  return { id: x.v[0], masa: x.v[1], tajuk: x.v[2], kelas: x.v[5], bil: +x.v[6] || 0, status: x.v[8], ms: +x.v[10] || 0,
+    ok: k.filter(function (y) { return y.s === 'ok' || y.s === 'padam'; }).length,
+    padam: k.filter(function (y) { return y.s === 'padam'; }).length,
+    gagal: k.filter(function (y) { return y.s === 'gagal'; }).map(function (y) { return { k: y.k, e: y.e }; }),
+    takPasti: k.filter(function (y) { return y.s === '?' || y.s === ''; }).map(function (y) { return y.k; }) };
+}
+function teleBaca_(b) {
+  teleSaya_(b);
+  var ralat = '', l;
+  try { l = teleKemas_(); } catch (x) { ralat = String(x && x.message || x); l = teleBaris_(teleSheet_('Kumpulan'), TELE_KH.length); }
+  return { ok: true, ralatTele: ralat, kump: teleKumpAwam_(l), rekod: teleBaris_(teleSheet_('Hantar'), TELE_HH.length).slice(-20).reverse().map(teleRekodAwam_) };
+}
+function teleKump_(b) {   // 确认 / 改班级 / 停用：senarai [{id, kelas, sah}]
+  teleSaya_(b);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = teleSheet_('Kumpulan'), l = teleBaris_(sh, TELE_KH.length);
+    (b.senarai || []).slice(0, 200).forEach(function (y) {
+      var x = l.filter(function (z) { return z.v[0] === String(y.id); })[0], k = String(y.kelas || '').toUpperCase();
+      if (!x) throw new Error('Kumpulan tidak dijumpai. 找不到这个群。');
+      if (k && !/^[1-6][A-N]$/.test(k)) throw new Error('Kelas tidak sah. 班级不对：' + k.slice(0, 5));
+      if (y.sah && !k) throw new Error('Pilih kelas dahulu. 请先选班级。');
+      x.v[2] = k; x.v[4] = y.sah ? 'Ya' : 'Tidak'; x.v[5] = teleKini_(); teleTulis_(sh, x.r, x.v);
+    });
+    return { ok: true, kump: teleKumpAwam_(l) };
+  } finally { lock.releaseLock(); }
+}
+function teleEsc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function teleMesej_(tajuk, isi, url) {
+  var m = { text: '<b>📢 ' + teleEsc_(tajuk) + '</b>\n\n' + teleEsc_(isi), parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+  if (url) m.reply_markup = { inline_keyboard: [[{ text: '打开链接 Buka pautan', url: url }]] };
+  return m;
+}
+// 发给 kep 里 status = '' 的群；每 20 个写一次记录（中途断了也知道发到哪里）
+function teleHantarKe_(sh, r, kep, mesej) {
+  var simpan = function (st) { sh.getRange(r, 8, 1, 2).setNumberFormat('@').setValues([[JSON.stringify(kep), st]]); };
+  var baki = kep.filter(function (y) { return y.s === ''; }), cuba = 0, pindah = {};
+  while (baki.length && cuba < 12) {
+    var kump = baki.slice(0, 20); cuba++;
+    kump.forEach(function (y) { y.s = '?'; }); simpan('sedang');   // 先记「不确定」：万一中断，不会重复发
+    var out = teleApi_('sendMessage', kump.map(function (y) { var m = JSON.parse(JSON.stringify(mesej)); m.chat_id = y.id; return m; })), tunggu = 0;
+    out.forEach(function (o, i) {
+      var y = kump[i];
+      if (o.ok) { y.s = 'ok'; y.m = o.result.message_id; delete y.e; }
+      else if (o.takPasti) { y.s = '?'; y.e = o.sebab; }
+      else if (o.pindah && !pindah[y.id]) { pindah[o.pindah] = 1; teleTukarId_(y.id, o.pindah); y.id = o.pindah; y.s = ''; }
+      else if (o.kod === 429 && cuba < 8) { y.s = ''; tunggu = Math.max(tunggu, Math.min(o.tunggu || 1, 30)); }
+      else { y.s = 'gagal'; y.e = o.sebab; }
+    });
+    simpan('sedang');
+    baki = kep.filter(function (y) { return y.s === ''; });
+    if (baki.length) Utilities.sleep(tunggu ? tunggu * 1000 + 500 : 1100);
+  }
+  kep.forEach(function (y) { if (y.s === '') { y.s = 'gagal'; y.e = 'Telegram sibuk 太忙'; } });
+  simpan('siap');
+}
+function teleTukarId_(lama, baru) {   // 普通群升级成超级群 → chat id 会变
+  var sh = teleSheet_('Kumpulan'), l = teleBaris_(sh, TELE_KH.length), x = l.filter(function (y) { return y.v[0] === lama; })[0];
+  if (!x) return;
+  if (l.some(function (y) { return y.v[0] === baru; })) x.v[3] = 'keluar'; else x.v[0] = baru;
+  teleTulis_(sh, x.r, x.v);
+}
+function teleHantar_(b) {
+  var saya = teleSaya_(b), id = String(b.id || ''), tajuk = String(b.tajuk || '').trim(), isi = String(b.isi || '').trim(), url = String(b.url || '').trim();
+  if (!/^[\w-]{8,40}$/.test(id)) throw new Error('ID tidak sah.');
+  if (!tajuk || !isi) throw new Error('Isi tajuk dan kandungan. 请填标题和内容。');
+  if (tajuk.length > 150 || isi.length > 3500) throw new Error('Terlalu panjang. 太长了（标题 150 字、内容 3500 字以内）。');
+  if (url && !/^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(url)) throw new Error('Pautan tidak sah. 链接要以 https:// 开头。');
+  var kelas = (b.kelas || []).map(String); teleToken_();
+  var lock = LockService.getScriptLock(), sh, r, kep; lock.waitLock(20000);
+  try {
+    sh = teleSheet_('Hantar');
+    if (teleBaris_(sh, 1).some(function (x) { return x.v[0] === id; })) throw new Error('Notis ini sudah dihantar. 这则通告已经发送过了，请看发送记录。');
+    kep = teleBaris_(teleSheet_('Kumpulan'), TELE_KH.length).filter(function (x) { return x.v[4] === 'Ya' && x.v[3] !== 'keluar' && kelas.indexOf(x.v[2]) >= 0; })
+      .map(function (x) { return { k: x.v[2], id: x.v[0], s: '' }; });
+    if (!kep.length) throw new Error('Tiada kumpulan. 选的班级还没有连接班群。');
+    if (kep.length !== +b.bil) throw new Error('Senarai kumpulan berubah. 班群刚刚有变动，请重新看预览。');
+    r = sh.getLastRow() + 1;
+    teleTulis_(sh, r, [id, teleKini_(), tajuk, isi, url, String(b.sasaran || '').slice(0, 300), String(kep.length), JSON.stringify(kep), 'sedang', saya.nama || saya.email, String(Date.now())]);
+    CacheService.getScriptCache().put('tele_' + id, '1', 420);
+  } finally { lock.releaseLock(); }
+  teleHantarKe_(sh, r, kep, teleMesej_(tajuk, isi, url)); teleLepas_(id);
+  return { ok: true, rekod: teleRekodAwam_(teleCari_(id).x) };
+}
+function teleCari_(id) {
+  var sh = teleSheet_('Hantar'), x = teleBaris_(sh, TELE_HH.length).filter(function (y) { return y.v[0] === String(id); })[0];
+  if (!x) throw new Error('Rekod tidak dijumpai. 找不到这则记录。');
+  return { sh: sh, x: x };
+}
+function teleAmbil_(id, st) {   // 排队拿这一笔，避免同时按两次
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var c = teleCari_(id);
+    var cache = CacheService.getScriptCache(), k = 'tele_' + String(id);
+    if (cache.get(k)) throw new Error('Sedang dihantar. 还在处理中，请等一下。');
+    cache.put(k, '1', 420);
+    c.sh.getRange(c.x.r, 9).setNumberFormat('@').setValue(st);
+    return c;
+  } finally { lock.releaseLock(); }
+}
+function teleLepas_(id) { CacheService.getScriptCache().remove('tele_' + String(id)); }
+function teleUlang_(b) {   // 只重发「确定失败」的班；不确定的不重发（免得家长收到两次）
+  teleSaya_(b);
+  var c = teleAmbil_(b.id, 'sedang'), kep = JSON.parse(c.x.v[7] || '[]'), n = 0;
+  kep.forEach(function (y) { if (y.s === 'gagal') { y.s = ''; n++; } });
+  if (n) teleHantarKe_(c.sh, c.x.r, kep, teleMesej_(c.x.v[2], c.x.v[3], c.x.v[4]));
+  else c.sh.getRange(c.x.r, 9).setValue('siap');
+  teleLepas_(b.id);
+  return { ok: true, rekod: teleRekodAwam_(teleCari_(b.id).x) };
+}
+function teleTarik_(b) {   // 收回：Telegram 只准删 48 小时内的
+  teleSaya_(b);
+  var c = teleCari_(b.id);
+  if (Date.now() - (+c.x.v[10] || 0) > 47.5 * 3600e3) throw new Error('Melebihi 48 jam. 超过 48 小时，Telegram 不能收回了。');
+  c = teleAmbil_(b.id, 'sedang');
+  var kep = JSON.parse(c.x.v[7] || '[]'), l = kep.filter(function (y) { return y.s === 'ok'; });
+  for (var i = 0; i < l.length; i += 20) {
+    var g = l.slice(i, i + 20);
+    teleApi_('deleteMessage', g.map(function (y) { return { chat_id: y.id, message_id: y.m }; })).forEach(function (o, j) { if (o.ok || /message to delete not found/i.test(o.sebab || '')) g[j].s = 'padam'; });
+    if (i + 20 < l.length) Utilities.sleep(1100);
+  }
+  c.sh.getRange(c.x.r, 8, 1, 2).setNumberFormat('@').setValues([[JSON.stringify(kep), kep.some(function (y) { return y.s === 'ok'; }) ? 'siap' : 'ditarik']]);
+  teleLepas_(b.id);
+  return { ok: true, rekod: teleRekodAwam_(teleCari_(b.id).x) };
 }

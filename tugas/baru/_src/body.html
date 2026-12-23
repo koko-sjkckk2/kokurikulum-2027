@@ -5,6 +5,7 @@
   <div class="h" style="color:#B51F2B">PENGURUSAN GURU</div>
   <a class="n g" data-r="#/guru" href="#/guru">Semak Tugas · 查任务</a>
   <a class="n g" data-r="#/guru/info" href="#/guru/info">Pengumuman · 通告</a>
+  <a class="n g" data-r="#/guru/tele" href="#/guru/tele" id="tele-side" hidden>Hantar Notis · 发通告给家长</a>
   <a class="n g" data-r="#/guru/surat" href="#/guru/surat">Surat Lantikan · 委任信</a>
   <a class="n g" data-r="#/guru/bahan" href="#/guru/bahan">Bahan Mesyuarat · 会议资料</a>
   <a class="n g" data-r="#/guru/foto" href="#/guru/foto">Gambar Aktiviti · 上载活动照片</a>
@@ -77,6 +78,7 @@
       </div>
       <div class="list">
         <a href="#/guru/info"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></span><span class="t"><b>Pengumuman · 通告</b><small id="infoS"></small></span><span class="nb" id="infoN" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/tele" id="tele-link" hidden><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"></path><path d="M9 13l12-9"></path></svg></span><span class="t"><b>Hantar Notis · 发通告给家长</b><small>写一次，发到 Telegram 班群</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
         <a href="#/guru/surat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h7M9 17h5"></path></svg></span><span class="t"><b>Surat Lantikan &amp; Penubuhan 2027</b><small>委任信 / 成立信 · 下载打印</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
         <a href="#/guru/bahan"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg></span><span class="t"><b>Bahan Mesyuarat · 会议资料</b><small id="bahanS"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
         <a href="#/guru/foto"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"></path><circle cx="12" cy="13" r="4"></circle></svg></span><span class="t"><b>Muat Naik Gambar Aktiviti · 上载活动照片</b><small>学校活动照片放上 FB · 原图、不限张数</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
@@ -112,6 +114,34 @@
         <div class="mut2" id="fb-ringkas"></div>
         <button type="button" class="ptnext" id="fb-hantar">Muat naik 上载</button>
         <div id="fb-msg" aria-live="polite"></div>
+      </div>
+      <div id="gs-tele">
+        <div class="mut2" id="tl-status" aria-live="polite"></div>
+        <div id="tl-tulis" hidden>
+          <div class="box">
+            <h2>Hantar Notis · 发通告</h2>
+            <label class="lbl" for="tl-tajuk">标题</label><input id="tl-tajuk" maxlength="150" autocomplete="off">
+            <label class="lbl" for="tl-isi">内容</label><textarea id="tl-isi" rows="6" maxlength="3500"></textarea>
+            <label class="lbl" for="tl-url">链接（可不填）</label><input id="tl-url" type="url" placeholder="https://…" autocomplete="off">
+            <div class="lbl">发给谁</div>
+            <div class="tlc" id="tl-tahun"></div>
+            <details><summary>自己选班</summary><div class="tlc kecil" id="tl-kelas"></div></details>
+            <div class="mut2" id="tl-kira" style="margin:10px 0"></div>
+            <button type="button" class="ptnext" id="tl-next">下一步：看预览</button>
+            <div id="tl-msg" aria-live="polite" style="margin-top:8px;font-weight:600"></div>
+          </div>
+          <div class="box"><h2>发送记录</h2><div id="tl-rekod"></div></div>
+          <div class="box"><h2>班群</h2><div id="tl-kump"></div><div class="mut2" id="tl-kmsg" aria-live="polite"></div><button type="button" class="tlb penuh" id="tl-segar">重新读取</button></div>
+        </div>
+        <div id="tl-lihat" hidden>
+          <div class="box"><h2>预览</h2><div class="mut2" style="margin-bottom:8px">家长会看到这样</div><div class="tlbub" id="tl-bub"></div></div>
+          <div class="box">
+            <div class="tlr"><span>发给</span><b id="tl-siapa"></b></div><div class="tlr"><span>班群</span><b id="tl-bil"></b></div>
+            <button type="button" class="ptnext" id="tl-hantar"></button>
+            <button type="button" class="tlb penuh" id="tl-balik">‹ 回去修改</button>
+            <div id="tl-hmsg" aria-live="polite" style="margin-top:8px;font-weight:600"></div>
+          </div>
+        </div>
       </div>
       <div id="gs-fb">
         <div class="box">
