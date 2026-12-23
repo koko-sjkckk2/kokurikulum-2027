@@ -17,7 +17,7 @@
 - Ketua 接组：排球第 6 组 DIVIONNE、英文第 10 组 JOAN LIM、STEM 第 14 组 LIM CHYE KOON、少年军第 17 组 RANNI。STEM 第 9 组、少年军第 15 组取消，56 位学生分到同年级其他组（组号跳号是正常的，不要重编）
 - 用户定：LIM WEE PU 不动、SHERRI 留在田径、Penyelaras / SU（SOH SHI PING、WONG SIEW JING、HO SUET LIAN）不带组；Buddhi → TIEW EE HUI；**古筝（星期二）还没有人**
 - 蓝队 Ketua CHEOH SIOW WEI、副 KOH PEI WEN；田径初赛补 UMI、DIVIONNE（100 米）、HO WOEI LUN（标枪）；越野赛跑不补
-- 还没做：重做有关委任信 / 成立信 PDF，更新 Merentas Desa / Sukantara / Rumah Sukan 的 Drive 文件里的旧名字
+- 三份活动文件（Sukantara、Rumah Sukan Google 文档；Merentas Desa docx 原链接）旧名字已改；重做 PENUBUHAN 篮球 / 女篮、LANTIKAN NGOI FEE MIN 篮球，旧的 10 份委任信已移垃圾桶。委任信不写职位，所以换主任不用重做委任信，只重做成立信。Drive「PENGAGIHAN TUGAS GURU PENASIHAT 2027」是 11 月旧版（SOH SHI PING 2026-12-23 改过），不碰
 
 ## 🔎 QA 检查 + 修正（2026-12-23，用户「马上全部问题都修复」）
 - 用 QA Bug Hunter 全系统检查，9 项全部修正；测试 tests/sql/t_qa.sql、tests/gs/t_qa.js、tests/web/t_qa.py
