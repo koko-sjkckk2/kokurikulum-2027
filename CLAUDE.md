@@ -14,13 +14,13 @@
 ## 📱 手机图标（2026-12-23）
 - tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum KK2（用户定）；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
 
-## 📨 Telegram 发通告给家长（2026-12-23，已上线 Version 38；teleSediakan 已建 Sheet 和触发器，等用户放 TELE_TOKEN）
+## 📨 Telegram 发通告给家长（2026-12-23，已上线 Version 38；token 已放好，15:39 用户在自己的群「测试 1A」试发成功）
 - 机器人 @sjkckk2_bot（用户自己在 BotFather 建）；token 在 Apps Script「KK 2027 Laporan」脚本属性 TELE_TOKEN（用户自己放）——**绝不要读出来、写进 repo 或对话**
 - 用户定：**只有他自己能发**（TELE_EMEL 两个帐号）；写 → 预览 → 确认；家长班群只有管理员能发言 → 机器人要设成群管理员；不做测试群，第一次先发一个班
 - 入口 Semak Tugas › 教师管理 › 发通告给家长（#/guru/tele，extra.js tele*）。后端 Laporan.gs tele*
 - 机器人加进群 → getUpdates（只要 my_chat_member，不收聊天）→ 群名认班级 → GPK 按确认才会收通告；每小时触发器 teleJadual（编辑器运行一次 `teleSediakan()`）
 - Sheet「DATA TELEGRAM 2027」（属性 TELE_SHEET）在脚本帐号自己的 Drive，不分享。同一 ID 不重复发；网络中断记「不确定」不自动重发；48 小时内可收回
-- 2027 班级 72 班写死在 extra.js TELE_HURUF（没有 6L；用户说 73 班，待确认）
+- **2027 班级还没分配好**（用户 2026-12-23）：定案后才改 extra.js TELE_HURUF（现在暂写 72 班）、更新学生班级，再把机器人加进真的班群；开始前把「测试 1A」停用
 - 测试：tests/gs/t_tele.js、tests/web/t_tele.py
 
 ## 📅 通告页「接下来的活动」（2026-12-23）
