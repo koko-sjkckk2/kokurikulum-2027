@@ -200,7 +200,7 @@
     $('dt').onchange = function () { if (this.value) { TARIKH = this.value; cb(); } };
   }
   function tabsHtml() {
-    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位'], ['sasaran', 'Sasaran PAJSK', '目标']];
+    var t = [['saya', 'Kehadiran', '点名'], ['laporan', 'Laporan & OPR', '报告'], ['ajk', 'AJK', '学生职位']];
     if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
@@ -607,7 +607,8 @@
   function tkh(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
   async function showSasList() {
     $('foot').classList.add('hide'); showWho();
-    main(tabsHtml() + '<div class="load">Memuatkan… 加载中…</div>'); bindTabs();
+    var tabsHtml = function () { return ''; }, bindTabs = function () {};   // 2026-12-23 用户：PAJSK 独立一页，不和点名 / AJK 放在一起
+    main('<div class="load">Memuatkan… 加载中…</div>');
     var r;
     try { r = await rpc('kk_sasaran_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
     var l = r.kumpulan || [], isi = 0, jum = 0;
@@ -859,7 +860,7 @@
   }
   if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
   if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
-  if (MODE === 'sasaran') { document.querySelector('header h1').textContent = 'Sasaran PAJSK 2027'; document.querySelector('header .s').textContent = '学生 PAJSK 目标 · SJK (C) Kuo Kuang 2'; document.title = 'Sasaran PAJSK · Kokurikulum 2027'; }
+  if (MODE === 'sasaran') { document.querySelector('header h1').textContent = 'PAJSK 2027'; document.querySelector('header .s').textContent = '学生 PAJSK 目标 · SJK (C) Kuo Kuang 2'; document.title = 'PAJSK 2027 · Kokurikulum'; }
   var qs = new URLSearchParams(location.search);
   if (qs.get('kembali') === 'tugas') { try { localStorage.setItem('kk_kembali', 'tugas'); } catch (x) {} }
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }

@@ -68,7 +68,8 @@ with sync_playwright() as p:
         big = pg.eval_on_selector_all('#pmurid .big2 a', 'l => l.map(a => a.getAttribute("href"))')
         assert len(big) == 2 and 'hadir/' in big[0] and 'm=laporan' in big[1], big
         assert pg.eval_on_selector_all('#pmurid .lst a', 'l => l.length') == 7
-        assert pg.query_selector('#pmurid .lst a[href*="m=sasaran"]'), 'Sasaran PAJSK 入口'
+        assert pg.query_selector('#pmurid #pajsk a[href*="m=sasaran"]'), 'PAJSK 自己一区'
+        assert pg.eval_on_selector_all('#pmurid .lst:not(#pajsk) a[href*="m=sasaran"]', 'l => l.length') == 0, '不在其他列表里'
         assert not pg.query_selector('#pmurid svg.lk'), '不要锁图示'
         assert 'Perlu log masuk' not in pg.inner_text('#pmurid'), '不要登入提示'
         assert pg.get_attribute('#pmurid .home', 'href') == '#/'

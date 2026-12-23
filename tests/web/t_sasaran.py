@@ -39,8 +39,8 @@ with sync_playwright() as p:
 
     pg, errs = buka(GURU, FAKE)
     def t1():
-        assert 'Sasaran PAJSK' in pg.inner_text('header'), pg.inner_text('header')
-        assert pg.query_selector('.tabs button[data-v="sasaran"].on'), '有「Sasaran PAJSK」分页而且是选中的'
+        assert 'PAJSK 2027' in pg.inner_text('header'), pg.inner_text('header')
+        assert pg.query_selector('.tabs') is None, 'PAJSK 独立一页，没有点名 / AJK 分页'
         t = pg.inner_text('#main')
         assert '27/01/2027' in t and '1 / 3' in t, t[:400]
     test('?m=sasaran 打开总览：截止日期 + 已填几位', t1)
