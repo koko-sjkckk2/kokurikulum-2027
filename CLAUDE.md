@@ -31,7 +31,7 @@
 - 页面 `segak/`（Semak Tugas › 学生管理 › SEGAK 图标 + 侧边菜单）；`segak/norma.js` = 评分表，照 KPM 原版 PDF 逐格抄（Panduan SEGAK 2016 Jadual 1–8、19；BMI 5-9T 2021 Jadual 1–2），tests/gs/t_segak.js 核对。**网上自动读出来的表年龄会配错，不要用**
 - 指南自己不一致：11 岁女生踏台 3 分，Jadual 6 = 136、Jadual 21 = 132；目前用 136，等科主任 LIAW YIEN WEA 确认
 - 用户定：一至三年级只量 BMI；四至六年级 SEGAK 5 项；中文大字 + 国文小字；全班或 10 人一组（可改人数），**单双号不要**；一起计时、做完才逐个点数字；打印每班一张 A4；**Borang BSSR / BMI 每位学生一张不做**
-- 首页年级按钮（2026-12-24 用户嫌要滑太久）：看得到全部班的人先选年级（记在 localStorage segak_tahun），一般老师班少不显示
+- 首页年级按钮（2026-12-24 用户嫌要滑太久）：看得到全部班的人先选年级（记在 localStorage segak_tahun），一般老师班少不显示；每个年级一种颜色（.w1–.w6，用户要求）
 - 权限：教那班的 PJ 老师（kk_segak_kelas）、科主任（kk_segak_panitia）、行政（kk_admin）；管理员可在网页换体育老师
 - PJ 老师名单来源（Drive）：三至六年级「2027 final上午班分配表」分页 23122026（47 班）；一、二年级「2027下午班配课表(ALAM & MANUSIA OPSYEN SN)」22/12。下午班另有 PLAN B NEW（1E 1F 1K 2B 2C 2D 2I 2J 不同），等 DEE KA SIEW 确认；系统学生仍是 49 班（3J、5N 没有 PJ 老师）
 - `supabase/segak.sql`：只存原始数字，网页算分；kk_segak_simpan 只动那一项 → 两部手机可同填一班；没网络先存 localStorage segak_q_<email>，自动补送
