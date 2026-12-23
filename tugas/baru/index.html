@@ -247,6 +247,25 @@
   .lst .li:after{content:'›';margin-left:auto;color:var(--mut);font-size:20px}
   /* 2026-12-21 校外比赛分 3 步 */
   .ptnav{display:flex;gap:6px;margin-bottom:12px}
+  /* FB 发文（2026-12-23） */
+  .fbj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+  .fbj button{min-height:56px;font:inherit;font-weight:700;font-size:14px;border-radius:12px;border:2px solid var(--red);background:#fff;color:var(--red);cursor:pointer;padding:8px}
+  .fbj button[aria-pressed="true"]{background:var(--red);color:#fff}
+  .fb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #gs-foto input,#gs-foto textarea,#gs-foto select{width:100%;margin-bottom:10px}
+  .fbprog{height:10px;border-radius:8px;background:#eee;overflow:hidden;margin:8px 0}.fbprog i{display:block;height:100%;background:var(--red);transition:width .2s}
+  .fbi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+  .fbi h3{margin:4px 0 4px;font-size:17px}
+  .fbi .tg{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:#FFF8E1;color:#8A6A00;margin-right:6px}
+  .fbi .tg.pt{background:#fde8ea;color:#B51F2B}
+  .fbth{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0}
+  .fbth img,.fbth span{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee;display:grid;place-items:center;font-size:13px;color:#6B625A}
+  .fbi textarea{width:100%;min-height:180px;font:inherit;font-size:14px;line-height:1.5;margin:6px 0}
+  .fbb{display:flex;flex-wrap:wrap;gap:8px}
+  .fbb button,.fbb a{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;color:#2A1D00;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .fbb .siap{background:#1f7a3d;border-color:#1f7a3d;color:#fff}
+  .fbb .utama{background:var(--red);border-color:var(--red);color:#fff}
+  .fbk{display:block;background:var(--red);color:#fff;text-decoration:none}.fbk h3{color:#fff}
   .kad .ulang{margin-top:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid currentColor;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer}
   .ptnav button{flex:1;min-height:44px;font:inherit;font-size:12px;font-weight:700;padding:9px 4px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--mut);cursor:pointer}
   .ptnav button.on{background:var(--gold);border-color:var(--gold);color:var(--goldtx)}
@@ -268,6 +287,8 @@
   <a class="n g" data-r="#/guru/info" href="#/guru/info">Pengumuman · 通告</a>
   <a class="n g" data-r="#/guru/surat" href="#/guru/surat">Surat Lantikan · 委任信</a>
   <a class="n g" data-r="#/guru/bahan" href="#/guru/bahan">Bahan Mesyuarat · 会议资料</a>
+  <a class="n g" data-r="#/guru/foto" href="#/guru/foto">Gambar Aktiviti · 上载活动照片</a>
+  <a class="n g" data-r="#/guru/fb" href="#/guru/fb" id="fb-side" hidden>FB Sekolah · FB 待发文</a>
   <div class="h" style="color:#8A6A00">PENGURUSAN MURID</div>
   <a class="n m" data-r="#/murid" href="#/murid">Semua fungsi · 全部功能</a>
     <a class="n m" data-r="-" href="../../hadir/">Kehadiran · 点名</a>
@@ -307,6 +328,7 @@
   </div>
   <div class="hband"><div class="bar"></div><p class="hsapa">Selamat datang 欢迎 · Kokurikulum 2027</p><h1 id="hnama">KOKURIKULUM 2027</h1><div class="chips" id="chips"></div><button type="button" class="keluar2" onclick="logKeluar()">Log keluar · 登出</button></div>
 <div class="hcards">
+    <a class="kad fbk" id="fbkad" href="#/guru/fb" hidden></a>
     <div class="kad me" id="minggu" hidden></div>
     <a class="kad semua" id="semua" href="../../hadir/" hidden></a>
     <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
@@ -335,6 +357,8 @@
         <a href="#/guru/info"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></span><span class="t"><b>Pengumuman · 通告</b><small id="infoS"></small></span><span class="nb" id="infoN" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
         <a href="#/guru/surat"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h7M9 17h5"></path></svg></span><span class="t"><b>Surat Lantikan &amp; Penubuhan 2027</b><small>委任信 / 成立信 · 下载打印</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
         <a href="#/guru/bahan"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg></span><span class="t"><b>Bahan Mesyuarat · 会议资料</b><small id="bahanS"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/foto"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"></path><circle cx="12" cy="13" r="4"></circle></svg></span><span class="t"><b>Muat Naik Gambar Aktiviti · 上载活动照片</b><small>学校活动照片放上 FB · 原图、不限张数</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+        <a href="#/guru/fb" id="fb-link" hidden><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h-3a4 4 0 0 0-4 4v3H5v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></span><span class="t"><b>FB Sekolah · FB 待发文</b><small>复制文案、下载照片、按已发布</small></span><span class="nb" id="fbN" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
       </div>
     </div>
     <div id="gsub" hidden>
@@ -346,6 +370,33 @@
         <div id="srtout" style="margin-top:8px"></div>
       </div>
       <div id="gs-bahan"><div id="bahan"></div></div>
+      <div class="box" id="gs-foto">
+        <h2>Muat Naik Gambar Aktiviti · 上载活动照片</h2>
+        <div class="mut2" style="margin:0 0 10px">Semua aktiviti sekolah. Gambar asal (tidak dimampatkan) disimpan di Drive untuk FB sekolah. 一切学校活动都可以上载；照片照原图存进 Drive，给负责 FB 的老师发文。</div>
+        <div class="fbj" id="fbj"><button type="button" data-j="aktiviti" aria-pressed="true">📸 Aktiviti sekolah<br>学校活动</button><button type="button" data-j="pertandingan" aria-pressed="false">🏆 Gambar pertandingan<br>补比赛照片</button></div>
+        <div id="fb-akt">
+          <label class="lbl" for="fb-tajuk">Nama aktiviti · 活动名称 *</label><input id="fb-tajuk" maxlength="150" placeholder="contoh: Hari Sukan Tahunan 运动会">
+          <div class="fb2"><div><label class="lbl" for="fb-tarikh">Tarikh · 日期 *</label><input id="fb-tarikh" type="date"></div>
+          <div><label class="lbl" for="fb-tempat">Tempat · 地点</label><input id="fb-tempat" maxlength="200"></div></div>
+          <label class="lbl" for="fb-isi">Penerangan ringkas (中文) · 简单说明</label><textarea id="fb-isi" rows="3" maxlength="2000"></textarea>
+          <label class="lbl" for="fb-isibm">Penerangan ringkas (BM)</label><textarea id="fb-isibm" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div id="fb-ptw" hidden>
+          <label class="lbl" for="fb-pt">Pilih pertandingan · 选比赛（60 天内提交的成绩）*</label><select id="fb-pt"><option value="">Memuatkan… 读取中…</option></select>
+        </div>
+        <label class="lbl" for="fb-fail">Gambar · 照片 *（boleh pilih banyak · 可以一次选很多张）</label>
+        <input id="fb-fail" type="file" accept="image/*" multiple>
+        <div class="mut2" id="fb-ringkas"></div>
+        <button type="button" class="ptnext" id="fb-hantar">Muat naik 上载</button>
+        <div id="fb-msg" aria-live="polite"></div>
+      </div>
+      <div id="gs-fb">
+        <div class="box">
+          <h2>FB Sekolah · FB 待发文</h2>
+          <div class="fbj" id="fbtab"><button type="button" data-t="baru" aria-pressed="true">⏳ Belum 待发 <span id="fbtabN"></span></button><button type="button" data-t="lain" aria-pressed="false">✓ Sudah 已处理</button></div>
+        </div>
+        <div id="fb-senarai"><div class="mut2">Memuatkan… 读取中…</div></div>
+      </div>
     </div>
   </div>
   <div class="slides foot-sl" id="sl-guru" data-k="guru"><img class="on" src="../foto.jpg" alt="Guru-guru SJK (C) Kuo Kuang 2"></div>
@@ -454,6 +505,12 @@
             </div>
             <div id="pts3" hidden>
             <div id="ptring" class="ptring"></div>
+            <div id="f-fbw" style="margin:12px 0 4px;background:#FFF8E1;border:1px solid #F2C230;border-radius:8px;padding:10px">
+              <label class="lbl" for="f-fbfoto">📷 Gambar pertandingan / penyampaian hadiah 比赛 / 领奖照片（untuk FB sekolah · 放学校 FB，可不填）</label>
+              <input id="f-fbfoto" type="file" accept="image/*" multiple>
+              <div class="mut2">Gambar asal, tiada had bilangan. 原图上载、不限张数。不需要证书照片。</div>
+              <div id="f-fbmsg"></div>
+            </div>
             <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-weight:bold;background:#fff8e6;border:1px solid #d4a017;border-radius:6px;padding:8px">
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
@@ -1186,6 +1243,9 @@ function ptHantar() {
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     ptSimpanSaya(d, g('f-nama'), murid.map(function (m) { return m.nama; }).join(', '));
+    var fbf = document.getElementById('f-fbfoto'), fbl = [].slice.call(fbf.files || []);   // 2026-12-23：比赛 / 领奖照片 → 学校 FB
+    if (fbl.length && typeof fbMuatNaik === 'function') { fbMuatNaik({ jenis: 'fbmula', jenisA: 'pertandingan', ptId: d.id }, fbl, document.getElementById('f-fbmsg')); }
+    fbf.value = '';
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
@@ -1660,11 +1720,13 @@ function route() {
     document.getElementById(id).classList.toggle('on', id === (pg ? 'p' + pg : 'phome'));
   });
   if (pg === 'guru') {
-    var ok = ['info', 'surat', 'bahan'].indexOf(sub) >= 0;
+    var ok = ['info', 'surat', 'bahan', 'foto', 'fb'].indexOf(sub) >= 0;
     document.getElementById('gmenu').hidden = ok;
     document.getElementById('gsub').hidden = !ok;
-    ['info', 'surat', 'bahan'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
+    ['info', 'surat', 'bahan', 'foto', 'fb'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
     if (sub === 'surat') suratBuka();
+    if (sub === 'foto') fotoBuka();
+    if (sub === 'fb') fbBuka();
   }
   if (pg === 'murid') {
     if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
@@ -1769,6 +1831,7 @@ function homeSaya() {
   if (HOME_SUDAH || !SAYA) return; HOME_SUDAH = true;
   document.getElementById('hnama').textContent = SAYA.nama || String(SAYA.email || '').split('@')[0].toUpperCase();
   kadMuat('minggu', mingguSaya);
+  fbSemak();
   if (SAYA.admin) kadMuat('semua', semuaSekolah);
 }
 // 首页卡读取失败：显示「重试」，不用重新整理整页（2026-12-23）
@@ -1831,6 +1894,181 @@ show = function (n) {
   if (b) b.hidden = !SAYA || !SAYA.nama || String(n).toUpperCase() === String(SAYA.nama).toUpperCase();
 };
 function showSaya() { document.getElementById('q').value = ''; show(SAYA.nama); }
+
+/* ===== 学校 FB 发文（2026-12-23）=====
+   ① 上载活动照片（任何登入老师；原图、一张一张传、不限张数）→ Apps Script fbmula / fbfoto / fbsiap（寄电邮给 FB 老师）
+   ② FB 待发文（只限 FB 老师 + GPK KK）：自动写好中文 + 国文文案，可改、复制；打开 Drive 文件夹下载原图；已发布 / 不发 */
+var FB_J = 'aktiviti', FB_SIAP = false, FB_L = null, FB_TAB = 'baru', FB_BOLEH = null;
+function fbSemak() {   // 首页：FB 老师看到「待发文」卡 + 菜单
+  lapor({ jenis: 'baca', api: 'fbboleh' }, true).then(function (d) {
+    FB_BOLEH = !!(d && d.boleh);
+    if (!FB_BOLEH) return;
+    document.getElementById('fb-link').hidden = false; document.getElementById('fb-side').hidden = false;
+    return fbMuat().then(function () {
+      var n = FB_L.filter(function (x) { return x.status === 'baru'; }).length, k = document.getElementById('fbkad'), b = document.getElementById('fbN');
+      b.textContent = n; b.hidden = !n;
+      k.innerHTML = '<h3>📣 FB SEKOLAH · FB 待发文</h3><div class="big">' + n + ' menunggu 则待发</div><span class="lagi">Buka 打开 ›</span>';
+      k.hidden = !n;
+    });
+  }).catch(function () {});
+}
+function fbMuat() {
+  return lapor({ jenis: 'baca', api: 'fb' }, true).then(function (d) { if (!d || !d.ok) throw new Error((d && d.ralat) || 'Gagal'); FB_L = d.senarai || []; return FB_L; });
+}
+function fotoBuka() {
+  if (FB_SIAP) return; FB_SIAP = true;
+  [].forEach.call(document.querySelectorAll('#fbj button'), function (b) {
+    b.onclick = function () {
+      FB_J = b.dataset.j;
+      [].forEach.call(document.querySelectorAll('#fbj button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.getElementById('fb-akt').hidden = FB_J !== 'aktiviti'; document.getElementById('fb-ptw').hidden = FB_J !== 'pertandingan';
+      if (FB_J === 'pertandingan') fbPtSenarai();
+    };
+  });
+  var f = document.getElementById('fb-fail');
+  f.onchange = function () {
+    var n = f.files.length, mb = [].reduce.call(f.files, function (a, x) { return a + x.size; }, 0) / 1048576;
+    document.getElementById('fb-ringkas').textContent = n ? n + ' gambar 张照片 · ' + mb.toFixed(1) + ' MB' : '';
+  };
+  document.getElementById('fb-hantar').onclick = fbHantar;
+}
+var FB_PT_SIAP = false;
+function fbPtSenarai() {
+  if (FB_PT_SIAP) return; FB_PT_SIAP = true;
+  var d = new Date(Date.now() - 60 * 864e5), dari = d.toISOString().slice(0, 10), sel = document.getElementById('fb-pt');
+  lapor({ jenis: 'baca', api: 'pt', dari: dari, hingga: '9999' }).then(function (r) {
+    var by = {}, l = [];
+    ((r && r.senarai) || []).forEach(function (x) { if (!by[x.id]) { by[x.id] = x; l.push(x); } });
+    l.sort(function (a, b) { return a.dihantar < b.dihantar ? 1 : -1; });
+    sel.innerHTML = '<option value="">— Pilih 选择 —</option>' + l.map(function (x) {
+      return '<option value="' + esc(x.id) + '">' + esc(x.tarikh + ' · ' + x.pertandingan + ' (' + String(x.peringkat).split(' ')[0] + ')') + '</option>';
+    }).join('');
+  }).catch(function () { FB_PT_SIAP = false; sel.innerHTML = '<option value="">Gagal 读取失败，请重新打开</option>'; });
+}
+function fbBaca(file) {
+  return new Promise(function (ok, ng) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { ng(new Error('read')); }; r.readAsDataURL(file); });
+}
+// 一张一张传原图（不压缩）；失败的再试一次；最后寄通知
+function fbMuatNaik(mula, files, msg) {
+  var bil = files.length, ok = 0, gagal = [];
+  msg.innerHTML = '<div>Memuat naik 上载中… <b id="fbn">0 / ' + bil + '</b></div><div class="fbprog"><i id="fbp" style="width:0"></i></div>';
+  return lapor(mula).then(function (d) {
+    if (!d || !d.ok) throw new Error((d && d.ralat) || 'Gagal 失败');
+    var id = d.id, i = 0;
+    function satu(f, cuba) {
+      return fbBaca(f).then(function (data) {
+        var mime = (data.match(/^data:([^;]+);/) || [])[1] || '';
+        if (!/^image\/(jpeg|png|heic|heif|webp)$/.test(mime) && f.type) data = data.replace(/^data:[^;]*;/, 'data:' + f.type + ';');
+        return lapor({ jenis: 'fbfoto', id: id, nama: f.name, data: data });
+      }).then(function (r) { if (!r || !r.ok) throw new Error((r && r.ralat) || 'Gagal'); })
+        .catch(function (e) { if (cuba < 1) return satu(f, cuba + 1); gagal.push(f.name + '：' + (e.message || e)); });
+    }
+    function lagi() {
+      if (i >= bil) return;
+      var f = files[i++];
+      return satu(f, 0).then(function () {
+        ok = i - gagal.length;
+        document.getElementById('fbn').textContent = i + ' / ' + bil;
+        document.getElementById('fbp').style.width = (i / bil * 100) + '%';
+        return lagi();
+      });
+    }
+    return lagi().then(function () {
+      if (ok) lapor({ jenis: 'fbsiap', id: id }, true).catch(function () {});
+      msg.innerHTML = (ok ? '<span class="pill ok">✓ ' + ok + ' gambar dimuat naik 张照片已上载，已通知 FB 老师。</span>' : '') +
+        (gagal.length ? '<div class="pill hi" style="margin-top:6px">✗ ' + gagal.length + ' gagal 张失败：<br>' + gagal.map(esc).join('<br>') + '</div>' : '');
+      return { ok: ok, gagal: gagal, id: id };
+    });
+  }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; return { ok: 0, gagal: [] }; });
+}
+function fbHantar() {
+  var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('fb-msg'), f = document.getElementById('fb-fail');
+  var mula = FB_J === 'pertandingan' ? { jenis: 'fbmula', jenisA: 'pertandingan', ptId: g('fb-pt') }
+    : { jenis: 'fbmula', jenisA: 'aktiviti', tajuk: g('fb-tajuk'), tarikh: g('fb-tarikh'), tempat: g('fb-tempat'), isi: g('fb-isi'), isiBm: g('fb-isibm') };
+  var err = FB_J === 'pertandingan' ? (!mula.ptId ? 'pilih pertandingan 选比赛' : '') : (!mula.tajuk ? 'nama aktiviti 活动名称' : !mula.tarikh ? 'tarikh 日期' : '');
+  if (!err && !f.files.length) err = 'gambar 照片';
+  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
+  var btn = document.getElementById('fb-hantar'); btn.disabled = true;
+  fbMuatNaik(mula, [].slice.call(f.files), msg).then(function (r) {
+    btn.disabled = false;
+    if (r.ok && !r.gagal.length) { f.value = ''; document.getElementById('fb-ringkas').textContent = ''; ['fb-tajuk', 'fb-tempat', 'fb-isi', 'fb-isibm'].forEach(function (k) { document.getElementById(k).value = ''; }); }
+  });
+}
+/* ---------- FB 待发文 ---------- */
+function fbDua(s) { var m = String(s || '').match(/^(.*?)\s*([\u3400-\u9fff].*)$/); return m ? { bm: m[1].trim(), zh: m[2].trim() } : { bm: String(s || ''), zh: String(s || '') }; }
+function fbTgl(t) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : String(t || ''); }
+function fbTeks(x) {   // 文案模板：中文在上、国文在下（不用 AI）
+  var tg = fbTgl(x.tarikh);
+  if (x.jenis === 'pertandingan') {
+    var per = fbDua(x.peringkat), menang = (x.murid || []).filter(function (m) { return !/^Penyertaan/.test(m.pen); });
+    var baris = function (bm) { return (x.murid || []).map(function (m) { var p = fbDua(m.pen); return '• ' + m.nama + '（' + m.kelas + '）– ' + (bm ? p.bm : p.zh); }).join('\n'); };
+    var nama = x.tajuk + (x.acara ? '（' + x.acara + '）' : '');
+    return (menang.length ? '🏆 恭喜！本校学生参加【' + nama + '】（' + per.zh + '），荣获佳绩：' : '👏 本校学生积极参加【' + nama + '】（' + per.zh + '）：') + '\n' + baris(false) +
+      '\n📅 ' + tg + (x.penganjur ? ' · 主办：' + x.penganjur : '') + '\n感谢老师们的指导和家长们的支持！' +
+      '\n\n' + (menang.length ? '🏆 Tahniah! Murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):' : '👏 Penyertaan murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):') + '\n' + baris(true) +
+      '\n📅 ' + tg + (x.penganjur ? ' · Anjuran: ' + x.penganjur : '') + '\nTerima kasih kepada guru dan ibu bapa atas sokongan!\n\n#SJKCKuoKuang2 #Kokurikulum';
+  }
+  return '📸 ' + x.tajuk + '\n📅 ' + tg + (x.tempat ? ' · 📍 ' + x.tempat : '') + (x.isi ? '\n\n' + x.isi : '') + (x.isiBm ? '\n\n' + x.isiBm : '') + '\n\n#SJKCKuoKuang2';
+}
+function fbBuka() {
+  if (FB_BOLEH === false) { document.getElementById('fb-senarai').innerHTML = '<div class="box mut2">Hanya guru FB sekolah. 只有负责学校 FB 的老师可以看。</div>'; return; }
+  [].forEach.call(document.querySelectorAll('#fbtab button'), function (b) {
+    b.onclick = function () { FB_TAB = b.dataset.t; [].forEach.call(document.querySelectorAll('#fbtab button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fbPapar(); };
+  });
+  fbMuat().then(fbPapar).catch(function (e) { document.getElementById('fb-senarai').innerHTML = '<div class="box"><span class="pill hi">' + esc(e.message || e) + '</span></div>'; });
+}
+function fbPapar() {
+  var box = document.getElementById('fb-senarai'), l = (FB_L || []).filter(function (x) { return FB_TAB === 'baru' ? x.status === 'baru' : x.status !== 'baru'; });
+  document.getElementById('fbtabN').textContent = '(' + (FB_L || []).filter(function (x) { return x.status === 'baru'; }).length + ')';
+  if (!l.length) { box.innerHTML = '<div class="box mut2">' + (FB_TAB === 'baru' ? 'Tiada. 没有待发的。🎉' : 'Belum ada. 还没有。') + '</div>'; return; }
+  box.innerHTML = '';
+  l.forEach(function (x) {
+    var el = document.createElement('article'); el.className = 'fbi';
+    var st = x.status === 'siap' ? '✓ Sudah dihantar 已发布' : x.status === 'tidak' ? '✕ Tidak dihantar 不发' : '';
+    el.innerHTML = '<span class="tg' + (x.jenis === 'pertandingan' ? ' pt' : '') + '">' + (x.jenis === 'pertandingan' ? '🏆 Pertandingan 比赛' : '📸 Aktiviti 活动') + '</span>' +
+      '<span class="mut2">' + esc(fbTgl(x.tarikh)) + (x.oleh ? ' · ' + esc(x.oleh) : '') + '</span><h3>' + esc(x.tajuk) + '</h3>' +
+      (st ? '<div class="mut2">' + st + (x.statusOleh ? ' · ' + esc(x.statusOleh) + ' ' + esc(x.statusMasa || '') : '') + '</div>' : '') +
+      (x.bil ? '<div class="fbth"></div>' : '<div class="pill hi" style="margin:8px 0">⚠️ Belum ada gambar 还没有照片' + (x.jenis === 'pertandingan' ? '（老师可在「上载活动照片 › 补比赛照片」加）' : '') + '</div>') +
+      '<label class="lbl">Teks FB 文案（boleh ubah 可以改）</label><textarea></textarea>' +
+      '<div class="fbb"><button type="button" class="utama" data-a="salin">📋 Salin 复制文案</button>' +
+      (x.folder ? '<a href="' + esc(x.folder) + '" target="_blank" rel="noopener">📂 Gambar asal 原图（Drive 下载）</a>' : '') +
+      (x.status === 'baru' ? '<button type="button" class="siap" data-a="siap">✓ Sudah dihantar 已发布</button><button type="button" data-a="tidak">✕ Tidak 不发</button>'
+                           : '<button type="button" data-a="baru">↩ Kembali 移回待发</button>') + '</div><div class="mut2 fbm" aria-live="polite"></div>';
+    var ta = el.querySelector('textarea'); ta.value = x.teks || fbTeks(x);
+    el.querySelector('[data-a="salin"]').onclick = function () {
+      var m = el.querySelector('.fbm');
+      (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { m.textContent = '✓ Disalin 已复制，可以贴到 FB'; },
+        function () { ta.select(); try { document.execCommand('copy'); m.textContent = '✓ Disalin 已复制'; } catch (e) { m.textContent = 'Sila salin sendiri 请手动复制'; } });
+    };
+    [].forEach.call(el.querySelectorAll('[data-a="siap"],[data-a="tidak"],[data-a="baru"]'), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        lapor({ jenis: 'fbstatus', kunci: x.kunci, status: b.dataset.a, teks: ta.value }).then(function (r) {
+          if (!r || !r.ok) throw new Error((r && r.ralat) || 'Gagal');
+          x.status = b.dataset.a; x.teks = ta.value; x.statusOleh = (SAYA && SAYA.nama) || ''; fbPapar(); fbSemakLencana();
+        }).catch(function (e) { b.disabled = false; el.querySelector('.fbm').textContent = e.message || e; });
+      };
+    });
+    box.appendChild(el);
+    if (x.bil && x.fbid) fbGambar(el.querySelector('.fbth'), x);
+  });
+}
+function fbSemakLencana() {
+  var n = (FB_L || []).filter(function (x) { return x.status === 'baru'; }).length, b = document.getElementById('fbN'), k = document.getElementById('fbkad');
+  b.textContent = n; b.hidden = !n; if (!n) k.hidden = true; else { var big = k.querySelector('.big'); if (big) big.textContent = n + ' menunggu 则待发'; }
+}
+function fbGambar(box, x) {   // 预览：前 8 张小图（原图在 Drive）
+  lapor({ jenis: 'baca', api: 'fbfoto', id: x.fbid }, true).then(function (d) {
+    var l = (d && d.foto) || []; box.innerHTML = '';
+    l.slice(0, 8).forEach(function (f, i) {
+      var a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.title = f.nama;
+      var im = document.createElement('img'); im.alt = f.nama; a.appendChild(im);
+      if (i === 7 && l.length > 8) { var s = document.createElement('span'); s.textContent = '+' + (l.length - 7); a.replaceChild(s, im); }
+      else lapor({ jenis: 'baca', api: 'fbthumb', id: x.fbid, fid: f.id }, true).then(function (t) { if (t && t.ok) im.src = t.data; }).catch(function () {});
+      box.appendChild(a);
+    });
+  }).catch(function () {});
+}
 </script>
 </body>
 </html>

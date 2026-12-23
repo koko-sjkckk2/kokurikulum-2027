@@ -129,6 +129,10 @@ function doPost(e) {
     if (body.jenis === 'surat') return json_(janaSurat_(body));
     if (body.jenis === 'izin') return json_(izinHantar_(body));
     if (body.jenis === 'izinguru') return json_(izinGuru_(body));
+    if (body.jenis === 'fbmula') return json_(fbMula_(body));
+    if (body.jenis === 'fbfoto') return json_(fbFoto_(body));
+    if (body.jenis === 'fbsiap') return json_(fbSiap_(body));
+    if (body.jenis === 'fbstatus') return json_(fbStatus_(body));
     return json_(jana_(body));
   } catch (err) {
     var o = { ok: false, ralat: String(err && err.message || err) };
@@ -163,7 +167,9 @@ function tugasBoleh_(token) {   // → {nama, email, admin}；不合格 throw（
   return o;
 }
 function tugasBaca_(b) {   // POST {jenis:'baca', api, token, …原本 GET 的参数}
-  tugasBoleh_(b.token);
+  var saya = tugasBoleh_(b.token);
+  if (b.api === 'fbboleh') return { ok: true, boleh: fbBoleh_(saya) };
+  if (b.api === 'fb' || b.api === 'fbfoto' || b.api === 'fbthumb') return fbBaca_(b, saya);
   if (b.api === 'bakat') return bakatKelas_(b.kelas);
   if (b.api === 'pt') return ptBaca_(b);
   if (b.api === 'surat') return suratSenarai_();
@@ -1538,4 +1544,182 @@ function notisAwam_() {
   var o = { ok: true, notis: l };
   try { cache.put('notis_awam', JSON.stringify(o), 120); } catch (x) {}
   return o;
+}
+
+// ------------------------------------------------------------------
+//  学校 FB 发文（2026-12-23 用户要求）
+//  ① 任何登入老师：上载学校活动照片（原图、不压缩、不限张数，一张一张传）→ Drive「12 FB SEKOLAH 2027 (SISTEM)」/AKTIVITI|PERTANDINGAN/日期 名称/
+//  ② 比赛：校外比赛记录自动列出（全部，含参与）；比赛 / 领奖照片可以填成绩时加，或之后补
+//  ③ FB 待发列表：只限 FB_GURU（名字）/ FB_EMEL（GPK KK 帐号）；改文案、已发布 / 不发
+//  ④ 上载完成通知：寄电邮给脚本属性 FB_NOTIS（逗号分隔，FB 老师认领名字后再设）
+var FB_NAME = '12 FB SEKOLAH 2027 (SISTEM)';
+var FB_GURU = ['CHEONG JIA YEE', 'SHERRI TEE SHI EN', 'CHING ZHI HANG'];
+var FB_EMEL = ['zhihangching95@gmail.com', 'g-01010802@moe-dl.edu.my'];
+var FB_HEAD = ['ID', 'Dihantar', 'Jenis', 'Tarikh', 'Tajuk', 'Tempat', 'Penerangan (中文)', 'Penerangan (BM)', 'Bil foto', 'Folder', 'Emel pengisi', 'Pengisi',
+               'PT ID', 'Status', 'Teks FB', 'Status oleh', 'Status masa'];
+var FB_C = { id: 0, masa: 1, jenis: 2, tarikh: 3, tajuk: 4, tempat: 5, isi: 6, isiBm: 7, bil: 8, folder: 9, emel: 10, oleh: 11, pt: 12, status: 13, teks: 14, sOleh: 15, sMasa: 16 };
+var FB_MIME = /^image\/(jpeg|png|heic|heif|webp)$/;
+function fbBoleh_(saya) {
+  return FB_EMEL.indexOf(String(saya.email || '').toLowerCase()) >= 0 || FB_GURU.indexOf(String(saya.nama || '').toUpperCase()) >= 0;
+}
+function fbRoot_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('ROOT_FB');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var parent;
+  try { parent = DriveApp.getFolderById(AJK_PARENT); } catch (x) { parent = DriveApp.getRootFolder(); }
+  var it = parent.getFoldersByName(FB_NAME), root = it.hasNext() ? it.next() : parent.createFolder(FB_NAME);
+  kongsi_(root); props.setProperty('ROOT_FB', root.getId());
+  return root;
+}
+function fbSheet_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('FB_SHEET');
+  if (id) { try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (x) {} }
+  var ss = SpreadsheetApp.create('DATA FB SEKOLAH 2027');
+  DriveApp.getFileById(ss.getId()).moveTo(fbRoot_());
+  var sh = ss.getSheets()[0]; sh.setName('FB');
+  sh.getRange(1, 1, 1, FB_HEAD.length).setValues([FB_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1);
+  props.setProperty('FB_SHEET', ss.getId());
+  return sh;
+}
+function fbBaris_(sh) {   // → [{r (行号), v (值)}]
+  var d = sh.getDataRange().getValues(), o = [];
+  for (var i = 1; i < d.length; i++) if (d[i] && d[i][0]) o.push({ r: i + 1, v: d[i].map(function (x) { return x == null ? '' : String(x); }) });
+  return o;
+}
+function fbNamaFail_(n) { return String(n || 'foto').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'foto'; }
+function fbPt_(ptId) {   // 比赛记录（同 ID 全部学生）
+  var d = ptSheet_().getDataRange().getValues(), o = null;
+  for (var i = 1; i < d.length; i++) {
+    var r = d[i]; if (String(r[0]) !== ptId) continue;
+    if (!o) o = { id: ptId, masa: String(r[1]), tajuk: String(r[2]), peringkat: String(r[3]), tarikh: String(r[4]).slice(0, 10), penganjur: String(r[5] || ''),
+                  jenisP: String(r[7] || ''), acara: String(r[8] || ''), murid: [] };
+    o.murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]) });
+  }
+  return o;
+}
+function fbMula_(b) {
+  var saya = tugasBoleh_(b.token);
+  function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
+  var jenis = b.jenisA === 'pertandingan' ? 'pertandingan' : 'aktiviti', tajuk, tarikh, ptId = '';
+  if (jenis === 'pertandingan') {
+    ptId = t(b.ptId, 20);
+    var pt = /^\d{12}-\d{3}$/.test(ptId) ? fbPt_(ptId) : null;
+    if (!pt) throw new Error('Rekod pertandingan tidak dijumpai. 找不到这个比赛记录。');
+    tajuk = pt.tajuk; tarikh = pt.tarikh;
+  } else {
+    tajuk = t(b.tajuk, 150); tarikh = t(b.tarikh, 10);
+    if (!tajuk) throw new Error('Sila isi nama aktiviti. 请填活动名称。');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
+  }
+  hadKadar_('fbmula_' + saya.email, 60, 600);
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = fbSheet_();
+    if (ptId) {   // 同一个比赛只有一笔
+      var ada = fbBaris_(sh).filter(function (x) { return x.v[FB_C.pt] === ptId; })[0];
+      if (ada && ada.v[FB_C.folder]) return { ok: true, id: ada.v[FB_C.id], folder: 'https://drive.google.com/drive/folders/' + ada.v[FB_C.folder] };
+    }
+    var f = sub_(fbRoot_(), jenis === 'pertandingan' ? 'PERTANDINGAN' : 'AKTIVITI').createFolder(fbNamaFail_(tarikh + ' ' + tajuk));
+    var id = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+    var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
+    var row = [id, masa, jenis, tarikh, tajuk, t(b.tempat), t(b.isi, 2000), t(b.isiBm, 2000), '0', f.getId(), saya.email, saya.nama || saya.email, ptId, 'baru', '', '', ''];
+    if (ptId && ada) { row[FB_C.status] = ada.v[FB_C.status]; row[FB_C.teks] = ada.v[FB_C.teks]; sh.getRange(ada.r, 1, 1, FB_HEAD.length).setNumberFormat('@').setValues([row]); }
+    else sh.getRange(sh.getLastRow() + 1, 1, 1, FB_HEAD.length).setNumberFormat('@').setValues([row]);
+    return { ok: true, id: id, folder: f.getUrl() };
+  } finally { lock.releaseLock(); }
+}
+function fbCari_(id) {
+  var sh = fbSheet_(), x = fbBaris_(sh).filter(function (b) { return b.v[FB_C.id] === String(id || ''); })[0];
+  if (!x) throw new Error('Rekod tidak dijumpai. 找不到这笔记录。');
+  x.sh = sh; return x;
+}
+function fbFoto_(b) {
+  var saya = tugasBoleh_(b.token), x = fbCari_(b.id);
+  if (x.v[FB_C.jenis] !== 'pertandingan' && x.v[FB_C.emel] !== saya.email && !fbBoleh_(saya)) throw new Error('Bukan rekod anda. 这不是你上载的活动。');
+  var m = String(b.data || '').match(/^data:([^;]+);base64,(.+)$/);
+  if (!m || !FB_MIME.test(m[1])) throw new Error('Hanya gambar (JPG / PNG / HEIC). 只收图片。');
+  var bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 30 * 1024 * 1024) throw new Error('Gambar melebihi 30 MB. 照片超过 30 MB。');
+  hadKadar_('fbfoto_' + saya.email, 2000, 600);
+  DriveApp.getFolderById(x.v[FB_C.folder]).createFile(Utilities.newBlob(bytes, m[1], fbNamaFail_(b.nama)));
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var y = fbCari_(b.id), n = (parseInt(y.v[FB_C.bil], 10) || 0) + 1;
+    y.sh.getRange(y.r, FB_C.bil + 1).setNumberFormat('@').setValue(String(n));
+  } finally { lock.releaseLock(); }
+  CacheService.getScriptCache().remove('fb_senarai');
+  return { ok: true, bil: n };
+}
+function fbSiap_(b) {   // 老师上载完成 → 寄电邮通知 FB 老师
+  var saya = tugasBoleh_(b.token), x = fbCari_(b.id);
+  var ke = String(PropertiesService.getScriptProperties().getProperty('FB_NOTIS') || '').split(',').map(function (e) { return e.trim(); }).filter(Boolean);
+  if (!ke.length) return { ok: true, dihantar: 0 };
+  var tajuk = x.v[FB_C.tajuk], bil = x.v[FB_C.bil];
+  try { MailApp.sendEmail({ to: ke.join(','), subject: '📣 FB Sekolah: ' + tajuk + '（' + bil + ' 张照片）',
+    body: (saya.nama || saya.email) + ' 上载了「' + tajuk + '」' + bil + ' 张照片，等待发 FB。\n' + saya.nama + ' memuat naik ' + bil + ' gambar untuk "' + tajuk + '".\n\n' +
+          '打开 FB 待发文 Buka: https://koko-sjkckk2.github.io/kokurikulum-2027/tugas/#/guru/fb\n照片 Gambar: https://drive.google.com/drive/folders/' + x.v[FB_C.folder] }); }
+  catch (e) { return { ok: true, dihantar: 0, ralat: String(e && e.message || e) }; }   // 还没授权寄信时，照片照样上载成功
+  return { ok: true, dihantar: ke.length };
+}
+// 部署后在编辑器运行一次：授权寄电邮 + 建好 FB 文件夹和 Sheet
+function ujiFb() { Logger.log(fbSheet_().getParent().getUrl()); MailApp.getRemainingDailyQuota();
+}
+function fbBaca_(b, saya) {
+  if (!fbBoleh_(saya)) throw new Error('Hanya guru FB sekolah. 只有负责学校 FB 的老师可以看。');
+  if (b.api === 'fb') return fbSenarai_();
+  var x = fbCari_(b.id), f = DriveApp.getFolderById(x.v[FB_C.folder]), it = f.getFiles(), l = [];
+  while (it.hasNext()) { var fl = it.next(); l.push({ id: fl.getId(), nama: fl.getName(), url: fl.getUrl() }); }
+  if (b.api === 'fbfoto') return { ok: true, foto: l, folder: f.getUrl() };
+  if (!l.some(function (y) { return y.id === b.fid; })) return { ok: false, ralat: 'Tiada. 没有这张照片。' };
+  return thumb_(b.fid, 'fb');
+}
+function fbSenarai_() {
+  var fb = fbBaris_(fbSheet_()), byPt = {}, o = [];
+  fb.forEach(function (x) { if (x.v[FB_C.pt]) byPt[x.v[FB_C.pt]] = x.v; });
+  function item(v) {
+    return { kunci: v[FB_C.id], fbid: v[FB_C.id], jenis: v[FB_C.jenis], masa: v[FB_C.masa], tarikh: v[FB_C.tarikh], tajuk: v[FB_C.tajuk], tempat: v[FB_C.tempat],
+             isi: v[FB_C.isi], isiBm: v[FB_C.isiBm], bil: parseInt(v[FB_C.bil], 10) || 0, folder: v[FB_C.folder] ? 'https://drive.google.com/drive/folders/' + v[FB_C.folder] : '',
+             oleh: v[FB_C.oleh], status: v[FB_C.status] || 'baru', teks: v[FB_C.teks], statusOleh: v[FB_C.sOleh], statusMasa: v[FB_C.sMasa] };
+  }
+  fb.forEach(function (x) { if (x.v[FB_C.jenis] === 'aktiviti') o.push(item(x.v)); });
+  var d = ptSheet_().getDataRange().getValues(), kump = {}, susun = [];
+  for (var i = 1; i < d.length; i++) {
+    var r = d[i], id = String(r[0] || ''); if (!id) continue;
+    if (!kump[id]) {
+      kump[id] = { kunci: 'pt:' + id, ptId: id, jenis: 'pertandingan', masa: String(r[1]), tarikh: String(r[4]).slice(0, 10), tajuk: String(r[2]), peringkat: String(r[3]),
+                   penganjur: String(r[5] || ''), jenisP: String(r[7] || ''), acara: String(r[8] || ''), murid: [], bil: 0, status: 'baru', teks: '', folder: '', fbid: '' };
+      susun.push(id);
+    }
+    kump[id].murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]) });
+  }
+  susun.forEach(function (id) {
+    var k = kump[id], v = byPt[id];
+    if (v) { var it2 = item(v); k.fbid = it2.fbid; k.kunci = v[FB_C.folder] ? it2.fbid : 'pt:' + id; k.bil = it2.bil; k.folder = it2.folder; k.status = it2.status; k.teks = it2.teks; k.statusOleh = it2.statusOleh; k.statusMasa = it2.statusMasa; }
+    o.push(k);
+  });
+  o.sort(function (a, b) { return a.masa < b.masa ? 1 : a.masa > b.masa ? -1 : 0; });
+  return { ok: true, senarai: o.slice(0, 300) };
+}
+function fbStatus_(b) {
+  var saya = tugasBoleh_(b.token);
+  if (!fbBoleh_(saya)) throw new Error('Hanya guru FB sekolah. 只有负责学校 FB 的老师可以改。');
+  var st = String(b.status || '');
+  if (['baru', 'siap', 'tidak'].indexOf(st) < 0) throw new Error('Status tidak sah.');
+  var kunci = String(b.kunci || ''), masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = fbSheet_(), l = fbBaris_(sh), x;
+    if (/^pt:/.test(kunci)) {
+      var ptId = kunci.slice(3); x = l.filter(function (y) { return y.v[FB_C.pt] === ptId; })[0];
+      if (!x) {
+        var pt = fbPt_(ptId); if (!pt) throw new Error('Rekod pertandingan tidak dijumpai. 找不到这个比赛记录。');
+        var row = [Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyMMddHHmmss') + '-' + Math.floor(Math.random() * 900 + 100), masa, 'pertandingan', pt.tarikh, pt.tajuk, '', '', '', '0', '', '', '', ptId, st, String(b.teks || '').slice(0, 5000), saya.nama || saya.email, masa];
+        sh.getRange(sh.getLastRow() + 1, 1, 1, FB_HEAD.length).setNumberFormat('@').setValues([row]);
+        return { ok: true };
+      }
+    } else x = l.filter(function (y) { return y.v[FB_C.id] === kunci; })[0];
+    if (!x) throw new Error('Rekod tidak dijumpai. 找不到这笔记录。');
+    sh.getRange(x.r, FB_C.status + 1, 1, 4).setNumberFormat('@').setValues([[st, b.teks == null ? x.v[FB_C.teks] : String(b.teks).slice(0, 5000), saya.nama || saya.email, masa]]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }

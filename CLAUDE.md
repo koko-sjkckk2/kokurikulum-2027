@@ -24,6 +24,13 @@
 - **下一步（用户 2026-12-23 定，明天继续）**：Telegram 机器人发 73 班群（用户要在 Telegram 建 bot、把它加进班群）
 - 用户想以后建自己的 skill（例：每周检查谁没交报告、开学前清测试资料）—— 等他想好
 
+## 📣 学校 FB 发文（2026-12-23，做好、待上线）
+- 用户要：一切学校活动都可上载照片（**原图、不压缩、不限张数**，一张一张传）；比赛只用比赛 / 领奖照片（不用证书），全部比赛含参与都列；文案中文 + 国文；FB 发布只限 **CHEONG JIA YEE、SHERRI TEE SHI EN** + GPK KK（FB_GURU / FB_EMEL，**不是** kk_admin）；有老师上载就通知两位 FB 老师
+- Semak Tugas › Pengurusan Guru：#/guru/foto「上载活动照片」（全部登入老师；学校活动 / 补比赛照片）、#/guru/fb「FB 待发文」（#fb-link 只给 FB 老师；待发 / 已处理；自动文案 fbTeks 可改、复制；📂 打开 Drive 文件夹下载原图；已发布 / 不发 / 移回）；FB 老师首页红卡 #fbkad「N 则待发」。校外比赛表格第 3 步多「比赛 / 领奖照片」#f-fbfoto（可不填，提交后自动上载）
+- Apps Script：POST fbmula / fbfoto（≤30 MB，JPG/PNG/HEIC/WEBP）/ fbsiap（MailApp 寄给脚本属性 FB_NOTIS，逗号分隔）/ fbstatus；POST baca api fbboleh / fb / fbfoto / fbthumb。Drive「12 FB SEKOLAH 2027 (SISTEM)」（ROOT_FB）/AKTIVITI|PERTANDINGAN/日期 名称/ + Sheet「DATA FB SEKOLAH 2027」（FB_SHEET）。部署后编辑器运行 `ujiFb()` 一次（授权寄信 + 建文件夹）
+- 待办：两位 FB 老师认领名字后，把她们 email 设进 FB_NOTIS
+- 测试：tests/gs/t_fb.js、tests/web/t_fb.py
+
 ## 🎨 家长页「才艺班」分页（2026-12-22，已上线、默认隐藏）
 - 用户要：招生时家长一个链接看到全部才艺班 + 报名方式（取代 31 页 PDF）；教练不会填表，资料由 GPK KK 改 Sheet
 - 资料：Drive 06 KELAS BAKAT 2027 › Sheet「才艺班招生资料 2027（家长页）」1GHW1Qs4qdRTFXWk-VP_RgGGfjIoGAxYdDo0TkRQ7Zqk（分页「才艺班」一班一时段一行，已填 2026 年资料；「通知」分页 = 最上面说明 +「显示在家长页」是/否）；海报文件夹 1vdpkdmQRSMlJMNhMt5Zy7STKXvu3Hk8U（文件名 = 海报文件名或班名，多张「名字 2」）

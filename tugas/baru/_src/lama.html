@@ -266,6 +266,12 @@
             </div>
             <div id="pts3" hidden>
             <div id="ptring" class="ptring"></div>
+            <div id="f-fbw" style="margin:12px 0 4px;background:#FFF8E1;border:1px solid #F2C230;border-radius:8px;padding:10px">
+              <label class="lbl" for="f-fbfoto">📷 Gambar pertandingan / penyampaian hadiah 比赛 / 领奖照片（untuk FB sekolah · 放学校 FB，可不填）</label>
+              <input id="f-fbfoto" type="file" accept="image/*" multiple>
+              <div class="mut2">Gambar asal, tiada had bilangan. 原图上载、不限张数。不需要证书照片。</div>
+              <div id="f-fbmsg"></div>
+            </div>
             <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-weight:bold;background:#fff8e6;border:1px solid #d4a017;border-radius:6px;padding:8px">
               <input type="checkbox" id="f-semak" style="width:auto;margin-top:3px">
               <span>Saya telah menyemak semua maklumat dan ia sepadan dengan sijil. 我已检查所有资料，与证书相符。</span>
@@ -1000,6 +1006,9 @@ function ptHantar() {
   }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     ptSimpanSaya(d, g('f-nama'), murid.map(function (m) { return m.nama; }).join(', '));
+    var fbf = document.getElementById('f-fbfoto'), fbl = [].slice.call(fbf.files || []);   // 2026-12-23：比赛 / 领奖照片 → 学校 FB
+    if (fbl.length && typeof fbMuatNaik === 'function') { fbMuatNaik({ jenis: 'fbmula', jenisA: 'pertandingan', ptId: d.id }, fbl, document.getElementById('f-fbmsg')); }
+    fbf.value = '';
     msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();

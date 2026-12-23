@@ -7,6 +7,7 @@ ORANG = {
   'TOK_MOE': {'boleh': True, 'nama': 'GURU A', 'email': 'g-1@moe-dl.edu.my', 'admin': False, 'sebab': None},
   'TOK_ADM': {'boleh': True, 'nama': 'GPK', 'email': 'g-9@moe-dl.edu.my', 'admin': True, 'sebab': None},
   'TOK_GMAIL': {'boleh': False, 'nama': 'GURU C', 'email': 'c@gmail.com', 'admin': False, 'sebab': 'bukan_moe'},
+  'TOK_FB': {'boleh': True, 'nama': 'CHEONG JIA YEE', 'email': 'g-6@moe-dl.edu.my', 'admin': False, 'sebab': None},
   'TOK_BELUM': {'boleh': False, 'nama': None, 'email': 'g-5@moe-dl.edu.my', 'admin': False, 'sebab': 'belum_tuntut'},
 }
 DATA = {'guru': [{'nama': 'GURU A', 'sesi': 'Pagi', 'jwt': '', 'catatan': '', 'ps': [], 'kb': [], 'bb': 'Pengakap', 'bbJ': 'Ketua', 'kp': '', 'kpJ': '', 'sp': '', 'spJ': '', 'mata': '', 'status': ''},
@@ -26,7 +27,8 @@ class Mock:
         self.data_ok = data_ok; self.calls = []; self.refresh_ok = True
         self.ocr = lambda raw: raw; self.murid = []
         self.saya = {}; self.rumah = {}; self.takwim = []; self.ringkasan = []; self.ringkasan_lap = []
-        self.gagal = {}   # 例：{'kk_rumah': 1} → 前 1 次回 500
+        self.gagal = {}
+        self.gs_extra = None   # 函数 (body, who) → dict（FB 测试用）   # 例：{'kk_rumah': 1} → 前 1 次回 500
     def attach(self, page):
         def supa(route):
             req = route.request; tok = (req.headers.get('authorization') or '').replace('Bearer ', '')
@@ -61,6 +63,9 @@ class Mock:
             if req.method == 'GET': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': False, 'login': True, 'ralat': 'Sila log masuk'}))
             who = ORANG.get(body.get('token'))
             if not who or not who['boleh']: return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': False, 'login': True, 'ralat': 'MOE'}))
+            if self.gs_extra:
+                x = self.gs_extra(body, who)
+                if x is not None: return route.fulfill(status=200, content_type='application/json', body=json.dumps(x))
             if body.get('api') == 'data':
                 if not self.data_ok: return route.abort()
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(DATA))

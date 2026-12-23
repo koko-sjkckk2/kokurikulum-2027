@@ -9,11 +9,13 @@ function route() {
     document.getElementById(id).classList.toggle('on', id === (pg ? 'p' + pg : 'phome'));
   });
   if (pg === 'guru') {
-    var ok = ['info', 'surat', 'bahan'].indexOf(sub) >= 0;
+    var ok = ['info', 'surat', 'bahan', 'foto', 'fb'].indexOf(sub) >= 0;
     document.getElementById('gmenu').hidden = ok;
     document.getElementById('gsub').hidden = !ok;
-    ['info', 'surat', 'bahan'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
+    ['info', 'surat', 'bahan', 'foto', 'fb'].forEach(function (k) { document.getElementById('gs-' + k).hidden = k !== sub; });
     if (sub === 'surat') suratBuka();
+    if (sub === 'foto') fotoBuka();
+    if (sub === 'fb') fbBuka();
   }
   if (pg === 'murid') {
     if (['bakat', 'pt', 'cari', 'cetak'].indexOf(sub) >= 0) { if (MV !== sub) masuk(sub); }
@@ -118,6 +120,7 @@ function homeSaya() {
   if (HOME_SUDAH || !SAYA) return; HOME_SUDAH = true;
   document.getElementById('hnama').textContent = SAYA.nama || String(SAYA.email || '').split('@')[0].toUpperCase();
   kadMuat('minggu', mingguSaya);
+  fbSemak();
   if (SAYA.admin) kadMuat('semua', semuaSekolah);
 }
 // 首页卡读取失败：显示「重试」，不用重新整理整页（2026-12-23）
@@ -180,3 +183,178 @@ show = function (n) {
   if (b) b.hidden = !SAYA || !SAYA.nama || String(n).toUpperCase() === String(SAYA.nama).toUpperCase();
 };
 function showSaya() { document.getElementById('q').value = ''; show(SAYA.nama); }
+
+/* ===== 学校 FB 发文（2026-12-23）=====
+   ① 上载活动照片（任何登入老师；原图、一张一张传、不限张数）→ Apps Script fbmula / fbfoto / fbsiap（寄电邮给 FB 老师）
+   ② FB 待发文（只限 FB 老师 + GPK KK）：自动写好中文 + 国文文案，可改、复制；打开 Drive 文件夹下载原图；已发布 / 不发 */
+var FB_J = 'aktiviti', FB_SIAP = false, FB_L = null, FB_TAB = 'baru', FB_BOLEH = null;
+function fbSemak() {   // 首页：FB 老师看到「待发文」卡 + 菜单
+  lapor({ jenis: 'baca', api: 'fbboleh' }, true).then(function (d) {
+    FB_BOLEH = !!(d && d.boleh);
+    if (!FB_BOLEH) return;
+    document.getElementById('fb-link').hidden = false; document.getElementById('fb-side').hidden = false;
+    return fbMuat().then(function () {
+      var n = FB_L.filter(function (x) { return x.status === 'baru'; }).length, k = document.getElementById('fbkad'), b = document.getElementById('fbN');
+      b.textContent = n; b.hidden = !n;
+      k.innerHTML = '<h3>📣 FB SEKOLAH · FB 待发文</h3><div class="big">' + n + ' menunggu 则待发</div><span class="lagi">Buka 打开 ›</span>';
+      k.hidden = !n;
+    });
+  }).catch(function () {});
+}
+function fbMuat() {
+  return lapor({ jenis: 'baca', api: 'fb' }, true).then(function (d) { if (!d || !d.ok) throw new Error((d && d.ralat) || 'Gagal'); FB_L = d.senarai || []; return FB_L; });
+}
+function fotoBuka() {
+  if (FB_SIAP) return; FB_SIAP = true;
+  [].forEach.call(document.querySelectorAll('#fbj button'), function (b) {
+    b.onclick = function () {
+      FB_J = b.dataset.j;
+      [].forEach.call(document.querySelectorAll('#fbj button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.getElementById('fb-akt').hidden = FB_J !== 'aktiviti'; document.getElementById('fb-ptw').hidden = FB_J !== 'pertandingan';
+      if (FB_J === 'pertandingan') fbPtSenarai();
+    };
+  });
+  var f = document.getElementById('fb-fail');
+  f.onchange = function () {
+    var n = f.files.length, mb = [].reduce.call(f.files, function (a, x) { return a + x.size; }, 0) / 1048576;
+    document.getElementById('fb-ringkas').textContent = n ? n + ' gambar 张照片 · ' + mb.toFixed(1) + ' MB' : '';
+  };
+  document.getElementById('fb-hantar').onclick = fbHantar;
+}
+var FB_PT_SIAP = false;
+function fbPtSenarai() {
+  if (FB_PT_SIAP) return; FB_PT_SIAP = true;
+  var d = new Date(Date.now() - 60 * 864e5), dari = d.toISOString().slice(0, 10), sel = document.getElementById('fb-pt');
+  lapor({ jenis: 'baca', api: 'pt', dari: dari, hingga: '9999' }).then(function (r) {
+    var by = {}, l = [];
+    ((r && r.senarai) || []).forEach(function (x) { if (!by[x.id]) { by[x.id] = x; l.push(x); } });
+    l.sort(function (a, b) { return a.dihantar < b.dihantar ? 1 : -1; });
+    sel.innerHTML = '<option value="">— Pilih 选择 —</option>' + l.map(function (x) {
+      return '<option value="' + esc(x.id) + '">' + esc(x.tarikh + ' · ' + x.pertandingan + ' (' + String(x.peringkat).split(' ')[0] + ')') + '</option>';
+    }).join('');
+  }).catch(function () { FB_PT_SIAP = false; sel.innerHTML = '<option value="">Gagal 读取失败，请重新打开</option>'; });
+}
+function fbBaca(file) {
+  return new Promise(function (ok, ng) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { ng(new Error('read')); }; r.readAsDataURL(file); });
+}
+// 一张一张传原图（不压缩）；失败的再试一次；最后寄通知
+function fbMuatNaik(mula, files, msg) {
+  var bil = files.length, ok = 0, gagal = [];
+  msg.innerHTML = '<div>Memuat naik 上载中… <b id="fbn">0 / ' + bil + '</b></div><div class="fbprog"><i id="fbp" style="width:0"></i></div>';
+  return lapor(mula).then(function (d) {
+    if (!d || !d.ok) throw new Error((d && d.ralat) || 'Gagal 失败');
+    var id = d.id, i = 0;
+    function satu(f, cuba) {
+      return fbBaca(f).then(function (data) {
+        var mime = (data.match(/^data:([^;]+);/) || [])[1] || '';
+        if (!/^image\/(jpeg|png|heic|heif|webp)$/.test(mime) && f.type) data = data.replace(/^data:[^;]*;/, 'data:' + f.type + ';');
+        return lapor({ jenis: 'fbfoto', id: id, nama: f.name, data: data });
+      }).then(function (r) { if (!r || !r.ok) throw new Error((r && r.ralat) || 'Gagal'); })
+        .catch(function (e) { if (cuba < 1) return satu(f, cuba + 1); gagal.push(f.name + '：' + (e.message || e)); });
+    }
+    function lagi() {
+      if (i >= bil) return;
+      var f = files[i++];
+      return satu(f, 0).then(function () {
+        ok = i - gagal.length;
+        document.getElementById('fbn').textContent = i + ' / ' + bil;
+        document.getElementById('fbp').style.width = (i / bil * 100) + '%';
+        return lagi();
+      });
+    }
+    return lagi().then(function () {
+      if (ok) lapor({ jenis: 'fbsiap', id: id }, true).catch(function () {});
+      msg.innerHTML = (ok ? '<span class="pill ok">✓ ' + ok + ' gambar dimuat naik 张照片已上载，已通知 FB 老师。</span>' : '') +
+        (gagal.length ? '<div class="pill hi" style="margin-top:6px">✗ ' + gagal.length + ' gagal 张失败：<br>' + gagal.map(esc).join('<br>') + '</div>' : '');
+      return { ok: ok, gagal: gagal, id: id };
+    });
+  }).catch(function (e) { msg.innerHTML = '<span class="pill hi">' + esc(e.message || e) + '</span>'; return { ok: 0, gagal: [] }; });
+}
+function fbHantar() {
+  var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('fb-msg'), f = document.getElementById('fb-fail');
+  var mula = FB_J === 'pertandingan' ? { jenis: 'fbmula', jenisA: 'pertandingan', ptId: g('fb-pt') }
+    : { jenis: 'fbmula', jenisA: 'aktiviti', tajuk: g('fb-tajuk'), tarikh: g('fb-tarikh'), tempat: g('fb-tempat'), isi: g('fb-isi'), isiBm: g('fb-isibm') };
+  var err = FB_J === 'pertandingan' ? (!mula.ptId ? 'pilih pertandingan 选比赛' : '') : (!mula.tajuk ? 'nama aktiviti 活动名称' : !mula.tarikh ? 'tarikh 日期' : '');
+  if (!err && !f.files.length) err = 'gambar 照片';
+  if (err) { msg.innerHTML = '<span class="pill hi">Sila lengkapkan 请填写：' + err + '</span>'; return; }
+  var btn = document.getElementById('fb-hantar'); btn.disabled = true;
+  fbMuatNaik(mula, [].slice.call(f.files), msg).then(function (r) {
+    btn.disabled = false;
+    if (r.ok && !r.gagal.length) { f.value = ''; document.getElementById('fb-ringkas').textContent = ''; ['fb-tajuk', 'fb-tempat', 'fb-isi', 'fb-isibm'].forEach(function (k) { document.getElementById(k).value = ''; }); }
+  });
+}
+/* ---------- FB 待发文 ---------- */
+function fbDua(s) { var m = String(s || '').match(/^(.*?)\s*([\u3400-\u9fff].*)$/); return m ? { bm: m[1].trim(), zh: m[2].trim() } : { bm: String(s || ''), zh: String(s || '') }; }
+function fbTgl(t) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : String(t || ''); }
+function fbTeks(x) {   // 文案模板：中文在上、国文在下（不用 AI）
+  var tg = fbTgl(x.tarikh);
+  if (x.jenis === 'pertandingan') {
+    var per = fbDua(x.peringkat), menang = (x.murid || []).filter(function (m) { return !/^Penyertaan/.test(m.pen); });
+    var baris = function (bm) { return (x.murid || []).map(function (m) { var p = fbDua(m.pen); return '• ' + m.nama + '（' + m.kelas + '）– ' + (bm ? p.bm : p.zh); }).join('\n'); };
+    var nama = x.tajuk + (x.acara ? '（' + x.acara + '）' : '');
+    return (menang.length ? '🏆 恭喜！本校学生参加【' + nama + '】（' + per.zh + '），荣获佳绩：' : '👏 本校学生积极参加【' + nama + '】（' + per.zh + '）：') + '\n' + baris(false) +
+      '\n📅 ' + tg + (x.penganjur ? ' · 主办：' + x.penganjur : '') + '\n感谢老师们的指导和家长们的支持！' +
+      '\n\n' + (menang.length ? '🏆 Tahniah! Murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):' : '👏 Penyertaan murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):') + '\n' + baris(true) +
+      '\n📅 ' + tg + (x.penganjur ? ' · Anjuran: ' + x.penganjur : '') + '\nTerima kasih kepada guru dan ibu bapa atas sokongan!\n\n#SJKCKuoKuang2 #Kokurikulum';
+  }
+  return '📸 ' + x.tajuk + '\n📅 ' + tg + (x.tempat ? ' · 📍 ' + x.tempat : '') + (x.isi ? '\n\n' + x.isi : '') + (x.isiBm ? '\n\n' + x.isiBm : '') + '\n\n#SJKCKuoKuang2';
+}
+function fbBuka() {
+  if (FB_BOLEH === false) { document.getElementById('fb-senarai').innerHTML = '<div class="box mut2">Hanya guru FB sekolah. 只有负责学校 FB 的老师可以看。</div>'; return; }
+  [].forEach.call(document.querySelectorAll('#fbtab button'), function (b) {
+    b.onclick = function () { FB_TAB = b.dataset.t; [].forEach.call(document.querySelectorAll('#fbtab button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fbPapar(); };
+  });
+  fbMuat().then(fbPapar).catch(function (e) { document.getElementById('fb-senarai').innerHTML = '<div class="box"><span class="pill hi">' + esc(e.message || e) + '</span></div>'; });
+}
+function fbPapar() {
+  var box = document.getElementById('fb-senarai'), l = (FB_L || []).filter(function (x) { return FB_TAB === 'baru' ? x.status === 'baru' : x.status !== 'baru'; });
+  document.getElementById('fbtabN').textContent = '(' + (FB_L || []).filter(function (x) { return x.status === 'baru'; }).length + ')';
+  if (!l.length) { box.innerHTML = '<div class="box mut2">' + (FB_TAB === 'baru' ? 'Tiada. 没有待发的。🎉' : 'Belum ada. 还没有。') + '</div>'; return; }
+  box.innerHTML = '';
+  l.forEach(function (x) {
+    var el = document.createElement('article'); el.className = 'fbi';
+    var st = x.status === 'siap' ? '✓ Sudah dihantar 已发布' : x.status === 'tidak' ? '✕ Tidak dihantar 不发' : '';
+    el.innerHTML = '<span class="tg' + (x.jenis === 'pertandingan' ? ' pt' : '') + '">' + (x.jenis === 'pertandingan' ? '🏆 Pertandingan 比赛' : '📸 Aktiviti 活动') + '</span>' +
+      '<span class="mut2">' + esc(fbTgl(x.tarikh)) + (x.oleh ? ' · ' + esc(x.oleh) : '') + '</span><h3>' + esc(x.tajuk) + '</h3>' +
+      (st ? '<div class="mut2">' + st + (x.statusOleh ? ' · ' + esc(x.statusOleh) + ' ' + esc(x.statusMasa || '') : '') + '</div>' : '') +
+      (x.bil ? '<div class="fbth"></div>' : '<div class="pill hi" style="margin:8px 0">⚠️ Belum ada gambar 还没有照片' + (x.jenis === 'pertandingan' ? '（老师可在「上载活动照片 › 补比赛照片」加）' : '') + '</div>') +
+      '<label class="lbl">Teks FB 文案（boleh ubah 可以改）</label><textarea></textarea>' +
+      '<div class="fbb"><button type="button" class="utama" data-a="salin">📋 Salin 复制文案</button>' +
+      (x.folder ? '<a href="' + esc(x.folder) + '" target="_blank" rel="noopener">📂 Gambar asal 原图（Drive 下载）</a>' : '') +
+      (x.status === 'baru' ? '<button type="button" class="siap" data-a="siap">✓ Sudah dihantar 已发布</button><button type="button" data-a="tidak">✕ Tidak 不发</button>'
+                           : '<button type="button" data-a="baru">↩ Kembali 移回待发</button>') + '</div><div class="mut2 fbm" aria-live="polite"></div>';
+    var ta = el.querySelector('textarea'); ta.value = x.teks || fbTeks(x);
+    el.querySelector('[data-a="salin"]').onclick = function () {
+      var m = el.querySelector('.fbm');
+      (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { m.textContent = '✓ Disalin 已复制，可以贴到 FB'; },
+        function () { ta.select(); try { document.execCommand('copy'); m.textContent = '✓ Disalin 已复制'; } catch (e) { m.textContent = 'Sila salin sendiri 请手动复制'; } });
+    };
+    [].forEach.call(el.querySelectorAll('[data-a="siap"],[data-a="tidak"],[data-a="baru"]'), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        lapor({ jenis: 'fbstatus', kunci: x.kunci, status: b.dataset.a, teks: ta.value }).then(function (r) {
+          if (!r || !r.ok) throw new Error((r && r.ralat) || 'Gagal');
+          x.status = b.dataset.a; x.teks = ta.value; x.statusOleh = (SAYA && SAYA.nama) || ''; fbPapar(); fbSemakLencana();
+        }).catch(function (e) { b.disabled = false; el.querySelector('.fbm').textContent = e.message || e; });
+      };
+    });
+    box.appendChild(el);
+    if (x.bil && x.fbid) fbGambar(el.querySelector('.fbth'), x);
+  });
+}
+function fbSemakLencana() {
+  var n = (FB_L || []).filter(function (x) { return x.status === 'baru'; }).length, b = document.getElementById('fbN'), k = document.getElementById('fbkad');
+  b.textContent = n; b.hidden = !n; if (!n) k.hidden = true; else { var big = k.querySelector('.big'); if (big) big.textContent = n + ' menunggu 则待发'; }
+}
+function fbGambar(box, x) {   // 预览：前 8 张小图（原图在 Drive）
+  lapor({ jenis: 'baca', api: 'fbfoto', id: x.fbid }, true).then(function (d) {
+    var l = (d && d.foto) || []; box.innerHTML = '';
+    l.slice(0, 8).forEach(function (f, i) {
+      var a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.title = f.nama;
+      var im = document.createElement('img'); im.alt = f.nama; a.appendChild(im);
+      if (i === 7 && l.length > 8) { var s = document.createElement('span'); s.textContent = '+' + (l.length - 7); a.replaceChild(s, im); }
+      else lapor({ jenis: 'baca', api: 'fbthumb', id: x.fbid, fid: f.id }, true).then(function (t) { if (t && t.ok) im.src = t.data; }).catch(function () {});
+      box.appendChild(a);
+    });
+  }).catch(function () {});
+}
