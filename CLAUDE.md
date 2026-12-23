@@ -27,7 +27,7 @@
 - Drive「TAKWIM & RANCANGAN TAHUNAN KOKURIKULUM 2027」/ 星期三代课表 2027 JADUAL GURU GANTI.pdf（id 18G54dahZGEp2D80ft9E5almXm4AenMI8）；Semak Tugas 只放在 Bahan（BAHAN，「Semak Tugas Kokurikulum 2027」Version 19），用户说很少用到
 - 按上午班分配表 23/12 分页的 47 班排（没有 3J、5N）；班级或班主任改了要重排（程序 /home/claude/kb/ganti/ganti_muktamad.py，不在 repo），用原文件更新，链接不变
 
-## 🏃 SEGAK & BMI 记录（2026-12-23 做好，等用户说上线）
+## 🏃 SEGAK & BMI 记录（2026-12-23 已上线；70 班体育老师已写进 kk_segak_kelas）
 - 页面 `segak/`（Semak Tugas › 学生管理 › SEGAK 图标 + 侧边菜单）；`segak/norma.js` = 评分表，照 KPM 原版 PDF 逐格抄（Panduan SEGAK 2016 Jadual 1–8、19；BMI 5-9T 2021 Jadual 1–2），tests/gs/t_segak.js 核对。**网上自动读出来的表年龄会配错，不要用**
 - 指南自己不一致：11 岁女生踏台 3 分，Jadual 6 = 136、Jadual 21 = 132；目前用 136，等科主任 LIAW YIEN WEA 确认
 - 用户定：一至三年级只量 BMI；四至六年级 SEGAK 5 项；中文大字 + 国文小字；全班或 10 人一组（可改人数），**单双号不要**；一起计时、做完才逐个点数字；打印每班一张 A4；**Borang BSSR / BMI 每位学生一张不做**
