@@ -22,6 +22,16 @@ alter table kk_ahli add column if not exists baru timestamptz;
 alter table kk_ahli add column if not exists baru_oleh text;
 alter table kk_murid_rendah add column if not exists baru_oleh text;
 
+-- 2026-12-23（QA 5）：没有学号的插班生编号 BARU001…；用序列，删除后也不会给下一位学生用回同一个编号
+create sequence if not exists kk_baru_seq;
+revoke all on sequence kk_baru_seq from public, anon, authenticated;
+do $$
+declare m bigint;
+begin
+  select max(substring(x from 5)::bigint) into m from (select no x from kk_ahli union select no from kk_murid_rendah) z where x ~ '^BARU\d+$';
+  if m > (select case when is_called then last_value else 0 end from kk_baru_seq) then perform setval('kk_baru_seq', m); end if;
+end $$;
+
 -- 已登入点名系统、已认领名字的老师（或管理员）
 create or replace function kk_guru_masuk() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -75,8 +85,7 @@ begin
   if length(coalesce(kk_ic_norm(p->>'ic'), '')) < 6 or v_ic is null then raise exception 'Sila isi No. KP / MyKid murid. 请填学生的身份证号码。'; end if;
   if exists (select 1 from kk_ic where hash = v_ic) then raise exception 'No. KP ini sudah didaftarkan untuk murid lain. 这个身份证号码已经属于另一位学生。'; end if;
   if v_no = '' then
-    v_no := 'BARU' || lpad((coalesce((select max(substring(x from 5)::int) from (
-              select no as x from kk_ahli where no ~ '^BARU\d+$' union select no from kk_murid_rendah where no ~ '^BARU\d+$') z), 0) + 1)::text, 3, '0');
+    v_no := nextval('kk_baru_seq')::text; v_no := 'BARU' || lpad(v_no, greatest(3, length(v_no)), '0');   -- 2026-12-23（QA 5）：编号永远不重用
   end if;
   if exists (select 1 from kk_ahli where no = v_no) or exists (select 1 from kk_murid_rendah where no = v_no) then
     raise exception 'No. murid % sudah ada. 学号 % 已经存在。', v_no, v_no;
@@ -131,11 +140,21 @@ begin
                or exists (select 1 from kk_murid_rendah where no = p_no and baru is not null and coalesce(baru_oleh, '') <> saya)) then
     raise exception 'Hanya guru yang menambah atau pentadbir boleh padam. 只有加的老师或管理员可以删除。';
   end if;
+  if exists (select 1 from kk_ahli where no = p_no and baru is not null) then
+    -- 2026-12-23（QA 5）：点名人数减去这一位，并清掉缺席、PAJSK 目标
+    update kk_sesi s set jumlah = greatest(s.jumlah - 1, 0),
+        hadir = case when s.tiada_aktiviti or exists (select 1 from kk_hadir h where h.sesi_id = s.id and h.no = p_no
+                       and h.sebab not in ('Wakil sekolah', 'Tugasan rasmi', 'Latihan pasukan sekolah')) then s.hadir else greatest(s.hadir - 1, 0) end
+      from kk_ahli a where a.no = p_no and a.baru is not null and a.kumpulan_id = s.kumpulan_id and s.dihantar >= a.baru;
+    delete from kk_hadir where no = p_no;
+    delete from kk_sasaran where no = p_no;
+  end if;
   delete from kk_ajk where no = p_no and kumpulan_id in (select kumpulan_id from kk_ahli where no = p_no and baru is not null);
   delete from kk_ahli where no = p_no and baru is not null; get diagnostics n = row_count;
   delete from kk_murid_rendah where no = p_no and baru is not null; get diagnostics m = row_count;
   if n + m = 0 then raise exception 'Bukan murid baru / tidak dijumpai. 找不到这位插班生。'; end if;
   delete from kk_ic where no = p_no;
+  delete from kk_pasukan_ahli where no = p_no;
   return jsonb_build_object('ok', true);
 end $$;
 

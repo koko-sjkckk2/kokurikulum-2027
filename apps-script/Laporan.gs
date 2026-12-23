@@ -181,6 +181,8 @@ function tugasBaca_(b) {   // POST {jenis:'baca', api, token, …原本 GET 的�
   if (b.api === 'gambar') return b.id ? gambarSatu_(b.id) : { ok: true, gambar: gambarSenarai_() };
   throw new Error('api tidak sah');
 }
+// 写完 Sheet 才放锁（2026-12-23 QA 8）：Google 会延迟写入，没先 flush 就放锁，下一位可能写到同一行
+function lepasSheet_(lock) { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
 // 次数限制（整个脚本共用，以 saat 秒为一格）
 function hadKadar_(kunci, maks, saat) {
   var cache = CacheService.getScriptCache(), k = 'kadar_' + kunci + '_' + Math.floor(Date.now() / 1000 / saat);
@@ -267,25 +269,20 @@ function janaIsi_(b, c, l, asas, unitPendek, tahun) {
   var F = folders_(c, unitPendek, tahun);
   var fLap = F.lap, fFoto = F.foto, fOpr = F.opr;
 
-  // 1) 照片：新上载的就存，没有就用之前存的
-  var fotoIds = [];
-  var blobs = [];
-  if (b.foto && b.foto.length) {
-    b.foto.slice(0, 4).forEach(function (d, i) {
-      var m = String(d).match(/^data:(image\/\w+);base64,(.+)$/);
-      if (!m) return;
-      var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_FOTO' + (i + 1) + '.jpg');
-      var f = fFoto.createFile(blob);
-      kongsi_(f);
-      fotoIds.push(f.getId());
-      blobs.push(f.getBlob());
-    });
-  } else {
-    (l.foto || []).forEach(function (id) {
-      try { var f = DriveApp.getFileById(id); fotoIds.push(id); blobs.push(f.getBlob()); } catch (x) {}
-    });
+  // 1) 照片：4 格固定位置；这次有选的才换，其他保留之前存的（2026-12-23 QA 3：以前换 1 张会丢掉另外 3 张）
+  var lama = l.foto || [], hantar = b.foto || [], fotoIds = ['', '', '', ''], blobs = [null, null, null, null];
+  var tetap = hantar.length === 4 || !hantar.length;   // 旧网页（还在缓存）只送有选的照片、不足 4 格 → 照旧整组取代
+  for (var i = 0; i < 4; i++) {
+    var m = String(hantar[i] || '').match(/^data:(image\/\w+);base64,(.+)$/);
+    if (m) {
+      var f = fFoto.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], asas + '_FOTO' + (i + 1) + '.jpg'));
+      kongsi_(f); fotoIds[i] = f.getId(); blobs[i] = f.getBlob();
+    } else if (tetap && lama[i]) {
+      try { blobs[i] = DriveApp.getFileById(lama[i]).getBlob(); fotoIds[i] = lama[i]; }
+      catch (x) { throw new Error('Gambar ' + (i + 1) + ' yang lama tidak dapat dibaca, sila pilih semula. 读不到之前的第 ' + (i + 1) + ' 张照片，请重新选那一张。'); }
+    }
   }
-  if (!blobs.length) throw new Error('Sila pilih sekurang-kurangnya 1 gambar. 请至少选 1 张照片。');
+  if (!blobs.some(Boolean)) throw new Error('Sila pilih sekurang-kurangnya 1 gambar. 请至少选 1 张照片。');
 
   // 2) Laporan PDF
   buang_(fLap, asas + '.pdf');
@@ -468,7 +465,7 @@ function oprJana_(c, l, blobs, folder, nama) {
   slide.getImages().forEach(function (img) {
     var m = String(img.getDescription() || '').match(/^FOTO(\d)$/);
     if (!m) return;
-    var b = blobs[(+m[1] - 1) % blobs.length];
+    var ada = blobs.filter(Boolean), b = blobs[+m[1] - 1] || ada[(+m[1] - 1) % ada.length];
     img.replace(b.copyBlob(), true);   // true = 裁切填满原本的框
   });
   pres.saveAndClose();
@@ -664,7 +661,7 @@ function ptHantar_(b) {
     var sh = ptSheet_();
     if (!sh.getRange(1, PT_HEAD.length + 1).getValue()) sh.getRange(1, 1, 1, PT_HEAD.length + 1).setValues([PT_HEAD.concat(PT_EMEL)]).setFontWeight('bold');
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, PT_HEAD.length + 1).setNumberFormat('@').setValues(rows);
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   CacheService.getScriptCache().remove('pt');
   return { ok: true, id: id, bil: rows.length, kunci: kunci, perhimpunan: ptPerhimpunanUntuk_(new Date()), tutup: ptTutup_(new Date()) };
 }
@@ -743,7 +740,7 @@ function ptHantarLain_(b) {
     var sh = ptSheetLain_();
     if (!sh.getRange(1, PT_LAIN_HEAD.length + 1).getValue()) sh.getRange(1, 1, 1, PT_LAIN_HEAD.length + 1).setValues([PT_LAIN_HEAD.concat(PT_EMEL)]).setFontWeight('bold');
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   CacheService.getScriptCache().remove('ptl');
   return { ok: true, id: id, bil: 1, kunci: kunci, tutup: ptTutup_(new Date()) };
 }
@@ -802,7 +799,7 @@ function ptPadam_(b) {
     if (!log.getRange(1, 1).getValue()) log.getRange(1, 1, 1, 7).setValues([['Masa', 'ID', 'Pertandingan', 'Nama', 'Diisi oleh', 'Dipadam oleh', 'Sijil ke tong sampah']]).setFontWeight('bold');
     log.appendRow([Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), id, r0[jumpa.tajuk], nama,
                    r0[jumpa.sh === cari[0][0] ? 15 : 11], (admin ? 'Pentadbir 管理员 · ' : 'Pengisi 填写人 · ') + saya.email, bil]);
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   CacheService.getScriptCache().removeAll(['pt', 'ptl']);
   return { ok: true, id: id };
 }
@@ -1203,7 +1200,7 @@ function izinFolder_(p) {   // 每个比赛一个文件夹 + 资料 Sheet（建�
       props.setProperty(key + '_S', ss.getId());
     }
     return { folder: folder, sheet: ss.getSheets()[0], ssId: ss.getId() };
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 
 function izinTarikh_(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
@@ -1319,7 +1316,7 @@ function izinHantar_(b) {
       for (var i = 0; i < nos.length; i++) if (String(nos[i][0]) === m.no) { at = i + 2; break; }
     }
     sh.getRange(at || Math.max(last, 1) + 1, 1, 1, row.length).setValues([row]);
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   return { ok: true, nama: m.nama, masa: masa };
 }
 
@@ -1377,10 +1374,11 @@ function izinGuru_(b) {
     return { ok: true, data: Utilities.base64Encode(r.getBlob().getBytes()) };
   }
   if (b.buat === 'semula') {   // 比赛资料改了：全部 PDF 和 Sheet 比赛栏位重新产生（签名用存起来的）
-    var ttF = sub_(D.F.folder, '_TANDATANGAN'), n = 0, sh = D.F.sheet, mula = Date.now();
+    var ttF = sub_(D.F.folder, '_TANDATANGAN'), n = 0, sh = D.F.sheet, mula = Date.now(), dari = Math.max(0, parseInt(b.dari, 10) || 0), seterus = null;   // 2026-12-23 QA 4：从 dari 接着做
     var nos = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
-    p.ahli.forEach(function (m) {
-      var x = D.o[m.no]; if (!x || Date.now() - mula > 300000) return;
+    p.ahli.forEach(function (m, i) {
+      var x = D.o[m.no]; if (!x || i < dari || seterus != null) return;
+      if (n && Date.now() - mula > 200000) { seterus = i; return; }
       var it = ttF.getFilesByName('TT ' + m.no + '.png'), tt = it.hasNext() ? it.next().getBlob() : null;
       var pdf = izinPdf_(p, m, x.d, tt, x.d.masa);
       if (x.pdf) { try { izinFail_(D.F, x.pdf).setTrashed(true); } catch (e) {} }
@@ -1389,7 +1387,7 @@ function izinGuru_(b) {
       if (at >= 0) sh.getRange(at + 2, 1, 1, IZIN_HEAD.length).setValues([izinBaris_(p, m, x.d, x.d.masa, file.getId())]);
       n++;
     });
-    return { ok: true, n: n, siap: n === Object.keys(D.o).filter(function (no) { return p.ahli.some(function (m) { return m.no === no; }); }).length };
+    return { ok: true, n: n, siap: seterus == null, seterus: seterus };
   }
   throw new Error('?');
 }
@@ -1631,7 +1629,7 @@ function fbMula_(b) {
     if (ptId && ada) { row[FB_C.status] = ada.v[FB_C.status]; row[FB_C.teks] = ada.v[FB_C.teks]; sh.getRange(ada.r, 1, 1, FB_HEAD.length).setNumberFormat('@').setValues([row]); }
     else sh.getRange(sh.getLastRow() + 1, 1, 1, FB_HEAD.length).setNumberFormat('@').setValues([row]);
     return { ok: true, id: id, folder: f.getUrl() };
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 function fbCari_(id) {
   var sh = fbSheet_(), x = fbBaris_(sh).filter(function (b) { return b.v[FB_C.id] === String(id || ''); })[0];
@@ -1651,7 +1649,7 @@ function fbFoto_(b) {
   try {
     var y = fbCari_(b.id), n = (parseInt(y.v[FB_C.bil], 10) || 0) + 1;
     y.sh.getRange(y.r, FB_C.bil + 1).setNumberFormat('@').setValue(String(n));
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   CacheService.getScriptCache().remove('fb_senarai');
   return { ok: true, bil: n };
 }
@@ -1726,7 +1724,7 @@ function fbStatus_(b) {
     if (!x) throw new Error('Rekod tidak dijumpai. 找不到这笔记录。');
     sh.getRange(x.r, FB_C.status + 1, 1, 4).setNumberFormat('@').setValues([[st, b.teks == null ? x.v[FB_C.teks] : String(b.teks).slice(0, 5000), saya.nama || saya.email, masa]]);
     return { ok: true };
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 
 // ------------------------------------------------------------------
@@ -1815,7 +1813,7 @@ function teleKemas_() {
       if (r.result.length < 100) break;
     }
     return l;
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 function teleJadual() { try { teleKemas_(); } catch (x) { Logger.log(String(x && x.message)); } }   // 每小时（Telegram 只保留 24 小时）
 function teleSediakan() {   // 编辑器运行一次：建 Sheet + 每小时触发器 + 检查 token
@@ -1852,7 +1850,7 @@ function teleKump_(b) {   // 确认 / 改班级 / 停用：senarai [{id, kelas, 
       x.v[2] = k; x.v[4] = y.sah ? 'Ya' : 'Tidak'; x.v[5] = teleKini_(); teleTulis_(sh, x.r, x.v);
     });
     return { ok: true, kump: teleKumpAwam_(l) };
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 function teleEsc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function teleMesej_(tajuk, isi, url) {
@@ -1907,7 +1905,7 @@ function teleHantar_(b) {
     r = sh.getLastRow() + 1;
     teleTulis_(sh, r, [id, teleKini_(), tajuk, isi, url, String(b.sasaran || '').slice(0, 300), String(kep.length), JSON.stringify(kep), 'sedang', saya.nama || saya.email, String(Date.now())]);
     CacheService.getScriptCache().put('tele_' + id, '1', 420);
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
   teleHantarKe_(sh, r, kep, teleMesej_(tajuk, isi, url)); teleLepas_(id);
   return { ok: true, rekod: teleRekodAwam_(teleCari_(id).x) };
 }
@@ -1925,7 +1923,7 @@ function teleAmbil_(id, st) {   // 排队拿这一笔，避免同时按两次
     cache.put(k, '1', 420);
     c.sh.getRange(c.x.r, 9).setNumberFormat('@').setValue(st);
     return c;
-  } finally { lock.releaseLock(); }
+  } finally { lepasSheet_(lock); }
 }
 function teleLepas_(id) { CacheService.getScriptCache().remove('tele_' + String(id)); }
 function teleUlang_(b) {   // 只重发「确定失败」的班；不确定的不重发（免得家长收到两次）

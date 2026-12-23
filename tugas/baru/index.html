@@ -1071,7 +1071,7 @@ function baruPapar(l) {
   }).join('') : '<div class="none">Belum ada. 还没有。</div>';
 }
 function baruPadam(no, nama) {
-  if (!confirm('Padam murid baru ' + nama + ' (' + no + ')?\n删除插班生 ' + nama + '？（课外活动和 AJK 职位也会一起删除）')) return;
+  if (!confirm('Padam murid baru ' + nama + ' (' + no + ')?\n删除插班生 ' + nama + '？（课外活动、AJK 职位、缺席、PAJSK 目标和代表队名单也会一起删除）')) return;
   rpc('kk_baru_padam', {p_no: no}).then(baruMuatSemula).catch(function (e) { alert('Gagal 失败：' + (e.message || e)); });
 }
 

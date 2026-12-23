@@ -454,6 +454,7 @@
     if (attrs) Object.keys(attrs).forEach(function (k) {
       if (k === 'class') el.className = attrs[k];
       else if (k === 'text') el.textContent = attrs[k];
+      else if (typeof attrs[k] === 'function') el.addEventListener(k.replace(/^on/, ''), attrs[k]);   // onclick: function
       else el.setAttribute(k, attrs[k]);
     });
     (kids || []).forEach(function (c) { if (c != null) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
@@ -854,9 +855,9 @@
     var no = $('f-no').value.trim(), k = $('f-class').value, err = $('e-find');
     err.textContent = '';
     if (!no || !k) { err.textContent = '请填学号和班级。Sila isi nombor murid dan kelas.'; return; }
-    busy($('b-find'), true, '查找中…');
     var code = $('f-code').value.trim();
     if (state.needCode && !code) { err.textContent = '请填' + (state.codeLabel || '核对码') + '。'; return; }
+    busy($('b-find'), true, '查找中…');
     call('lookupStudent', no, k, code).then(function (res) {
       busy($('b-find'), false);
       if (!res.ok) { err.textContent = res.msg; return; }

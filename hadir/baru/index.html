@@ -242,9 +242,9 @@
     main('<div class="box"><h2>Siapakah anda? · 你是哪一位老师？</h2>' +
       '<p class="mut">Akaun <b>' + esc(ME.email) + '</b> belum dipadankan. Pilih nama anda sekali sahaja. ' +
       '这个帐号还没配对，请选你的名字（只需一次）。</p>' +
-      (dariTugas() && !/@moe-dl\.edu\.my$/i.test(ME.email || '') ? '<div class="msg err">⚠️ Akaun ini bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE sebelum memilih nama. 这不是 MOE 帐号，Semak Tugas 只限 moe-dl 帐号。请先登出、改用 MOE 帐号登入再认领名字。</div>' : '') +
+      (!ME.admin && !/@moe-dl\.edu\.my$/i.test(ME.email || '') ? '<div class="msg err">⚠️ Akaun ini bukan akaun MOE. Hanya akaun <b>moe-dl.edu.my</b> boleh memilih nama. Sila log keluar dan log masuk dengan akaun MOE sebelum memilih nama. 这不是 MOE 帐号，只有 moe-dl 帐号可以认领名字。请先登出、改用 MOE 帐号登入再认领名字。</div>' : '') +
       '<input type="search" id="q" placeholder="Taip nama… 输入名字…" autocomplete="off"><div class="names" id="nl"></div>' +
-      '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。</p>' +
+      '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。GB / PK: akaun ditetapkan oleh GPK KK. 校长、副校长的帐号由 GPK KK 设定。</p>' +
       (ME.admin ? '<button class="btn ghost full" id="skip">Langkau — saya bukan guru penasihat · 跳过（我不是指导老师）</button>' : '') + '</div>');
     if ($('skip')) $('skip').onclick = function () { try { localStorage.setItem('kk_skip_claim', ME.email); } catch (x) {} SKIP = true; route(); };
     function draw() {
@@ -477,7 +477,7 @@
     var l = c.laporan || {};
     var lg = l.langkah || [];
     var foto = [null, null, null, null];
-    var simpanFoto = (l.foto || []).length;
+    var fotoAda = [0, 1, 2, 3].map(function (i) { return !!(l.foto || [])[i]; }), simpanFoto = fotoAda.filter(Boolean).length;
     // 还没写过：从 Rancangan Tahunan 带出活动和 PIKeBM
     if (!c.laporan && CFG.laporanUrl && c.minggu) {
       try {
@@ -513,9 +513,9 @@
       '<label>Refleksi / impak · 反思</label><textarea id="l-ref" rows="3"' + ro + '>' + esc(l.refleksi || '') + '</textarea>' +
       '<label>Bilangan ahli mencapai objektif · 达到目标人数</label><input type="number" id="l-imp" min="0" max="' + c.jumlah + '" value="' + (l.impak != null ? l.impak : c.hadir) + '"' + ro + '> <span class="mut">/ ' + c.hadir + ' hadir</span>' +
       '</div><div class="box lf"><label style="margin-top:0">Gambar (4 keping) · 照片 4 张</label>' +
-      (simpanFoto ? '<div class="mut">' + simpanFoto + ' gambar sudah disimpan. Pilih baru hanya jika mahu tukar. 已有照片，要换才重新选。</div>' : '<div class="mut">Ambil gambar atau pilih dari galeri. 可以拍照或从相册选。</div>') +
+      (simpanFoto ? '<div class="mut">' + simpanFoto + ' gambar sudah disimpan. Pilih hanya gambar yang mahu ditukar; yang lain kekal. 已有照片，只选要换的那一张，其他照旧。</div>' : '<div class="mut">Ambil gambar atau pilih dari galeri. 可以拍照或从相册选。</div>') +
       '<div class="fotos">' + FOTO_LBL.map(function (t, i) {
-        return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + '</span><img id="fi' + i + '" alt=""></label>';
+        return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + (fotoAda[i] ? '<br>✓ Sudah ada 已有' : '') + '</span><img id="fi' + i + '" alt=""></label>';
       }).join('') + '</div></div>' +
       (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
@@ -559,7 +559,7 @@
         msg('Menjana Laporan PDF dan OPR (±30 saat)… 正在产生报告和 OPR，约 30 秒…');
         var tok = (await sb.auth.getSession()).data.session.access_token;
         var r = await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: tok, kumpulan: k.id, tarikh: TARIKH, foto: baru.length ? foto.filter(Boolean) : [] }) }).then(function (x) { return x.json(); });
+          body: JSON.stringify({ token: tok, kumpulan: k.id, tarikh: TARIKH, foto: baru.length ? foto.map(function (f) { return f || ''; }) : [] }) }).then(function (x) { return x.json(); });
         if (!r.ok) throw new Error(r.ralat || 'Gagal. 失败。');
         msg('✓ Berjaya! Laporan dan OPR sudah disimpan dalam Drive. 成功！', 'ok');
         $('l-hasil').innerHTML = '<div class="box"><h2>OPR</h2><img src="' + r.png_data + '" style="width:100%;border:1px solid var(--line);border-radius:8px">' +
@@ -929,17 +929,27 @@
     var g = await rpc('kk_guru_senarai');
     var n = g.filter(function (x) { return x.email; }).length;
     var t = '<div class="box"><b>' + n + ' / ' + g.length + '</b> guru sudah log masuk 老师已配对帐号' +
-      '<p class="mut">Jika guru tersalah pilih nama, tekan <b>Padam</b> supaya dia boleh pilih semula. 老师选错名字时按「清除」，让他重新选。</p>' +
+      '<p class="mut">Jika guru tersalah pilih nama, tekan <b>Padam</b> supaya dia boleh pilih semula. 老师选错名字时按「清除」，让他重新选。<br>GB / PK tidak boleh pilih nama sendiri: tekan <b>Tetapkan</b> dan isi e-mel moe-dl mereka. 校长、副校长不能自己认领，请按「设定」填他们的 moe-dl 电邮。</p>' +
       '<input type="search" id="q" placeholder="Cari nama… 搜索"></div><div class="box" style="padding:6px 10px"><table class="r" id="tg"><tr><th>Nama</th><th>E-mel</th><th></th></tr>' +
       g.map(function (x) {
         return '<tr data-n="' + esc(x.nama) + '"><td>' + esc(x.nama) + (x.petang ? ' †' : '') + '</td><td>' + (x.email ? esc(x.email) + '<br><span class="mut">' + esc(x.masa || '') + '</span>' : '<span class="mut">—</span>') + '</td><td>' +
-          (x.email ? '<button class="btn ghost" style="padding:6px 10px;font-size:13px" data-clr="' + esc(x.nama) + '">Padam 清除</button>' : '') + '</td></tr>';
+          (x.email ? '<button class="btn ghost" style="padding:6px 10px;font-size:13px" data-clr="' + esc(x.nama) + '">Padam 清除</button>' : '<button class="btn ghost" style="padding:6px 10px;font-size:13px" data-set="' + esc(x.nama) + '">Tetapkan 设定</button>') + '</td></tr>';
       }).join('') + '</table></div>';
     main(tabsHtml() + t); bindTabs();
     $('q').oninput = function () {
       var q = this.value.trim().toUpperCase();
       Array.prototype.forEach.call(document.querySelectorAll('#tg tr[data-n]'), function (tr) { tr.style.display = !q || tr.getAttribute('data-n').indexOf(q) >= 0 ? '' : 'none'; });
     };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) {
+      b.onclick = async function () {
+        var nm = b.getAttribute('data-set'), em = prompt('E-mel moe-dl untuk ' + nm + '\n' + nm + ' 的 moe-dl 电邮：', '');
+        if (em == null) return;
+        em = em.trim().toLowerCase();
+        if (!/^[^\s@]+@moe-dl\.edu\.my$/.test(em)) { alert('E-mel mesti @moe-dl.edu.my. 一定要是 moe-dl 电邮。'); return; }
+        if (!confirm(nm + '\n' + em + '\n\nBetul? 对吗？')) return;
+        try { await rpc('kk_set_email', { p_nama: nm, p_email: em }); showGuru(); } catch (e) { alert(/duplicate|unique/i.test(errText(e)) ? 'E-mel ini sudah digunakan. 这个电邮已配对给别的老师。' : errText(e)); }
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-clr]'), function (b) {
       b.onclick = async function () {
         var nm = b.getAttribute('data-clr');
@@ -951,7 +961,6 @@
 
   // ---------------- 流程 ----------------
   // 从 Semak Tugas 来登入的（?kembali=tugas）：登入、认领名字后转回 Semak Tugas（2026-12-20）
-  function dariTugas() { try { return localStorage.getItem('kk_kembali') === 'tugas'; } catch (x) { return false; } }   // 是不是从 Semak Tugas 来登入的
   function kembaliTugas() {
     var k = null; try { k = localStorage.getItem('kk_kembali'); } catch (x) {}
     if (k !== 'tugas') return false;

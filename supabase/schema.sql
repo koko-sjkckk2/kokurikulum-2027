@@ -256,9 +256,11 @@ create index if not exists lookup_failures_ip_at_idx on lookup_failures (ip, at)
 alter table lookup_failures enable row level security;
 revoke all on lookup_failures from anon, authenticated;
 
+-- 2026-12-23（QA 9）：先用 Cloudflare 加上的 cf-connecting-ip（访客不能伪造）；x-forwarded-for 第一个地址可以被伪造，只当后备
 create or replace function client_ip() returns text
 language sql stable as $$
-  select coalesce(nullif(trim(split_part(coalesce(current_setting('request.headers', true), '{}')::json ->> 'x-forwarded-for', ',', 1)), ''), 'unknown');
+  with h as (select coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json j)
+  select coalesce(nullif(trim(j ->> 'cf-connecting-ip'), ''), nullif(trim(split_part(j ->> 'x-forwarded-for', ',', 1)), ''), 'unknown') from h;
 $$;
 
 create or replace function too_many_failures() returns boolean
@@ -577,7 +579,7 @@ language sql stable security definer set search_path = public as $$
   )
   from p;
 $$;
-grant execute on function pengurusan_murid(text) to anon, authenticated;
+revoke execute on function pengurusan_murid(text) from public, anon, authenticated;   -- 2026-12-23（QA 2）：旧函数会传回学生全名，页面已不用 → 不开放给任何人
 
 -- ---------------------------------------------------------------------
 --  函数权限
@@ -690,7 +692,7 @@ revoke execute on all functions in schema public from public, anon, authenticate
 
 grant execute on function get_state(), lookup_student(text, text, text),
   submit_choice(text, text, jsonb, boolean, text) to anon, authenticated;
-grant execute on function pengurusan_murid(text) to anon, authenticated;
+revoke execute on function pengurusan_murid(text) from public, anon, authenticated;   -- 2026-12-23（QA 2）：旧函数会传回学生全名，页面已不用 → 不开放给任何人
 grant execute on function whoami(), allocate(int), import_students(jsonb) to authenticated;
 -- RLS policy 里用到，登录的老师必须能执行
 grant execute on function is_admin(), is_reviewer() to authenticated;

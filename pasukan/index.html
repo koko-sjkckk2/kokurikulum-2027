@@ -318,10 +318,20 @@ async function xlsx() {
   catch (e) { alert(errT(e)); }
   b.disabled = false; b.textContent = t;
 }
-async function semula() {
-  var m = $('semulaMsg'); m.innerHTML = 'Menjana semula… 重新产生中（每份约 5 秒）…';
-  try { var d = await guruApi('semula'); m.className = 'msg ok'; m.textContent = '✓ ' + d.n + ' PDF dijana semula 已重新产生' + (d.siap ? '' : '（belum habis, tekan sekali lagi 还没完成，请再按一次）'); status(); }
-  catch (e) { m.className = 'msg err'; m.textContent = errT(e); }
+async function semula() {   // 2026-12-23（QA 4）：大队伍分几次做，自动接着做，不用再按
+  var m = $('semulaMsg'), n = 0, dari = 0;
+  m.className = 'msg warn'; m.innerHTML = 'Menjana semula… 重新产生中（每份约 5 秒，请不要关闭）…';
+  try {
+    while (dari != null) {
+      var d = await guruApi('semula', { dari: dari }); n += d.n;
+      if (d.seterus != null && d.seterus <= dari) throw new Error('Tiada kemajuan. 没有进展，请稍后再试。');
+      dari = d.seterus == null ? null : d.seterus;
+      if (dari != null) m.textContent = 'Menjana semula… 已完成 ' + n + ' 份，继续中…（请不要关闭）';
+    }
+    m.className = 'msg ok'; m.textContent = '✓ ' + n + ' PDF dijana semula 已重新产生'; status();
+  } catch (e) {
+    m.className = 'msg err'; m.innerHTML = esc(errT(e)) + ' <button class="btn sm" onclick="semula()">🔄 Cuba lagi 再试一次</button>';
+  }
 }
 async function padam() {
   if (!confirm('Padam pasukan "' + T.nama + '"?\n删除这支队伍？（家长已提交的 PDF 仍保留在学校 Drive）')) return;

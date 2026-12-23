@@ -28,6 +28,8 @@ function load(file, extra) {
     Logger: { log: () => {} },
     ...(extra || {})
   };
+  ctx.SpreadsheetApp = ctx.SpreadsheetApp || {};
+  if (!ctx.SpreadsheetApp.flush) ctx.SpreadsheetApp.flush = () => {};
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../../apps-script', file), 'utf8'), ctx, { filename: file });
   ctx.__cache = cache; ctx.__props = props;

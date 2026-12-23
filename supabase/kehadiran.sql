@@ -192,16 +192,27 @@ begin
 end $$;
 
 -- 第一次登入：还没被认领的名字
+-- 2026-12-23（QA 1）：只有 moe-dl 的 Google 帐号（或 admins 表）可以认领；校长、副校长（kk_pemerhati）的名字
+-- 认领后 = 管理员，所以不能自己认领，由 GPK 在「老师帐号」设定 email（kk_set_email）
+create or replace function kk_boleh_tuntut() returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_admin() or (kk_email() like '%@moe-dl.edu.my' and coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google');
+$$;
+revoke execute on function kk_boleh_tuntut() from public, anon, authenticated;
+
 create or replace function kk_guru_belum() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when kk_email() = '' then '[]'::jsonb else
-    coalesce((select jsonb_agg(nama order by nama) from kk_guru where email is null), '[]'::jsonb) end;
+  select case when not kk_boleh_tuntut() then '[]'::jsonb else
+    coalesce((select jsonb_agg(g.nama order by g.nama) from kk_guru g where g.email is null
+              and not exists (select 1 from kk_pemerhati p where p.nama = g.nama)), '[]'::jsonb) end;
 $$;
 
 create or replace function kk_tuntut(p_nama text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 begin
   if kk_email() = '' then raise exception 'Sila log masuk dahulu. 请先登入。'; end if;
+  if not kk_boleh_tuntut() then raise exception 'Hanya akaun MOE (moe-dl.edu.my). 只限 MOE 帐号，请用 moe-dl 帐号登入。'; end if;
+  if exists (select 1 from kk_pemerhati where nama = p_nama) then raise exception 'Akaun pentadbir ditetapkan oleh GPK KK. 校长、副校长的帐号由 GPK KK 设定，请联络 GPK KK。'; end if;
   if kk_nama_saya() is not null then raise exception 'Akaun ini sudah dipadankan dengan %. 这个帐号已配对：%', kk_nama_saya(), kk_nama_saya(); end if;
   update kk_guru set email = kk_email(), dituntut_pada = now() where nama = p_nama and email is null;
   if not found then raise exception 'Nama ini sudah digunakan. Sila hubungi GPK KK. 这个名字已被使用，请联络 GPK KK。'; end if;
