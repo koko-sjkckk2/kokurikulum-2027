@@ -4,7 +4,7 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 37**（2026-12-23 FB 文案：得奖项目 + 指导老师；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 38**（2026-12-23 Telegram 发通告；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
@@ -14,7 +14,7 @@
 ## 📱 手机图标（2026-12-23）
 - tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum KK2（用户定）；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
 
-## 📨 Telegram 发通告给家长（2026-12-23，程序写好，等部署）
+## 📨 Telegram 发通告给家长（2026-12-23，已上线 Version 38；teleSediakan 已建 Sheet 和触发器，等用户放 TELE_TOKEN）
 - 机器人 @sjkckk2_bot（用户自己在 BotFather 建）；token 在 Apps Script「KK 2027 Laporan」脚本属性 TELE_TOKEN（用户自己放）——**绝不要读出来、写进 repo 或对话**
 - 用户定：**只有他自己能发**（TELE_EMEL 两个帐号）；写 → 预览 → 确认；家长班群只有管理员能发言 → 机器人要设成群管理员；不做测试群，第一次先发一个班
 - 入口 Semak Tugas › 教师管理 › 发通告给家长（#/guru/tele，extra.js tele*）。后端 Laporan.gs tele*
