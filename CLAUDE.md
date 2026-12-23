@@ -19,6 +19,14 @@
 - 蓝队 Ketua CHEOH SIOW WEI、副 KOH PEI WEN；田径初赛补 UMI、DIVIONNE（100 米）、HO WOEI LUN（标枪）；越野赛跑不补
 - 三份活动文件（Sukantara、Rumah Sukan Google 文档；Merentas Desa docx 原链接）旧名字已改；重做 PENUBUHAN 篮球 / 女篮、LANTIKAN NGOI FEE MIN 篮球，旧的 10 份委任信已移垃圾桶。委任信不写职位，所以换主任不用重做委任信，只重做成立信。Drive「PENGAGIHAN TUGAS GURU PENASIHAT 2027」是 11 月旧版（SOH SHI PING 2026-12-23 改过），不碰
 
+- 2026-12-23 田径初赛 / 色队 / 越野三份文件的副主席统一为 Ching Zhi Hang、Teo Huey Yuan、Ang Chin Yee、Dee Ka Siew、Chung Lei Hui；越野「Hari Khamis」→「Hari Rabu」
+
+## 🔁 星期三代课表 Jadual Guru Ganti（2026-12-23，用户已定案）
+- 碰到考试等没有课外活动的星期三用：47 班 × 第一节（运动）+ 第二节（学会星期 / 制服团体星期）
+- 用户定：只排上午班；主任也排；**协调老师（Penyelaras）/ SU 不排**；本来就带两节的老师看两节没问题，尽量不让人比平时多看；UMI、SOFIAH 只当后备
+- Drive「TAKWIM & RANCANGAN TAHUNAN KOKURIKULUM 2027」/ 星期三代课表 2027 JADUAL GURU GANTI.pdf（id 18G54dahZGEp2D80ft9E5almXm4AenMI8）；Semak Tugas 只放在 Bahan（BAHAN，「Semak Tugas Kokurikulum 2027」Version 19），用户说很少用到
+- 按上午班分配表 23/12 分页的 47 班排（没有 3J、5N）；班级或班主任改了要重排（程序 /home/claude/kb/ganti/ganti_muktamad.py，不在 repo），用原文件更新，链接不变
+
 ## 🔎 QA 检查 + 修正（2026-12-23，用户「马上全部问题都修复」）
 - 用 QA Bug Hunter 全系统检查，9 项全部修正；测试 tests/sql/t_qa.sql、tests/gs/t_qa.js、tests/web/t_qa.py
 - 认领名字（kk_tuntut / kk_guru_belum）只收 moe-dl Google 帐号（admins 例外）；**GB、PK 1、PK HEM、P.PAGI 不能自己认领**，由 GPK 在 hadir/「Akaun guru」按「Tetapkan 设定」填 moe-dl 电邮

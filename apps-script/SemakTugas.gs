@@ -28,6 +28,7 @@ var BAHAN = [
   { tajuk: 'AJK & Tentatif Sukantara 2027', zh: '2027 田径初赛工委与流程', url: 'https://docs.google.com/document/d/1kUqhQAmyu_8aSpTDb6OhjYVPEi6P_1Q77jVniFBlcbs/view' },
   { tajuk: 'Tugasan Guru Kokurikulum 2027', zh: '2027 老师课外活动岗位表', url: 'https://docs.google.com/spreadsheets/d/1whQMP3sWW3jSjLxbBXzjhj7gfppUzrjF3Htkxa9iyVU/edit?usp=sharing' },
   { tajuk: 'Senarai Guru Unit Kokurikulum 2027', zh: '2027 各单位老师名单', url: 'https://docs.google.com/spreadsheets/d/1PAJ2pbkUt_xE85QJ0I9HjXMxpRfRhpaCC0nSN3D4Vh0/edit?usp=sharing' },
+  { tajuk: 'Jadual Guru Ganti Hari Rabu 2027', zh: '2027 星期三代课表（没有课外活动时）', url: 'https://drive.google.com/file/d/18G54dahZGEp2D80ft9E5almXm4AenMI8/view' },
   { tajuk: 'Ahli Rumah Sukan 2027', zh: '2027 老师色队名单', url: 'https://docs.google.com/document/d/178zU7T5axHffqlCR3gZDK0RptuNf8nxM4OPGsqPM0As/view' }
 ];
 
