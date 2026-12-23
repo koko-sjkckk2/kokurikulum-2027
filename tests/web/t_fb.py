@@ -84,10 +84,14 @@ with sync_playwright() as p:
         pg.goto(BASE + '/tugas/#/guru/fb'); pg.wait_for_timeout(1000)
         cards = pg.locator('#fb-senarai .fbi'); assert cards.count() == 2, '待发 2 则'
         t0 = cards.nth(0).locator('textarea').input_value()
-        assert '恭喜' in t0 and 'MURID SATU（4A）– 冠军' in t0 and 'MURID DUA（5B）– 参与' in t0 and 'Tahniah' in t0 and 'Johan' in t0 and '县级赛' in t0, t0
+        zh, bm = t0.split('————', 1)   # 学校 FB 风格：中文在上，分隔线，国文在下
+        assert zh.startswith('🏆') and '恭喜国光二校' in zh and '县级赛' in zh and '为国光二校争光' in zh, zh
+        assert zh.index('🥇 冠军') < zh.index('• MURID SATU（4A）') < zh.index('👏 参赛') < zh.index('• MURID DUA（5B）'), '按名次分组，参与放最后'
+        assert 'TAHNIAH' in bm and '🥇 Johan' in bm and '• MURID SATU (4A)' in bm and 'Syabas dan tahniah' in bm and '#SJKCKuoKuang2' in bm, bm
+        assert '#国二荣耀' in t0
         assert '还没有照片' in cards.nth(0).inner_text()
         t1 = cards.nth(1).locator('textarea').input_value()
-        assert 'Hari Sukan' in t1 and '全校参加' in t1 and 'Semua murid' in t1
+        assert 'Hari Sukan' in t1 and '圆满落幕' in t1 and '全校参加' in t1 and '————' in t1 and 'Semua murid' in t1 and 'Terima kasih' in t1
         assert cards.nth(1).locator('a[href="https://drive.google.com/drive/folders/D1"]').count() == 1, '打开原图文件夹'
         pg.wait_for_timeout(600)
         assert cards.nth(1).locator('.fbth img').count() == 2

@@ -286,18 +286,55 @@ function fbHantar() {
 /* ---------- FB 待发文 ---------- */
 function fbDua(s) { var m = String(s || '').match(/^(.*?)\s*([\u3400-\u9fff].*)$/); return m ? { bm: m[1].trim(), zh: m[2].trim() } : { bm: String(s || ''), zh: String(s || '') }; }
 function fbTgl(t) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? (+m[3]) + '/' + (+m[2]) + '/' + m[1] : String(t || ''); }
-function fbTeks(x) {   // 文案模板：中文在上、国文在下（不用 AI）
+var FB_GARIS = '——————————————————';
+var FB_SUSUN = ['Johan', 'Naib Johan', 'Ketiga', 'Keempat', 'Kelima', 'Emas', 'Perak', 'Gangsa'];
+function fbIkon(bm) {
+  if (/^Penyertaan/i.test(bm)) return '👏';
+  if (/^(Johan|Emas|Pingat Emas)/i.test(bm)) return '🥇';
+  if (/^(Naib Johan|Perak|Pingat Perak)/i.test(bm)) return '🥈';
+  if (/^(Ketiga|Gangsa|Pingat Gangsa)/i.test(bm)) return '🥉';
+  return '🏅';
+}
+function fbTag(s) { return '#' + String(s || '').replace(/[^0-9A-Za-z\u3400-\u9fff]/g, ''); }
+function fbTeks(x) {   // 文案模板：照学校 FB（国光第二华文小学）2026 写法 —— 中文在上，分隔线，国文在下（不用 AI）
   var tg = fbTgl(x.tarikh);
   if (x.jenis === 'pertandingan') {
-    var per = fbDua(x.peringkat), menang = (x.murid || []).filter(function (m) { return !/^Penyertaan/.test(m.pen); });
-    var baris = function (bm) { return (x.murid || []).map(function (m) { var p = fbDua(m.pen); return '• ' + m.nama + '（' + m.kelas + '）– ' + (bm ? p.bm : p.zh); }).join('\n'); };
-    var nama = x.tajuk + (x.acara ? '（' + x.acara + '）' : '');
-    return (menang.length ? '🏆 恭喜！本校学生参加【' + nama + '】（' + per.zh + '），荣获佳绩：' : '👏 本校学生积极参加【' + nama + '】（' + per.zh + '）：') + '\n' + baris(false) +
-      '\n📅 ' + tg + (x.penganjur ? ' · 主办：' + x.penganjur : '') + '\n感谢老师们的指导和家长们的支持！' +
-      '\n\n' + (menang.length ? '🏆 Tahniah! Murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):' : '👏 Penyertaan murid SJK(C) Kuo Kuang 2 dalam ' + nama + ' (' + per.bm + '):') + '\n' + baris(true) +
-      '\n📅 ' + tg + (x.penganjur ? ' · Anjuran: ' + x.penganjur : '') + '\nTerima kasih kepada guru dan ibu bapa atas sokongan!\n\n#SJKCKuoKuang2 #Kokurikulum';
+    var per = fbDua(x.peringkat), nama = x.tajuk + (x.acara ? '（' + x.acara + '）' : ''), namaBm = x.tajuk + (x.acara ? ' (' + x.acara + ')' : '');
+    var kump = [], ikut = {};   // 按名次分组：冠军在前，参与最后
+    (x.murid || []).forEach(function (m) {
+      var k = String(m.pen || ''); if (!ikut[k]) { ikut[k] = []; kump.push(k); } ikut[k].push(m);
+    });
+    var tahap = function (k) { if (/^Penyertaan/i.test(k)) return 99; for (var i = 0; i < FB_SUSUN.length; i++) if (k.toLowerCase().indexOf(FB_SUSUN[i].toLowerCase()) >= 0) return i; return 50; };
+    kump.sort(function (p, q) { return tahap(p) - tahap(q); });
+    var menang = kump.some(function (k) { return !/^Penyertaan/i.test(k); });
+    var senarai = function (bm) {
+      return kump.map(function (k) {
+        var p = fbDua(k), tajukK = /^Penyertaan/i.test(k) ? (bm ? 'Peserta' : '参赛') : (bm ? p.bm : p.zh);
+        return fbIkon(p.bm) + ' ' + tajukK + '\n' +
+          ikut[k].map(function (m) { return '• ' + m.nama + (m.kelas ? (bm ? ' (' + m.kelas + ')' : '（' + m.kelas + '）') : ''); }).join('\n');
+      }).join('\n\n');
+    };
+    var zh = menang
+      ? '🏆 恭喜国光二校！【' + nama + '】荣获佳绩！\n\n恭喜本校学生，\n于 ' + tg + '，\n参加' + nama + '（' + per.zh + '），\n全力以赴，表现出色！' + (x.penganjur ? '\n📍 主办单位｜' + x.penganjur : '') +
+        '\n\n' + senarai(false) +
+        '\n\n🎉 恭喜所有参赛同学！\n每一份努力与坚持，\n都值得被看见。\n衷心感谢带队老师、教练及家长们的\n悉心指导与支持！\n愿大家继续努力，再创佳绩，\n为国光二校争光！'
+      : '👏 国光二校积极参与【' + nama + '】！\n\n本校学生于 ' + tg + '，\n参加' + nama + '（' + per.zh + '），\n勇于挑战，累积宝贵经验！' + (x.penganjur ? '\n📍 主办单位｜' + x.penganjur : '') +
+        '\n\n' + senarai(false) +
+        '\n\n每一次参赛，\n都是成长的机会！\n感谢带队老师与家长们的支持与陪伴！\n继续加油，为国光二校争光！';
+    var bm = menang
+      ? '🏆 TAHNIAH! ' + namaBm + '\nTahniah kepada murid-murid SJK(C) Kuo Kuang 2 atas kejayaan dalam ' + namaBm + ' (' + per.bm + ') pada ' + tg + (x.penganjur ? ', anjuran ' + x.penganjur : '') + '.' +
+        '\n\n' + senarai(true) +
+        '\n\nTerima kasih kepada guru pengiring, jurulatih dan ibu bapa atas bimbingan dan sokongan.\nSyabas dan tahniah! Teruskan usaha!'
+      : '👏 SYABAS! ' + namaBm + '\nSyabas kepada murid-murid SJK(C) Kuo Kuang 2 atas penyertaan dalam ' + namaBm + ' (' + per.bm + ') pada ' + tg + (x.penganjur ? ', anjuran ' + x.penganjur : '') + '.' +
+        '\n\n' + senarai(true) +
+        '\n\nTerima kasih kepada guru pengiring dan ibu bapa atas sokongan. Teruskan usaha!';
+    return zh + '\n\n#国二荣耀 ' + fbTag(x.tajuk) + '\n' + FB_GARIS + '\n' + bm + '\n\n#SJKCKuoKuang2 #国二荣耀 ' + fbTag(x.tajuk);
   }
-  return '📸 ' + x.tajuk + '\n📅 ' + tg + (x.tempat ? ' · 📍 ' + x.tempat : '') + (x.isi ? '\n\n' + x.isi : '') + (x.isiBm ? '\n\n' + x.isiBm : '') + '\n\n#SJKCKuoKuang2';
+  var masa = '📅 ' + tg + (x.tempat ? ' · 📍 ' + x.tempat : '');
+  return '📸 ' + x.tajuk + '｜圆满落幕！\n' + masa + (x.isi ? '\n\n' + x.isi : '') +
+    '\n\n感谢所有老师、家长及同学们的用心付出，\n让活动更加精彩！\n\n' + fbTag(x.tajuk) + ' #国光二校\n' + FB_GARIS + '\n' +
+    '📸 ' + x.tajuk + '\n' + masa + (x.isiBm ? '\n\n' + x.isiBm : '') +
+    '\n\nTerima kasih kepada semua guru, ibu bapa dan murid atas kerjasama yang diberikan!\n\n#SJKCKuoKuang2 ' + fbTag(x.tajuk);
 }
 function fbBuka() {
   if (FB_BOLEH === false) { document.getElementById('fb-senarai').innerHTML = '<div class="box mut2">Hanya guru FB sekolah. 只有负责学校 FB 的老师可以看。</div>'; return; }
