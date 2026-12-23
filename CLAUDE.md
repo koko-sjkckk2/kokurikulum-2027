@@ -35,7 +35,7 @@
 - 测试：tests/sql/t_sasaran.sql、tests/web/t_sasaran.py（假 supabase-js）
 - 开学前清测试资料时：kk_sasaran 也要清（如果有人测试）
 
-## 📣 学校 FB 发文（2026-12-23，已上线 Version 37；等用户回家运行 ujiFb，函数选单已选好）
+## 📣 学校 FB 发文（2026-12-23，已上线 Version 37；ujiFb 已运行成功 2026-12-23 13:09，Sheet DATA FB SEKOLAH 2027 = 1KxsAtem_wSFsehOtuOOUMBXiKjNZE4-2thSdaca2v9c）
 - 用户要：一切学校活动都可上载照片（**原图、不压缩、不限张数**，一张一张传）；比赛只用比赛 / 领奖照片（不用证书），全部比赛含参与都列；文案中文 + 国文；FB 发布只限 **CHEONG JIA YEE、SHERRI TEE SHI EN** + GPK KK（FB_GURU / FB_EMEL，**不是** kk_admin）；有老师上载就通知两位 FB 老师
 - Semak Tugas › Pengurusan Guru：#/guru/foto「上载活动照片」（全部登入老师；学校活动 / 补比赛照片）、#/guru/fb「FB 待发文」（#fb-link 只给 FB 老师；待发 / 已处理；自动文案 fbTeks 可改、复制；📂 打开 Drive 文件夹下载原图；已发布 / 不发 / 移回）；FB 老师首页红卡 #fbkad「N 则待发」。校外比赛表格第 3 步多「比赛 / 领奖照片」#f-fbfoto（可不填，提交后自动上载）
 - Apps Script：POST fbmula / fbfoto（≤30 MB，JPG/PNG/HEIC/WEBP）/ fbsiap（MailApp 寄给脚本属性 FB_NOTIS，逗号分隔）/ fbstatus；POST baca api fbboleh / fb / fbfoto / fbthumb。Drive「12 FB SEKOLAH 2027 (SISTEM)」（ROOT_FB）/AKTIVITI|PERTANDINGAN/日期 名称/ + Sheet「DATA FB SEKOLAH 2027」（FB_SHEET）。部署后编辑器运行 `ujiFb()` 一次（授权寄信 + 建文件夹）
