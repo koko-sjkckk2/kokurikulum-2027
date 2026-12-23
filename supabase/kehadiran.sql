@@ -116,7 +116,8 @@ $$;
 insert into kk_guru (nama, petang) values
   ('CHING ZHI HANG', false), ('LOW CHIN YEE', false), ('WONG SIEW JING', false), ('HO SUET LIAN', false),
   ('SOH SHI PING', false), ('CHIONG SIE LEE', false),
-  ('PHANG OI MEI', false), ('TEO HUEY YUAN', false), ('ANG CHIN YEE', false), ('CHUNG LEI HUI', false)
+  ('PHANG OI MEI', false), ('TEO HUEY YUAN', false), ('ANG CHIN YEE', false), ('CHUNG LEI HUI', false),
+  ('DEE KA SIEW', true)
 on conflict (nama) do nothing;
 
 create table if not exists kk_pemerhati (
@@ -126,7 +127,7 @@ create table if not exists kk_pemerhati (
 alter table kk_pemerhati enable row level security;
 revoke all on kk_pemerhati from anon, authenticated;
 insert into kk_pemerhati (nama, jawatan) values
-  ('PHANG OI MEI', 'GB'), ('TEO HUEY YUAN', 'PK 1'), ('ANG CHIN YEE', 'PK HEM'), ('CHUNG LEI HUI', 'P.PAGI')
+  ('PHANG OI MEI', 'GB'), ('TEO HUEY YUAN', 'PK 1'), ('ANG CHIN YEE', 'PK HEM'), ('CHUNG LEI HUI', 'P.PAGI'), ('DEE KA SIEW', 'PK PETANG')
 on conflict (nama) do update set jawatan = excluded.jawatan;
 
 -- 校长、副校长：认领名字后 = KK 管理员（和 Penyelaras、SU 一样，不能动选填系统）
