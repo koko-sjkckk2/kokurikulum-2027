@@ -27,6 +27,16 @@
 - Drive「TAKWIM & RANCANGAN TAHUNAN KOKURIKULUM 2027」/ 星期三代课表 2027 JADUAL GURU GANTI.pdf（id 18G54dahZGEp2D80ft9E5almXm4AenMI8）；Semak Tugas 只放在 Bahan（BAHAN，「Semak Tugas Kokurikulum 2027」Version 19），用户说很少用到
 - 按上午班分配表 23/12 分页的 47 班排（没有 3J、5N）；班级或班主任改了要重排（程序 /home/claude/kb/ganti/ganti_muktamad.py，不在 repo），用原文件更新，链接不变
 
+## 🏃 SEGAK & BMI 记录（2026-12-23 做好，等用户说上线）
+- 页面 `segak/`（Semak Tugas › 学生管理 › SEGAK 图标 + 侧边菜单）；`segak/norma.js` = 评分表，照 KPM 原版 PDF 逐格抄（Panduan SEGAK 2016 Jadual 1–8、19；BMI 5-9T 2021 Jadual 1–2），tests/gs/t_segak.js 核对。**网上自动读出来的表年龄会配错，不要用**
+- 指南自己不一致：11 岁女生踏台 3 分，Jadual 6 = 136、Jadual 21 = 132；目前用 136，等科主任 LIAW YIEN WEA 确认
+- 用户定：一至三年级只量 BMI；四至六年级 SEGAK 5 项；中文大字 + 国文小字；全班或 10 人一组（可改人数），**单双号不要**；一起计时、做完才逐个点数字；打印每班一张 A4；**Borang BSSR / BMI 每位学生一张不做**
+- 权限：教那班的 PJ 老师（kk_segak_kelas）、科主任（kk_segak_panitia）、行政（kk_admin）；管理员可在网页换体育老师
+- PJ 老师名单来源（Drive）：三至六年级「2027 final上午班分配表」分页 23122026（47 班）；一、二年级「2027下午班配课表(ALAM & MANUSIA OPSYEN SN)」22/12。下午班另有 PLAN B NEW（1E 1F 1K 2B 2C 2D 2I 2J 不同），等 DEE KA SIEW 确认；系统学生仍是 49 班（3J、5N 没有 PJ 老师）
+- `supabase/segak.sql`：只存原始数字，网页算分；kk_segak_simpan 只动那一项 → 两部手机可同填一班；没网络先存 localStorage segak_q_<email>，自动补送
+- kk_segak **不进每周备份**（备份文件夹全校老师都打得开）；留底用管理员的 Excel
+- 还没做：照 idMe 的次序（等用户给截图）。测试：tests/sql/t_segak.sql、tests/web/t_segak.py
+
 ## 🔎 QA 检查 + 修正（2026-12-23，用户「马上全部问题都修复」）
 - 用 QA Bug Hunter 全系统检查，9 项全部修正；测试 tests/sql/t_qa.sql、tests/gs/t_qa.js、tests/web/t_qa.py
 - 认领名字（kk_tuntut / kk_guru_belum）只收 moe-dl Google 帐号（admins 例外）；**GB、PK 1、PK HEM、P.PAGI 不能自己认领**，由 GPK 在 hadir/「Akaun guru」按「Tetapkan 设定」填 moe-dl 电邮

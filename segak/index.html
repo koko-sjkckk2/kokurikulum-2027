@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEGAK & BMI · KK 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2C230">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17140d);--ink:light-dark(#231c10,#f4ecdb);--sub:light-dark(#695d47,#b9ab8f);--line:light-dark(#e0d5bd,#463d2a);--soft:light-dark(#faf4e4,#262013);--gold:#f2c230;--goldink:#2e2300;--red:light-dark(#b51f2b,#ff8d92);--ok:light-dark(#256b36,#93d6a1);--okbg:light-dark(#e2f2e4,#1b3a23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;overflow-x:clip}
+small,.bm{display:block;font-size:13px;font-weight:400;line-height:1.25;color:inherit}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:6px 10px;cursor:pointer;touch-action:manipulation;text-align:center}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:active{background:var(--gold);color:var(--goldink)}
+.on,.go{background:var(--gold);color:var(--goldink);border-color:#c0951a;font-weight:700}
+.go{width:100%;min-height:58px;font-size:18px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 48px}
+h2{font-size:19px;margin:20px 0 8px;line-height:1.25}
+.sub{color:var(--sub)}.row{display:flex;gap:8px}.row>*{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--gold);color:var(--goldink)}
+header div{max-width:560px;margin:0 auto;padding:12px 16px;display:flex;gap:10px;align-items:center}
+h1{font-size:21px;line-height:1.2;margin:0;flex:1}
+#balik{background:none;border:0;color:inherit;font-size:28px;width:44px;padding:0;line-height:1}
+.contoh{background:var(--soft);color:var(--sub);font-size:13px;text-align:center;padding:6px 12px}
+</style>
+<header><div><button id="balik" aria-label="返回 Kembali">‹</button><h1 id="tajuk">SEGAK 记录<small>Rekod SEGAK &amp; BMI</small></h1></div></header>
+<div class="contoh" id="simpan" role="status" hidden></div>
+<style>
+.kad{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;min-height:64px}
+.kad b{flex:1;font-size:18px;line-height:1.25}.kad span{font-size:15px;text-align:right}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.jam{text-align:center;background:var(--soft);border-radius:14px;padding:16px 12px 18px;margin:14px 0}
+.jam strong{display:block;font-size:76px;line-height:1.05;font-variant-numeric:tabular-nums}
+.jam .fasa{font-size:20px;font-weight:700}.kira strong{color:var(--red)}
+.nama{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:12px 14px;background:var(--soft);border-radius:12px;margin:10px 0}
+.nama b{font-size:22px;line-height:1.2;display:block}.nama .lagi{font-size:14px;text-align:right;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.grid button{font-size:19px;font-weight:600;padding:0;min-height:48px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.pad button{font-size:24px;font-weight:600;min-height:58px}
+.papar{font-size:44px;font-weight:700;text-align:center;min-height:60px;line-height:60px;font-variant-numeric:tabular-nums}
+.kaki{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}.kaki:has(:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.dua{display:flex;gap:8px;margin-bottom:8px}.dua button{flex:1;min-height:70px}.dua b{font-size:28px;display:block;line-height:1.2;min-height:34px}
+#ralat{color:var(--red);font-weight:700;min-height:22px;text-align:center;margin:4px 0}
+#ucap{background:var(--okbg);color:var(--ok);border-radius:10px;padding:8px 12px;margin:10px 0 0;font-weight:700}
+.sen button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border-width:0 0 1px;border-radius:0;align-items:center}
+.sen button span:last-child{text-align:right;white-space:nowrap}.kini{background:var(--soft)}
+.kum{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.kum button{flex:1 1 72px}.siap{background:var(--okbg);color:var(--ok)}
+.kum .on{background:var(--gold);color:var(--goldink)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 3px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}th{font-size:13px;line-height:1.2}th:first-child,td:first-child{text-align:left}
+.gr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center}.gr div{background:var(--soft);border-radius:10px;padding:8px 2px}.gr b{font-size:24px;display:block;line-height:1.2}
+#saiz{width:74px;font:inherit;font-size:18px;text-align:center;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+
+#simpan.gagal{background:#fbe4e0;color:#8a1019;font-weight:700}
+.kad select{font:inherit;font-size:16px}
+.tk{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.tk b{width:44px}.tk select{flex:1;font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px}
+#cetak{display:none}
+@page{size:A4 portrait;margin:10mm 11mm}
+@media print{:root{color-scheme:light}body>header,#simpan,#v{display:none!important}#cetak{display:block;font:9pt/1.2 Arial,"Noto Sans SC","PingFang SC",sans-serif;color:#111}
+#cetak section{break-after:page}#cetak section:last-child{break-after:auto}
+#cetak .t{display:flex;align-items:center;gap:10px;border-bottom:2px solid #111;padding-bottom:5px}#cetak .t img{height:46px}#cetak h3{font-size:13.5pt;margin:0}#cetak h3 small{font-size:10pt}
+#cetak .i{display:flex;justify-content:space-between;margin:6px 0;font-size:9.5pt}
+#cetak table{font-size:9pt}#cetak th,#cetak td{border:.6px solid #555;padding:0 3px;height:17px;text-align:center;vertical-align:middle;color:#111}#cetak th{background:#f3e3ac;font-size:8pt;height:26px;line-height:1.15;print-color-adjust:exact;-webkit-print-color-adjust:exact}#cetak td.n{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62mm}
+#cetak .r{margin-top:6px}#cetak .r td{height:22px;font-size:10pt}#cetak .s{display:flex;gap:40px;margin-top:26px}#cetak .s div{flex:1;border-top:.8px solid #111;padding-top:3px}}
+</style>
+<main id="v"><p>加载中… Memuatkan…</p></main>
+<div id="cetak"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="../config.js?v=14"></script>
+<script src="norma.js?v=1"></script>
+<script src="../hadir/sasaran.js?v=1"></script>
+<script>
+{
+const UJ={
+ bmi:{zh:'身高体重',bm:'Tinggi & berat (BMI)',pd:'BMI'},
+ bangku:{zh:'踏台 3 分钟',bm:'Naik turun bangku',pd:'踏台',unit:'下/分 denyut',jam:[[180,96,'踏台','Naik turun bangku'],[5,0,'坐下，找脉搏','Duduk, cari nadi'],[60,0,'数脉搏','Kira nadi']],min:40,max:220},
+ tubi:{zh:'俯卧撑',bm:'Tekan tubi',pd:'俯卧撑',unit:'次 kali',jam:[[60,0,'俯卧撑','Tekan tubi']],dari:0,hingga:29,min:0,max:99},
+ ringkuk:{zh:'半仰卧起坐',bm:'Ringkuk tubi separa',pd:'仰卧',unit:'次 kali',jam:[[60,50,'半仰卧起坐','Ringkuk tubi separa']],dari:0,hingga:25,min:0,max:25},
+ jangkau:{zh:'坐姿体前屈',bm:'Jangkauan melunjur',pd:'体前屈',unit:'cm',dari:10,hingga:44,min:0,max:75}
+};
+const ST=[['偏瘦','Kurus'],['正常','Normal'],['过重','Berlebihan'],['肥胖','Obes']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CFG=window.KK_CONFIG,sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,detectSessionInUrl:false}});
+const rpc=async(f,a)=>{const x=await sb.rpc(f,a||{});if(x.error)throw x.error;return x.data};
+const errT=e=>/fetch|network|load failed/i.test(e&&e.message||'')?'没有网络，请再试 Tiada rangkaian':(e&&e.message)||String(e);
+let A0=null,K={},R=[],L={},S={v:'utama',k:'',p:1,u:null,cara:'n',saiz:10,g:0,cur:null,buf:'',f:'cm',cm:'',kg:'',edit:false,ucap:''};
+try{const c=JSON.parse(localStorage.getItem('segak_cara'));if(c){S.cara=c.cara==='semua'?'semua':'n';S.saiz=c.saiz||10}}catch(e){}
+const murid=()=>R;
+const rek=n=>L[n]||(L[n]={});
+/* 服务器资料 → 画面用的格式 */
+function ambil(rows){L={};R=rows.map((x,i)=>({...x,b:i+1}));let k='',b=0;R.forEach(x=>{if(x.kelas!==k){k=x.kelas;b=0}x.b=++b;const g=x.r,o={};if(g){if(g.cm!=null)o.bmi=[+g.cm,+g.kg];if(g.xh)o.bangku=null;else if(g.bangku!=null)o.bangku=g.bangku;for(const u of['tubi','ringkuk','jangkau'])if(g[u]!=null)o[u]=g[u];if(g.status==='TH')o.th=1;if(g.status==='KC')o.ke=1;o.tarikh=g.tarikh}L[x.no]=o});
+ Q.filter(q=>q.p===S.p&&L[q.no]).forEach(pasang)}
+function pasang(q){const o=L[q.no];if(q.u==='status'){delete o.th;delete o.ke;if(q.v==='TH')o.th=1;if(q.v==='KC')o.ke=1}else if(q.v===null)delete o[q.u];else{o[q.u]=q.v==='XH'?null:q.v;delete o.th;if(q.u!=='bmi')delete o.ke}}
+/* 排队保存：先记在手机，有网络就送；没网络不会丢 */
+let Q=[],hantar=false,tolak='',siapa='';
+const qk=()=>'segak_q_'+siapa;
+const qSimpan=()=>{try{Q.length?localStorage.setItem(qk(),JSON.stringify(Q)):localStorage.removeItem(qk())}catch(e){}};
+let idq=0;
+function masuk(no,u,v){const q={i:Date.now()+'-'+(++idq),p:S.p,no,u,v};Q.push(q);qSimpan();pasang(q);status();kirim()}
+function status(g){const e=document.getElementById('simpan');e.hidden=!Q.length&&!tolak;e.className='contoh'+(g||tolak?' gagal':'');e.textContent=tolak?'有资料没存到：'+tolak+' · Tidak disimpan':Q.length?(g?'没有网络，'+Q.length+' 项先存在手机，有网络会自动送 · Tiada rangkaian, disimpan di telefon':'保存中… Menyimpan… ('+Q.length+')'):''}
+async function kirim(){if(hantar||!Q.length)return;hantar=true;try{while(Q.length){const p=Q[0].p,b=Q.filter(q=>q.p===p).slice(0,100),d=await rpc('kk_segak_simpan',{p_ujian:p,p:b.map(q=>({no:q.no,u:q.u,v:q.v}))});const id=new Set(b.map(q=>q.i));Q=Q.filter(q=>!id.has(q.i));if(d.tolak&&d.tolak.length)tolak=d.tolak[0].ralat;qSimpan();status()}}catch(e){status(true)}hantar=false}
+setInterval(kirim,8000);addEventListener('online',kirim);
+addEventListener('beforeunload',e=>{if(Q.length)e.preventDefault()});
+async function muatKelas(){const k=S.k,p=S.p,d=await rpc('kk_segak_buka',{p_kelas:[k],p_ujian:p});if(k!==S.k||p!==S.p)return;ambil(d)}
+const umur=()=>K[S.k].tahun+6;const rendah=()=>umur()<10;const ujian=()=>rendah()?['bmi']:Object.keys(UJ);
+const siap=(m,u)=>{const r=rek(m.no);return u==='bmi'?!!(r.bmi||r.th):!!(u in r||r.th||r.ke)};
+const kumpulan=()=>{const M=murid();if(S.cara==='semua')return[{n:'全班',b:M.length+' murid',m:M}];
+ const o=[];for(let i=0;i<M.length;i+=S.saiz){const s=M.slice(i,i+S.saiz);o.push({n:s[0].b+'–'+s[s.length-1].b,b:s.length+' murid',m:s})}return o};
+const ahli=()=>{const g=kumpulan();if(S.g>=g.length)S.g=0;return g[S.g].m};
+const mk=(m,u)=>{const v=rek(m.no)[u];return typeof v==='number'?skor(m.j,m.tahun+6,u,v):null};
+const jumlah=m=>{const a=['bangku','tubi','ringkuk','jangkau'].map(u=>mk(m,u));return a.includes(null)?null:a.reduce((x,y)=>x+y,0)};
+const teks=(m,u)=>{const r=rek(m.no);
+ if(u==='bmi')return r.bmi?r.bmi[0]+' cm · '+r.bmi[1]+' kg':r.th?'缺席 Tidak hadir':'—';
+ if(u in r)return r[u]===null?'没做完 Tidak habis':r[u]+(u==='jangkau'?' cm':'')+' · '+mk(m,u)+' 分';
+ return r.th?'缺席 Tidak hadir':r.ke?'免测 Dikecualikan':'—'};
+const V=document.getElementById('v'),B=document.getElementById('balik'),T=document.getElementById('tajuk');
+const tajuk=(z,b)=>{T.innerHTML=esc(z)+'<small>'+esc(b)+'</small>'};
+const pergi=v=>{henti();S.v=v;S.ucap='';lukis();scrollTo(0,0)};
+
+/* 计时 + 节拍：用 AudioContext 时钟，画面卡住也不会慢 */
+let ac=null,tick=null,jam=null,wl=null;
+const bunyi=(t,f,d,g)=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d);jam&&jam.o.push(o)};
+function mula(){henti();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}
+ const now=()=>ac&&ac.state==='running'?ac.currentTime:performance.now()/1000;
+ const L=[[3,60,'准备','Sedia']].concat(UJ[S.u].jam);jam={L,i:-1,o:[],hab:0,beat:0,src:null};
+ const main=()=>{if(!jam)return;const src=ac&&ac.state==='running'?'a':'p';const t=now();
+  if(jam.src!==src){const baki=jam.i<0?0:Math.max(0,jam.hab-jam.akhir);jam.src=src;jam.hab=t+baki;jam.beat=t+.05}
+  jam.akhir=t;
+  if(t>=jam.hab){const lebih=jam.i<0?0:t-jam.hab;jam.i++;if(jam.i>=L.length){if(ac){const o=jam.o;jam.o=[];bunyi(t+.02,880,.9,.5);jam.o=[]}henti();S.v='rekod';S.cur=null;S.ucap='时间到，请学生报数字 · Masa tamat, sebut skor';lukis();scrollTo(0,0);return}
+   jam.hab=t+L[jam.i][0]-Math.min(lebih,.3);jam.beat=t+.02;if(ac&&jam.i)bunyi(t+.02,880,.5,.5)}
+  const F=L[jam.i];if(ac&&src==='a'&&F[1])while(jam.beat<t+.3&&jam.beat<jam.hab-.02){bunyi(jam.beat,jam.i?1200:600,.05,.4);jam.beat+=60/F[1]}
+  const s=Math.max(0,Math.ceil(jam.hab-t)),e=document.getElementById('baki');if(e){e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');document.getElementById('fasa').innerHTML=esc(F[2])+'<small>'+esc(F[3])+'</small>'}};
+ S.v='jam';lukis();main();tick=setInterval(main,60);
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(jam)wl=w;else w.release()}).catch(()=>{})}catch(e){}}
+function henti(){clearInterval(tick);if(jam)jam.o.forEach(o=>{try{o.stop()}catch(e){}});jam=null;if(wl){wl.release().catch(()=>{});wl=null}}
+
+function seterus(){S.buf='';S.pad=false;S.cm='';S.kg='';S.f='cm';S.edit=false;const A=ahli();const x=A.find(m=>!siap(m,S.u));S.cur=x?x.no:''}
+function letak(v,ucap){const m=murid().find(x=>x.no===S.cur);if(!m)return;masuk(m.no,S.u,v===null?'XH':v);S.akhir=m.no;S.ucap='✓ '+m.b+' '+m.nama+' · '+teks(m,S.u);seterus();lukis()}
+const ralat=(z,b)=>{const e=document.getElementById('ralat');if(e)e.textContent=z+' · '+b;S.buf=''};
+function terima(n){const u=UJ[S.u];if(n<u.min||n>u.max){ralat('数字不对，请再看','Semak semula ('+u.min+'–'+u.max+')');const p=document.getElementById('papar');if(p)p.textContent='–';return}letak(n)}
+function digit(d){
+ if(S.u==='bmi'){let s=S[S.f];if(d==='⌫')s=s.slice(0,-1);else if(d==='.'){if(!s||s.includes('.'))return;s+='.'}else{if(/\.\d/.test(s)||s.replace('.','').length>=4)return;s+=d}S[S.f]=s;lukisBmi();return}
+ if(d==='⌫')S.buf=S.buf.slice(0,-1);else S.buf+=d;
+ const p=document.getElementById('papar');if(S.buf)document.getElementById('ralat').textContent='';p.textContent=S.buf||'–';
+ if(S.u==='bangku'){if(/^[12]\d\d$/.test(S.buf)||/^[3-9]\d$/.test(S.buf))terima(+S.buf);else if(S.buf==='0'){S.buf='';p.textContent='–'}}
+ else if(S.buf.length===2)terima(+S.buf)}
+function lukisBmi(){for(const f of['cm','kg']){const e=document.getElementById('f_'+f);e.className=S.f===f?'on':'';e.setAttribute('aria-pressed',S.f===f);e.querySelector('b').textContent=S[f]||'–'}document.getElementById('ralat').textContent='';document.getElementById('okbmi').innerHTML=S.f==='cm'?'下一格：体重<small>Seterusnya: berat</small>':'记录，下一位<small>Simpan, seterusnya</small>'}
+function okBmi(){const h=+S.cm,w=+S.kg;if(!(h>=85&&h<=195)){S.f='cm';lukisBmi();ralat('身高要用厘米，例如 135.5','Tinggi dalam cm');return}
+ if(S.f==='cm'){S.f='kg';lukisBmi();return}
+ const b=kiraBmi(h,w);if(!(w>=10&&w<=130)||b<9||b>45){ralat('体重好像不对，请再看','Semak berat');return}letak([h,w])}
+
+const cipKum=()=>{const g=kumpulan();return g.length<2?'':'<div class="kum" role="group" aria-label="组别 Kumpulan">'+g.map((x,i)=>{const s=x.m.every(m=>siap(m,S.u));return`<button data-g="${i}" aria-pressed="${i===S.g}" class="${i===S.g?'on':s?'siap':''}">${s?'✓ ':''}${x.n}<small>${x.b}</small></button>`}).join('')+'</div>'};
+function lukis(){
+ if(S.v==='utama'){tajuk('SEGAK & BMI 记录','Rekod SEGAK & BMI · '+(A0.nama||''));const T0={};A0.kelas.forEach(x=>(T0[x.tahun]=T0[x.tahun]||[]).push(x));
+  V.innerHTML='<div class="row"><button data-p="1" aria-pressed="'+(S.p===1)+'" class="'+(S.p===1?'on':'')+'">第一次测试<small>Ujian 1</small></button><button data-p="2" aria-pressed="'+(S.p===2)+'" class="'+(S.p===2?'on':'')+'">第二次测试<small>Ujian 2</small></button></div>'+
+  (A0.kelas.length?'':'<p><b>您没有负责的体育班级。</b><small class="sub">Tiada kelas PJ atas nama anda. Hubungi GPK KK. 如果不对，请联络 GPK KK。</small></p>')+
+  Object.keys(T0).map(t=>`<h2>${'一二三四五六'[t-1]}年级 <small class="sub">Tahun ${t} · ${t<4?'BMI sahaja 只量身高体重':'SEGAK 5 ujian 五项'}</small></h2>`+T0[t].map(x=>{const n=x['siap'+S.p];return`<button class="kad" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${A0.semua?'<small>'+esc(x.guru||'还没有老师 Belum ada guru')+'</small>':''}<div class="bar"><i style="width:${n/x.jumlah*100}%"></i></div></b><span>${n===x.jumlah?'✓ ':''}${n} / ${x.jumlah} ›</span></button>`}).join('')+
+   (A0.semua?`<div class="row"><button data-cetakt="${t}">打印全年级<small>Cetak Tahun ${t}</small></button><button data-xl="${t}">下载 Excel<small>Muat turun</small></button></div>`:'')).join('')+
+  (A0.semua?'<h2>管理<small class="sub">Pentadbir</small></h2><button class="kad" data-v="guru"><b>换体育老师<small>Tukar guru PJ setiap kelas</small></b><span>›</span></button>':'')}
+ else if(S.v==='guru'){tajuk('每班的体育老师','Guru PJ setiap kelas');V.innerHTML='<p class="sub">选了就保存。<small>Disimpan terus.</small></p>'+A0.kelas.map(x=>`<div class="tk"><b>${esc(x.kelas)}</b><select aria-label="${esc(x.kelas)}" data-tk="${esc(x.kelas)}"><option value="">—</option>${A0.guru.map(g=>`<option${g===x.guru?' selected':''}>${esc(g)}</option>`).join('')}</select></div>`).join('')} else if(S.v==='kelas'){tajuk(S.k+' · 第'+(S.p===1?'一':'二')+'次测试','Ujian '+S.p+' · '+umur()+' tahun');const M=murid();
+  V.innerHTML='<h2 style="margin-top:4px">选测试<small class="sub">Pilih ujian</small></h2>'+ujian().map(u=>{const n=M.filter(m=>siap(m,u)).length;return`<button class="kad" data-u="${u}"><b>${UJ[u].zh}<small>${esc(UJ[u].bm)}</small><div class="bar"><i style="width:${n/M.length*100}%"></i></div></b><span>${n===M.length?'✓ ':''}${n} / ${M.length}</span></button>`}).join('')+'<button class="go" data-v="hasil">看成绩 · 打印<small>Lihat keputusan, cetak</small></button>'}
+ else if(S.v==='sedia'){const u=UJ[S.u];tajuk(u.zh,S.k+' · '+u.bm);
+  const c=(k,z,b)=>`<button data-c="${k}" aria-pressed="${S.cara===k}" class="${S.cara===k?'on':''}">${z}<small>${b}</small></button>`;
+  V.innerHTML='<h2 style="margin-top:4px">怎样分组？<small class="sub">Cara kumpulan</small></h2><div class="row">'+c('semua','全班','Semua')+c('n',S.saiz+' 人一组',S.saiz+' murid')+'</div>'+(S.cara==='n'?'<p><label for="saiz">每组几位 Bilangan: </label><input id="saiz" type="number" inputmode="numeric" min="2" max="35" value="'+S.saiz+'"></p>':'')+cipKum()+
+  (u.jam?`<div class="jam"><div class="fasa">${esc(kumpulan()[S.g]?.n||'')} 一起做<small>Buat serentak</small></div><strong>${Math.floor(u.jam[0][0]/60)}:00</strong><div class="sub">${S.u==='bangku'?'节拍 96 → 等 5 秒 → 数脉搏 1 分钟，自动接着跑<small>Metronom 96 BPM, kemudian kira nadi</small>':S.u==='ringkuk'?'节拍 50，最多 25 次<small>Metronom 50 BPM, maksimum 25</small>':'时间到会响<small>Bunyi apabila tamat</small>'}</div></div><button class="go" id="mula">开始计时<small>Mula masa</small></button><p class="row"><button data-v="rekod">不用计时，直接记录<small>Terus rekod</small></button></p>`
+   :'<p class="sub">一位一位量，量完就记。<small>Ukur seorang demi seorang.</small></p><button class="go" data-v="rekod">开始记录<small>Mula rekod</small></button>')}
+ else if(S.v==='jam'){tajuk(UJ[S.u].zh,S.k+' · '+UJ[S.u].bm);V.innerHTML='<div class="jam kira" style="padding:36px 12px"><div class="fasa" id="fasa"></div><strong id="baki" role="timer" style="font-size:112px"></strong><div class="sub">'+esc(kumpulan()[S.g].n)+' · '+ahli().length+' 位 murid</div></div><button id="stop" style="width:100%">停止，重来<small>Henti, mula semula</small></button><p class="row"><button data-v="rekod">提早结束，去记录<small>Tamat awal, rekod</small></button></p>'}
+ else if(S.v==='rekod')rekod();
+ else hasil()}
+function rekod(){const u=UJ[S.u],A=ahli();if(S.cur===null||(S.cur&&!A.some(m=>m.no===S.cur)))seterus();
+ tajuk(u.zh+' · '+S.k,u.bm+' · '+A.filter(m=>siap(m,S.u)).length+' / '+A.length);const m=murid().find(x=>x.no===S.cur);
+ let h=cipKum()+(S.ucap?`<div id="ucap" aria-live="polite">${esc(S.ucap)}</div>`:'<div id="ucap" aria-live="polite" hidden></div>');
+ if(!m){const g=kumpulan(),n=g.findIndex(x=>x.m.some(y=>!siap(y,S.u)));
+  h+='<h2>✓ '+(g.length>1?esc(g[S.g].n):'全班')+' 记录完了<small class="sub">Kumpulan ini siap</small></h2>'+(n>=0?`<button class="go" data-lagi="${n}">下一组：${esc(g[n].n)}<small>Kumpulan seterusnya</small></button>`:'<button class="go" data-v="kelas">下一个测试<small>Ujian seterusnya</small></button>')}
+ else{const i=A.indexOf(A.find(x=>x.no===m.no)),l=A.find((x,y)=>y>i&&!siap(x,S.u));
+  h+=`<div class="nama"><div><span class="sub">${m.b} · ${m.j==='L'?'男 Lelaki':'女 Perempuan'}${S.edit?' · 更正 Betulkan':''}</span><b>${esc(m.nama)}</b>${esc(m.zh)}</div><div class="lagi">${l?'下一位 Seterusnya<br>'+l.b+' '+esc(l.nama):'最后一位<br>Terakhir'}</div></div>`;
+  if(S.u==='bmi')h+='<div class="dua"><button id="f_cm">身高 Tinggi (cm)<b></b></button><button id="f_kg">体重 Berat (kg)<b></b></button></div>';
+  else if(S.u==='bangku'||S.pad)h+='<div class="papar" id="papar">–</div>';
+  h+='<div id="ralat" role="alert"></div>';
+  if(S.u==='bmi'||S.u==='bangku'||S.pad){h+='<div class="pad">'+[1,2,3,4,5,6,7,8,9,S.u==='bmi'?'.':'',0,'⌫'].map(d=>d===''?'<span></span>':`<button data-d="${d}"${d==='⌫'?' aria-label="删除 Padam"':''}>${d}</button>`).join('')+'</div>'+(S.u==='bmi'?'<p><button class="go" id="okbmi"></button></p>':'')}
+  else{h+='<div class="grid">';for(let n=u.dari;n<=u.hingga;n++)h+=`<button data-n="${n}">${n}</button>`;if(u.max>u.hingga)h+='<button data-lain style="grid-column:span '+(S.u==='tubi'?6:1)+';font-size:15px">'+(S.u==='tubi'?'30 以上 ke atas':'其他')+'</button>';h+='</div>'}
+  h+='<div class="kaki"><button data-s="th">缺席<small>Tidak hadir</small></button>'+(S.u==='bmi'?'':'<button data-s="ke">免测<small>Dikecualikan</small></button>')+(S.u==='bangku'?'<button data-s="xh">没做完 3 分钟<small>Tidak habis</small></button>':'')+(S.akhir?'<button data-s="ub">改上一位<small>Betulkan</small></button>':'')+'</div>'}
+ h+='<h2>这组名单<small class="sub">按名字可以改 · Tekan nama untuk ubah</small></h2><div class="sen">'+A.map(x=>`<button data-m="${esc(x.no)}" class="${x.no===S.cur?'kini':''}"><span>${x.b} ${esc(x.nama)}</span><span>${esc(teks(x,S.u))}</span></button>`).join('')+'</div>';
+ V.innerHTML=h;if(m&&S.u==='bmi')lukisBmi()}
+function hasil(){const M=murid();tajuk('成绩 · '+S.k,'Keputusan · Ujian '+S.p);const bm=m=>{const b=rek(m.no).bmi;return b?kiraBmi(b[0],b[1]):null};
+ let h='<button class="go" data-cetak>打印 / 存 PDF<small>Cetak / simpan PDF</small></button>';if(!rendah()){const G={A:0,B:0,C:0,D:0,E:0,F:0};M.forEach(m=>G[gred(jumlah(m))]++);const L=M.length-G.F,c=G.A+G.B+G.C;
+  h+='<h2 style="margin-top:4px">达标 '+(L?Math.round(c/L*100)+'%':'—')+'<small class="sub">Cergas ke atas · '+c+' / '+L+' 位做完 lengkap</small></h2><div class="gr">'+Object.keys(G).map(k=>`<div><b>${G[k]}</b>${k==='F'?'未完成<small>Belum</small>':k}</div>`).join('')+'</div>'}
+ else{const G=[0,0,0,0];M.forEach(m=>{const b=bm(m);if(b)G[statusBmi(m.j,umur(),b)]++});h+='<div class="gr" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+G.map((n,i)=>`<div><b>${n}</b>${ST[i][0]}<small>${ST[i][1]}</small></div>`).join('')+'</div>'}
+ const U=ujian(),kr=M.filter(m=>U.some(u=>!(u in rek(m.no)))&&!(rek(m.no).ke&&rek(m.no).bmi));
+ h+='<h2>还没做完：'+kr.length+' 位<small class="sub">Belum lengkap: '+(kr.map(m=>m.b).join(', ')||'—')+'</small></h2>';
+ h+='<table><thead><tr><th>学生<br>Murid</th><th>BMI</th>'+(rendah()?'<th>状态<br>Status</th>':'<th>踏台<br>NTB</th><th>俯卧<br>TT</th><th>仰卧<br>RT</th><th>前屈<br>JM</th><th>总分<br>Skor</th><th>等级<br>Gred</th>')+'</tr></thead><tbody>'+M.map(m=>{const b=bm(m),j=jumlah(m),r=rek(m.no);return'<tr><td>'+m.b+' '+esc(m.zh||m.nama)+(r.th?'<small class="sub">缺席 TH</small>':r.ke?'<small class="sub">免测 KC</small>':'')+'</td><td>'+(b?b.toFixed(1)+(rendah()?'':'<small class="sub">'+ST[statusBmi(m.j,umur(),b)][0]+'</small>'):'–')+'</td>'+(rendah()?'<td>'+(b?ST[statusBmi(m.j,umur(),b)].join(' '):'–')+'</td>':['bangku','tubi','ringkuk','jangkau'].map(u=>'<td>'+(mk(m,u)??'–')+'</td>').join('')+'<td>'+(j??'–')+'</td><td><b>'+(j===null?'–':gred(j))+'</b></td>')+'</tr>'}).join('')+'</tbody></table>';
+ V.innerHTML=h}
+
+const cari=k=>K[k]||{};
+function helaian(M,k){const t=M[0].tahun,rd=t<4,tk=M.map(m=>rek(m.no).tarikh).filter(Boolean).sort()[0],G={A:0,B:0,C:0,D:0,E:0,F:0},B=[0,0,0,0];
+ const tj=tk?tk.split('-').reverse().join('/'):'__ / __ / 2027';
+ const br=M.map(m=>{const r=rek(m.no),b=r.bmi?kiraBmi(r.bmi[0],r.bmi[1]):null,s=b===null?null:statusBmi(m.j,t+6,b);if(s!==null)B[s]++;const st=r.th?'TH':r.ke?'KC':'';const nm='<td>'+m.b+'<td class="n">'+esc(m.nama)+' '+esc(m.zh||'')+'<td>'+m.j;
+  if(rd)return'<tr>'+nm+'<td>'+(b===null?'–':(r.bmi[0]/100).toFixed(3))+'<td>'+(b===null?'–':r.bmi[1].toFixed(1))+'<td><b>'+(b===null?'–':b.toFixed(1))+'</b><td>'+(s===null?st||'–':ST[s][1]+' '+ST[s][0])+'</tr>';
+  const j=jumlah(m),g=gred(j);G[g]++;return'<tr>'+nm+'<td>'+(b===null?'–<td>–<td>–<td>–':r.bmi[0].toFixed(1)+'<td>'+r.bmi[1].toFixed(1)+'<td>'+b.toFixed(1)+'<td>'+ST[s][1])+['bangku','tubi','ringkuk','jangkau'].map(u=>'<td>'+(u in r?r[u]===null?'x':r[u]:'–')+'<td><b>'+(mk(m,u)??'–')+'</b>').join('')+'<td><b>'+(j??'–')+'</b><td><b>'+(j===null?st||'–':g)+'</b></tr>'}).join('');
+ const n=M.length-G.F,c=G.A+G.B+G.C;
+ return'<section><div class="t"><img src="../img/logo.png" alt=""><h3>SJK (C) KUO KUANG 2<small>'+(rd?'REKOD BMI 5-9T · 身高体重记录':'REKOD UJIAN SEGAK · 体能测试成绩')+'</small></h3></div><div class="i"><span>Kelas 班级：<b>'+esc(k)+'</b></span><span>Ujian 测试：<b>'+S.p+' / 2027</b></span><span>Tarikh 日期：<b>'+tj+'</b></span><span>Guru PJ 老师：<b>'+esc(cari(k).guru||'')+'</b></span></div><table>'+
+ (rd?'<tr><th>Bil<th>Nama Murid 学生<th>J<th>Tinggi 身高<br>(m)<th>Berat 体重<br>(kg)<th>BMI<th>Status 状态</tr>':'<tr><th rowspan="2">Bil<th rowspan="2">Nama Murid<br>学生<th rowspan="2">J<th colspan="4">BMI 身高体重<th colspan="2">Bangku<br>踏台<th colspan="2">Tekan tubi<br>俯卧撑<th colspan="2">Ringkuk<br>仰卧<th colspan="2">Jangkauan<br>体前屈<th rowspan="2">Jum.<br>总分<th rowspan="2">Gred<br>等级</tr><tr><th>cm<th>kg<th>BMI<th>Status<th>nadi<th>skor<th>kali<th>skor<th>kali<th>skor<th>cm<th>skor</tr>')+br+'</table><table class="r">'+
+ (rd?'<tr>'+ST.map(x=>'<th>'+x[1]+' '+x[0]).join('')+'<th>Belum 未完成<th>Jumlah 总数</tr><tr>'+B.map(x=>'<td>'+x).join('')+'<td>'+(M.length-B.reduce((a,b)=>a+b,0))+'<td><b>'+M.length+'</b></tr>'
+  :'<tr><th>A<th>B<th>C<th>D<th>E<th>Belum lengkap 未完成<th>Cergas ke atas 达标</tr><tr>'+Object.values(G).map(x=>'<td>'+x).join('')+'<td><b>'+c+' / '+n+(n?' ('+(c/n*100).toFixed(1)+'%)':'')+'</b></tr>')+
+ '</table><div class="s"><div>Guru PJ 体育老师</div><div>Ketua Panitia PJ 科主任</div><div>Guru Besar / GPK</div></div></section>'}
+const ikutKelas=M=>{const o={};M.forEach(m=>(o[m.kelas]=o[m.kelas]||[]).push(m));return o};
+async function cetak(){const o=ikutKelas(R),c=document.getElementById('cetak');c.innerHTML=Object.keys(o).map(k=>helaian(o[k],k)).join('');await Promise.all([...c.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));print()}
+async function tahunPenuh(t){const k=A0.kelas.filter(x=>x.tahun===t).map(x=>x.kelas);await kirim();ambil(await rpc('kk_segak_buka',{p_kelas:k,p_ujian:S.p}))}
+function excel(t){const o=ikutKelas(R),rd=t<4;const kepala=rd?['Bil','Kelas','Nama','中文名','J','Tinggi (m)','Berat (kg)','BMI','Status','Catatan']:['Bil','Kelas','Nama','中文名','J','Tinggi (m)','Berat (kg)','BMI','Status','Nadi','Skor','Tekan tubi','Skor','Ringkuk tubi','Skor','Jangkauan (cm)','Skor','Jumlah','Gred','Catatan'];
+ const rs=M=>M.map(m=>{const r=rek(m.no),b=r.bmi?kiraBmi(r.bmi[0],r.bmi[1]):null,j=jumlah(m),a=[m.b,m.kelas,m.nama,m.zh||'',m.j,b===null?null:Math.round(r.bmi[0]*10)/1000,b===null?null:r.bmi[1],b,b===null?null:ST[statusBmi(m.j,t+6,b)][1]],ct=r.th?'TH':r.ke?'KC':r.bangku===null?'Bangku tidak habis':null;return rd?a.concat([ct]):a.concat(['bangku','tubi','ringkuk','jangkau'].flatMap(u=>[r[u]??null,mk(m,u)]),[j,j===null?null:gred(j),ct])});
+ KKSAS.muatTurun((rd?'BMI':'SEGAK')+' TAHUN '+t+' UJIAN '+S.p+' 2027.xlsx',KKSAS.xlsx(Object.keys(o).map(k=>({nama:k,baris:[kepala].concat(rs(o[k])),tebal:[0],lebar:rd?[5,7,34,12,4,10,10,8,12,14]:[5,7,34,12,4,10,10,8,12,7,6,10,6,11,6,14,6,8,7,18]}))))}
+const beritahu=e=>{V.insertAdjacentHTML('afterbegin','<p role="alert" style="color:var(--red);font-weight:700">'+esc(errT(e))+'</p>');scrollTo(0,0)};
+V.addEventListener('change',async e=>{const tk=e.target.dataset.tk;if(tk){const s=e.target,x=K[tk],l=x.guru;s.disabled=true;try{await rpc('kk_segak_guru',{p_kelas:tk,p_guru:s.value});x.guru=s.value||null}catch(er){s.value=l||'';beritahu(er)}s.disabled=false;return}
+ if(e.target.id==='saiz'){S.saiz=Math.min(35,Math.max(2,parseInt(e.target.value,10)||10));S.g=0;ingat();lukis()}});
+const ingat=()=>{try{localStorage.setItem('segak_cara',JSON.stringify({cara:S.cara,saiz:S.saiz}))}catch(e){}};
+V.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.p){S.p=+d.p;lukis()}else if(d.k){S.k=d.k;S.g=0;S.akhir=null;b.disabled=true;try{await muatKelas();pergi('kelas')}catch(er){b.disabled=false;beritahu(er)}}
+ else if('cetak'in d)cetak()
+ else if(d.cetakt||d.xl){b.disabled=true;try{await tahunPenuh(+(d.cetakt||d.xl));if(d.xl)excel(+d.xl);else await cetak()}catch(er){beritahu(er)}b.disabled=false}
+ else if(d.u){S.u=d.u;S.cur=null;S.akhir=null;S.pad=false;const g=kumpulan(),n=g.findIndex(x=>x.m.some(m=>!siap(m,S.u)));S.g=n<0?0:n;pergi('sedia')}
+ else if(d.c){S.cara=d.c;ingat();S.g=0;S.cur=null;const n=kumpulan().findIndex(x=>x.m.some(m=>!siap(m,S.u)));S.g=n<0?0:n;lukis()}
+ else if(d.g){S.g=+d.g;S.cur=null;S.ucap='';S.pad=false;lukis()}
+ else if(d.lagi){S.g=+d.lagi;S.cur=null;S.akhir=null;pergi(UJ[S.u].jam?'sedia':'rekod')}
+ else if(d.v){if(d.v==='rekod'){S.cur=null;S.pad=false}if(d.v==='hasil'){await kirim();if(!Q.length)await muatKelas().catch(()=>{})}pergi(d.v)}
+ else if(d.n){letak(+d.n)}else if('lain'in d){S.pad=true;S.buf='';rekod()}else if(d.d)digit(d.d)
+ else if(d.m){S.cur=d.m;S.edit=true;S.buf='';S.pad=false;const r=rek(S.cur).bmi;S.cm=r&&S.u==='bmi'?String(r[0]):'';S.kg=r&&S.u==='bmi'?String(r[1]):'';S.f='cm';rekod();document.querySelector('.nama').scrollIntoView({block:'center'})}
+ else if(d.s){if(d.s==='ub'){S.cur=S.akhir;S.edit=true;S.buf='';S.pad=false;S.cm='';S.kg='';S.f='cm';rekod()}
+  else if(d.s==='xh')letak(null);else{const m=murid().find(x=>x.no===S.cur),r=rek(S.cur);if(S.u in r)masuk(S.cur,S.u,null);masuk(S.cur,'status',d.s==='th'?'TH':'KC');S.akhir=S.cur;S.ucap='✓ '+m.b+' '+m.nama+' · '+teks(m,S.u);seterus();lukis()}}
+ else if(b.id==='mula')mula();else if(b.id==='stop'){pergi('sedia')}else if(b.id==='okbmi')okBmi()
+ else if(b.id==='f_cm'||b.id==='f_kg'){S.f=b.id.slice(2);lukisBmi()}});
+async function utama(){try{A0=await rpc('kk_segak_mula');K={};A0.kelas.forEach(x=>K[x.kelas]=x)}catch(e){if(!A0)throw e}pergi('utama')}
+B.addEventListener('click',async()=>{if(S.v==='utama'||!A0){location.href='../tugas/#/murid';return}if(S.v==='kelas'||S.v==='guru'){await kirim();return utama()}
+ const t=S.v==='rekod'||S.v==='jam'?'sedia':'kelas';pergi(t);if(t==='kelas'&&!Q.length)muatKelas().then(()=>{if(S.v==='kelas')lukis()}).catch(()=>{})});
+const minta=n=>{V.innerHTML='<h2>请先登入<small class="sub">Sila log masuk</small></h2>'+(n?'<p style="color:var(--red);font-weight:700">'+esc(n)+'</p>':'')+'<p>用 MOE 帐号在 Semak Tugas 登入，再回到这里。<small class="sub">Log masuk di Semak Tugas dengan akaun MOE, kemudian kembali ke sini.</small></p><a class="go" style="display:flex;align-items:center;justify-content:center;border-radius:10px;text-decoration:none" href="../tugas/">去登入 · Log masuk</a>'};
+(async()=>{try{const x=(await sb.auth.getSession()).data.session;if(!x)return minta();siapa=(x.user&&x.user.email||'').toLowerCase();try{Q=JSON.parse(localStorage.getItem(qk()))||[]}catch(e){}
+ await kirim();await utama();status()}catch(e){minta(errT(e))}})();
+}
+</script>
+</body>
+</html>

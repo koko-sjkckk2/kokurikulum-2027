@@ -3,7 +3,8 @@
 --  Supabase 免费版没有可下载的备份 → Apps Script「KK 2027 Laporan」每星期日 22:00
 --  调 kk_sandaran(钥匙) 取全部资料表，存成 JSON 到 Drive「11 SANDARAN DATA 2027 (SISTEM)」。
 --  钥匙：Apps Script 脚本属性 SANDARAN_KUNCI；这里只存它的 SHA-256（kk_rahsia，任何人都读不到）。
---  不备份：lookup_failures（家长查询失败记录）、kk_rahsia 本身、students.check_hash。
+--  不备份：lookup_failures（家长查询失败记录）、kk_rahsia 本身、students.check_hash、
+--    kk_segak（学生 BMI = 健康资料；备份文件夹全校老师都打得开。要留底请在 SEGAK 页下载 Excel）。
 -- =====================================================================
 
 create table if not exists kk_rahsia (
@@ -22,7 +23,7 @@ begin
     raise exception 'Tiada kebenaran. 没有权限。';
   end if;
   for t in select tablename from pg_tables where schemaname = 'public'
-             and tablename not in ('lookup_failures', 'kk_rahsia') order by tablename loop
+             and tablename not in ('lookup_failures', 'kk_rahsia', 'kk_segak') order by tablename loop
     execute format('select coalesce(jsonb_agg(to_jsonb(x) - ''check_hash''), ''[]''::jsonb) from %I x', t) into rows;
     res := res || jsonb_build_object(t, rows);
   end loop;
