@@ -14,6 +14,11 @@
 ## 📱 手机图标（2026-12-23）
 - tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum KK2（用户定）；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
 
+## 📅 通告页「接下来的活动」（2026-12-23）
+- Semak Tugas › 教师管理 › 通告 最上面 #datang（extra.js datangMuat）：Sheet「Aktiviti」有日期的行 + TAKWIM_KK（extra.js 写死：才艺班表演 8/1 + 每月课外活动周会日）+ kk_takwim 星期三；先列 5 项，过了自动消失
+- 用户定：会议不放；**家长页不显示**。周会日来源 Drive「TAKWIM 2027」；17/5、16/8、20/12 碰到假期没列，等用户定
+- 测试：tests/web/t_datang.py
+
 ## 🏠 家长页 app 式首页（2026-12-22，已上线）
 - index.html 一打开 = 首页 #view-home：大按钮（截止后「查询」#go-check，开放期间「选填」#go-pick）+ 才艺班 #go-kb（显示=是 才出现）+ 活动一览 #go-list + 2026 成就照片；按进去才显示，「‹ 首页」#b-home / 手机返回键回首页
 - 网址：#semak 查询、#bakat 才艺班、#opr 本周 OPR、#senarai 活动一览、#pilih 选填（顶上分页已拿掉）

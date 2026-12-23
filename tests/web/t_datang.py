@@ -24,14 +24,14 @@ with sync_playwright() as p:
         pg.goto(BASE + '/tugas/#/guru/info'); pg.wait_for_timeout(1600); return ctx, pg, errs
     def t1():
         ctx, pg, e = buka('2026-12-23T06:00:00Z'); t = pg.inner_text('#datang')
-        assert t.index('Sukantara') < t.index('Merentas Desa') < t.index('M1'), t
+        assert t.index('Sukantara') < t.index('才艺班表演') < t.index('Merentas Desa') < t.index('TKRS') < t.index('M1'), t
         assert '13 hari lagi' in t and 'Rumah Sukan' not in t, t
         assert pg.locator('#datang .ev1').count() == 5
         assert pg.locator('#datang a').count() == 1, 'javascript: 链接不可显示'
         assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if SHOT: pg.screenshot(path=SHOT, full_page=True)
-        pg.click('#datang .semua'); assert pg.locator('#datang .ev1').count() == 7
-        assert pg.is_visible('#info') and not e, e; ctx.close()
+        pg.click('#datang .semua'); assert pg.locator('#datang .ev1').count() == 17
+        assert 'Mesyuarat' not in pg.inner_text('#datang'); assert pg.is_visible('#info') and not e, e; ctx.close()
     test('按日期排、没日期的不列、只先列 5 项、可展开', t1)
     def t2():
         ctx, pg, e = buka('2027-01-06T02:00:00Z'); t = pg.inner_text('#datang')

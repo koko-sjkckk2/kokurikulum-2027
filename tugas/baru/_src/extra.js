@@ -194,6 +194,12 @@ function lagiHari(a) {
   var n = Math.round((Date.parse(a.mula) - Date.parse(ini)) / 864e5);
   return n === 1 ? 'Esok 明天' : n + ' hari lagi · ' + n + ' 天后';
 }
+// 学校 TAKWIM 2027 的 KK 活动（用户 2026-12-23 定：才艺班表演 + 课外活动周会日；会议不放；家长页不显示）
+// 17/5、16/8 是公共假期 / 补假，20/12 是年终假期，所以不列；日期改了直接改这里再跑 build.py
+var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: 'Jumaat 星期五' }].concat([
+  ['01-18', 'TKRS 少年军'], ['02-15', 'Pengakap 童子军'], ['03-15', 'BSMM 红新月会'], ['04-19', 'Pancaragam 管乐团'], ['06-21', 'St. John 圣约翰'],
+  ['07-19', 'TKRS 少年军'], ['09-20', 'BSMM 红新月会'], ['10-18', 'Pancaragam 管乐团'], ['11-15', 'St. John 圣约翰']
+].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: 'Isnin 星期一 · ' + x[1] }; }));
 var DATANG_SEMUA = false;
 function datangPapar(l) {
   var el = document.getElementById('datang'), had = 5;
@@ -213,7 +219,9 @@ function datangMuat() {
   var ini = tglIni(), l = (D.aktiviti || []).map(function (a) {
     var j = julatTarikh(a.tarikh); if (!j || j.tamat < ini) return null;
     return { mula: j.mula, tamat: j.tamat, nama: a.nama, zh: a.zh, url: a.url, baris: [a.tarikh, [a.masa, a.tempat].filter(Boolean).join(' · ')] };
-  }).filter(Boolean);
+  }).filter(Boolean).concat(TAKWIM_KK.filter(function (x) { return x.t >= ini; }).map(function (x) {
+    return { mula: x.t, tamat: x.t, nama: x.nama, zh: x.zh, baris: [x.b] };
+  }));
   var susun = function (x) { return x.sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }); };
   datangPapar(susun(l));
   if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
