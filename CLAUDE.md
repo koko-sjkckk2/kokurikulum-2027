@@ -12,7 +12,7 @@
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
 ## 📱 手机图标（2026-12-23）
-- tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
+- tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum KK2（用户定）；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
 
 ## 🏠 家长页 app 式首页（2026-12-22，已上线）
 - index.html 一打开 = 首页 #view-home：大按钮（截止后「查询」#go-check，开放期间「选填」#go-pick）+ 才艺班 #go-kb（显示=是 才出现）+ 活动一览 #go-list + 2026 成就照片；按进去才显示，「‹ 首页」#b-home / 手机返回键回首页
