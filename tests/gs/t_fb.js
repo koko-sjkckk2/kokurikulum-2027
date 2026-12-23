@@ -23,13 +23,13 @@ function Fol(name) {
 }
 let ALL = {};
 const g0HEAD = () => load('Laporan.gs', {}).FB_HEAD.slice();
-const PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas', 'Pencapaian'];
+const PT_HEAD = ['ID', 'Dihantar', 'Pertandingan', 'Peringkat', 'Tarikh', 'Penganjur', 'Tempat', 'Jenis', 'Acara', 'Nama', 'Kelas', 'Pencapaian', 'Mata', 'KPM/BJSK', 'Guru pengiring'];
 function baru() {
   ALL = {}; const s = supa(ORANG), root = Fol('ROOT'); ALL[root.id] = root;
   const MEL = []; const g = load('Laporan.gs', { MailApp: { sendEmail: o => MEL.push(o) }, UrlFetchApp: s.UrlFetchApp, DriveApp: { getFolderById: id => { if (!ALL[id]) throw new Error('no ' + id); return ALL[id]; }, Access: {}, Permission: {} } });
   const fb = Sheet('FB', [g0HEAD()]), pt = Sheet('Pertandingan', [PT_HEAD,
-    ['261223090000-111', '2026-12-23 09:00', 'KEJOHANAN CATUR MSSD', 'Daerah 县级赛', '2027-01-10', 'PPD JOHOR BAHRU', '', 'Individu', '', 'MURID SATU', '4A', 'Johan 冠军'],
-    ['261223090000-111', '2026-12-23 09:00', 'KEJOHANAN CATUR MSSD', 'Daerah 县级赛', '2027-01-10', 'PPD JOHOR BAHRU', '', 'Individu', '', 'MURID DUA', '5B', 'Penyertaan 参与']]);
+    ['261223090000-111', '2026-12-23 09:00', 'KEJOHANAN CATUR MSSD', 'Daerah 县级赛', '2027-01-10', 'PPD JOHOR BAHRU', '', 'Individu', 'CATUR KILAT', 'MURID SATU', '4A', 'Johan 冠军', 8, 'Ya', 'CIKGU LIM'],
+    ['261223090000-111', '2026-12-23 09:00', 'KEJOHANAN CATUR MSSD', 'Daerah 县级赛', '2027-01-10', 'PPD JOHOR BAHRU', '', 'Individu', '', 'MURID DUA', '5B', 'Penyertaan 参与', 0, 'Ya', 'CIKGU LIM']]);
   g.fbRoot_ = () => root; g.fbSheet_ = () => fb; g.ptSheet_ = () => pt;
   g.__root = root; g.__fb = fb; g.__mel = MEL;
   return g;
@@ -88,7 +88,8 @@ test('FB 待发列表：只有 FB 老师 + GPK KK；其他老师、其他管理�
   assert.strictEqual(r.ok, true, JSON.stringify(r));
   const pt = r.senarai.find(x => x.jenis === 'pertandingan'), ak = r.senarai.find(x => x.jenis === 'aktiviti');
   assert.ok(pt && ak);
-  assert.deepStrictEqual(J(pt.murid), [{ nama: 'MURID SATU', kelas: '4A', pen: 'Johan 冠军' }, { nama: 'MURID DUA', kelas: '5B', pen: 'Penyertaan 参与' }], '参与的也列');
+  assert.deepStrictEqual(J(pt.murid), [{ nama: 'MURID SATU', kelas: '4A', pen: 'Johan 冠军', acara: 'CATUR KILAT' }, { nama: 'MURID DUA', kelas: '5B', pen: 'Penyertaan 参与', acara: '' }], '参与的也列；每人自己的项目');
+  assert.strictEqual(pt.guru, 'CIKGU LIM', '带队 / 指导老师');
   assert.strictEqual(pt.tajuk, 'KEJOHANAN CATUR MSSD'); assert.strictEqual(pt.peringkat, 'Daerah 县级赛'); assert.strictEqual(pt.bil, 0, '比赛还没照片');
   assert.strictEqual(ak.isi, '全校学生参加。'); assert.strictEqual(ak.isiBm, 'Semua murid menyertai.'); assert.strictEqual(ak.status, 'baru'); assert.ok(ak.folder);
 });

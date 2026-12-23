@@ -623,7 +623,7 @@ function ptHantar_(b) {
   if (b.rekod === 'guru' || b.rekod === 'sekolah') return ptHantarLain_(b);
   function t(x, n) { return String(x == null ? '' : x).trim().slice(0, n || 200); }
   var nama = t(b.pertandingan), tarikh = t(b.tarikh, 10), per = t(b.peringkat), jenis = b.jenisP === 'Berpasukan' ? 'Berpasukan' : 'Individu';
-  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120), sj: parseInt(m.sijil, 10) || 0 }; })
+  var murid = (b.murid || []).map(function (m) { return { nama: t(m.nama, 120).toUpperCase(), kelas: t(m.kelas, 10).toUpperCase(), pen: t(m.pencapaian), aw: t(m.anugerah, 120), ac: t(m.acara, 150), sj: parseInt(m.sijil, 10) || 0 }; })
     .filter(function (m) { return m.nama && m.kelas; }).slice(0, 60);
   if (!nama) throw new Error('Sila isi nama pertandingan. 请填写比赛名称。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tarikh)) throw new Error('Tarikh tidak sah. 日期不正确。');
@@ -650,7 +650,7 @@ function ptHantar_(b) {
 
   var masa = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm');
   var rows = murid.map(function (m) {
-    return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, t(b.acara), m.nama, m.kelas, m.pen,
+    return [id, masa, nama, per, tarikh, t(b.penganjur), t(b.tempat), jenis, m.ac || t(b.acara, 150), m.nama, m.kelas, m.pen,
             ptMata_(per, m.pen), b.diiktiraf === 'Ya' ? 'Ya' : (b.diiktiraf === 'Tidak' ? 'Tidak' : 'Tidak pasti'),
             t(b.guru), t(b.oleh), (m.sj && pautan[m.sj - 1]) ? pautan[m.sj - 1] : pautan.join('\n'), m.aw, ptHash_(kunci), t(b.emel)];   // 每人一张证书时只放他的那一张
   });
@@ -1592,8 +1592,8 @@ function fbPt_(ptId) {   // 比赛记录（同 ID 全部学生）
   for (var i = 1; i < d.length; i++) {
     var r = d[i]; if (String(r[0]) !== ptId) continue;
     if (!o) o = { id: ptId, masa: String(r[1]), tajuk: String(r[2]), peringkat: String(r[3]), tarikh: String(r[4]).slice(0, 10), penganjur: String(r[5] || ''),
-                  jenisP: String(r[7] || ''), acara: String(r[8] || ''), murid: [] };
-    o.murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]) });
+                  jenisP: String(r[7] || ''), acara: String(r[8] || ''), guru: String(r[14] || ''), murid: [] };
+    o.murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]), acara: String(r[8] || '') });
   }
   return o;
 }
@@ -1687,10 +1687,10 @@ function fbSenarai_() {
     var r = d[i], id = String(r[0] || ''); if (!id) continue;
     if (!kump[id]) {
       kump[id] = { kunci: 'pt:' + id, ptId: id, jenis: 'pertandingan', masa: String(r[1]), tarikh: String(r[4]).slice(0, 10), tajuk: String(r[2]), peringkat: String(r[3]),
-                   penganjur: String(r[5] || ''), jenisP: String(r[7] || ''), acara: String(r[8] || ''), murid: [], bil: 0, status: 'baru', teks: '', folder: '', fbid: '' };
+                   penganjur: String(r[5] || ''), jenisP: String(r[7] || ''), acara: String(r[8] || ''), guru: String(r[14] || ''), murid: [], bil: 0, status: 'baru', teks: '', folder: '', fbid: '' };
       susun.push(id);
     }
-    kump[id].murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]) });
+    kump[id].murid.push({ nama: String(r[9]), kelas: String(r[10]), pen: String(r[11]), acara: String(r[8] || '') });
   }
   susun.forEach(function (id) {
     var k = kump[id], v = byPt[id];

@@ -44,6 +44,12 @@ test('pt 登入老师提交：Diisi oleh = 登入名字，第 20 栏 = email', (
   assert.strictEqual(r.ok, true, r.ralat); const row = g.__sh.d[1];
   assert.strictEqual(row[15], 'GURU A'); assert.strictEqual(row[19], 'g-1@moe-dl.edu.my'); assert.strictEqual(row[18].length, 64);
 });
+test('pt 每位学生可填自己的项目（没填用比赛项目）', () => {
+  const g = baru(), b = ptBody('TOK_MOE'); b.acara = 'SEMUA';
+  b.murid = [{ nama: 'MURID SATU', kelas: '4A', pencapaian: 'Johan 冠军', acara: '100 METER' }, { nama: 'MURID DUA', kelas: '5B', pencapaian: 'Naib Johan 亚军' }];
+  assert.strictEqual(post(g, b).ok, true);
+  assert.strictEqual(g.__sh.d[1][8], '100 METER'); assert.strictEqual(g.__sh.d[2][8], 'SEMUA');
+});
 test('pt 拒绝 GIF', () => { const r = post(baru(), ptBody('TOK_MOE', [img(100, 'image/gif')])); assert.strictEqual(r.ok, false); assert.match(r.ralat, /JPG|PDF/); });
 test('pt 拒绝超过 5 MB 的文件', () => { const r = post(baru(), ptBody('TOK_MOE', [img(5 * 1024 * 1024 + 1)])); assert.strictEqual(r.ok, false); assert.match(r.ralat, /5 MB/); });
 test('pt 30 张证书可以', () => { const a = []; for (let i = 0; i < 30; i++) a.push(img(1000)); assert.strictEqual(post(baru(), ptBody('TOK_MOE', a)).ok, true); });

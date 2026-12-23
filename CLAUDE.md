@@ -29,6 +29,7 @@
 - Semak Tugas › Pengurusan Guru：#/guru/foto「上载活动照片」（全部登入老师；学校活动 / 补比赛照片）、#/guru/fb「FB 待发文」（#fb-link 只给 FB 老师；待发 / 已处理；自动文案 fbTeks 可改、复制；📂 打开 Drive 文件夹下载原图；已发布 / 不发 / 移回）；FB 老师首页红卡 #fbkad「N 则待发」。校外比赛表格第 3 步多「比赛 / 领奖照片」#f-fbfoto（可不填，提交后自动上载）
 - Apps Script：POST fbmula / fbfoto（≤30 MB，JPG/PNG/HEIC/WEBP）/ fbsiap（MailApp 寄给脚本属性 FB_NOTIS，逗号分隔）/ fbstatus；POST baca api fbboleh / fb / fbfoto / fbthumb。Drive「12 FB SEKOLAH 2027 (SISTEM)」（ROOT_FB）/AKTIVITI|PERTANDINGAN/日期 名称/ + Sheet「DATA FB SEKOLAH 2027」（FB_SHEET）。部署后编辑器运行 `ujiFb()` 一次（授权寄信 + 建文件夹）
 - 文案模板 fbTeks 照学校 FB 页（facebook.com/JBC1037）2026 写法：标题行 + 短句断行 + 按名次分组（🥇🥈🥉🏅，参与 👏 放最后）+ 感谢带队老师/教练/家长 +「为国光二校争光」+ #国二荣耀；分隔线 ——— 下面国文版（TAHNIAH! … Syabas dan tahniah!）。活动：「标题｜圆满落幕！」
+- 2026-12-23 改进（用户给的 FB 资料清单）：学生行加「得奖项目」.pe（每人一项，存 Acara 栏 r[8]，没填用比赛项目）；「带队 / 指导老师」#f-guru（Guru pengiring 第 15 栏）进文案「👩‍🏫 指导老师」；照片说明＝比赛照、得奖照、全体合影都可以
 - 待办：两位 FB 老师认领名字后，把她们 email 设进 FB_NOTIS
 - 测试：tests/gs/t_fb.js、tests/web/t_fb.py
 

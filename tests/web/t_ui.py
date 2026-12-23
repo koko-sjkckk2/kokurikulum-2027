@@ -90,9 +90,11 @@ with sync_playwright() as p:
         assert vis3(pg) == [True, False, False], vis3(pg)
         pg.evaluate('ptLangkah(2)'); assert vis3(pg) == [False, True, False], vis3(pg)
         pg.evaluate("""document.getElementById('f-nama').value = 'KEJOHANAN CATUR';
-          var b = ptBaris(document.querySelector('#f-murid .ptm')); b.n.value = 'TAN AH KOW'; b.k.value = '4A';""")
+          var b = ptBaris(document.querySelector('#f-murid .ptm')); b.n.value = 'TAN AH KOW'; b.k.value = '4A'; b.e.value = '100 METER';""")
         pg.evaluate('ptLangkah(3)'); assert vis3(pg) == [False, False, True], vis3(pg)
-        t = pg.inner_text('#ptring'); assert 'KEJOHANAN CATUR' in t and 'TAN AH KOW' in t, t
+        t = pg.inner_text('#ptring'); assert 'KEJOHANAN CATUR' in t and 'TAN AH KOW' in t and '100 METER' in t, t
+        assert '指导老师' in pg.inner_text('#pts2'), '带队 / 指导老师'
+        w = pg.inner_text('#f-fbw'); assert '比赛照' in w and '得奖照' in w and '合影' in w, w
         assert not errs, errs; ctx.close()
     test('校外比赛：3 步，第 3 步有摘要', t8)
     def t9():

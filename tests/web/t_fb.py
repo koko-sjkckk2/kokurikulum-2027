@@ -5,7 +5,7 @@ srv, BASE = serve()
 KEY = 'sb-%s-auth-token' % REF
 SEN = [{'kunci': 'pt:261223090000-111', 'ptId': '261223090000-111', 'fbid': '', 'jenis': 'pertandingan', 'masa': '2026-12-23 09:00', 'tarikh': '2027-01-10',
         'tajuk': 'KEJOHANAN CATUR MSSD', 'peringkat': 'Daerah 县级赛', 'penganjur': 'PPD JOHOR BAHRU', 'acara': '', 'bil': 0, 'status': 'baru', 'teks': '', 'folder': '',
-        'murid': [{'nama': 'MURID SATU', 'kelas': '4A', 'pen': 'Johan 冠军'}, {'nama': 'MURID DUA', 'kelas': '5B', 'pen': 'Penyertaan 参与'}]},
+        'guru': 'CIKGU LIM, CIKGU LOO', 'murid': [{'nama': 'MURID SATU', 'kelas': '4A', 'pen': 'Johan 冠军', 'acara': 'CATUR KILAT'}, {'nama': 'MURID DUA', 'kelas': '5B', 'pen': 'Penyertaan 参与', 'acara': ''}]},
        {'kunci': 'F1', 'fbid': 'F1', 'jenis': 'aktiviti', 'masa': '2026-12-23 08:00', 'tarikh': '2027-03-20', 'tajuk': 'Hari Sukan 运动会', 'tempat': 'Padang',
         'isi': '全校参加', 'isiBm': 'Semua murid', 'bil': 2, 'status': 'baru', 'teks': '', 'folder': 'https://drive.google.com/drive/folders/D1', 'oleh': 'GURU A'},
        {'kunci': 'F0', 'fbid': 'F0', 'jenis': 'aktiviti', 'masa': '2026-12-20 08:00', 'tarikh': '2026-12-20', 'tajuk': 'Lama', 'bil': 1, 'status': 'siap', 'teks': 'X', 'folder': 'u'}]
@@ -89,6 +89,8 @@ with sync_playwright() as p:
         assert zh.index('🥇 冠军') < zh.index('• MURID SATU（4A）') < zh.index('👏 参赛') < zh.index('• MURID DUA（5B）'), '按名次分组，参与放最后'
         assert 'TAHNIAH' in bm and '🥇 Johan' in bm and '• MURID SATU (4A)' in bm and 'Syabas dan tahniah' in bm and '#SJKCKuoKuang2' in bm, bm
         assert '#国二荣耀' in t0
+        assert '• MURID SATU（4A）— CATUR KILAT' in zh and '• MURID SATU (4A) — CATUR KILAT' in bm, '每位学生的得奖项目'
+        assert '👩‍🏫 指导老师\nCIKGU LIM, CIKGU LOO' in zh and 'Guru pembimbing: CIKGU LIM, CIKGU LOO' in bm, '指导老师'
         assert '还没有照片' in cards.nth(0).inner_text()
         t1 = cards.nth(1).locator('textarea').input_value()
         assert 'Hari Sukan' in t1 and '圆满落幕' in t1 and '全校参加' in t1 and '————' in t1 and 'Semua murid' in t1 and 'Terima kasih' in t1

@@ -129,10 +129,10 @@
   .hadir-go .t{flex:1;font-size:16px;font-weight:bold;line-height:1.3}
   .hadir-go .t small{display:block;font-weight:normal;color:var(--mut);font-size:12px}
   .hadir-go .go{color:#2e8b57;font-weight:bold;white-space:nowrap}
-  .ptm{display:grid;grid-template-columns:2fr 1fr 2fr 2fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
+  .ptm{display:grid;grid-template-columns:2fr 1fr 2fr 2fr 2fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
   .ptm .ps{font-size:13px}
   @media(max-width:600px){.ptm{grid-template-columns:3fr 1fr auto;padding:6px;border:1px solid #dde;border-radius:6px}
-    .ptm .pn{grid-column:1;grid-row:1}.ptm .pk{grid-column:2;grid-row:1}.ptm .px{grid-column:3;grid-row:1}.ptm .pp{grid-column:1 / 3;grid-row:2}.ptm .ps{grid-column:3;grid-row:2}.ptm .pa{grid-column:1 / 4;grid-row:3}}
+    .ptm .pn{grid-column:1;grid-row:1}.ptm .pk{grid-column:2;grid-row:1}.ptm .px{grid-column:3;grid-row:1}.ptm .pp{grid-column:1 / 3;grid-row:2}.ptm .ps{grid-column:3;grid-row:2}.ptm .pe{grid-column:1 / 4;grid-row:3}.ptm .pa{grid-column:1 / 4;grid-row:4}}
 </style>
 </head>
 <body>
@@ -259,7 +259,7 @@
               <label id="fl-capai">Pencapaian / peranan 成绩或职务 *</label><input id="f-capai" maxlength="200">
             </div>
             <div class="two2">
-              <div class="om"><label>Guru pengiring 带队老师</label><input id="f-guru" maxlength="120"></div>
+              <div class="om"><label>Guru pengiring / pembimbing 带队 / 指导老师</label><input id="f-guru" maxlength="200" placeholder="如：林瑞福老师、卢湧权老师"></div>
               <div><label>Diisi oleh 填写者</label><div id="f-oleh-n" class="mut2" style="margin-top:6px;font-weight:bold">—</div></div>
             </div>
             <div class="ptbtn"><button type="button" class="ptback" onclick="ptLangkah(1)">‹ Sijil 证书</button><button type="button" class="ptnext" onclick="ptLangkah(3)">Seterusnya 下一步 ›</button></div>
@@ -267,7 +267,7 @@
             <div id="pts3" hidden>
             <div id="ptring" class="ptring"></div>
             <div id="f-fbw" style="margin:12px 0 4px;background:#FFF8E1;border:1px solid #F2C230;border-radius:8px;padding:10px">
-              <label class="lbl" for="f-fbfoto">📷 Gambar pertandingan / penyampaian hadiah 比赛 / 领奖照片（untuk FB sekolah · 放学校 FB，可不填）</label>
+              <label class="lbl" for="f-fbfoto">📷 Gambar untuk FB sekolah 放学校 FB 的照片（可不填）：比赛照、得奖照、全体合影都可以</label>
               <input id="f-fbfoto" type="file" accept="image/*" multiple>
               <div class="mut2">Gambar asal, tiada had bilangan. 原图上载、不限张数。不需要证书照片。</div>
               <div id="f-fbmsg"></div>
@@ -885,7 +885,7 @@ function ptRingkas() {
   var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
   var sj = document.getElementById('f-sijil').files.length, siapa;
   if (PT_REKOD === 'murid') {
-    siapa = [].map.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); return [x.n.value.trim(), x.k.value.trim(), x.p.value]; })
+    siapa = [].map.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); return [x.n.value.trim(), x.k.value.trim(), x.p.value + (x.e.value.trim() ? ' · ' + x.e.value.trim() : '')]; })
       .filter(function (m) { return m[0]; }).map(function (m) { return '<li>' + esc(m[0]) + ' (' + esc(m[1] || '—') + ') · ' + esc(m[2] || '—') + '</li>'; }).join('');
   } else siapa = '<li>' + esc(g('f-siapa') || '—') + ' · ' + esc(g('f-capai') || '—') + '</li>';
   document.getElementById('ptring').innerHTML = '<b>' + esc(g('f-nama') || '—') + '</b>' +
@@ -947,13 +947,14 @@ function ptMuridBaru() {
   var d = document.createElement('div'); d.className = 'ptm';
   d.innerHTML = '<input class="pn" placeholder="Nama murid 学生姓名" maxlength="120"><input class="pk" placeholder="Kelas 班级 (3B)" maxlength="10">' +
     '<select class="pp">' + '<option value="">Pencapaian 名次</option>' + PT_PEN.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>' +
+    '<input class="pe" placeholder="Acara 得奖项目（如 100 米，可不填）" maxlength="150">' +
     '<input class="pa" placeholder="Anugerah khas 特别奖（如 Best Player，可不填）" maxlength="120">' +
     '<select class="ps" title="Sijil murid ini 这位学生的证书" onchange="if(this.value)ptLihat(this.value-1)">' + ptSijilPilih('') + '</select>' +
     '<button class="dl px" style="margin:6px 0 0" title="Buang 删除" onclick="this.parentNode.remove()">✕</button>';
   document.getElementById('f-murid').appendChild(d);
   return d;
 }
-function ptBaris(r) { return { n: r.querySelector('.pn'), k: r.querySelector('.pk'), p: r.querySelector('.pp'), a: r.querySelector('.pa'), s: r.querySelector('.ps') }; }
+function ptBaris(r) { return { n: r.querySelector('.pn'), k: r.querySelector('.pk'), p: r.querySelector('.pp'), a: r.querySelector('.pa'), e: r.querySelector('.pe'), s: r.querySelector('.ps') }; }
 function ptPdf(jpg, w, h) {   // 一张 JPEG 包成一页 A4 PDF（直立/横向照图片方向，不再压缩画质）
   var bin = atob(jpg.split(',')[1]), land = w > h, PW = land ? 842 : 595, PH = land ? 595 : 842, sc = Math.min((PW - 20) / w, (PH - 20) / h);
   var dw = w * sc, dh = h * sc, isi = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + ((PW - dw) / 2).toFixed(2) + ' ' + ((PH - dh) / 2).toFixed(2) + ' cm /Im0 Do Q';
@@ -990,7 +991,7 @@ function ptHantar() {
   if (PT_REKOD !== 'murid') return ptHantarLain();
   var g = function (id) { return document.getElementById(id).value.trim(); }, msg = document.getElementById('f-msg'), btn = document.getElementById('f-hantar');
   var murid = [].slice.call(document.querySelectorAll('#f-murid .ptm')).map(function (r) {
-    var x = ptBaris(r); return { nama: x.n.value.trim(), kelas: x.k.value.trim(), pencapaian: x.p.value, anugerah: x.a.value.trim(), sijil: +x.s.value || 0 };
+    var x = ptBaris(r); return { nama: x.n.value.trim(), kelas: x.k.value.trim(), pencapaian: x.p.value, anugerah: x.a.value.trim(), acara: x.e.value.trim(), sijil: +x.s.value || 0 };
   }).filter(function (m) { return m.nama || m.kelas; });
   var files = [].slice.call(document.getElementById('f-sijil').files).slice(0, 30);
   var err = !g('f-nama') ? 'nama pertandingan 比赛名称' : !g('f-tarikh') ? 'tarikh 日期' : !g('f-per') ? 'peringkat 级别' : !g('f-iktiraf') ? 'pengiktirafan 认可' :
