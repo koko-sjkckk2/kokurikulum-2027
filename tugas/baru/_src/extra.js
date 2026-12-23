@@ -111,7 +111,7 @@ function tglPendek(s) { var p = String(s).split('-'); return (+p[2]) + '/' + (+p
 function isninIni() { var d = new Date(tglIni() + 'T00:00:00Z'), w = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() - w + 1 + (w >= 6 ? 7 : 0)); return d.toISOString().slice(0, 10); }
 function takwimDari(dari) {
   return tokenSah().then(function (t) {
-    return fetch(CFG.url + '/rest/v1/kk_takwim?select=tarikh,minggu,slot1,slot2,catatan&aktif=is.true&tarikh=gte.' + dari + '&order=tarikh&limit=40',
+    return fetch(CFG.url + '/rest/v1/kk_takwim?select=tarikh,minggu,slot1,slot2&aktif=is.true&tarikh=gte.' + dari + '&order=tarikh&limit=40',
       { credentials: 'omit', headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + t } });
   }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
 }
@@ -178,7 +178,6 @@ function semuaSekolah() {
 /* ===== 通告页「接下来的课外活动」（2026-12-23）=====
    Sheet「Aktiviti」有日期的活动 + kk_takwim 每星期三；过了自动消失，不用另外填 */
 var BLN = { jan: 1, feb: 2, mac: 3, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, ogo: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dis: 12, dec: 12 };
-var KAT_BM = { '运动与球类': 'Sukan & Permainan', '学会': 'Kelab & Persatuan', '制服团体': 'Badan Beruniform' };
 // 「5 & 6 Januari 2027 (…)」「30 Januari – 2 Februari 2027」→ {mula, tamat}；没有日期（Sepanjang tahun）→ null
 function julatTarikh(s) {
   s = String(s || ''); var th = s.match(/20\d\d/), re = /(\d{1,2}(?:\s*(?:&|,|-|–|hingga|dan)\s*\d{1,2})*)\s+([A-Za-z]{3,})/g, m, l = [];
@@ -192,25 +191,25 @@ function julatTarikh(s) {
 function lagiHari(a) {
   var ini = tglIni(); if (a.mula <= ini) return 'Hari ini 今天';
   var n = Math.round((Date.parse(a.mula) - Date.parse(ini)) / 864e5);
-  return n === 1 ? 'Esok 明天' : n + ' hari lagi · ' + n + ' 天后';
+  return n === 1 ? 'Esok 明天' : n + ' 天后';
 }
 // 学校 TAKWIM 2027 的 KK 活动（用户 2026-12-23 定：才艺班表演 + 课外活动周会日；会议不放；家长页不显示）
 // 17/5、16/8 是公共假期 / 补假，20/12 是年终假期，所以不列；日期改了直接改这里再跑 build.py
-var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: 'Jumaat 星期五' }].concat([
+var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: '星期五' }].concat([
   ['01-18', 'TKRS 少年军'], ['02-15', 'Pengakap 童子军'], ['03-15', 'BSMM 红新月会'], ['04-19', 'Pancaragam 管乐团'], ['06-21', 'St. John 圣约翰'],
   ['07-19', 'TKRS 少年军'], ['09-20', 'BSMM 红新月会'], ['10-18', 'Pancaragam 管乐团'], ['11-15', 'St. John 圣约翰']
-].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: 'Isnin 星期一 · ' + x[1] }; }));
+].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: '星期一 · ' + x[1] }; }));
 var DATANG_SEMUA = false;
 function datangPapar(l) {
-  var el = document.getElementById('datang'), had = 5;
+  var el = document.getElementById('datang'), had = 3;
   if (!l.length) { el.hidden = true; return; }
   el.innerHTML = '<h2>Aktiviti akan datang · 接下来的活动</h2>' + (DATANG_SEMUA ? l : l.slice(0, had)).map(function (a) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     var url = /^https?:\/\//i.test(a.url || '') ? a.url : '';
     return '<div class="ev1' + (a.rutin ? ' rutin' : '') + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><span class="lg">' + lagiHari(a) + '</span><b>' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</b>' +
+      '<div class="kn"><b>' + esc(a.zh || a.nama) + ' <span class="lg">' + lagiHari(a) + '</span></b>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') +
-      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka dokumen 打开文件 ›</a>' : '') + '</div></div>';
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">打开文件 ›</a>' : '') + '</div></div>';
   }).join('') + (l.length > had ? '<button type="button" class="semua">' + (DATANG_SEMUA ? 'Tutup 收起' : 'Lihat semua ' + l.length + ' 查看全部') + '</button>' : '');
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
@@ -218,7 +217,7 @@ function datangPapar(l) {
 function datangMuat() {
   var ini = tglIni(), l = (D.aktiviti || []).map(function (a) {
     var j = julatTarikh(a.tarikh); if (!j || j.tamat < ini) return null;
-    return { mula: j.mula, tamat: j.tamat, nama: a.nama, zh: a.zh, url: a.url, baris: [a.tarikh, [a.masa, a.tempat].filter(Boolean).join(' · ')] };
+    return { mula: j.mula, tamat: j.tamat, nama: a.nama, zh: a.zh, url: a.url, baris: [a.masa] };
   }).filter(Boolean).concat(TAKWIM_KK.filter(function (x) { return x.t >= ini; }).map(function (x) {
     return { mula: x.t, tamat: x.t, nama: x.nama, zh: x.zh, baris: [x.b] };
   }));
@@ -227,8 +226,7 @@ function datangMuat() {
   if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
   return takwimDari(ini).then(function (t) {
     datangPapar(susun(l.concat((t || []).filter(function (x) { return x.slot1 || x.slot2; }).map(function (x) {
-      var s = function (k, i) { return k ? SLOT_MASA[i] + ' · ' + (KAT_BM[k] || '') + ' ' + k : ''; };
-      return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [s(x.slot1, 1), s(x.slot2, 2), x.catatan] };
+            return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [[x.slot1, x.slot2].filter(Boolean).join(' + ')] };
     }))));
   });
 }

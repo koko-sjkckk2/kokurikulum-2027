@@ -15,7 +15,7 @@
 - tugas/icon-512/192、apple-touch-icon.png = 朱红底 + 白圆校徽 + 金黄带「KOKURIKULUM」（用户定）；主画面名称 meta apple-mobile-web-app-title / manifest short_name = Kokurikulum KK2（用户定）；hadir/ 也用同一图标。换图要改 head.html / hadir lama.html 的 ?v= 版本号
 
 ## 📅 通告页「接下来的活动」（2026-12-23）
-- Semak Tugas › 教师管理 › 通告 最上面 #datang（extra.js datangMuat）：Sheet「Aktiviti」有日期的行 + TAKWIM_KK（extra.js 写死：才艺班表演 8/1 + 每月课外活动周会日）+ kk_takwim 星期三；先列 5 项，过了自动消失
+- Semak Tugas › 教师管理 › 通告 最上面 #datang（extra.js datangMuat）：Sheet「Aktiviti」有日期的行 + TAKWIM_KK（extra.js 写死：才艺班表演 8/1 + 每月课外活动周会日）+ kk_takwim 星期三；先列 3 项、每项写短（用户嫌太长），过了自动消失
 - 用户定：会议不放；**家长页不显示**。周会日来源 Drive「TAKWIM 2027」；17/5、16/8、20/12 碰到假期没列，等用户定
 - 测试：tests/web/t_datang.py
 

@@ -23,16 +23,17 @@ with sync_playwright() as p:
         pg.evaluate('s => { localStorage.clear(); localStorage.setItem(s[0], s[1]); }', [KEY, sesi('TOK_MOE')])
         pg.goto(BASE + '/tugas/#/guru/info'); pg.wait_for_timeout(1600); return ctx, pg, errs
     def t1():
-        ctx, pg, e = buka('2026-12-23T06:00:00Z'); t = pg.inner_text('#datang')
+        ctx, pg, e = buka('2026-12-23T06:00:00Z')
+        assert pg.locator('#datang .ev1').count() == 3
+        if SHOT: pg.screenshot(path=SHOT, full_page=True)
+        pg.click('#datang .semua'); t = pg.inner_text('#datang')
         assert t.index('Sukantara') < t.index('才艺班表演') < t.index('Merentas Desa') < t.index('TKRS') < t.index('M1'), t
-        assert '13 hari lagi' in t and 'Rumah Sukan' not in t, t
-        assert pg.locator('#datang .ev1').count() == 5
+        assert '13 天后' in t and 'Rumah Sukan' not in t, t
         assert pg.locator('#datang a').count() == 1, 'javascript: 链接不可显示'
         assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        if SHOT: pg.screenshot(path=SHOT, full_page=True)
-        pg.click('#datang .semua'); assert pg.locator('#datang .ev1').count() == 17
+        assert pg.locator('#datang .ev1').count() == 17
         assert 'Mesyuarat' not in pg.inner_text('#datang'); assert pg.is_visible('#info') and not e, e; ctx.close()
-    test('按日期排、没日期的不列、只先列 5 项、可展开', t1)
+    test('按日期排、没日期的不列、只先列 3 项、可展开', t1)
     def t2():
         ctx, pg, e = buka('2027-01-06T02:00:00Z'); t = pg.inner_text('#datang')
         assert 'Sukantara' in t and 'Hari ini' in t, t; ctx.close()
@@ -48,6 +49,6 @@ with sync_playwright() as p:
     test('日期写法', t4)
     def t5():
         ctx, pg, e = buka('2026-12-23T06:00:00Z'); pg.evaluate("location.hash='#/guru'"); pg.wait_for_timeout(300)
-        pg.reload(); pg.wait_for_timeout(1500); pg.click('a[href="#/guru/info"]:visible'); pg.wait_for_timeout(700)
+        pg.reload(); pg.wait_for_timeout(1500); pg.click('a[href="#/guru/info"]:visible'); pg.wait_for_timeout(700); pg.click('#datang .semua')
         assert 'M1' in pg.inner_text('#datang') and not e, e; ctx.close()
     test('从教师管理按进去也有星期三日程', t5)
