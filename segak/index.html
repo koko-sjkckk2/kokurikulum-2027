@@ -23,6 +23,10 @@ main{max-width:560px;margin:0 auto;padding:14px 16px 48px}
 h2{font-size:19px;margin:20px 0 8px;line-height:1.25}
 .sub{color:var(--sub)}.row{display:flex;gap:8px}.row>*{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.thn{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:5px;margin:12px 0 0}
+.thn button{padding:6px 1px;font-size:14px;min-height:50px}.thn small{font-size:12px}
+.kls2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kls2 .kad{margin:0;flex-direction:column;align-items:stretch;gap:4px}.kls2 .kad span{text-align:right}
 </style>
 </head>
 <body>
@@ -91,8 +95,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CFG=window.KK_CONFIG,sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,detectSessionInUrl:false}});
 const rpc=async(f,a)=>{const x=await sb.rpc(f,a||{});if(x.error)throw x.error;return x.data};
 const errT=e=>/fetch|network|load failed/i.test(e&&e.message||'')?'没有网络，请再试 Tiada rangkaian':(e&&e.message)||String(e);
-let A0=null,K={},R=[],L={},S={v:'utama',k:'',p:1,u:null,cara:'n',saiz:10,g:0,cur:null,buf:'',f:'cm',cm:'',kg:'',edit:false,ucap:''};
-try{const c=JSON.parse(localStorage.getItem('segak_cara'));if(c){S.cara=c.cara==='semua'?'semua':'n';S.saiz=c.saiz||10}}catch(e){}
+let A0=null,K={},R=[],L={},S={v:'utama',k:'',p:1,u:null,cara:'n',saiz:10,t:0,g:0,cur:null,buf:'',f:'cm',cm:'',kg:'',edit:false,ucap:''};
+try{const c=JSON.parse(localStorage.getItem('segak_cara'));if(c){S.cara=c.cara==='semua'?'semua':'n';S.saiz=c.saiz||10}S.t=+localStorage.getItem('segak_tahun')||0}catch(e){}
 const murid=()=>R;
 const rek=n=>L[n]||(L[n]={});
 /* 服务器资料 → 画面用的格式 */
@@ -158,14 +162,18 @@ function okBmi(){const h=+S.cm,w=+S.kg;if(!(h>=85&&h<=195)){S.f='cm';lukisBmi();
  const b=kiraBmi(h,w);if(!(w>=10&&w<=130)||b<9||b>45){ralat('体重好像不对，请再看','Semak berat');return}letak([h,w])}
 
 const cipKum=()=>{const g=kumpulan();return g.length<2?'':'<div class="kum" role="group" aria-label="组别 Kumpulan">'+g.map((x,i)=>{const s=x.m.every(m=>siap(m,S.u));return`<button data-g="${i}" aria-pressed="${i===S.g}" class="${i===S.g?'on':s?'siap':''}">${s?'✓ ':''}${x.n}<small>${x.b}</small></button>`}).join('')+'</div>'};
+// 班级多（行政、科主任）→ 先选年级，只显示那一年级；一般老师只有几班，全部直接显示
+const tahunAda=()=>[...new Set(A0.kelas.map(x=>x.tahun))].sort();
+const pilihT=()=>{const t=tahunAda();if(A0.kelas.length<=8&&!A0.semua||t.length<2)return 0;return t.includes(S.t)?S.t:t[0]};
+const cipT=()=>{const p=pilihT();return p?'<div class="thn" role="group" aria-label="年级 Tahun">'+tahunAda().map(t=>`<button data-t="${t}" aria-pressed="${t===p}" class="${t===p?'on':''}">${'一二三四五六'[t-1]}年级<small>Tahun ${t}</small></button>`).join('')+'</div>':''};
 function lukis(){
- if(S.v==='utama'){tajuk('SEGAK & BMI 记录','Rekod SEGAK & BMI · '+(A0.nama||''));const T0={};A0.kelas.forEach(x=>(T0[x.tahun]=T0[x.tahun]||[]).push(x));
-  V.innerHTML='<div class="row"><button data-p="1" aria-pressed="'+(S.p===1)+'" class="'+(S.p===1?'on':'')+'">第一次测试<small>Ujian 1</small></button><button data-p="2" aria-pressed="'+(S.p===2)+'" class="'+(S.p===2?'on':'')+'">第二次测试<small>Ujian 2</small></button></div>'+
+ if(S.v==='utama'){tajuk('SEGAK & BMI 记录','Rekod SEGAK & BMI'+(A0.nama?' · '+A0.nama:''));const T0={};const pt=pilihT();A0.kelas.filter(x=>!pt||x.tahun===pt).forEach(x=>(T0[x.tahun]=T0[x.tahun]||[]).push(x));
+  V.innerHTML='<div class="row"><button data-p="1" aria-pressed="'+(S.p===1)+'" class="'+(S.p===1?'on':'')+'">第一次测试<small>Ujian 1</small></button><button data-p="2" aria-pressed="'+(S.p===2)+'" class="'+(S.p===2?'on':'')+'">第二次测试<small>Ujian 2</small></button></div>'+cipT()+
   (A0.kelas.length?'':'<p><b>您没有负责的体育班级。</b><small class="sub">Tiada kelas PJ atas nama anda. Hubungi GPK KK. 如果不对，请联络 GPK KK。</small></p>')+
-  Object.keys(T0).map(t=>`<h2>${'一二三四五六'[t-1]}年级 <small class="sub">Tahun ${t} · ${t<4?'BMI sahaja 只量身高体重':'SEGAK 5 ujian 五项'}</small></h2>`+T0[t].map(x=>{const n=x['siap'+S.p];return`<button class="kad" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${A0.semua?'<small>'+esc(x.guru||'还没有老师 Belum ada guru')+'</small>':''}<div class="bar"><i style="width:${n/x.jumlah*100}%"></i></div></b><span>${n===x.jumlah?'✓ ':''}${n} / ${x.jumlah} ›</span></button>`}).join('')+
+  Object.keys(T0).map(t=>`<h2>${'一二三四五六'[t-1]}年级 <small class="sub">Tahun ${t} · ${t<4?'BMI sahaja 只量身高体重':'SEGAK 5 ujian 五项'}</small></h2><div class="${pt?'kls2':''}">`+T0[t].map(x=>{const n=x['siap'+S.p];return`<button class="kad" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${A0.semua?'<small>'+esc(x.guru||'还没有老师 Belum ada guru')+'</small>':''}<div class="bar"><i style="width:${n/x.jumlah*100}%"></i></div></b><span>${n===x.jumlah?'✓ ':''}${n} / ${x.jumlah} ›</span></button>`}).join('')+'</div>'+
    (A0.semua?`<div class="row"><button data-cetakt="${t}">打印全年级<small>Cetak Tahun ${t}</small></button><button data-xl="${t}">下载 Excel<small>Muat turun</small></button></div>`:'')).join('')+
   (A0.semua?'<h2>管理<small class="sub">Pentadbir</small></h2><button class="kad" data-v="guru"><b>换体育老师<small>Tukar guru PJ setiap kelas</small></b><span>›</span></button>':'')}
- else if(S.v==='guru'){tajuk('每班的体育老师','Guru PJ setiap kelas');V.innerHTML='<p class="sub">选了就保存。<small>Disimpan terus.</small></p>'+A0.kelas.map(x=>`<div class="tk"><b>${esc(x.kelas)}</b><select aria-label="${esc(x.kelas)}" data-tk="${esc(x.kelas)}"><option value="">—</option>${A0.guru.map(g=>`<option${g===x.guru?' selected':''}>${esc(g)}</option>`).join('')}</select></div>`).join('')} else if(S.v==='kelas'){tajuk(S.k+' · 第'+(S.p===1?'一':'二')+'次测试','Ujian '+S.p+' · '+umur()+' tahun');const M=murid();
+ else if(S.v==='guru'){tajuk('每班的体育老师','Guru PJ setiap kelas');V.innerHTML='<p class="sub">选了就保存。<small>Disimpan terus.</small></p>'+cipT()+A0.kelas.filter(x=>!pilihT()||x.tahun===pilihT()).map(x=>`<div class="tk"><b>${esc(x.kelas)}</b><select aria-label="${esc(x.kelas)}" data-tk="${esc(x.kelas)}"><option value="">—</option>${A0.guru.map(g=>`<option${g===x.guru?' selected':''}>${esc(g)}</option>`).join('')}</select></div>`).join('')} else if(S.v==='kelas'){tajuk(S.k+' · 第'+(S.p===1?'一':'二')+'次测试','Ujian '+S.p+' · '+umur()+' tahun');const M=murid();
   V.innerHTML='<h2 style="margin-top:4px">选测试<small class="sub">Pilih ujian</small></h2>'+ujian().map(u=>{const n=M.filter(m=>siap(m,u)).length;return`<button class="kad" data-u="${u}"><b>${UJ[u].zh}<small>${esc(UJ[u].bm)}</small><div class="bar"><i style="width:${n/M.length*100}%"></i></div></b><span>${n===M.length?'✓ ':''}${n} / ${M.length}</span></button>`}).join('')+'<button class="go" data-v="hasil">看成绩 · 打印<small>Lihat keputusan, cetak</small></button>'}
  else if(S.v==='sedia'){const u=UJ[S.u];tajuk(u.zh,S.k+' · '+u.bm);
   const c=(k,z,b)=>`<button data-c="${k}" aria-pressed="${S.cara===k}" class="${S.cara===k?'on':''}">${z}<small>${b}</small></button>`;
@@ -222,7 +230,7 @@ V.addEventListener('change',async e=>{const tk=e.target.dataset.tk;if(tk){const 
  if(e.target.id==='saiz'){S.saiz=Math.min(35,Math.max(2,parseInt(e.target.value,10)||10));S.g=0;ingat();lukis()}});
 const ingat=()=>{try{localStorage.setItem('segak_cara',JSON.stringify({cara:S.cara,saiz:S.saiz}))}catch(e){}};
 V.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.p){S.p=+d.p;lukis()}else if(d.k){S.k=d.k;S.g=0;S.akhir=null;b.disabled=true;try{await muatKelas();pergi('kelas')}catch(er){b.disabled=false;beritahu(er)}}
+ if(d.t){S.t=+d.t;try{localStorage.setItem('segak_tahun',d.t)}catch(er){}lukis()}else if(d.p){S.p=+d.p;lukis()}else if(d.k){S.k=d.k;S.g=0;S.akhir=null;b.disabled=true;try{await muatKelas();pergi('kelas')}catch(er){b.disabled=false;beritahu(er)}}
  else if('cetak'in d)cetak()
  else if(d.cetakt||d.xl){b.disabled=true;try{await tahunPenuh(+(d.cetakt||d.xl));if(d.xl)excel(+d.xl);else await cetak()}catch(er){beritahu(er)}b.disabled=false}
  else if(d.u){S.u=d.u;S.cur=null;S.akhir=null;S.pad=false;const g=kumpulan(),n=g.findIndex(x=>x.m.some(m=>!siap(m,S.u)));S.g=n<0?0:n;pergi('sedia')}

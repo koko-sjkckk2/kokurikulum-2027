@@ -24,7 +24,7 @@ with sync_playwright() as p:
     q, e = buka()
     def t1():
         assert [x.get_attribute('data-k') for x in q.query_selector_all('[data-k]')] == ['2A', '4A'], '只看到自己的班'
-        assert q.query_selector('[data-xl]') is None and q.query_selector('[data-v="guru"]') is None, '普通老师没有管理功能'
+        assert q.query_selector('[data-xl]') is None and q.query_selector('[data-v="guru"]') is None, '普通老师没有管理功能'; assert q.query_selector('[data-t]') is None, '班少不用选年级'
         q.click('[data-k="4A"]'); assert q.locator('[data-u]').count() == 5
         q.click('[data-u="tubi"]'); assert q.locator('[data-c]').count() == 2 and '单' not in q.inner_text('#v')
         q.click('text=直接记录'); assert '<b>X</b>' in q.inner_text('.nama') and q.query_selector('.nama b b') is None, 'esc'
@@ -63,12 +63,14 @@ with sync_playwright() as p:
         assert t.count('\f') == 1, '一班一页'
     test('打印：每班一张 A4', t4)
     def t5():
-        a, ea = buka('window.ADMIN=1;'); assert a.locator('[data-k]').count() == 3 and '还没有老师' in a.inner_text('[data-k="4B"]')
+        a, ea = buka('window.ADMIN=1;'); assert a.locator('[data-t]').count() == 2 and a.locator('[data-k]').count() == 1, '先显示一个年级'
+        a.click('[data-t="4"]'); a.reload(); a.wait_for_timeout(300); assert a.get_attribute('[data-t="4"]', 'aria-pressed') == 'true', '记得上次的年级'
+        assert a.locator('[data-k]').count() == 2 and '还没有老师' in a.inner_text('[data-k="4B"]'); assert a.evaluate('document.documentElement.scrollWidth') <= 375 and a.locator('[data-k="4A"]').bounding_box()['width'] > 150
         with a.expect_download() as d: a.click('[data-xl="4"]')
         d.value.save_as('/tmp/s.xlsx'); w = openpyxl.load_workbook('/tmp/s.xlsx'); assert w.sheetnames == ['4A', '4B'] and w['4A'].max_row == 13 and w['4A']['A1'].value == 'Bil'
         a.click('[data-cetakt="4"]'); a.wait_for_timeout(300); assert a.locator('#cetak section').count() == 2
         a.click('[data-v="guru"]'); a.select_option('[data-tk="4B"]', 'GURU B'); a.wait_for_timeout(100); assert a.evaluate('TUKAR') == {'p_kelas': '4B', 'p_guru': 'GURU B'}
-        a.click('#balik'); a.click('[data-k="2A"]'); a.wait_for_timeout(100); assert a.locator('[data-u]').count() == 1, '二年级只有 BMI'
+        a.click('#balik'); a.click('[data-t="2"]'); a.click('[data-k="2A"]'); a.wait_for_timeout(100); assert a.locator('[data-u]').count() == 1, '二年级只有 BMI'
         assert not ea, ea
     test('管理员：全年级打印、Excel、换体育老师', t5)
     def t6():
