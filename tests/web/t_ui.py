@@ -67,9 +67,9 @@ with sync_playwright() as p:
         ctx, pg, m, errs = buka(m=guru_m(), hash='#/murid')
         big = pg.eval_on_selector_all('#pmurid .big2 a', 'l => l.map(a => a.getAttribute("href"))')
         assert len(big) == 2 and 'hadir/' in big[0] and 'm=laporan' in big[1], big
-        assert pg.eval_on_selector_all('#pmurid .lst a', 'l => l.length') == 7
-        assert pg.query_selector('#pmurid #pajsk a[href*="m=sasaran"]'), 'PAJSK 自己一区'
-        assert pg.eval_on_selector_all('#pmurid .lst:not(#pajsk) a[href*="m=sasaran"]', 'l => l.length') == 0, '不在其他列表里'
+        ik = pg.eval_on_selector_all('#pmurid .ikon a', 'l => l.map(a => a.getAttribute("href"))')
+        assert len(ik) == 7 and ik[0] == '#/murid/cari' and ik[1] == '#/murid/cetak', '圆形图标 7 个，查询学生、打印名单在前: %s' % ik
+        assert pg.query_selector('#pmurid .ikon a#pajsk[href*="m=sasaran"]'), 'PAJSK 图标'
         assert not pg.query_selector('#pmurid svg.lk'), '不要锁图示'
         assert 'Perlu log masuk' not in pg.inner_text('#pmurid'), '不要登入提示'
         assert pg.get_attribute('#pmurid .home', 'href') == '#/'

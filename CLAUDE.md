@@ -67,7 +67,7 @@
 - 用户看效果图后确认（设计 docs/superpowers/specs/2026-12-21-ui-design.md）：只改 Semak Tugas 界面，功能/资料/权限不变
 - 首页：「Selamat datang + 名字」（#hnama）+ 登出；「我这星期」卡（#minggu，extra.js mingguSaya：kk_saya 自己的组 + kk_takwim 从这星期一起第一个有我 kat 的星期三 + kk_rumah 状态；地点 = D.tempat[单位 bm/zh]）；管理员（SAYA.admin）多「全校这星期」卡（#semua，semuaSekolah：kk_ringkasan / kk_ringkasan_laporan 只算当天有活动的 kat）
 - 教师管理：一进来显示自己的任务（#out 在搜索框上面，搜索框 = 查别的老师，不预填）；查别人后有「‹ 回到我的任务」（#saya-btn，extra.js 包了 show()）
-- 学生管理：.big2 两大按钮（点名、报告）+ .lst 列表 6 项；拿掉锁图示和登入提示；分页拿掉「Kembali 返回」，顶上箭头在分页回上一层（route() 改 .home href）
+- 学生管理：.big2 两大按钮（点名、报告）+「其他功能」圆形图标 .ikon（2026-12-23 用户要：开学常用的 Cari Murid、Cetak Nama 打印名单放最前、金色实心；其余 PAJSK #pajsk、AJK、比赛、代表队、才艺班；手机 4 个一排）（原 .lst 列表 6 项）；拿掉锁图示和登入提示；分页拿掉「Kembali 返回」，顶上箭头在分页回上一层（route() 改 .home href）
 - 校外比赛填成绩分 3 步（#pts1 证书 / #pts2 检查资料 / #pts3 摘要 #ptring + 打勾 + 提交；ptLangkah(n)；提交缺资料 ptSalah() 回对应步骤）；#f-msg 在步骤外面
 - 底部：说明一行（Pertanyaan 问题：GPK KK）、照片 120px（电脑 160px）
 - 测试：tests/web/t_ui.py（16 项）
