@@ -4,7 +4,7 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 36**（2026-12-23 学校 FB 发文版；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 37**（2026-12-23 FB 文案：得奖项目 + 指导老师；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
@@ -24,7 +24,7 @@
 - **下一步（用户 2026-12-23 定，明天继续）**：Telegram 机器人发 73 班群（用户要在 Telegram 建 bot、把它加进班群）
 - 用户想以后建自己的 skill（例：每周检查谁没交报告、开学前清测试资料）—— 等他想好
 
-## 📣 学校 FB 发文（2026-12-23，已上线 Version 36；等用户运行 ujiFb）
+## 📣 学校 FB 发文（2026-12-23，已上线 Version 37；等用户回家运行 ujiFb，函数选单已选好）
 - 用户要：一切学校活动都可上载照片（**原图、不压缩、不限张数**，一张一张传）；比赛只用比赛 / 领奖照片（不用证书），全部比赛含参与都列；文案中文 + 国文；FB 发布只限 **CHEONG JIA YEE、SHERRI TEE SHI EN** + GPK KK（FB_GURU / FB_EMEL，**不是** kk_admin）；有老师上载就通知两位 FB 老师
 - Semak Tugas › Pengurusan Guru：#/guru/foto「上载活动照片」（全部登入老师；学校活动 / 补比赛照片）、#/guru/fb「FB 待发文」（#fb-link 只给 FB 老师；待发 / 已处理；自动文案 fbTeks 可改、复制；📂 打开 Drive 文件夹下载原图；已发布 / 不发 / 移回）；FB 老师首页红卡 #fbkad「N 则待发」。校外比赛表格第 3 步多「比赛 / 领奖照片」#f-fbfoto（可不填，提交后自动上载）
 - Apps Script：POST fbmula / fbfoto（≤30 MB，JPG/PNG/HEIC/WEBP）/ fbsiap（MailApp 寄给脚本属性 FB_NOTIS，逗号分隔）/ fbstatus；POST baca api fbboleh / fb / fbfoto / fbthumb。Drive「12 FB SEKOLAH 2027 (SISTEM)」（ROOT_FB）/AKTIVITI|PERTANDINGAN/日期 名称/ + Sheet「DATA FB SEKOLAH 2027」（FB_SHEET）。部署后编辑器运行 `ujiFb()` 一次（授权寄信 + 建文件夹）
