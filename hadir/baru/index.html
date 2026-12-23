@@ -124,17 +124,49 @@
   details.rk-u table.r{border-top:1px solid var(--line)}
   details.rk-u table.r td:first-child,details.rk-u table.r th:first-child{padding-left:14px}
   @media (prefers-reduced-motion: reduce){details.rk-u summary::after{transition:none}}
-  /* Sasaran PAJSK 2027 */
-  .sas{padding:12px 0;border-bottom:1px solid var(--line)}.sas:last-child{border-bottom:0}
-  .sas .h{display:flex;gap:8px;align-items:flex-start}.sas .h .n{flex:1;min-width:0}.sas .h .n b{display:block;font-size:15px;line-height:1.3}
-  .sas .h .n small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
-  .sas input,.sas select,.sm input,.sm select{width:100%;min-height:44px;padding:9px 10px;font-size:15px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
-  .sas .f,.sm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.sas .f .ip,.sm .ip{grid-column:1/-1}
-  .sas.bad{background:var(--nob);margin:0 -10px;padding:12px 10px;border-radius:10px}.sas .ht{font-size:12px;color:var(--warn);margin-top:6px}.sas .ht:empty{display:none}
-  .td{flex:0 0 auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}.td.hijau{background:var(--okb);color:var(--ok)}.td.kuning{background:var(--warnb);color:var(--warn)}.td.merah{background:var(--nob);color:var(--no)}
+  /* PAJSK 2027（2026-12-23 第二版：一页看到更多学生、比赛用选的） */
+  .pj-hero{background:linear-gradient(135deg,#B51F2B 0%,#8E1520 100%);color:#fff;border-radius:18px;padding:18px 18px 16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(181,31,43,.25)}
+  .pj-hero .pj-t{font-size:13px;font-weight:700;opacity:.9;letter-spacing:.02em}
+  .pj-big{display:flex;align-items:flex-end;gap:14px;margin:10px 0 6px}
+  .pj-big small{display:block;font-size:12px;opacity:.85}.pj-big b{display:block;font-size:40px;font-weight:800;line-height:1.05}
+  .pj-big .pj-ar{font-size:26px;opacity:.8;padding-bottom:6px}.pj-etr b{color:#F2C230}
+  .pj-hero .pj-s{font-size:12.5px;opacity:.9}
+  .pj-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:4px}.pj-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .pj-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pj-st>div{background:#FAF7F3;border-radius:12px;padding:10px}.pj-st small{display:block;font-size:11.5px;color:var(--mut)}
+  .pj-st b{display:block;font-size:22px;font-weight:800;margin:2px 0}.pj-st span{font-size:11px;color:var(--mut)}
+  .pj-bar{height:6px;background:#ECE6DF;border-radius:99px;overflow:hidden;margin-top:6px}.pj-bar i{display:block;height:100%;background:#B51F2B;border-radius:99px}
+  .pj-bar.big{height:12px;margin-top:10px}.pj-bar.big i{background:linear-gradient(90deg,#F2C230,#C99A00)}
+  .pj-ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5}.pj-ul li{margin:4px 0}
+  .mhd2{margin:16px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mut)}
+  .sl{padding:6px 12px}
+  .sl-h{display:none}
+  .sas{padding:9px 0;border-bottom:1px solid var(--line)}.sas:last-child{border-bottom:0}
+  .sas:nth-child(odd){background:linear-gradient(90deg,transparent,#FCFAF7 8%,#FCFAF7 92%,transparent)}
+  .sas .h{display:flex;gap:8px;align-items:center}.sas .h .n{flex:1;min-width:0}
+  .sas .h .n b{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sas .h .n small{display:block;color:var(--mut);font-size:11.5px}
+  .sg{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:5px;margin-top:6px}
+  .sg .ip{grid-column:1/-1;order:9}
+  .sg select,.sg input{width:100%;min-height:40px;padding:6px 4px 6px 8px;font-size:13px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+  .sg select:invalid,.sg select.kosong{color:var(--mut)}
+  .sas.bad{background:var(--nob);border-radius:10px;padding:9px 8px;margin:0 -8px}.sas .ht{font-size:12px;color:var(--warn);margin-top:4px}.sas .ht:empty{display:none}
+  .td{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}.td.hijau{background:var(--okb);color:var(--ok)}.td.kuning{background:var(--warnb);color:var(--warn)}.td.merah{background:var(--nob);color:var(--no)}
+  .s-foot{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(247,244,240,0),var(--bg) 30%);padding:14px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
   .xg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
   .xg button{min-height:52px;padding:8px 4px;font-size:12px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.3}
   .xg button:active{background:var(--goldbg)}
+  @media (min-width:760px){
+    .sl-h{display:grid;grid-template-columns:240px 1.5fr 1fr 1fr;gap:6px;font-size:11.5px;font-weight:700;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--line)}
+    .sas{display:grid;grid-template-columns:240px 1fr;gap:6px;align-items:center}.sas .sg{margin-top:0}.sas .ht{grid-column:2}
+    .pj-big b{font-size:48px}
+  }
+  .pt-add{display:flex;gap:6px}.pt-add input{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:15px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px}
+  .pt-add .btn{padding:8px 14px;font-size:14px;white-space:nowrap}
+  .pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--goldbg);color:var(--goldtx);border-radius:99px;padding:5px 4px 5px 12px;font-size:13px;font-weight:600}
+  .chip em{font-style:normal;background:#fff;border-radius:99px;padding:0 7px;font-size:11.5px}
+  .chip button{border:0;background:rgba(0,0,0,.08);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;color:inherit}
 </style>
 </head>
 <body>
@@ -655,23 +687,34 @@
     try { r = await rpc('kk_sasaran_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
     var l = r.kumpulan || [], isi = 0, jum = 0;
     l.forEach(function (x) { isi += x.isi; jum += x.jumlah; });
-    var html = '<div class="box"><b>Sasaran PAJSK 2027 · Tarikh akhir 截止：' + tkh(r.tarikh) + '</b>' +
-      '<div class="mut" style="margin-top:4px">Isi sasaran setiap murid Tahun 4–6: pertandingan, peringkat (sekurang-kurangnya Sekolah) dan pencapaian (sekurang-kurangnya Sagu Hati). Jawatan diambil daripada AJK. ' +
-      '每位四至六年级学生填目标比赛、级别（至少校级）、名次（至少 Saguhati）；职位用 AJK 页选的。</div>' +
-      '<div style="margin-top:8px"><b>' + isi + ' / ' + jum + '</b> murid sudah diisi 位学生已填</div></div>';
-    if (r.sekolah) {
-      var p = KKSAS.ramal(r.sekolah), s = r.sekolah;
-      if (p) html += '<div class="box"><h2>Seluruh sekolah 全校 · ETR ' + p.etr.toFixed(2) + '</h2>' +
-        '<div class="mut">Ramalan jika prestasi 2026 dikekalkan 照 2026 年表现预估：GPS <b>' + p.gps.toFixed(2) + '</b> · A ' + p.A + ' / ' + p.N + '</div>' +
-        (p.kurang ? '<div class="msg warn" style="margin-top:8px">Perlu <b>' + p.kurang + '</b> murid lagi mendapat A untuk ETR ' + p.etr.toFixed(2) + '. 要达到 ETR，还要多 <b>' + p.kurang + '</b> 人拿 A。</div>'
-          : '<div class="msg ok" style="margin-top:8px">✓ Sudah mencapai ETR. 已达到 ETR。</div>') +
-        '<div class="mut">🟢 ' + s.hijau + ' · 🟡 ' + s.kuning + ' · 🔴 ' + s.merah + ' (Tahun 5–6) · Tahun 4: ' + s.t4 + '</div>' +
-        '<div class="mut" style="margin-top:4px">🟡 dengan sasaran Zon ke atas 黄色学生目标在区级以上：<b>' + s.kuning_naik + ' / ' + s.kuning + '</b></div>' +
-        '<h2 style="margin-top:12px">Muat turun Excel 下载（format 2026）</h2><div class="xg">' +
+    var p = r.sekolah ? KKSAS.ramal(r.sekolah) : null, s = r.sekolah, A = KKSAS.A2026, H = KKSAS.SEJARAH;
+    var pct = jum ? Math.round(isi * 100 / jum) : 0, akhir = H[H.length - 1];
+    // 2026-12-23 用户：上面做漂亮的 dashboard：历年 GPS 图表 + 分析 + 目标
+    var html = '<div class="pj-hero"><div class="pj-t">Sasaran PAJSK 2027 · 学生 PAJSK 目标</div>' +
+      '<div class="pj-big"><div><small>GPS ' + akhir.t + '</small><b>' + akhir.gps.toFixed(2) + '</b></div><span class="pj-ar">→</span>' +
+      '<div class="pj-etr"><small>ETR 2027</small><b>' + KKSAS.ETR.toFixed(2) + '</b></div></div>' +
+      '<div class="pj-s">GPS semakin rendah, semakin cemerlang · GPS 越低越好</div></div>' +
+      '<div class="box"><h2>GPS PAJSK sekolah 2023–2027</h2>' + KKSAS.graf(p ? p.gps : null) +
+      '<div class="pj-leg"><span><i style="background:#B51F2B"></i>Pencapaian 实际</span><span><i style="background:#F2C230"></i>Sasaran ETR 目标</span>' + (p ? '<span><i style="background:#fff;border:1.5px solid #6B625A"></i>Ramalan 预估</span>' : '') + '</div></div>' +
+      '<div class="box"><h2>Analisis 2026 · 分析</h2><div class="pj-st">' +
+      [['Tahun 4', A.t4], ['Tahun 5', A.t5], ['Tahun 6', A.t6]].map(function (x) {
+        return '<div><small>' + x[0] + '</small><b>' + x[1] + '%</b><span>gred A</span><div class="pj-bar"><i style="width:' + x[1] + '%"></i></div></div>'; }).join('') + '</div>' +
+      '<ul class="pj-ul"><li>Semua murid mendapat gred <b>A atau B</b> · 全校只有 A、B 两级</li>' +
+      '<li>Tahun 5–6 rendah kerana <b>CGPA</b> (purata dengan tahun lepas) · 五、六年级用累积分数，被往年拉低</li>' +
+      '<li>Ramai murid tepat pada garis A (80) · 很多学生刚好压在 A 线：<b>12 kehadiran</b> dan <b>sasaran Zon / Daerah</b> sangat penting</li>' +
+      '<li>Sasaran 2027: <b>70% murid gred A</b> → GPS ' + KKSAS.ETR.toFixed(2) + ' · 目标：七成学生拿 A</li></ul></div>';
+    if (p) html += '<div class="box"><h2>Ramalan 2027 · 全校预估</h2>' +
+      '<div class="pj-st"><div><small>Ramalan GPS</small><b>' + p.gps.toFixed(2) + '</b><span>jika kekal 2026</span></div>' +
+      '<div><small>Perlu A lagi</small><b>' + p.kurang + '</b><span>murid 还差</span></div>' +
+      '<div><small>🟡 → Zon+</small><b>' + s.kuning_naik + '</b><span>/ ' + s.kuning + ' murid</span></div></div>' +
+      '<div class="mut" style="margin-top:8px">🟢 ' + s.hijau + ' · 🟡 ' + s.kuning + ' · 🔴 ' + s.merah + ' (Tahun 5–6) · Tahun 4: ' + s.t4 + ' murid baharu</div></div>';
+    html += '<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Kemajuan pengisian · 填写进度</h2><span class="mut">Tarikh akhir 截止 <b>' + tkh(r.tarikh) + '</b></span></div>' +
+      '<div class="pj-bar big"><i style="width:' + pct + '%"></i></div><div class="mut" style="margin-top:6px"><b>' + isi + ' / ' + jum + '</b> (' + pct + '%) · Isi pertandingan, peringkat dan pencapaian bagi setiap murid Tahun 4–6. 每位四至六年级学生填目标比赛、级别、名次。</div></div>';
+    if (p) html += '<div class="box"><h2>Muat turun Excel 下载（format 2026）</h2><div class="xg">' +
         [4, 5, 6].map(function (t) { return ['制服团体', '学会', '运动与球类'].map(function (k) {
           return '<button data-x="' + t + '|' + k + '">Tahun ' + t + '<br>' + esc(KBM[k]) + '</button>'; }).join(''); }).join('') +
         '</div><div id="x-msg"></div></div>';
-    }
+    if (l.length) html += '<p class="mhd2">KUMPULAN · 组别</p>';
     if (!l.length) html += '<div class="box">Tiada kumpulan Tahun 4–6. 你没有四至六年级的组。</div>';
     html += '<div class="cards">' + l.map(function (x) {
       var st = x.isi >= x.jumlah ? '<span class="pill p-ok">✓ ' + x.isi + ' / ' + x.jumlah + '</span>'
@@ -700,44 +743,85 @@
     var c;
     try { c = await rpc('kk_sasaran_buka', { p_kumpulan: id }); } catch (e) { main('<div class="box msg err">' + esc(errText(e)) + '</div>'); return; }
     var ro = c.boleh ? '' : ' disabled';
-    var cad = KKSAS.SARANAN[c.kat] || [];
-    function opt(list, v, kosong) {
-      return '<option value="">' + kosong + '</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+    // 2026-12-23 用户：不给建议比赛；老师在最上面自己加比赛，加了就出现在每位学生的选单里
+    var KEY = 'sas_p_' + id, PER = [];
+    try { PER = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { PER = []; }
+    function bersih(x) { return String(x || '').replace(/\s+/g, ' ').trim(); }
+    function senaraiP() {
+      var ada = {}, out = [];
+      PER.concat(c.ahli.map(function (a) { return a.p; })).forEach(function (x) { x = bersih(x); if (x && !ada[x.toUpperCase()]) { ada[x.toUpperCase()] = 1; out.push(x); } });
+      return out;
     }
+    function simpanPer() { try { localStorage.setItem(KEY, JSON.stringify(PER)); } catch (e) {} }
+    function opt(list, v, kosong, lbl) {
+      return '<option value="">' + kosong + '</option>' + list.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc((lbl && lbl[x]) || x) + '</option>'; }).join('');
+    }
+    function optP(v) { var l = senaraiP(); return '<option value="">' + (l.length ? '比赛' : '↑ 先在上面加比赛') + '</option>' + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+    var LPR = KKSAS.LABEL_PR, LPC = KKSAS.LABEL_PC;
     var html = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
-      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">Sasaran PAJSK 2027 · ' + esc(c.zh) + ' · Tarikh akhir 截止 ' + tkh(c.tarikh) + '</div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">PAJSK 2027 · ' + esc(c.zh) + ' · Tarikh akhir 截止 ' + tkh(c.tarikh) + '</div>' +
       '<h2 style="margin:2px 0">' + esc(c.bm) + '</h2><div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' + esc(c.label || '') + ' · ' : '') + c.ahli.length + ' murid Tahun 4–6</div>' +
-      '<div class="mut" style="margin-top:6px">🟢 sudah A 已稳拿 A · 🟡 kurang 0–5 markah：sasaran sekurang-kurangnya <b>Zon / Daerah</b> 建议至少区级 · 🔴 kurang lebih 5 markah 差较多（Tahun 5–6，berdasarkan PAJSK 2026）</div></div>' +
-      '<datalist id="s-cad">' + cad.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
-    if (c.boleh && c.ahli.length) html += '<div class="box"><b>Isi semua sekaligus 全组套用</b><div class="mut" style="margin:2px 0 6px">Hanya murid yang belum diisi. 只填还没填的学生，之后可以逐个改。</div>' +
-      '<div class="sm"><input class="ip" id="sm-p" list="s-cad" placeholder="Pertandingan sasaran 目标比赛" maxlength="120">' +
-      '<select id="sm-pr">' + opt(c.peringkat, '', 'Peringkat 级别') + '</select><select id="sm-pc">' + opt(c.pencapaian, '', 'Pencapaian 名次') + '</select></div>' +
+      '<div class="mut" style="margin-top:6px">🟢 sudah A 已稳拿 A · 🟡 hampir A：sasaran sekurang-kurangnya <b>Zon / Daerah</b> 建议至少区级 · 🔴 perlu usaha 差较多</div></div>';
+    if (c.boleh && c.ahli.length) html += '<div class="box"><b>① Pertandingan sasaran kumpulan ini · 这组的目标比赛</b>' +
+      '<div class="mut" style="margin:2px 0 8px">Taip nama pertandingan dan tekan Tambah. Pertandingan akan muncul dalam pilihan setiap murid. 输入比赛名称按「加入」，就会出现在每位学生的选项里。</div>' +
+      '<div class="pt-add"><input id="pt-baru" maxlength="120" placeholder="Nama pertandingan 比赛名称"><button class="btn" id="pt-tambah">Tambah 加入</button></div>' +
+      '<div class="pt-chips" id="pt-chips"></div></div>' +
+      '<div class="box"><b>② Isi semua sekaligus 全组套用</b><div class="mut" style="margin:2px 0 6px">Hanya murid yang belum diisi. 只填还没填的学生，之后可以逐个改。</div>' +
+      '<div class="sg"><select class="ips" id="sm-p">' + optP('') + '</select>' +
+      '<select id="sm-pr">' + opt(c.peringkat, '', '级别', LPR) + '</select><select id="sm-pc">' + opt(c.pencapaian, '', '名次', LPC) + '</select></div>' +
       '<button class="btn ghost full" id="sm-go" style="margin-top:8px">Isi 套用</button></div>';
-    html += '<div class="box">' + (c.ahli.length ? c.ahli.map(function (a) {
-      return '<div class="sas" data-no="' + esc(a.no) + '"><div class="h"><div class="n"><b>' + esc(a.kelas) + ' · ' + esc(a.nama) + (a.zh ? ' ' + esc(a.zh) : '') + '</b>' +
-        '<small>' + esc(a.jawatan || 'AHLI AKTIF') + '</small></div>' + (a.tanda ? '<span class="td ' + esc(a.tanda) + '" title="' + esc(TANDA[a.tanda] || '') + '">' + esc({ hijau: '🟢 A', kuning: '🟡 Hampir A 差一点', merah: '🔴 Perlu usaha 差较多' }[a.tanda] || '') + '</span>' : '') + '</div>' +
-        '<div class="f"><input class="ip" list="s-cad" maxlength="120" placeholder="Pertandingan sasaran 目标比赛" value="' + esc(a.p || '') + '"' + ro + '>' +
-        '<select class="ipr"' + ro + '>' + opt(c.peringkat, a.pr, 'Peringkat 级别') + '</select><select class="ipc"' + ro + '>' + opt(c.pencapaian, a.pc, 'Pencapaian 名次') + '</select></div><div class="ht"></div></div>';
+    html += '<div class="box sl">' + (c.boleh && c.ahli.length ? '<b style="display:block;margin:6px 0 2px">③ Setiap murid 每位学生</b>' : '') + (c.ahli.length ? '<div class="sl-h"><span>Murid 学生</span><span>Pertandingan 比赛</span><span>Peringkat 级别</span><span>Pencapaian 名次</span></div>' + c.ahli.map(function (a) {
+      return '<div class="sas" data-no="' + esc(a.no) + '"><div class="h"><div class="n"><b>' + esc(a.kelas) + ' · ' + esc(a.nama) + '</b>' +
+        '<small>' + (a.zh ? esc(a.zh) + ' · ' : '') + esc(a.jawatan || 'AHLI AKTIF') + '</small></div>' + (a.tanda ? '<span class="td ' + esc(a.tanda) + '" title="' + esc(TANDA[a.tanda] || '') + '">' + esc({ hijau: '🟢 A', kuning: '🟡 Hampir A', merah: '🔴 Usaha' }[a.tanda] || '') + '</span>' : '') + '</div>' +
+        '<div class="sg"><select class="ips"' + ro + '>' + optP(bersih(a.p)) + '</select>' +
+        '<select class="ipr"' + ro + '>' + opt(c.peringkat, a.pr, '级别', LPR) + '</select><select class="ipc"' + ro + '>' + opt(c.pencapaian, a.pc, '名次', LPC) + '</select></div><div class="ht"></div></div>';
     }).join('') : '<div class="mut">Tiada murid Tahun 4–6. 这组没有四至六年级学生。</div>') + '</div>' +
-      (c.boleh ? '<div id="s-msg"></div><button class="btn full" id="s-save">Simpan · 保存</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>');
+      (c.boleh ? '<div class="s-foot"><div id="s-msg"></div><button class="btn full" id="s-save">Simpan · 保存</button></div>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>');
     main(html);
     $('bk').onclick = function () { showSasList(); };
     var byNo = {}; c.ahli.forEach(function (a) { byNo[a.no] = a; });
-    function baca(el) { var a = byNo[el.getAttribute('data-no')]; return { no: a.no, tanda: a.tanda, p: el.querySelector('.ip').value.trim(), pr: el.querySelector('.ipr').value, pc: el.querySelector('.ipc').value }; }
+    function baca(el) { var a = byNo[el.getAttribute('data-no')]; return { no: a.no, tanda: a.tanda, p: el.querySelector('.ips').value, pr: el.querySelector('.ipr').value, pc: el.querySelector('.ipc').value }; }
     function semak(el) {
       var r = baca(el);
-      el.querySelector('.ht').textContent = KKSAS.perluNaik(r) ? '⚠️ Cadangan: sasaran sekurang-kurangnya ZON / DAERAH 建议目标至少区级' : '';
+      el.querySelector('.ht').textContent = KKSAS.perluNaik(r) ? '⚠️ Cadangan: sekurang-kurangnya ZON / DAERAH 建议至少区级' : '';
       el.classList.toggle('bad', KKSAS.keadaan(r) === 'separuh');
     }
     var rows = Array.prototype.slice.call(document.querySelectorAll('.sas'));
-    rows.forEach(function (el) { semak(el); Array.prototype.forEach.call(el.querySelectorAll('input,select'), function (i) { i.oninput = i.onchange = function () { semak(el); }; }); });
+    rows.forEach(function (el) { semak(el); Array.prototype.forEach.call(el.querySelectorAll('select'), function (i) { i.addEventListener('change', function () { semak(el); }); }); });
     if (!c.boleh) return;
-    if ($('sm-go')) $('sm-go').onclick = function () {
-      var p = $('sm-p').value.trim(), pr = $('sm-pr').value, pc = $('sm-pc').value;
+    function dipakai() { var u = {}; Array.prototype.forEach.call(document.querySelectorAll('select.ips'), function (s) { if (s.value) u[s.value] = (u[s.value] || 0) + (s.id ? 0 : 1); }); return u; }
+    function lukis() {   // 重画比赛名单 + 每个选单（保留已选的）
+      var u = dipakai();
+      $('pt-chips').innerHTML = senaraiP().map(function (x) {
+        return '<span class="chip">' + esc(x) + (u[x] ? ' <em>' + u[x] + '</em>' : '') + '<button data-x="' + esc(x) + '" aria-label="Buang 删除">×</button></span>'; }).join('') ||
+        '<span class="mut">Belum ada pertandingan. 还没有比赛。</span>';
+      Array.prototype.forEach.call(document.querySelectorAll('select.ips'), function (s) { var v = s.value; s.innerHTML = optP(v); s.value = v; });
+      Array.prototype.forEach.call($('pt-chips').querySelectorAll('button[data-x]'), function (b) {
+        b.onclick = function () {
+          var x = b.getAttribute('data-x'), n = dipakai()[x] || 0;
+          if (n) { alert(n + ' murid sedang memilih pertandingan ini. Tukar pilihan mereka dahulu.\n有 ' + n + ' 位学生选了这个比赛，请先改掉。'); return; }
+          PER = PER.filter(function (y) { return y !== x; }); c.ahli.forEach(function (a) { if (bersih(a.p) === x) a.p = null; }); simpanPer(); lukis();
+        };
+      });
+    }
+    function tambah() {
+      var x = bersih($('pt-baru').value);
+      if (!x) return;
+      if (/[<>"`\\]/.test(x)) { alert('Nama tidak sah. 名称不能有 < > " ` \\'); return; }
+      if (!senaraiP().some(function (y) { return y.toUpperCase() === x.toUpperCase(); })) { PER.push(x); simpanPer(); }
+      $('pt-baru').value = ''; lukis(); $('pt-baru').focus();
+    }
+    $('pt-tambah').onclick = tambah;
+    $('pt-baru').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); tambah(); } };
+    rows.forEach(function (el) { el.querySelector('.ips').addEventListener('change', lukis); });
+    lukis();
+    $('sm-go').onclick = function () {
+      var p = $('sm-p').value, pr = $('sm-pr').value, pc = $('sm-pc').value;
       rows.forEach(function (el) {
         if (KKSAS.keadaan(baca(el)) !== 'kosong') return;
-        el.querySelector('.ip').value = p; el.querySelector('.ipr').value = pr; el.querySelector('.ipc').value = pc; semak(el);
+        el.querySelector('.ips').value = p; el.querySelector('.ipr').value = pr; el.querySelector('.ipc').value = pc; semak(el);
       });
+      lukis();
     };
     function msg(t, k) { $('s-msg').innerHTML = '<div class="msg ' + (k || '') + '">' + t + '</div>'; }
     $('s-save').onclick = async function () {

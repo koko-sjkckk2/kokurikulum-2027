@@ -7,10 +7,67 @@
       'Rekacipta / Inovasi', 'Pertandingan Melukis Poster', 'E-Sports Pendidikan', 'Robotik', 'Coding / Pengaturcaraan'],
     '运动与球类': ['Bola Sepak', 'Bola Jaring', 'Bola Tampar', 'Bola Keranjang', 'Ping Pong', 'Olahraga', 'Merentas Desa', 'Bola Baling']
   };
+  // 每个团体的建议比赛：[2026 年老师实际填的, 其他建议]（2026-12-23，来源 Drive 2026 Sasaran PAJSK 9 个文件）
+  var SARANAN_UNIT = {
+    U1: [['Pertandingan Balutan Asas'], ['Pertolongan Cemas', 'Kawad Kaki', 'Kuiz BSMM', 'Perkhemahan']],
+    U2: [['Pertandingan Ikatan dan Kawad Kaki', 'Ikatan Buku Sila, Bunga Geti, Simpul Pulih'], ['Perkhemahan / Jambori', 'Masakan Rimba', 'Kemahiran Ikhtiar Hidup']],
+    U3: [['Pertandingan Mendirikan Khemah', 'Pertandingan Asas Balutan', 'Pertandingan Sepak Raga'], ['Kawad Kaki', 'Explorace Uniform']],
+    U4: [[], ['Pertolongan Cemas', 'Balutan Asas', 'Kawad Kaki', 'Kuiz St. John Ambulans']],
+    U5: [['Malaysia International Marching Art Competition'], ['Pertandingan Pancaragam']],
+    C1: [['Pertandingan Kuiz BC'], ['Pertandingan Bercerita BC', 'Pertandingan Pidato BC', 'Pertandingan Deklamasi Puisi BC', 'Pertandingan Kaligrafi Cina', 'Pertandingan Menulis Karangan BC']],
+    C2: [['Pertandingan Silang Kata'], ['Pertandingan Pidato BM', 'Pertandingan Bercerita BM', 'Pertandingan Deklamasi Sajak', 'Pertandingan Pantun', 'Kuiz Bahasa Melayu']],
+    C3: [['Kuiz Bahasa Inggeris'], ['Public Speaking', 'Story Telling', 'Spelling Bee / Dare to Spell', 'Choral Speaking', 'Scrabble']],
+    C4: [['Kuiz Matematik', 'Kuiz Sains'], ['STEM Challenge', 'Robotik', 'Rekacipta / Inovasi', 'Roket Air', 'Coding / Pengaturcaraan']],
+    C5: [['Pertandingan Melukis dan Mewarna (Staedtler)'], ['Pertandingan Melukis Poster', 'Pertandingan Mewarna', 'Pertandingan Kraf / Origami']],
+    C6: [[], ['Kuiz Pembimbing Rakan Sebaya', 'Pertandingan Melukis Poster', 'Pertandingan Video Kreatif']],
+    C7: [[], ['Kuiz SPBT', 'Pertandingan Bercerita', 'Pertandingan Mereka Penanda Buku']],
+    C8: [['Pertandingan Mencipta Poster'], ['Coding / Pengaturcaraan', 'E-Sports Pendidikan', 'Kuiz Komputer', 'Pertandingan Video Kreatif']],
+    C9: [['Pertandingan Melukis Poster'], ['Kuiz Rukun Negara', 'Pertandingan Pidato Rukun Negara', 'Pertandingan Video Kreatif']],
+    C10: [['Pertandingan Nyanyian', 'Pertandingan Koir MCE', 'Pertandingan Koir JCF'], ['Pertandingan Koir']],
+    S1: [['Pertandingan Bola Keranjang'], ['Pertandingan Menjaring (Shooting)', 'MSSD Bola Keranjang']],
+    S2: [['Pertandingan Ping Pong Perseorangan'], ['Pertandingan Ping Pong Beregu', 'MSSD Ping Pong']],
+    S3: [['Pertandingan Bola Tampar (Servis)'], ['Pertandingan Bola Tampar', 'MSSD Bola Tampar']],
+    S4: [[], ['Pertandingan Badminton Perseorangan', 'Pertandingan Badminton Beregu', 'MSSD Badminton']],
+    S5: [['Ujian Jaring Kasual (Juggling Master)', 'Cabaran Raja Gelecek (Dribbling King)', 'Anugerah Penembak Tepat (Top Sniper)'], ['Pertandingan Bola Sepak', 'MSSD Bola Sepak']],
+    S6: [['Pertandingan Bola Jaring'], ['Pertandingan Menjaring Bola Jaring', 'MSSD Bola Jaring']],
+    S7: [['Sukaneka'], ['Olahraga Tahunan Sekolah', 'Merentas Desa', 'MSSD Olahraga']]
+  };
+  function saranan(unit, kat) {
+    var u = SARANAN_UNIT[unit] || [[], []], lalu = u[0].slice(), lain = u[1].slice(), ada = {};
+    lalu.concat(lain).forEach(function (x) { ada[x.toUpperCase()] = 1; });
+    if (!SARANAN_UNIT[unit]) (SARANAN[kat] || []).forEach(function (x) { if (!ada[x.toUpperCase()]) { ada[x.toUpperCase()] = 1; lain.push(x); } });
+    return { lalu: lalu, lain: lain };
+  }
+  var LABEL_PR = { SEKOLAH: 'Sekolah', ZON: 'Zon', DAERAH: 'Daerah', NEGERI: 'Negeri', KEBANGSAAN: 'Kebangsaan', ANTARABANGSA: 'Antarabangsa' };
+  var LABEL_PC = { JOHAN: 'Johan', 'NAIB JOHAN': 'Naib Johan', KETIGA: 'Ketiga', KEEMPAT: 'Keempat', KELIMA: 'Kelima', SAGUHATI: 'Sagu Hati' };
   var KAT_BM = { '制服团体': 'BADAN BERUNIFORM', '学会': 'KELAB & PERSATUAN', '运动与球类': 'SUKAN & PERMAINAN' };
   var JAWATAN = ['PENGERUSI', 'NAIB PENGERUSI', 'SETIAUSAHA', 'PENOLONG SETIAUSAHA', 'BENDAHARI', 'PENOLONG BENDAHARI', 'AHLI JAWATANKUASA', 'AHLI AKTIF'];
   var PERINGKAT = ['SEKOLAH', 'ZON', 'DAERAH', 'NEGERI', 'KEBANGSAAN', 'ANTARABANGSA'];
   var PENCAPAIAN = ['JOHAN', 'NAIB JOHAN', 'KETIGA', 'KEEMPAT', 'KELIMA', 'SAGUHATI'];
+  // 全校 GPS 历年（越低越好）；2027 = ETR（用户 2026-12-23 定 1.30）
+  var SEJARAH = [{ t: 2023, gps: 1.97 }, { t: 2024, gps: 1.92 }, { t: 2025, gps: 1.86 }, { t: 2026, gps: 1.56 }];
+  var A2026 = { t4: 76.7, t5: 29.4, t6: 28.2, semua: 44.2 };
+  // 折线图（SVG，不用外部程式库）
+  function graf(ramalan) {
+    var d = SEJARAH.map(function (x) { return { t: x.t, v: x.gps, jenis: 'tov' }; }).concat([{ t: 2027, v: ETR, jenis: 'etr' }]);
+    var W = 340, H = 190, L = 34, R = 26, T = 26, B = 30, lo = 1.2, hi = 2.0;
+    function X(i) { return L + i * (W - L - R) / (d.length - 1); }
+    function Y(v) { return T + (v - lo) / (hi - lo) * (H - T - B); }   // 越低越好：低的画在上面
+    var g = '';
+    [1.2, 1.4, 1.6, 1.8, 2.0].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#ECE6DF"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="10" fill="#6B625A">' + v.toFixed(1) + '</text>'; });
+    var tov = d.filter(function (x) { return x.jenis === 'tov'; });
+    g += '<polyline fill="none" stroke="#B51F2B" stroke-width="2.5" stroke-linejoin="round" points="' + tov.map(function (x, i) { return X(i) + ',' + Y(x.v); }).join(' ') + '"/>';
+    var n = tov.length - 1;
+    g += '<line x1="' + X(n) + '" y1="' + Y(tov[n].v) + '" x2="' + X(n + 1) + '" y2="' + Y(ETR) + '" stroke="#C99A00" stroke-width="2.5" stroke-dasharray="5 4"/>';
+    if (ramalan) g += '<circle cx="' + X(n + 1) + '" cy="' + Y(ramalan) + '" r="4" fill="#fff" stroke="#6B625A" stroke-width="1.5"/><text x="' + (X(n + 1) - 8) + '" y="' + (Y(ramalan) + 14) + '" text-anchor="end" font-size="10" fill="#6B625A">' + ramalan.toFixed(2) + '</text>';
+    d.forEach(function (x, i) {
+      var etr = x.jenis === 'etr';
+      g += '<circle cx="' + X(i) + '" cy="' + Y(x.v) + '" r="' + (etr ? 6 : 4.5) + '" fill="' + (etr ? '#F2C230' : '#B51F2B') + '" stroke="#fff" stroke-width="1.5"/>' +
+        '<text x="' + X(i) + '" y="' + (Y(x.v) - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (etr ? '#7A5A00' : '#1F1A17') + '">' + x.v.toFixed(2) + '</text>' +
+        '<text x="' + X(i) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#6B625A">' + x.t + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="GPS PAJSK 2023–2026 dan ETR 2027">' + g + '</svg>';
+  }
   var ETR = 1.30, A_T4 = 0.767;   // 用户定 ETR 1.30；2026 年四年级 76.7% 拿 A
 
   // 行：{p, pr, pc} → 'kosong' | 'lengkap' | 'separuh'
@@ -124,6 +181,6 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  window.KKSAS = { SARANAN: SARANAN, KAT_BM: KAT_BM, PERINGKAT: PERINGKAT, PENCAPAIAN: PENCAPAIAN, keadaan: keadaan, perluNaik: perluNaik,
+  window.KKSAS = { SEJARAH: SEJARAH, A2026: A2026, graf: graf, ETR: ETR, SARANAN: SARANAN, saranan: saranan, LABEL_PR: LABEL_PR, LABEL_PC: LABEL_PC, KAT_BM: KAT_BM, PERINGKAT: PERINGKAT, PENCAPAIAN: PENCAPAIAN, keadaan: keadaan, perluNaik: perluNaik,
     ramal: ramal, xlsx: xlsx, fail: fail, muatTurun: muatTurun };
 })();

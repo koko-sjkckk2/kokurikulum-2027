@@ -27,7 +27,7 @@
 ## 🎯 Sasaran PAJSK 2027（2026-12-23，已上线）
 - 用户要：全部 4–6 年级学生都要有 PAJSK 目标（PPD「Multifungsi Sasaran PAJSK」）；**截止 = 第一次课外活动，和选 AJK 同一天（27/01/2027）**；系统填写 + 可下载 Excel（2026 格式：9 个文件 年级×领域，每个团体一页）
 - 全校 ETR 用户改成 **1.30**（原本公布 1.46）。只有 A/B 时 GPS = 2 − A/N → 要 70% 拿 A；照 2026 年表现预估 1.36，还差约 79 人
-- 老师：hadir/?m=sasaran（**独立一页「PAJSK 2027」，不和点名 / AJK 分页放一起**（用户 2026-12-23）；Semak Tugas 学生管理有自己的「PAJSK」一区 #pajsk + 侧边菜单 PAJSK）；每位学生填 目标比赛（建议清单 = hadir/sasaran.js SARANAN）/ 级别（至少 SEKOLAH）/ 名次（至少 SAGUHATI），三项要齐；职位直接用 AJK（没有 = AHLI AKTIF）；「全组套用」只填空的；三年级不填
+- 老师：hadir/?m=sasaran（**独立一页「PAJSK 2027」，不和点名 / AJK 分页放一起**（用户 2026-12-23）；Semak Tugas 学生管理有自己的「PAJSK」一区 #pajsk + 侧边菜单 PAJSK）；每位学生填 目标比赛 / 级别（至少 SEKOLAH）/ 名次（至少 SAGUHATI），三项要齐。**比赛不给建议**（用户 2026-12-23）：老师在最上面「① 这组的目标比赛」自己加（标签，存浏览器 localStorage sas_p_<组id> + 已保存学生的比赛），加了就出现在每位学生的选单；② 全组套用；③ 每位学生两行（名字 + 三个选单），电脑版一行一位；保存按钮固定在下面。页面最上面 dashboard（所有人可看）：红色大卡 GPS 2026 1.56 → ETR 1.30、2023–2027 折线图（hadir/sasaran.js SEJARAH / graf()）、2026 分析（各年级 A%）、填写进度；管理员多预估 + Excel。sasaran.js 里 SARANAN / SARANAN_UNIT 现在没用到；职位直接用 AJK（没有 = AHLI AKTIF）；「全组套用」只填空的；三年级不填
 - 标记（用户定只显示标记、不显示分数）：kk_pajsk_tov(no, tanda) hijau/kuning/merah = 2026 CGPA 推算 2027 要拿 A 的 GPA（160 − CGPA2026）vs 2026 GPA：已够 / 差 0–5 / 差 >5；只五、六年级显示；🟡🔴 定校级会提醒建议至少区级
 - 2026-12-23 已导入 948 位（🟢557 🟡366 🔴25）；TEW YEE HON 6D 没有 2026 资料；同名 TAN YI XUAN、LEE YU XUAN 按旧班→新班推断（4K→5K、4N→5N、5G→6G、5I→6I）。来源 Drive「ANALISIS PAJSK 2026」（本机分析 /home/claude/pajsk26，不放 repo）
 - 管理员（kk_lihat）：全校预估 + 🟡 目标区级以上人数 + 9 个 Excel 下载按钮（hadir/sasaran.js 自己写 xlsx，不用外部程式库）

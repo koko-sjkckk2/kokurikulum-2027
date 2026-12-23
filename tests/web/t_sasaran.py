@@ -1,5 +1,5 @@
 # 2026-12-23：Sasaran PAJSK 2027 —— hadir/?m=sasaran（老师填目标、管理员总览 + 下载 Excel）
-import sys, os, json, io, base64; sys.path.insert(0, os.path.dirname(__file__))
+import sys, os, json, io, base64, re; sys.path.insert(0, os.path.dirname(__file__))
 from mock import *
 import openpyxl
 srv, BASE = serve()
@@ -43,6 +43,8 @@ with sync_playwright() as p:
         assert pg.query_selector('.tabs') is None, 'PAJSK 独立一页，没有点名 / AJK 分页'
         t = pg.inner_text('#main')
         assert '27/01/2027' in t and '1 / 3' in t, t[:400]
+        assert pg.query_selector('#main svg') and '1.56' in t and 'ETR 2027' in t, '老师也看到历年图表和目标'
+        assert 'Muat turun' not in t and 'Ramalan 2027' not in t, '老师没有下载、预估'
     test('?m=sasaran 打开总览：截止日期 + 已填几位', t1)
     def t2():
         pg.click('.card[data-id="7"]'); pg.wait_for_timeout(300)
@@ -54,22 +56,33 @@ with sync_playwright() as p:
         assert pg.query_selector('.sas[data-no="3"] .td') is None, '四年级没有标记'
         assert 'NAIB PENGERUSI' in pg.inner_text('.sas[data-no="2"]'), 'AJK 职位显示'
         assert 'GPA' not in h and 'CGPA' not in h, '不显示分数'
-        assert pg.query_selector('datalist option[value="Pidato / Syarahan"]'), '学会的建议比赛'
+        o = pg.eval_on_selector_all('.sas[data-no="1"] .ips option', 'l => l.map(x => x.value)')
+        assert o == ['', 'Kuiz Sains'], '不给建议；选项只有这组已经用的比赛: %s' % o
+        assert pg.eval_on_selector('.sas[data-no="3"] .ips', 's => s.value') == 'Kuiz Sains'
+        assert 'Kuiz Sains' in pg.inner_text('#pt-chips')
+        assert 'GPS PAJSK' not in pg.inner_text('#main'), '组别页不放图表'
     test('打开一组：每位学生一行、标记、职位、建议比赛', t2)
     def t3():
-        pg.fill('#sm-p', 'Pidato / Syarahan'); pg.select_option('#sm-pr', 'SEKOLAH'); pg.select_option('#sm-pc', 'SAGUHATI')
+        pg.fill('#pt-baru', '  Pertandingan   Pidato BM '); pg.press('#pt-baru', 'Enter')
+        pg.fill('#pt-baru', 'Kuiz BM'); pg.click('#pt-tambah'); pg.wait_for_timeout(100)
+        o = pg.eval_on_selector_all('.sas[data-no="1"] .ips option', 'l => l.map(x => x.value)')
+        assert 'Pertandingan Pidato BM' in o and 'Kuiz BM' in o, '最上面加的比赛自动出现在每位学生: %s' % o
+        assert pg.eval_on_selector_all('#sm-p option', 'l => l.length') == 4
+        pg.select_option('#sm-p', 'Pertandingan Pidato BM'); pg.select_option('#sm-pr', 'SEKOLAH'); pg.select_option('#sm-pc', 'SAGUHATI')
         pg.click('#sm-go'); pg.wait_for_timeout(100)
-        assert pg.input_value('.sas[data-no="1"] .ip') == 'Pidato / Syarahan'
-        assert pg.input_value('.sas[data-no="3"] .ip') == 'Kuiz Sains', '已填的不覆盖'
+        assert pg.eval_on_selector('.sas[data-no="1"] .ips', 's => s.value') == 'Pertandingan Pidato BM'
+        assert pg.eval_on_selector('.sas[data-no="3"] .ips', 's => s.value') == 'Kuiz Sains', '已填的不覆盖'
         assert 'ZON' in pg.inner_text('.sas[data-no="2"]'), '黄色 + 校级 → 提醒至少区级'
+        pg.on('dialog', lambda d: d.accept())
+        pg.click('#pt-chips button[data-x="Kuiz Sains"]'); pg.wait_for_timeout(100)
+        assert 'Kuiz Sains' in pg.inner_text('#pt-chips'), '有学生在用的比赛不能删'
     test('全组套用只填空的；黄色学生定校级有提醒', t3)
     def t4():
-        pg.fill('.sas[data-no="1"] .ip', '')
+        pg.select_option('.sas[data-no="1"] .ips', '')
         pg.click('#s-save'); pg.wait_for_timeout(200)
         assert pg.evaluate('window.SIMPAN') is None, '三项不齐不送出'
         assert '三项' in pg.inner_text('#s-msg'), pg.inner_text('#s-msg')
-        pg.fill('.sas[data-no="1"] .ip', 'Kuiz BM'); pg.select_option('.sas[data-no="2"] .ipr', 'ZON')
-        pg.on('dialog', lambda d: d.accept())
+        pg.select_option('.sas[data-no="1"] .ips', 'Kuiz BM'); pg.select_option('.sas[data-no="2"] .ipr', 'ZON')
         pg.click('#s-save'); pg.wait_for_timeout(300)
         s = pg.evaluate('window.SIMPAN')
         assert s and s['p_kumpulan'] == 7 and len(s['p']) == 3, s
@@ -86,10 +99,11 @@ with sync_playwright() as p:
         "window.EKS = [[4,'学会','Persatuan Bahasa Melayu','4C','ALI','阿里','L','PENGERUSI','Kuiz','DAERAH','JOHAN'],[4,'学会','Persatuan Bahasa Melayu','4A','ABU','','L','AHLI AKTIF',null,null,null],[4,'学会','STEM','4B','SITI','','P','AHLI AKTIF','Robotik','ZON','KETIGA'],[5,'学会','STEM','5B','X','','L','AHLI AKTIF',null,null,null]];")
     def t5():
         t = pg.inner_text('#main')
-        assert '1.30' in t, t[:500]
+        assert '1.30' in t and pg.query_selector('#main svg'), t[:500]
+        assert all(x in t for x in ['1.97', '1.92', '1.86', '1.56', '76.7%']), '历年 GPS + 2026 分析'
         # 预估：A = round(0.767*421) + 557 = 323 + 557 = 880；N = 1370；GPS = 2 - 880/1370 = 1.36；1.30 要 A ≥ ceil(0.7*1370)=959 → 还差 79
         assert '1.36' in t and '79' in t, t[:600]
-        assert '40 / 366' in t, '黄色学生里目标高过校级的'
+        assert re.search(r'40\s*/ 366', t), '黄色学生里目标高过校级的'
     test('管理员：全校预估 GPS 1.36、离 ETR 1.30 还差 79 人', t5)
     def t6():
         with pg.expect_download() as d: pg.click('button[data-x="4|学会"]')
