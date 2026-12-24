@@ -51,9 +51,26 @@
   .kad .pl{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin:6px 6px 0 0;background:#FFF1CC;color:#7A5300}
   .kad .pl.ok{background:#E6F4EA;color:#1E6B34}
   .kad.semua h3{color:#8A6A00}.kad .row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}.kad .row b{font-size:16px}
+  .kad.bulan h3{color:#B51F2B}.kad.bulan .bw{display:grid}
+  .kad.bulan .bs{grid-area:1/1;display:flex;gap:12px;align-items:flex-start;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;visibility:hidden}
+  .kad.bulan .bs.on{opacity:1;transform:none;visibility:visible}
+  .kad.bulan .tk{flex:0 0 58px;text-align:center;background:#B51F2B;color:#fff;border-radius:12px;padding:7px 2px 6px;line-height:1.15}
+  .kad.bulan .tk b{display:block;font-size:20px}.kad.bulan .tk span{font-size:12px}
+  .kad.bulan .rutin .tk{background:#F2C230;color:#3A2A00}
+  .kad.bulan .kn{flex:1;min-width:0}.kad.bulan .kn b{font-size:16px}
+  .kad.bulan .lg{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:#B51F2B;border-radius:999px;padding:2px 8px;vertical-align:2px}
+  .kad.bulan .bd{display:flex;gap:5px;justify-content:center;margin-top:10px}.kad.bulan .dot{width:6px;height:6px;border-radius:50%;background:#E5D9D0;transition:background .3s,width .3s}.kad.bulan .dot.on{background:#B51F2B;width:16px;border-radius:3px}
+  @media (prefers-reduced-motion:reduce){.kad.bulan .bs{transition:none}}
   .kad .lagi{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--red)}
   .ent{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px;text-decoration:none}
   .ent:hover{background:#FBF8F3}
+  /* 2026-12-24 用户要：三个入口放在校舍照片中间、照片虚化 */
+  #phome .hhero{height:auto;max-height:none;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+  #phome .hhero .slides img{filter:blur(7px) brightness(.62);transform:scale(1.08)}
+  #phome .hmenu{position:relative;z-index:1;width:100%;max-width:760px;margin:0 auto;padding:76px 16px 28px;display:grid;gap:12px}
+  #phome .hmenu .ent{background:rgba(255,255,255,.95);border-color:transparent;box-shadow:0 6px 20px rgba(0,0,0,.25);min-height:88px}
+  #phome .hmenu .ent:hover{background:#fff}
+  @media (min-width:1000px){#phome .hmenu{grid-template-columns:repeat(3,1fr)}#phome .hmenu .ent{align-items:flex-start}}
   .ent .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
   .ent .t{flex:1}.ent b{display:block;font-size:17px;font-weight:800}.ent small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
   .foot{font-size:12px;color:var(--mut);text-align:center;padding:16px 20px 28px;line-height:1.6}

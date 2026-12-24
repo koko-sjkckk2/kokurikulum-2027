@@ -14,14 +14,14 @@ TK = [{'tarikh': t, 'minggu': 'M%d' % (i + 1), 'slot1': '运动与球类', 'slot
       for i, t in enumerate(['2027-01-27', '2027-02-03', '2027-02-10', '2027-02-17', '2027-02-24'])]
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    def buka(jam, tk=TK, w=390):
-        ctx = br.new_context(viewport={'width': w, 'height': 900}, device_scale_factor=2)
+    def buka(jam, tk=TK, w=390, hal='#/guru/info', rm='no-preference'):
+        ctx = br.new_context(viewport={'width': w, 'height': 900}, device_scale_factor=2, reduced_motion=rm)
         ctx.add_init_script('(() => { const N = Date.parse("%s"); Date.now = () => N; })()' % jam)
         pg = ctx.new_page(); m = Mock(); m.takwim = [t for t in tk if t['tarikh'] >= jam[:10]]; m.attach(pg)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE + '/tugas/manifest.webmanifest')
         pg.evaluate('s => { localStorage.clear(); localStorage.setItem(s[0], s[1]); }', [KEY, sesi('TOK_MOE')])
-        pg.goto(BASE + '/tugas/#/guru/info'); pg.wait_for_timeout(1600); return ctx, pg, errs
+        pg.goto(BASE + '/tugas/' + hal); pg.wait_for_timeout(1600); return ctx, pg, errs
     def t1():
         ctx, pg, e = buka('2026-12-23T06:00:00Z')
         assert pg.locator('#datang .ev1').count() == 3
@@ -52,3 +52,36 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_timeout(1500); pg.click('a[href="#/guru/info"]:visible'); pg.wait_for_timeout(700); pg.click('#datang .semua')
         assert 'M1' in pg.inner_text('#datang') and not e, e; ctx.close()
     test('从教师管理按进去也有星期三日程', t5)
+    # 首页「本月活动」动态提醒（2026-12-24）
+    def t6():
+        ctx, pg, e = buka('2026-12-24T06:00:00Z', hal='#/')
+        assert pg.is_visible('#bulan'), '首页要有本月活动卡'
+        n = pg.locator('#bulan .bs').count(); assert n >= 3, n
+        a = pg.inner_text('#bulan .bs.on'); assert 'Sukantara' in a or '田径' in a, a
+        if SHOT: pg.screenshot(path=SHOT.replace('.png', '-home.png'))
+        pg.wait_for_timeout(3400); b = pg.inner_text('#bulan .bs.on'); assert a != b, '3 秒后要换下一项'
+        assert pg.locator('#bulan .dot').count() == n
+        assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        pg.click('#bulan'); pg.wait_for_timeout(500); assert location_hash(pg) == '#/guru/info'
+        assert not e, e; ctx.close()
+    def location_hash(pg): return pg.evaluate('location.hash')
+    test('首页本月活动卡：3 秒自动换、按进去看全部', t6)
+    def t7():
+        ctx, pg, e = buka('2026-12-24T06:00:00Z', hal='#/', rm='reduce')
+        a = pg.inner_text('#bulan .bs.on'); pg.wait_for_timeout(3400)
+        assert a == pg.inner_text('#bulan .bs.on'), '减少动态效果：不自动换'; ctx.close()
+        ctx, pg, e = buka('2027-12-30T02:00:00Z', hal='#/'); assert not pg.is_visible('#bulan') and not e; ctx.close()
+    test('减少动态效果不转；没有活动不显示', t7)
+    def t8():   # 2026-12-24：三个入口在校舍照片中间，照片虚化
+        ctx, pg, e = buka('2026-12-24T06:00:00Z', hal='#/')
+        assert pg.locator('#phome .hhero .hmenu a.ent').count() == 3
+        f = pg.evaluate("getComputedStyle(document.querySelector('#phome .hhero .slides img')).filter")
+        assert 'blur' in f, f
+        h = pg.evaluate("(()=>{const r=document.querySelector('#phome .hhero').getBoundingClientRect(),m=document.querySelector('#phome .hmenu').getBoundingClientRect();return [r.top,r.bottom,m.top,m.bottom]})()")
+        assert h[2] >= h[0] and h[3] <= h[1] + 1, h
+        if SHOT: pg.screenshot(path=SHOT.replace('.png', '-hero.png'))
+        ctx.close()
+        ctx, pg, e = buka('2026-12-24T06:00:00Z', hal='#/', w=1280)
+        if SHOT: pg.screenshot(path=SHOT.replace('.png', '-pc.png'))
+        assert not e, e; ctx.close()
+    test('首页三个入口在照片中间、照片虚化', t8)

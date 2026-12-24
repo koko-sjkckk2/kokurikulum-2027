@@ -51,9 +51,26 @@
   .kad .pl{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin:6px 6px 0 0;background:#FFF1CC;color:#7A5300}
   .kad .pl.ok{background:#E6F4EA;color:#1E6B34}
   .kad.semua h3{color:#8A6A00}.kad .row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}.kad .row b{font-size:16px}
+  .kad.bulan h3{color:#B51F2B}.kad.bulan .bw{display:grid}
+  .kad.bulan .bs{grid-area:1/1;display:flex;gap:12px;align-items:flex-start;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;visibility:hidden}
+  .kad.bulan .bs.on{opacity:1;transform:none;visibility:visible}
+  .kad.bulan .tk{flex:0 0 58px;text-align:center;background:#B51F2B;color:#fff;border-radius:12px;padding:7px 2px 6px;line-height:1.15}
+  .kad.bulan .tk b{display:block;font-size:20px}.kad.bulan .tk span{font-size:12px}
+  .kad.bulan .rutin .tk{background:#F2C230;color:#3A2A00}
+  .kad.bulan .kn{flex:1;min-width:0}.kad.bulan .kn b{font-size:16px}
+  .kad.bulan .lg{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:#B51F2B;border-radius:999px;padding:2px 8px;vertical-align:2px}
+  .kad.bulan .bd{display:flex;gap:5px;justify-content:center;margin-top:10px}.kad.bulan .dot{width:6px;height:6px;border-radius:50%;background:#E5D9D0;transition:background .3s,width .3s}.kad.bulan .dot.on{background:#B51F2B;width:16px;border-radius:3px}
+  @media (prefers-reduced-motion:reduce){.kad.bulan .bs{transition:none}}
   .kad .lagi{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--red)}
   .ent{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:80px;text-decoration:none}
   .ent:hover{background:#FBF8F3}
+  /* 2026-12-24 用户要：三个入口放在校舍照片中间、照片虚化 */
+  #phome .hhero{height:auto;max-height:none;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+  #phome .hhero .slides img{filter:blur(7px) brightness(.62);transform:scale(1.08)}
+  #phome .hmenu{position:relative;z-index:1;width:100%;max-width:760px;margin:0 auto;padding:76px 16px 28px;display:grid;gap:12px}
+  #phome .hmenu .ent{background:rgba(255,255,255,.95);border-color:transparent;box-shadow:0 6px 20px rgba(0,0,0,.25);min-height:88px}
+  #phome .hmenu .ent:hover{background:#fff}
+  @media (min-width:1000px){#phome .hmenu{grid-template-columns:repeat(3,1fr)}#phome .hmenu .ent{align-items:flex-start}}
   .ent .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
   .ent .t{flex:1}.ent b{display:block;font-size:17px;font-weight:800}.ent small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
   .foot{font-size:12px;color:var(--mut);text-align:center;padding:16px 20px 28px;line-height:1.6}
@@ -356,15 +373,18 @@
   <div class="hhero">
     <div class="slides" id="sl-utama" data-k="utama"><img class="on" src="../../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
     <div class="badge"><img src="../../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
+    <div class="hmenu">
+      <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+      <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+      <a class="ent info" href="../../" target="_blank" rel="noopener"><span class="ic" style="background:#1f5c43"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg></span><span class="t"><b>课外活动资讯站</b><small>Info Kokurikulum · 家长页（查询、OPR、才艺班）</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f5c43" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+    </div>
   </div>
   <div class="hband"><div class="bar"></div><p class="hsapa">Selamat datang 欢迎 · Kokurikulum 2027</p><h1 id="hnama">KOKURIKULUM 2027</h1><div class="chips" id="chips"></div><button type="button" class="keluar2" onclick="logKeluar()">Log keluar · 登出</button></div>
 <div class="hcards">
     <a class="kad fbk" id="fbkad" href="#/guru/fb" hidden></a>
+    <a class="kad bulan" id="bulan" href="#/guru/info" hidden></a>
     <div class="kad me" id="minggu" hidden></div>
     <a class="kad semua" id="semua" href="../../hadir/" hidden></a>
-    <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
-    <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
-    <a class="ent info" href="../../" target="_blank" rel="noopener"><span class="ic" style="background:#1f5c43"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg></span><span class="t"><b>课外活动资讯站</b><small>Info Kokurikulum · 家长页（查询、OPR、才艺班）</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f5c43" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
   </div>
   <div class="foot" id="foot"></div>
 </section>
@@ -1990,24 +2010,66 @@ function datangPapar(l) {
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
 }
-function datangMuat() {
-  var ini = tglIni(), l = (D.aktiviti || []).map(function (a) {
+function datangAsas(ini) {   // Sheet「Aktiviti」+ TAKWIM_KK，没过期的
+  return (D.aktiviti || []).map(function (a) {
     var j = julatTarikh(a.tarikh); if (!j || j.tamat < ini) return null;
     return { mula: j.mula, tamat: j.tamat, nama: a.nama, zh: a.zh, url: a.url, baris: [a.masa] };
   }).filter(Boolean).concat(TAKWIM_KK.filter(function (x) { return x.t >= ini; }).map(function (x) {
     return { mula: x.t, tamat: x.t, nama: x.nama, zh: x.zh, baris: [x.b] };
   }));
-  var susun = function (x) { return x.sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }); };
-  datangPapar(susun(l));
-  if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
-  return takwimDari(ini).then(function (t) {
-    datangPapar(susun(l.concat((t || []).filter(function (x) { return x.slot1 || x.slot2; }).map(function (x) {
-            return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [[x.slot1, x.slot2].filter(Boolean).join(' + ')] };
-    }))));
+}
+function datangRutin(t) {   // kk_takwim 星期三
+  return (t || []).filter(function (x) { return x.slot1 || x.slot2; }).map(function (x) {
+    return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [[x.slot1, x.slot2].filter(Boolean).join(' + ')] };
   });
 }
+function datangSusun(x) { return x.sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }); }
+function datangMuat() {
+  var ini = tglIni(), l = datangAsas(ini);
+  datangPapar(datangSusun(l.slice()));
+  if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
+  return takwimDari(ini).then(function (t) { datangPapar(datangSusun(l.concat(datangRutin(t)))); });
+}
+
+/* ===== 首页「本月活动」动态提醒（2026-12-24 用户要：一直提醒这个月有什么活动）=====
+   这个月 + 30 天内的活动，每 3 秒换一项；减少动态效果时不转；按卡进通告页看全部 */
+var BULAN = { l: [], i: 0, t: null, sudah: false };
+function bulanMuat() {
+  if (BULAN.sudah) return; BULAN.sudah = true;
+  var ini = tglIni(), had = new Date(Date.parse(ini) + 30 * 864e5).toISOString().slice(0, 10), bln = ini.slice(0, 7);
+  return takwimDari(isninIni()).then(function (t) {   // 和「我这星期」同一个起点，过了的自己滤掉
+    var semua = datangSusun(datangAsas(ini).concat(datangRutin((t || []).filter(function (x) { return x.tarikh >= ini; }))));
+    var l = semua.filter(function (a) { return a.mula.slice(0, 7) === bln || a.mula <= had; }).slice(0, 8);
+    if (!l.length) l = semua.slice(0, 3);
+    BULAN.l = l; bulanPapar();
+  });
+}
+function bulanPapar() {
+  var el = document.getElementById('bulan'), l = BULAN.l;
+  if (!el) return;
+  if (!l.length) { el.hidden = true; return; }
+  el.innerHTML = '<h3>📅 AKTIVITI AKAN DATANG · 接下来的活动</h3><div class="bw">' + l.map(function (a, i) {
+    var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
+    return '<div class="bs' + (i === BULAN.i ? ' on' : '') + (a.rutin ? ' rutin' : '') + '" aria-hidden="' + (i !== BULAN.i) + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
+      '<div class="kn"><b>' + esc(a.zh || a.nama) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') + '</div></div>';
+  }).join('') + '</div><div class="bd">' + l.map(function (a, i) { return '<span class="dot' + (i === BULAN.i ? ' on' : '') + '"></span>'; }).join('') +
+    '</div><span class="lagi">Lihat semua 查看全部 ›</span>';
+  el.hidden = false; bulanJalan();
+}
+function bulanKe(i) {
+  var el = document.getElementById('bulan'); BULAN.i = i;
+  Array.prototype.forEach.call(el.querySelectorAll('.bs'), function (x, j) { x.classList.toggle('on', j === i); x.setAttribute('aria-hidden', j !== i); });
+  Array.prototype.forEach.call(el.querySelectorAll('.dot'), function (x, j) { x.classList.toggle('on', j === i); });
+}
+function bulanJalan() {
+  clearInterval(BULAN.t);
+  if (RM.matches || BULAN.l.length < 2) return;
+  BULAN.t = setInterval(function () { var el = document.getElementById('bulan'); if (el.offsetParent) bulanKe((BULAN.i + 1) % BULAN.l.length); }, 3000);
+}
+if (RM.addEventListener) RM.addEventListener('change', bulanJalan);
 var _infoAsal = renderInfo;
-renderInfo = function () { _infoAsal(); datangMuat(); };
+renderInfo = function () { _infoAsal(); datangMuat(); bulanMuat(); };
 window.addEventListener('hashchange', function () { if (location.hash === '#/guru/info' && typeof D !== 'undefined' && D) datangMuat(); });
 
 // 查别的老师后，一键回到自己的任务（审查 2026-12-21）

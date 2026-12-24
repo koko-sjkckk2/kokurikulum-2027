@@ -65,7 +65,9 @@
 ## 📅 通告页「接下来的活动」（2026-12-23）
 - Semak Tugas › 教师管理 › 通告 最上面 #datang（extra.js datangMuat）：Sheet「Aktiviti」有日期的行 + TAKWIM_KK（extra.js 写死：才艺班表演 8/1 + 每月课外活动周会日）+ kk_takwim 星期三；先列 3 项、每项写短（用户嫌太长），过了自动消失
 - 用户定：会议不放；**家长页不显示**。周会日来源 Drive「TAKWIM 2027」；17/5、16/8、20/12 碰到假期没列，等用户定
-- 测试：tests/web/t_datang.py
+- **首页动态卡**（2026-12-24 用户要「一直提醒这个月有什么活动」）：Semak Tugas 首页 #bulan（extra.js bulanMuat / bulanPapar）：这个月 + 30 天内的活动（同上来源，含星期三），最多 8 项，每 3 秒换一项（减少动态效果不转），按卡进通告页；takwim 从 isninIni() 读再滤掉过去的（t_ui 测试要求同一起点）
+- **首页排版**（2026-12-24 用户要）：三个入口 .ent 放进 #phome .hhero 的 .hmenu（照片中间），照片 blur + 调暗；登入画面的 hhero 不动
+- 测试：tests/web/t_datang.py（含首页卡 / 排版）
 
 ## 🏠 家长页 app 式首页（2026-12-22，已上线）
 - index.html 一打开 = 首页 #view-home：大按钮（截止后「查询」#go-check，开放期间「选填」#go-pick）+ 才艺班 #go-kb（显示=是 才出现）+ 活动一览 #go-list + 2026 成就照片；按进去才显示，「‹ 首页」#b-home / 手机返回键回首页

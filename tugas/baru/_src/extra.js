@@ -215,24 +215,66 @@ function datangPapar(l) {
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
 }
-function datangMuat() {
-  var ini = tglIni(), l = (D.aktiviti || []).map(function (a) {
+function datangAsas(ini) {   // Sheet「Aktiviti」+ TAKWIM_KK，没过期的
+  return (D.aktiviti || []).map(function (a) {
     var j = julatTarikh(a.tarikh); if (!j || j.tamat < ini) return null;
     return { mula: j.mula, tamat: j.tamat, nama: a.nama, zh: a.zh, url: a.url, baris: [a.masa] };
   }).filter(Boolean).concat(TAKWIM_KK.filter(function (x) { return x.t >= ini; }).map(function (x) {
     return { mula: x.t, tamat: x.t, nama: x.nama, zh: x.zh, baris: [x.b] };
   }));
-  var susun = function (x) { return x.sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }); };
-  datangPapar(susun(l));
-  if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
-  return takwimDari(ini).then(function (t) {
-    datangPapar(susun(l.concat((t || []).filter(function (x) { return x.slot1 || x.slot2; }).map(function (x) {
-            return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [[x.slot1, x.slot2].filter(Boolean).join(' + ')] };
-    }))));
+}
+function datangRutin(t) {   // kk_takwim 星期三
+  return (t || []).filter(function (x) { return x.slot1 || x.slot2; }).map(function (x) {
+    return { mula: x.tarikh, tamat: x.tarikh, rutin: true, nama: 'Aktiviti Kokurikulum ' + (x.minggu || ''), zh: '星期三课外活动', baris: [[x.slot1, x.slot2].filter(Boolean).join(' + ')] };
   });
 }
+function datangSusun(x) { return x.sort(function (a, b) { return a.mula < b.mula ? -1 : a.mula > b.mula ? 1 : 0; }); }
+function datangMuat() {
+  var ini = tglIni(), l = datangAsas(ini);
+  datangPapar(datangSusun(l.slice()));
+  if (location.hash !== '#/guru/info') return;   // 星期三日程：打开通告页才读，首页不多读
+  return takwimDari(ini).then(function (t) { datangPapar(datangSusun(l.concat(datangRutin(t)))); });
+}
+
+/* ===== 首页「本月活动」动态提醒（2026-12-24 用户要：一直提醒这个月有什么活动）=====
+   这个月 + 30 天内的活动，每 3 秒换一项；减少动态效果时不转；按卡进通告页看全部 */
+var BULAN = { l: [], i: 0, t: null, sudah: false };
+function bulanMuat() {
+  if (BULAN.sudah) return; BULAN.sudah = true;
+  var ini = tglIni(), had = new Date(Date.parse(ini) + 30 * 864e5).toISOString().slice(0, 10), bln = ini.slice(0, 7);
+  return takwimDari(isninIni()).then(function (t) {   // 和「我这星期」同一个起点，过了的自己滤掉
+    var semua = datangSusun(datangAsas(ini).concat(datangRutin((t || []).filter(function (x) { return x.tarikh >= ini; }))));
+    var l = semua.filter(function (a) { return a.mula.slice(0, 7) === bln || a.mula <= had; }).slice(0, 8);
+    if (!l.length) l = semua.slice(0, 3);
+    BULAN.l = l; bulanPapar();
+  });
+}
+function bulanPapar() {
+  var el = document.getElementById('bulan'), l = BULAN.l;
+  if (!el) return;
+  if (!l.length) { el.hidden = true; return; }
+  el.innerHTML = '<h3>📅 AKTIVITI AKAN DATANG · 接下来的活动</h3><div class="bw">' + l.map(function (a, i) {
+    var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
+    return '<div class="bs' + (i === BULAN.i ? ' on' : '') + (a.rutin ? ' rutin' : '') + '" aria-hidden="' + (i !== BULAN.i) + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
+      '<div class="kn"><b>' + esc(a.zh || a.nama) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') + '</div></div>';
+  }).join('') + '</div><div class="bd">' + l.map(function (a, i) { return '<span class="dot' + (i === BULAN.i ? ' on' : '') + '"></span>'; }).join('') +
+    '</div><span class="lagi">Lihat semua 查看全部 ›</span>';
+  el.hidden = false; bulanJalan();
+}
+function bulanKe(i) {
+  var el = document.getElementById('bulan'); BULAN.i = i;
+  Array.prototype.forEach.call(el.querySelectorAll('.bs'), function (x, j) { x.classList.toggle('on', j === i); x.setAttribute('aria-hidden', j !== i); });
+  Array.prototype.forEach.call(el.querySelectorAll('.dot'), function (x, j) { x.classList.toggle('on', j === i); });
+}
+function bulanJalan() {
+  clearInterval(BULAN.t);
+  if (RM.matches || BULAN.l.length < 2) return;
+  BULAN.t = setInterval(function () { var el = document.getElementById('bulan'); if (el.offsetParent) bulanKe((BULAN.i + 1) % BULAN.l.length); }, 3000);
+}
+if (RM.addEventListener) RM.addEventListener('change', bulanJalan);
 var _infoAsal = renderInfo;
-renderInfo = function () { _infoAsal(); datangMuat(); };
+renderInfo = function () { _infoAsal(); datangMuat(); bulanMuat(); };
 window.addEventListener('hashchange', function () { if (location.hash === '#/guru/info' && typeof D !== 'undefined' && D) datangMuat(); });
 
 // 查别的老师后，一键回到自己的任务（审查 2026-12-21）
