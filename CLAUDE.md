@@ -13,7 +13,7 @@
 
 ## 👩‍🏫 老师调走 · 重新分配（2026-12-23，用户确认后已改线上 + Sheet）
 - 五位调走：LOH FONG YEE、TEO BOON LEE、CHANG AI LENG、TON MEE LAN、LEE CHEOW YIN（没有新老师进来）→ kk_guru 已删，DATA KOKURIKULUM 2027 的 Tugasan Guru / Tugasan Aktiviti 已改
-- 篮球：Ketua LEE CHEW HUAN（秋芳）、副 KEK PEI SHI、三年级组 NGOI FEE MIN（慧敏，从足球调来）；足球五年级组 → Ketua LIAW YIEN WEA。女篮：Ketua TEOH WOON CHYI、副 CHONG ERN PING
+- 篮球：Ketua LEE CHEW HUAN（秋芳）、副 KANG WAN WEI（2026-12-24 换；KEK PEI SHI 已是红新月会主任，改回普通老师，仍带第 8 组）、三年级组 NGOI FEE MIN（慧敏，从足球调来）；足球五年级组 → Ketua LIAW YIEN WEA。女篮：Ketua TEOH WOON CHYI、副 CHONG ERN PING
 - Ketua 接组：排球第 6 组 DIVIONNE、英文第 10 组 JOAN LIM、STEM 第 14 组 LIM CHYE KOON、少年军第 17 组 RANNI。STEM 第 9 组、少年军第 15 组取消，56 位学生分到同年级其他组（组号跳号是正常的，不要重编）
 - 用户定：LIM WEE PU 不动、SHERRI 留在田径、Penyelaras / SU（SOH SHI PING、WONG SIEW JING、HO SUET LIAN）不带组；Buddhi → TIEW EE HUI；**古筝（星期二）还没有人**
 - 蓝队 Ketua CHEOH SIOW WEI、副 KOH PEI WEN；田径初赛补 UMI、DIVIONNE（100 米）、HO WOEI LUN（标枪）；越野赛跑不补
