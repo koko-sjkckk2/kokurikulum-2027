@@ -106,7 +106,7 @@
 - 用户要：招生时家长一个链接看到全部才艺班 + 报名方式（取代 31 页 PDF）；教练不会填表，资料由 GPK KK 改 Sheet
 - 资料：Drive 06 KELAS BAKAT 2027 › Sheet「才艺班招生资料 2027（家长页）」1GHW1Qs4qdRTFXWk-VP_RgGGfjIoGAxYdDo0TkRQ7Zqk（分页「才艺班」一班一时段一行，已填 2026 年资料；「通知」分页 = 最上面说明 +「显示在家长页」是/否）；海报文件夹 1vdpkdmQRSMlJMNhMt5Zy7STKXvu3Hk8U（文件名 = 海报文件名或班名，多张「名字 2」）
 - Apps Script `?api=kb`（公开，缓存 2 分钟，停办不传）/ `?api=kbposter&id=`（只限海报文件夹，`thumb_` 与 gambar 共用）
-- index.html：分页 #tab-kb / #view-kb；「显示在家长页」=是 才出现按钮；网址 `#bakat` 一律直接打开（给家长的链接）；报名按钮按链接类型（表格 / WhatsApp wa.me / Telegram），满额无按钮
+- index.html：分页 #tab-kb / #view-kb；「显示在家长页」=是 才出现按钮；网址 `#bakat` 一律直接打开（给家长的链接）；报名按钮按链接类型（表格 / WhatsApp wa.me / Telegram），满额无按钮；「其他链接」放 Drive / YouTube 链接 → 按钮「看课程影片 Video」（2026-12-30）。用户 2026-12-30：先不开放给家长，「显示」保持否，等他说
 - 待用户：改成 2027 资料（开课日期、编程班星期一/五、羽球 WhatsApp 号码、国标舞教练）、放海报、7/1 前改「显示」=是；Telegram 机器人发 73 班群还没做
 - 测试：tests/gs/t_kb.js、tests/web/t_kb.py
 
