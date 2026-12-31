@@ -59,7 +59,7 @@
     var p = n.parentElement; if (!p || p.closest(JANGAN)) return;
     var g = INGAT.get(n); if (!g || g.kini !== n.data) g = { asal: p.closest('button') && BALIK[n.data] || n.data };   // 按钮：程序把显示的字存起来再放回去 → 找回原文
     if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', p.text);   // 选单的值不能跟着变
-    g.kini = g.bm && B === 'bm' ? g.asal.match(/^\s*/)[0] + g.bm + g.asal.match(/\s*$/)[0] : tukar(g.asal, B); if (g.kini !== g.asal) BALIK[g.kini] = g.asal; INGAT.set(n, g); if (n.data !== g.kini) n.data = g.kini;
+    g.kini = g.bm && B === 'bm' ? g.asal.match(/^\s*/)[0] + g.bm + g.asal.match(/\s*$/)[0] : tukar(g.asal, B); if (g.kini !== g.asal && !g.bm && HAN.test(g.asal) && LAT.test(g.asal)) BALIK[g.kini] = g.asal; INGAT.set(n, g); if (n.data !== g.kini) n.data = g.kini;
   }
   function atribut(el) {
     if (el.closest('[data-asal],#print,svg')) return;
