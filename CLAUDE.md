@@ -40,7 +40,7 @@
 - PENYERTAAN → SIJIL PENYERTAAN，其他 → SIJIL PENCAPAIAN。测试：tests/sql/t_sijil.sql、tests/web/t_sijil.py
 
 ## 📘 老师指南（2026-12-31 更新，给 6/1/2027 老师会议）
-- Canva「Kokurikulum KK2 Guide」DAHepKJSgMc（https://canva.link/avyhhnj6fyc818e），26 页：全部功能 + 真截图（假资料，用 tests/web 的 mock 拍 390×735）；颜色 = 教师红、学生金、家长绿。功能改了要改对应那一页
+- Canva「Kokurikulum KK2 Guide」DAHepKJSgMc（https://canva.link/avyhhnj6fyc818e），27 页（第 10 页 = 会议记录，2026-12-31 加）：全部功能 + 真截图（假资料，用 tests/web 的 mock 拍 390×735）；颜色 = 教师红、学生金、家长绿。功能改了要改对应那一页
 - Word 版（Drive 01 BUKU PENGURUSAN，17vb8R86kGEmCRptClDsfGd3RGTc_J3HG）还是 24/12 的旧版，用户这次只要 Canva
 
 ## 🌐 换语言 中文 / BM（2026-12-31，用户看过预览后说「直接做」→ **全部老师页面已上线**）
