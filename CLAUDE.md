@@ -4,7 +4,7 @@
 
 ## ▶ 最新状态（2026-12-20 下午，开新对话前）
 - 今天完成：**PASUKAN SEKOLAH 学校代表队 · 家长同意书**（见下方专节，已上线）；Merentas Desa：LOO YONG QUAN 由 Penyemak Stesen 改为 **Pengurus Teknik**（Sheet DATA KOKURIKULUM 2027 › Tugasan Aktiviti 第 62 行 + Drive「AJK MERENTAS DESA 2027.docx」都已改；Penyemak Stesen 剩 38 位，用户说没关系）
-- Apps Script「KK 2027 Laporan」目前 **Version 40**（2026-12-31 制服团体 AJK 信 17/2；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
+- Apps Script「KK 2027 Laporan」目前 **Version 41**（2026-12-31 会议记录 minitSimpan_；编辑器 = repo `apps-script/Laporan.gs` 最新版）；「Semak Tugas Kokurikulum 2027」已部署登入版（编辑器 = repo `apps-script/SemakTugas.gs`）；备份钥匙已设好（kk_rahsia）、星期日 22:00 触发器已建
 - 还在等用户：看过测试队伍后再删（队伍 #1 UJIAN SISTEM… + 用户自己建的「MSSX CUBAAN」+ #3「DSDSD」也是测试）；24457 班级待定；圣约翰自愿名单待补；通告不要发
 - 开学 2027-01-04 前：先用 QA Bug Hunter 一次过检查整个系统（用户说全部做好才跑），再清测试资料（清之前列出来给用户确认）
 - 本机暂存（/home/claude/kk 的 gen_kehadiran.py、rendah SQL 等）**已经不在了**：要重新产生学生名单 SQL 时从 Drive 原始名单重做
@@ -24,6 +24,7 @@
 - 第一次 27/1 运动 + 学会；第二次 **17/2** 运动 + 制服团体。AJK：运动、学会 27/1 选，制服团体 17/2 选。PAJSK 目标截止仍是 27/1
 
 ## 📝 会议记录 Minit Mesyuarat · PK07（2026-12-31，用户定）
+- **2026-12-31 已上线**（SQL 已跑、Version 41、页面在 main）。线上「存 PDF 到 Drive」还没有真的存过一份 → 第一个团体完成时看一下 Drive「13 MINIT MESYUARAT 2027 (SISTEM)」
 - 每个团体一份，**由 Ketua 填**；管理员（kk_admin）全部看得到、可改；一般老师只看到自己团体的、只签自己的名（看得到内容，看不到别人的签名）
 - 页面 `minit/`（Semak Tugas › 教师管理 › 会议记录 + 侧边菜单）：① 开会前（PK07/1）→ ② 手机签名（签了 = 出席；第一次画，之后按一下）→ ③ 内容（国文，一行一点）→ ④ PDF → 打勾 → 完成（锁住；可「重新打开」）。可选「印出来，用笔签名」（PPD 收不收手机签名，用户去问）
 - `minit/reka.js` = PK07/1–5 排版，预览 SVG 和 PDF 同一份 mnSusun()；改了把 index.html 的 reka.js?v= 加 1。PK07/4 只有派印刷资料才有；PK07/5 最后一栏留空（老师手写后拍照）
