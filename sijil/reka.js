@@ -4,10 +4,6 @@ var SJ_GB = 'PHANG OI MEI';
 var SJ_BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 var SJ_R = '#A81C28', SJ_G = '#B98A2B', SJ_D = '#2B2420', SJ_E = '#B07D12';   // SJ_E = 标题金色（用户 2026-12-31）
 var SJ_K = '#F5C71A';   // 校徽黄
-// 跑步的人：[线段 x1 y1 x2 y2 粗]（圆头）；头另外画圆
-var SJ_LARI = [[1.2, -4.3, -.7, .8, 2.7], [1.3, -4.4, 3.5, -1.9, 1.35], [3.5, -1.9, 5.9, -3.4, 1.35], [.7, -4.5, -2.8, -3.9, 1.35], [-2.8, -3.9, -4.1, -1.2, 1.35],
-  [-.5, 1, 3, 2.3, 1.8], [3, 2.3, 2.5, 6.6, 1.7], [-.8, 1, -2.3, 4.7, 1.8], [-2.3, 4.7, -6.2, 5.1, 1.7]];
-var SJ_BUKU = ['M-.35 -4.2C-2.6 -6 -6 -6.2 -9 -5.2L-9 5C-6 4 -2.6 4.2 -.35 6ZM.35 -4.2C2.6 -6 6 -6.2 9 -5.2L9 5C6 4 2.6 4.2 .35 6Z', 'M-2 -3.1C-3.8 -4.10 -5.6 -4.20 -7.4 -3.90L-7.4 -3.40C-5.6 -3.70 -3.8 -3.60 -2 -2.60ZM2 -3.1C3.8 -4.10 5.6 -4.20 7.4 -3.90L7.4 -3.40C5.6 -3.70 3.8 -3.60 2 -2.60ZM-2 -0.7C-3.8 -1.70 -5.6 -1.80 -7.4 -1.50L-7.4 -1.00C-5.6 -1.30 -3.8 -1.20 -2 -0.20ZM2 -0.7C3.8 -1.70 5.6 -1.80 7.4 -1.50L7.4 -1.00C5.6 -1.30 3.8 -1.20 2 -0.20ZM-2 1.7C-3.8 0.70 -5.6 0.60 -7.4 0.90L-7.4 1.40C-5.6 1.10 -3.8 1.20 -2 2.20ZM2 1.7C3.8 0.70 5.6 0.60 7.4 0.90L7.4 1.40C5.6 1.10 3.8 1.20 2 2.20Z'];
 function sjTarikh(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? +p[2] + ' ' + SJ_BULAN[+p[1] - 1] + ' ' + p[0] : ''; }
 function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program, tarikh, siri}
   var o = [], H = window.SIJIL_HURUF;
@@ -21,15 +17,11 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
     bhg.forEach(function (b) { String(b[1]).split('').forEach(function (c) { var g = H[b[0]][c]; if (!g) return; if (g[1]) o.push({ t: 'p', d: g[1], x: cx, y: y, s: sz / 1000, warna: warna, a: op.a }); cx += g[0] * sz / 1000 + ls; }); });
   }
   var up = function (s) { return String(s || '').toUpperCase().replace(/[’‘`]/g, "'").replace(/[–—]/g, '-'); };
-  // 边框：细金框 + 斜角（校徽红黄）+ 运动、书本（用户 2026-12-31：不要中国风；要有国光二校特征）
+  // 边框：细金框 + 斜角（校徽红黄）（用户 2026-12-31：不要中国风；不要黄梨、书、人等图案）
   function isi(d, warna) { o.push({ t: 'p', d: d, x: 0, y: 0, s: 1, warna: warna }); }
   kotak(0, 0, 210, 297, '#FFFDF7'); kotak(7, 7, 196, 283, null, SJ_G, .9); kotak(10, 10, 190, 277, null, SJ_G, .3);
   isi('M7 7L51 7L7 51Z', SJ_R); isi('M55 7L61.5 7L7 61.5L7 55Z', SJ_K); isi('M64 7L65.5 7L7 65.5L7 64Z', SJ_R);
   isi('M203 290L159 290L203 246Z', SJ_R); isi('M155 290L148.5 290L203 235.5L203 242Z', SJ_K); isi('M146 290L144.5 290L203 231.5L203 233Z', SJ_R);
-  // 左上：运动（跑步的人）；右下：书本（用户 2026-12-31：不要黄梨，一本书和一个运动）
-  SJ_LARI.forEach(function (l) { o.push({ t: 'g', d: 'M' + (20.5 + l[0] * 1.15) + ' ' + (22 + l[1] * 1.15) + 'L' + (20.5 + l[2] * 1.15) + ' ' + (22 + l[3] * 1.15), warna: SJ_K, tebal: l[4] * 1.15, bulat: 1 }); });
-  o.push({ t: 'p', d: 'M1.75 0C1.75 .97 .97 1.75 0 1.75C-.97 1.75 -1.75 .97 -1.75 0C-1.75 -.97 -.97 -1.75 0 -1.75C.97 -1.75 1.75 -.97 1.75 0Z', x: 23.6, y: 13.2, s: 1.1, warna: SJ_K });
-  o.push({ t: 'p', d: SJ_BUKU[0], x: 188, y: 276.5, s: .95, warna: SJ_K }, { t: 'p', d: SJ_BUKU[1], x: 188, y: 276.5, s: .95, warna: SJ_R });
   o.push({ t: 'i', x: 30, y: 88, w: 150, h: 150, a: .1 });    // 校徽水印
   o.push({ t: 'i', x: 87, y: 22, w: 36, h: 36, a: 1 });
   teks(67.5, [['MB', 'SEKOLAH JENIS KEBANGSAAN (CINA)']], 5.4, SJ_D, { ls: .25 });
