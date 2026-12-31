@@ -18,6 +18,11 @@
 - 转进 / 转出名单（Drive，g-38010116）：「2027 转进 MURID TUKAR MASUK」19eNoCcfxFtWuWARQsiX6KUr1fNIakvx3w3rsxtLkGZE、「2027 转出 MURID TUKAR KELUAR」1ZQMiOpa7zo9GZTkxmuowXAQ1m0J3JfTtryq6EZykpwo、「2026 转出」1-zUFhDHfxhL57_eUI2XBgA_p_qsZbPQyl-xk1tCEJF8（里面有 IC、电话：只读需要的栏）
 - 网页测试档最后一定要有 `done()`，不然失败也当通过
 
+## 📅 2027 活动日期定案（2026-12-31，用户定）
+- 全年 **31 次（M1–M31）**：运动 31、学会 16、制服团体 15；线上 kk_takwim = `supabase/laporan.sql` = Drive「RANCANGAN TAHUNAN KOKURIKULUM 2027」（22 个团体分页 + Takwim 2027）。三个地方要一起改（`?api=rt` 用 M 编号去表里找活动，编号不同会带错）
+- 没有活动：3/2 新春典礼（用户说；学校 Takwim 写 4/2 星期四）、10/2 新年假、24/2 TOV、9/6、16/6、20/10 + 原本的假期 / 运动会
+- 第一次 27/1 运动 + 学会；第二次 **17/2** 运动 + 制服团体。AJK：运动、学会 27/1 选，制服团体 17/2 选。PAJSK 目标截止仍是 27/1
+
 ## 🎓 学校证书 Sijil Sekolah（2026-12-31，用户定）
 - 只给**校内比赛**；证书**只有国文**；边框 = 左上、右下红黄金弧线（用户从三款里选 2 号；**不要中国风，不要黄梨、书、人等图案**）+ 校徽水印；**A4 直向**（用户 2026-12-31 改，不要横的）；标题 SIJIL PENCAPAIAN 金色、SIJIL PENYERTAAN 红色（用户定）；**校长亲手签**（印出来留签名位）；**不用批准**（用户 2026-12-31 试过后改）：老师填 → 看预览 → 打勾「已检查」→「生成和打印」（kk_sijil_jana 给编号 + 自动出 PDF）；可再修改，改了要重新生成，编号不变。行政 / Penyelaras 看得到已生成的；有编号的只有 admins 可删
 - 页面 `sijil/`（Semak Tugas › 学生管理 › Sijil 图标 + 侧边菜单）
