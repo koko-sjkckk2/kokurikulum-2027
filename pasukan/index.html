@@ -79,19 +79,23 @@
   .tool{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
   .tool select,.tool input{padding:6px 8px;font-size:14px}
   @media print{header,.noprint{display:none!important}}
+  .row .n b span{display:inline;font-size:inherit;color:inherit}
 </style>
 </head>
 <body>
 <header><div class="in">
   <a class="home" href="../tugas/#/murid" aria-label="Kembali ke Pengurusan Murid 返回学生管理"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
   <img src="../img/logo.png" alt="">
-  <div><h1>Pasukan Sekolah</h1><div class="s">学校代表队 · Surat kebenaran ibu bapa · 家长同意书</div></div>
-  <div class="who" id="who"></div>
+  <div><h1>Pasukan Sekolah</h1><div class="s">Surat kebenaran ibu bapa 家长同意书</div></div>
+  <div class="kkw"><button type="button" class="kkbhs"></button><div class="who" id="who"></div></div>
 </div></header>
 <main id="main"><div class="box">Memuatkan… 加载中…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="../config.js?v=14"></script>
+<script>window.KK_BHS={}</script>
+<script src="../bahasa-kamus.js?v=5"></script>
+<script src="../bahasa.js?v=5"></script>
 <script>
 var CFG = window.KK_CONFIG || {};
 var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: false } });
@@ -134,7 +138,7 @@ async function mula() {
 }
 function mintaLogin(nota) {
   main('<div class="box"><h2>Log masuk guru · 老师登入</h2>' + (nota ? '<div class="msg err">' + esc(nota) + '</div>' : '') +
-    '<p>Sila log masuk di <b>Kehadiran</b> (akaun moe-dl) dahulu, kemudian kembali ke halaman ini.<br>请先在<b>点名系统</b>用 moe-dl 帐号登入（第一次要选自己的名字），再回到这一页。</p>' +
+    '<p>' + dwi('Sila log masuk di <b>Kehadiran</b> (akaun moe-dl) dahulu, kemudian kembali ke halaman ini.', '请先在<b>点名系统</b>用 moe-dl 帐号登入（第一次要选自己的名字），再回到这一页。', '<br data-dua>') + '</p>' +
     '<div class="btns"><a class="btn" href="../hadir/" target="_blank" rel="noopener">Buka Kehadiran 打开点名系统</a><button class="btn ghost" onclick="location.reload()">↻ Saya sudah log masuk 我已登入，刷新</button></div></div>');
 }
 
@@ -146,7 +150,7 @@ async function senarai() {
     '<button class="btn full" onclick="edit(null)">➕ Pasukan baharu 建立新队伍</button></div>';
   if (!LIST.length) h += '<div class="box mut">Belum ada pasukan. 还没有队伍。</div>';
   LIST.forEach(function (p, i) {
-    h += '<button class="card" onclick="buka(' + p.id + ')"><div class="l">' + esc(julat(p)) + (p.peringkat ? ' · ' + esc(p.peringkat) : '') + (p.tutup ? ' · <span class="pill p-off">Ditutup 已停止</span>' : '') + '</div>' +
+    h += '<button class="card" onclick="buka(' + p.id + ')"><div class="l">' + esc(julat(p)) + (p.peringkat ? ' · <span>' + esc(p.peringkat) + '</span>' : '') + (p.tutup ? ' · <span class="pill p-off">Ditutup 已停止</span>' : '') + '</div>' +
       '<div class="u">' + esc(p.nama) + '</div><div class="l">' + p.bil + ' murid 学生 · ' + esc(p.tempat || '') + ' · ' + esc((p.guru || []).join(', ') || p.oleh) + '</div></button>';
   });
   main(h);
@@ -167,12 +171,12 @@ function edit(p) {
     '<div class="two"><div><label class="f" for="e-anjuran">Anjuran 主办单位</label><input type="text" id="e-anjuran" value="' + esc(ED.anjuran) + '" placeholder="cth PPD JOHOR BAHRU" style="text-transform:uppercase"></div>' +
     '<div><label class="f" for="e-kelolaan">Kelolaan 承办单位</label><input type="text" id="e-kelolaan" value="' + esc(ED.kelolaan) + '" style="text-transform:uppercase"></div></div>' +
     '<label class="f" for="e-ins">No. insurans takaful (jika ada) 保险号码（如有）</label><input type="text" id="e-ins" value="' + esc(ED.insurans) + '">' +
-    '<label class="f" for="e-gq">Guru pengiring 带队老师（boleh lihat & urus pasukan ini 也能查看和管理）</label>' +
+    '<label class="f" for="e-gq">Guru pengiring (boleh lihat & urus pasukan ini) 带队老师（也能查看和管理）</label>' +
     '<div class="chips" id="e-guru"></div><input type="search" id="e-gq" placeholder="+ Tambah guru… 加老师（输入名字）" oninput="guruCari()" autocomplete="off"><div class="res" id="e-gres"></div>' +
     (p ? '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="e-tutup"' + (ED.tutup ? ' checked' : '') + ' style="width:20px;height:20px"> Tutup borang ibu bapa 停止家长填写</label>' : '') +
     '</div>' +
     '<div class="box"><h2>Murid 学生 <span class="pill p-ok" id="e-bil"></span></h2>' +
-    '<p class="mut">Cari ikut no. murid, nama, nama Cina atau kelas (cth <b>4B</b> untuk seluruh kelas). 可用学号、名字、中文名或班级（例：<b>4B</b> 显示全班）搜索。</p>' +
+    '<p class="mut">' + dwi('Cari ikut no. murid, nama, nama Cina atau kelas (cth <b>4B</b> untuk seluruh kelas).', '可用学号、名字、中文名或班级（例：<b>4B</b> 显示全班）搜索。') + '</p>' +
     '<input type="search" id="e-q" placeholder="No. murid / nama / kelas… 学号 / 名字 / 班级" oninput="muridCari()" autocomplete="off"><div class="res" id="e-res"></div>' +
     '<h3>Senarai pasukan 队员名单</h3><div class="res" id="e-ahli"></div><div class="mut" id="e-kosong">Belum pilih murid. 还没选学生。</div></div>' +
     '<div id="e-msg"></div><button class="btn full" id="e-save" onclick="simpan()">✓ Sahkan senarai &amp; simpan 确认名单并保存</button>');
@@ -196,7 +200,7 @@ function cariMurid(q) {
 function ada(no) { return ED.ahli.some(function (a) { return a.no === no; }); }
 function muridCari() {
   var r = cariMurid($('e-q').value), kelas = /^[1-6][A-Z]$/.test($('e-q').value.trim().toUpperCase());
-  $('e-res').innerHTML = (kelas && r.length ? '<div class="row"><div class="n"><b>Seluruh kelas ' + esc(r[0].k) + ' 全班 (' + r.length + ')</b></div><button class="btn sm" type="button" onclick="tambahSemua()">＋ Semua 全部</button></div>' : '') +
+  $('e-res').innerHTML = (kelas && r.length ? '<div class="row"><div class="n"><b>' + dwi('Seluruh kelas ' + esc(r[0].k), esc(r[0].k) + ' 全班') + ' (' + r.length + ')</b></div><button class="btn sm" type="button" onclick="tambahSemua()">＋ Semua 全部</button></div>' : '') +
     r.map(function (m) {
       var on = ada(m.no);
       return '<div class="row"><span class="k">' + esc(m.k) + '</span><div class="n"><b>' + esc(m.n) + '</b><span>' + esc(m.z || '') + ' · ' + esc(m.no) + '</span></div>' +
@@ -239,7 +243,7 @@ async function buka(id, tukarInfo) {
   main('<div class="box">Memuatkan… 加载中…</div>');
   try { T = await rpc('kk_pasukan_buka', { p_id: id }); } catch (e) { return main('<button class="back" onclick="senarai()">‹ Kembali 返回</button><div class="msg err">' + esc(errT(e)) + '</div>'); }
   var link = pautan(T.kod);
-  var r = [['Peringkat', T.peringkat], ['Tarikh', julat(T)], ['Tempat', T.tempat], ['Anjuran', T.anjuran], ['Kelolaan', T.kelolaan], ['Insurans', T.insurans], ['Guru pengiring', (T.guru || []).join(', ')]];
+  var r = [['Peringkat 级别', T.peringkat], ['Tarikh 日期', julat(T)], ['Tempat 地点', T.tempat], ['Anjuran 主办', T.anjuran], ['Kelolaan 承办', T.kelolaan], ['Insurans 保险', T.insurans], ['Guru pengiring 带队老师', (T.guru || []).join(', ')]];
   main('<button class="back" onclick="senarai()">‹ Semua pasukan 全部队伍</button>' +
     '<div class="box"><h2>' + esc(T.nama) + '</h2><dl class="prog">' + r.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
     (T.tutup ? '<div class="msg warn" style="margin-top:10px">Borang ibu bapa ditutup. 家长同意书已停止填写。</div>' : '') +
@@ -261,15 +265,15 @@ async function status() {
   var by = {}; ST.forEach(function (s) { by[s.no] = s; });
   var n = ST.filter(function (s) { return s.masa; }).length, amaran = ST.filter(function (s) { return s.amaran; }).length;
   $('st-bil').textContent = n + ' / ' + T.ahli.length + ' sudah isi 已填';
-  $('st').innerHTML = (amaran ? '<div class="msg err">⚠️ ' + amaran + ' murid ada masalah kesihatan dilaporkan. Sila semak. ' + amaran + ' 位学生申报了健康问题，请查看。</div>' : '') +
-    '<div style="overflow-x:auto"><table class="st"><thead><tr><th>#</th><th>Murid 学生</th><th>Status</th><th>Ibu bapa 家长</th><th>Kesihatan 健康</th><th></th></tr></thead><tbody>' +
+  $('st').innerHTML = (amaran ? '<div class="msg err">⚠️ ' + amaran + ' ' + dwi('murid ada masalah kesihatan dilaporkan. Sila semak.', '位学生申报了健康问题，请查看。') + '</div>' : '') +
+    '<div style="overflow-x:auto"><table class="st"><thead><tr><th>#</th><th>Murid 学生</th><th>Status 状态</th><th>Ibu bapa 家长</th><th>Kesihatan 健康</th><th></th></tr></thead><tbody>' +
     T.ahli.map(function (m, i) {
       var s = by[m.no] || {};
       return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(m.nama) + '</b><br><span class="mut">' + esc(m.kelas) + (m.zh ? ' · ' + esc(m.zh) : '') + (s.mic ? ' · ' + esc(s.mic) : '') + '</span>' +
-        (m.ic === false && !s.masa ? '<br><span class="pill p-bad">⚠️ Tiada No. KP dalam sistem 系统里没有这位学生的 IC，家长找不到，请联络 GPK KK</span>' : '') + '</td>' +
+        (m.ic === false && !s.masa ? '<br><span class="pill p-bad">⚠️ Tiada No. KP dalam sistem. Hubungi GPK KK. 系统里没有这位学生的 IC，家长找不到，请联络 GPK KK</span>' : '') + '</td>' +
         '<td>' + (s.masa ? '<span class="pill p-ok">✓ ' + esc(s.masa) + '</span>' : '<span class="pill p-no">Belum 未填</span>') + '</td>' +
         '<td>' + (s.penjaga ? esc(s.penjaga) + '<br><a href="tel:' + esc(String(s.tel).replace(/[^\d+]/g, '')) + '">' + esc(s.tel) + '</a>' : '') + '</td>' +
-        '<td>' + (s.masa ? (s.amaran ? '<span class="pill p-bad">⚠️ ' + esc(s.sakit) + '</span>' : '<span class="mut">Tiada 无</span>') + (s.darah && s.darah.trim() ? '<br><span class="mut">Darah ' + esc(s.darah) + '</span>' : '') : '') + '</td>' +
+        '<td>' + (s.masa ? (s.amaran ? '<span class="pill p-bad">⚠️ ' + esc(s.sakit) + '</span>' : '<span class="mut">Tiada 无</span>') + (s.darah && s.darah.trim() ? '<br><span class="mut"><span>Darah 血型：</span> ' + esc(s.darah) + '</span>' : '') : '') + '</td>' +
         '<td>' + (s.pdf ? '<button class="btn sm ghost" data-f="' + esc(s.pdf) + '" data-n="' + esc(m.kelas + ' ' + m.nama) + '" onclick="satuPdf(this)">📄 PDF</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
 }
@@ -320,13 +324,13 @@ async function xlsx() {
 }
 async function semula() {   // 2026-12-23（QA 4）：大队伍分几次做，自动接着做，不用再按
   var m = $('semulaMsg'), n = 0, dari = 0;
-  m.className = 'msg warn'; m.innerHTML = 'Menjana semula… 重新产生中（每份约 5 秒，请不要关闭）…';
+  m.className = 'msg warn'; m.innerHTML = 'Menjana semula… (±5 saat setiap borang, jangan tutup) 重新产生中…（每份约 5 秒，请不要关闭）';
   try {
     while (dari != null) {
       var d = await guruApi('semula', { dari: dari }); n += d.n;
       if (d.seterus != null && d.seterus <= dari) throw new Error('Tiada kemajuan. 没有进展，请稍后再试。');
       dari = d.seterus == null ? null : d.seterus;
-      if (dari != null) m.textContent = 'Menjana semula… 已完成 ' + n + ' 份，继续中…（请不要关闭）';
+      if (dari != null) m.innerHTML = dwi('Menjana semula… ' + n + ' siap, sedang diteruskan… (jangan tutup)', '重新产生中… 已完成 ' + n + ' 份，继续中…（请不要关闭）');
     }
     m.className = 'msg ok'; m.textContent = '✓ ' + n + ' PDF dijana semula 已重新产生'; status();
   } catch (e) {
@@ -334,11 +338,11 @@ async function semula() {   // 2026-12-23（QA 4）：大队伍分几次做，�
   }
 }
 async function padam() {
-  if (!confirm('Padam pasukan "' + T.nama + '"?\n删除这支队伍？（家长已提交的 PDF 仍保留在学校 Drive）')) return;
+  if (!confirm(dwiT('Padam pasukan "' + T.nama + '"? (PDF yang sudah dihantar kekal dalam Drive sekolah)', '删除「' + T.nama + '」？（家长已提交的 PDF 仍保留在学校 Drive）'))) return;
   try { await rpc('kk_pasukan_padam', { p_id: T.id }); senarai(); } catch (e) { alert(errT(e)); }
 }
 </script>
-<script src="sijil.js?v=1"></script>
+<script src="sijil.js?v=2"></script>
 <script>mula();</script>
 </body>
 </html>

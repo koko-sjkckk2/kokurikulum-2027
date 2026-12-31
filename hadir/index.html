@@ -175,8 +175,8 @@
   <div class="in">
     <a class="home" href="../tugas/#/murid" aria-label="Kembali ke Pengurusan Murid 返回学生管理"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
     <img src="../img/logo.png" alt="">
-    <div><h1>Kehadiran Kokurikulum</h1><div class="s">点名 · SJK (C) Kuo Kuang 2 · 2027</div></div>
-    <div class="who" id="who"></div>
+    <div><h1>Kehadiran Kokurikulum</h1><div class="s">SJK (C) Kuo Kuang 2 · 2027</div></div>
+    <div class="kkw"><button type="button" class="kkbhs"></button><div class="who" id="who"></div></div>
   </div>
 </header>
 <main id="main"><div class="box load">Memuatkan… 加载中…</div></main>
@@ -189,6 +189,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="../config.js?v=13"></script>
 <script src="../hadir/sasaran.js?v=1"></script>
+<script>window.KK_BHS={pasang:1}</script>
+<script src="../bahasa-kamus.js?v=5"></script>
+<script src="../bahasa.js?v=5"></script>
 <script>
 (function () {
   var CFG = window.KK_CONFIG || {};
@@ -222,7 +225,7 @@
   function showLogin(note) {
     $('who').innerHTML = '';
     main('<div class="box"><h2>Log masuk guru · 老师登入</h2>' +
-      '<p class="mut">Gunakan akaun <b>moe-dl</b> (DELIMa) anda. 请用 moe-dl（DELIMa）帐号登入。</p>' +
+      '<p class="mut">Gunakan akaun moe-dl (DELIMa) anda. 请用 moe-dl（DELIMa）帐号登入。</p>' +
       (note ? '<div class="msg err">' + esc(note) + '</div>' : '') +
       '<button class="g-btn" id="g"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Log masuk dengan Google</button></div>');
     $('g').onclick = function () {
@@ -240,11 +243,10 @@
     showWho();
     var names = await rpc('kk_guru_belum');
     main('<div class="box"><h2>Siapakah anda? · 你是哪一位老师？</h2>' +
-      '<p class="mut">Akaun <b>' + esc(ME.email) + '</b> belum dipadankan. Pilih nama anda sekali sahaja. ' +
-      '这个帐号还没配对，请选你的名字（只需一次）。</p>' +
-      (!ME.admin && !/@moe-dl\.edu\.my$/i.test(ME.email || '') ? '<div class="msg err">⚠️ Akaun ini bukan akaun MOE. Hanya akaun <b>moe-dl.edu.my</b> boleh memilih nama. Sila log keluar dan log masuk dengan akaun MOE sebelum memilih nama. 这不是 MOE 帐号，只有 moe-dl 帐号可以认领名字。请先登出、改用 MOE 帐号登入再认领名字。</div>' : '') +
+      '<p class="mut">' + dwi('Akaun <b>' + esc(ME.email) + '</b> belum dipadankan. Pilih nama anda sekali sahaja.', '帐号 <b>' + esc(ME.email) + '</b> 还没配对，请选你的名字（只需一次）。') + '</p>' +
+      (!ME.admin && !/@moe-dl\.edu\.my$/i.test(ME.email || '') ? '<div class="msg err">⚠️ ' + dwi('Akaun ini bukan akaun MOE. Hanya akaun <b>moe-dl.edu.my</b> boleh memilih nama. Sila log keluar dan log masuk dengan akaun MOE sebelum memilih nama.', '这不是 MOE 帐号，只有 moe-dl 帐号可以认领名字。请先登出、改用 MOE 帐号登入再认领名字。') + '</div>' : '') +
       '<input type="search" id="q" placeholder="Taip nama… 输入名字…" autocomplete="off"><div class="names" id="nl"></div>' +
-      '<p class="mut">Nama tiada? Hubungi GPK KK. 找不到名字请联络 GPK KK。GB / PK: akaun ditetapkan oleh GPK KK. 校长、副校长的帐号由 GPK KK 设定。</p>' +
+      '<p class="mut">Nama tiada? Hubungi GPK KK. Akaun GB / PK ditetapkan oleh GPK KK. 找不到名字请联络 GPK KK。校长、副校长的帐号由 GPK KK 设定。</p>' +
       (ME.admin ? '<button class="btn ghost full" id="skip">Langkau — saya bukan guru penasihat · 跳过（我不是指导老师）</button>' : '') + '</div>');
     if ($('skip')) $('skip').onclick = function () { try { localStorage.setItem('kk_skip_claim', ME.email); } catch (x) {} SKIP = true; route(); };
     function draw() {
@@ -255,7 +257,7 @@
       Array.prototype.forEach.call($('nl').querySelectorAll('button'), function (b) {
         b.onclick = async function () {
           var n = b.getAttribute('data-n');
-          if (!confirm('Saya ialah ' + n + '?\n我是 ' + n + '？\n\n' + ME.email)) return;
+          if (!confirm(dwiT('Saya ialah ' + n + '?', '我是 ' + n + '？') + '\n\n' + ME.email)) return;
           try { ME = await rpc('kk_tuntut', { p_nama: n }); route(); }
           catch (e) { alert(errText(e)); }
         };
@@ -279,7 +281,7 @@
     if (ME.admin || ME.lihat || (ME.ketua && ME.ketua.length)) t.push(['ringkasan', 'Ringkasan', '总览']);
     if (ME.admin) t.push(['guru', 'Akaun guru', '老师帐号']);
     return '<div class="tabs">' + t.map(function (x) {
-      return '<button data-v="' + x[0] + '" class="' + (VIEW === x[0] ? 'on' : '') + '">' + x[1] + '<br><small>' + x[2] + '</small></button>';
+      return '<button data-v="' + x[0] + '" class="' + (VIEW === x[0] ? 'on' : '') + '">' + x[1] + '<span data-dua><br><small>' + x[2] + '</small></span></button>';
     }).join('') + '</div>';
   }
   function bindTabs() {
@@ -290,10 +292,10 @@
 
   var SLOT_BM = { '运动与球类': 'Sukan & Permainan', '学会': 'Kelab & Persatuan', '制服团体': 'Badan Beruniform' };
   function takwimBox(t) {
-    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027 — boleh digunakan untuk <b>ujian</b>. 这天不在课外活动日程里，可以拿来<b>测试</b>（所有单位都会列出）。</div>';
-    if (!t.aktif) return '<div class="msg warn">Tiada aktiviti: ' + esc(t.catatan || '') + ' · 这天没有活动</div>';
-    return '<div class="msg ok"><b>Minggu ' + esc(String(t.minggu).replace('M', '')) + '</b> · Slot 1 (7.10–8.10): ' + esc(SLOT_BM[t.slot1] || t.slot1) +
-      ' · Slot 2 (8.10–9.10): ' + esc(SLOT_BM[t.slot2] || t.slot2) + (t.catatan ? ' · ' + esc(t.catatan) : '') + '</div>';
+    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027 — boleh digunakan untuk ujian. 这天不在课外活动日程里，可以拿来测试（所有单位都会列出）。</div>';
+    if (!t.aktif) return '<div class="msg warn">Tiada aktiviti pada hari ini 这天没有活动<span>' + (t.catatan ? '：' + esc(t.catatan) : '') + '</span></div>';
+    return '<div class="msg ok">' + dwi('<b>Minggu ' + esc(String(t.minggu).replace('M', '')) + '</b> · Slot 1 (7.10–8.10): ' + esc(SLOT_BM[t.slot1] || t.slot1) + ' · Slot 2 (8.10–9.10): ' + esc(SLOT_BM[t.slot2] || t.slot2),
+      '<b>第 ' + esc(String(t.minggu).replace('M', '')) + ' 周</b> · 第一节 (7.10–8.10)：' + esc(t.slot1) + ' · 第二节 (8.10–9.10)：' + esc(t.slot2)) + (t.catatan ? ' · ' + esc(t.catatan) : '') + '</div>';
   }
   function cardHtml(k, s, lp) {
     var pill = !s ? '<span class="pill p-no">Belum diambil 未点名</span>'
@@ -301,7 +303,7 @@
       : '<span class="pill p-ok">✓ Hadir ' + s.hadir + ' / ' + s.jumlah + '</span>';
     var title = k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label);
     var guru = k.sendiri ? '' : ' · ' + esc(k.guru || '');
-    return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
+    return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k" data-dua>' + esc(k.zh) + '</div>' +
       '<div class="u">' + esc(k.bm) + '</div><div class="l">' + title + guru + ' · ' + k.jumlah + ' murid</div>' + pill + '</button>';
   }
   async function showHome() {
@@ -320,7 +322,7 @@
       html += cardHtml(k, r.sesi[k.id], r.laporan[k.id]);
     });
     if (off.length) {
-      html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排的组</summary><div class="cards" style="opacity:.7;margin-top:8px">' +
+      html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini 今天没有安排的组 (' + off.length + ')</summary><div class="cards" style="opacity:.7;margin-top:8px">' +
         off.map(function (k) { return cardHtml(k, r.sesi[k.id], r.laporan[k.id]); }).join('') + '</div></details>';
     }
     main(tabsHtml() + dateBox() + '<div class="cards">' + html + '</div>');
@@ -341,12 +343,12 @@
     var tiada = !!(d.sesi && d.sesi.tiada);
     var open = null;
     var head = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
-      '<div class="box" style="border-left:6px solid ' + (KC[k.kat] || '#666') + '"><div class="mut">' + esc(k.zh) + ' · ' + (k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label)) + '</div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[k.kat] || '#666') + '"><div class="mut"><span data-dua>' + esc(k.zh) + ' · </span>' + (k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label)) + '</div>' +
       '<h2 style="margin-top:2px">' + esc(k.bm) + '</h2><div class="mut">' + dayName(TARIKH) + ' · ' + TARIKH + (k.guru ? ' · ' + esc(k.guru) : '') + '</div></div>';
     var note = '';
     if (d.kunci) note = d.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. Hanya GPK KK boleh ubah. 已过星期五，已锁定，只有 GPK KK 可以修改。</div>';
-    else if (d.sesi) note = '<div class="msg ok">✓ Sudah dihantar oleh ' + esc(d.sesi.oleh) + ' (' + esc(d.sesi.masa) + '). Boleh diubah hingga Jumaat. 已提交，星期五前可以修改。</div>';
-    else note = '<div class="msg warn">Semua murid ditanda <b>Hadir</b>. Tekan nama murid yang tidak hadir sahaja. 全部预设出席，只点没来的学生。</div>';
+    else if (d.sesi) note = '<div class="msg ok">✓ ' + dwi('Sudah dihantar oleh ' + esc(d.sesi.oleh) + ' (' + esc(d.sesi.masa) + '). Boleh diubah hingga Jumaat.', '已提交：' + esc(d.sesi.oleh) + '（' + esc(d.sesi.masa) + '）。星期五前可以修改。') + '</div>';
+    else note = '<div class="msg warn">Semua murid ditanda Hadir. Tekan nama murid yang tidak hadir sahaja. 全部预设出席，只点没来的学生。</div>';
 
     function draw() {
       var rows = d.ahli.map(function (s, i) {
@@ -372,8 +374,8 @@
         b.onclick = function () { var v = b.getAttribute('data-s'); if (v) ab[open] = v; else delete ab[open]; open = null; draw(); };
       });
       var n = d.ahli.length, tl = Object.keys(ab).filter(function (x) { return SAH_HADIR.indexOf(ab[x]) >= 0; }).length, a = Object.keys(ab).length - tl;
-      $('f-sum').innerHTML = tiada ? '<b>Tiada aktiviti</b> 没有活动' : 'Hadir 出席 <b>' + (n - a) + '</b> / ' + n + (tl ? ' <span style="color:#0f7b6c">(' + tl + ' tugas luar 校外任务)</span>' : '') + ' · Tidak hadir 缺席 <b>' + a + '</b>';
-      $('f-st').textContent = d.sesi ? 'Dihantar ' + d.sesi.masa : 'Belum dihantar 未提交';
+      $('f-sum').innerHTML = tiada ? '<b>Tiada aktiviti 没有活动</b>' : 'Hadir 出席 <b>' + (n - a) + '</b> / ' + n + (tl ? ' <span style="color:#0f7b6c">' + tl + ' tugas luar 校外任务</span>' : '') + ' · Tidak hadir 缺席 <b>' + a + '</b>';
+      $('f-st').textContent = d.sesi ? 'Dihantar 已提交 ' + d.sesi.masa : 'Belum dihantar 未提交';
     }
     draw();
     var f = $('foot'); f.classList.remove('hide');
@@ -387,7 +389,7 @@
         d = await rpc('kk_hantar', { p_kumpulan: k.id, p_tarikh: TARIKH, p_tiada: tiada, p_absen: tiada ? {} : ab });
         ab = d.sesi && d.sesi.tidak_hadir ? d.sesi.tidak_hadir : {};
         btn.textContent = 'Kemas kini 更新'; btn.disabled = false;
-        head = head; note = '<div class="msg ok">✓ Berjaya dihantar (' + esc(d.sesi.masa) + '). 提交成功！</div>';
+        head = head; note = '<div class="msg ok">✓ Berjaya dihantar 提交成功 (' + esc(d.sesi.masa) + ')</div>';
         draw(); window.scrollTo(0, 0);
       } catch (e) { alert(errText(e)); btn.disabled = false; btn.textContent = d.sesi ? 'Kemas kini 更新' : 'Hantar 提交'; }
     };
@@ -413,19 +415,19 @@
         : lp.status === 'draf' ? '<span class="pill p-off">Draf 草稿</span>' : '<span class="pill p-no">Belum 未交</span>';
       var gl = lp.saya ? '<span class="pill" style="background:#B51F2B;color:#fff">📝 Giliran anda · 轮到你写</span>'
         : '<span class="pill p-off">Giliran 轮到：' + esc(lp.giliran || '—') + '</span>';
-      return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k">' + esc(k.zh) + '</div>' +
+      return '<button class="card" style="--c:' + (KC[k.kat] || '#666') + '" data-id="' + k.id + '"><div class="k" data-dua>' + esc(k.zh) + '</div>' +
         '<div class="u">' + esc(k.bm) + '</div><div class="l">' + esc(k.lapor === 'Semua' ? 'Semua ahli 全体' : k.lapor) + '</div>' + gl + ' ' + st + '</button>';
     }
     var on = units.filter(aktif), off = units.filter(function (u) { return !aktif(u); });
-    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab <b>Ringkasan</b> (mana-mana tarikh, termasuk hari ini). 管理员：请到「总览」（任何日期都可以，包括今天），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
-    if (off.length) html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini (' + off.length + ') · 今天没有安排</summary><div class="cards" style="opacity:.7;margin-top:8px">' + off.map(card).join('') + '</div></details>';
+    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab Ringkasan (mana-mana tarikh, termasuk hari ini). 管理员：请到「总览」（任何日期都可以，包括今天），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
+    if (off.length) html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini 今天没有安排 (' + off.length + ')</summary><div class="cards" style="opacity:.7;margin-top:8px">' + off.map(card).join('') + '</div></details>';
     if (g.length) {
       var now = today();
-      html += '<div class="box" style="margin-top:14px"><b>📝 Giliran laporan saya · 我的报告轮值（' + g.length + '）</b><div class="mut">Tekan tarikh untuk buka. 按日期打开。</div><table class="r" style="margin-top:8px">' +
+      html += '<div class="box" style="margin-top:14px"><b>📝 Giliran laporan saya 我的报告轮值 (' + g.length + ')</b><div class="mut">Tekan tarikh untuk buka. 按日期打开。</div><table class="r" style="margin-top:8px">' +
         g.map(function (x) {
           var s2 = x.status === 'dihantar' ? '<span class="pill p-ok">✓</span>' : x.tarikh < now ? '<span class="pill p-no">Belum 未交</span>' : '';
           return '<tr class="gr" data-t="' + x.tarikh + '" style="cursor:pointer' + (x.tarikh === TARIKH ? ';background:#FDF3D3' : '') + '"><td style="white-space:nowrap">' + esc(x.minggu || '') + ' · ' + x.tarikh.slice(8) + '/' + x.tarikh.slice(5, 7) +
-            '</td><td>' + esc(x.zh) + ' ' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + s2 + '</td></tr>';
+            '</td><td>' + esc(x.zh) + ' <span>' + esc(x.lapor) + '</span>' + '</td><td>' + s2 + '</td></tr>';
         }).join('') + '</table></div>';
     }
     main(tabsHtml() + dateBox() + '<div class="cards">' + html + '</div>');
@@ -451,8 +453,8 @@
     'KEGEMBIRAAN': ['Kestabilan Emosi', 'Kebudayaan', 'Kenegaraan', 'Alam Sekitar']
   };
   var FOTO_LBL = ['Gambar aktiviti 1 · 活动照 1', 'Gambar aktiviti 2 · 活动照 2', 'Gambar hasil murid 1 · 学生成果 1', 'Gambar hasil murid 2 · 学生成果 2'];
-  var LANGKAH_LBL = ['1. Set induksi', '2. Langkah 1', '3. Langkah 2', '4. Penutup'];
-  function opt(list, v) { return '<option value="">— pilih —</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+  var LANGKAH_LBL = ['1. Set induksi 引起动机', '2. Langkah 1 步骤一', '3. Langkah 2 步骤二', '4. Penutup 总结'];
+  function opt(list, v) { return '<option value="">— pilih 选择 —</option>' + list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
   function driveUrl(id) { return 'https://drive.google.com/file/d/' + id + '/view'; }
   function kecil(file) {   // 缩小照片：长边 1280px，JPEG
     return new Promise(function (res, rej) {
@@ -487,19 +489,19 @@
     }
     var sudah = c.kumpulan.filter(function (g) { return g.dihantar; }).length;
     var info = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
-      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">Laporan Aktiviti · ' + esc(c.zh) + '</div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">Laporan Aktiviti 活动报告<span data-dua> · ' + esc(c.zh) + '</span></div>' +
       '<h2 style="margin:2px 0">' + esc(c.bm) + ' · Tahun ' + esc(c.tahun || '') + '</h2>' +
       '<div class="mut">' + (c.minggu ? 'Minggu ' + esc(c.minggu.replace('M', '')) + ' · ' : '') + dayName(TARIKH) + ' · ' + TARIKH + (c.masa ? ' · ' + esc(c.masa) : '') + '</div>' +
-      '<div style="margin-top:8px;font-size:14px"><b>Kehadiran 出席：' + c.hadir + ' / ' + c.jumlah + '</b>' +
+      '<div style="margin-top:8px;font-size:14px"><b>Kehadiran 出席： ' + c.hadir + ' / ' + c.jumlah + '</b>' +
       (sudah < c.kumpulan.length ? ' <span class="pill p-no">' + sudah + '/' + c.kumpulan.length + ' kumpulan sudah ambil kehadiran 组已点名</span>' : '') + '</div>' +
       '<div class="mut" style="margin-top:6px">Guru petugas 老师：' + esc((c.guru || []).join(', ')) + '</div>' +
       '<div style="margin-top:6px;font-size:14px">' + (c.giliran_saya ? '<span class="pill p-ok">📝 Giliran anda minggu ini · 这次轮到你写</span>'
-        : 'Giliran menulis 轮到：<b>' + esc(c.giliran || '—') + '</b> <span class="mut">(anda boleh bantu jika guru itu tidak hadir · 该老师请假时可以帮忙写)</span>') + '</div>' +
+        : 'Giliran menulis 轮到：<b>' + esc(c.giliran || '—') + '</b> <span class="mut">anda boleh bantu jika guru itu tidak hadir 该老师请假时可以帮忙写</span>') + '</div>' +
       (!c.masa && c.aktif ? '<div class="msg warn" style="margin:8px 0 0">Unit ini tiada dalam jadual hari ini. 这单位今天没有安排。</div>' : '') + '</div>';
     var done = '';
     if (l.status === 'dihantar' && l.fail && l.fail.pdf) {
-      done = '<div class="box msg ok">✓ Sudah dihantar oleh ' + esc(l.oleh_nama || '') + '. 已提交。<br>' +
-        '<a href="' + driveUrl(l.fail.pdf) + '" target="_blank">📄 Laporan PDF</a> · <a href="' + driveUrl(l.fail.opr_pdf) + '" target="_blank">🖼️ OPR PDF</a> · ' +
+      done = '<div class="box msg ok">✓ Sudah dihantar 已提交： ' + esc(l.oleh_nama || '') + '<br>' +
+        '<a href="' + driveUrl(l.fail.pdf) + '" target="_blank">📄 Laporan 报告 PDF</a> · <a href="' + driveUrl(l.fail.opr_pdf) + '" target="_blank">🖼️ OPR PDF</a> · ' +
         '<a href="' + driveUrl(l.fail.opr_png) + '" target="_blank">OPR PNG</a><br><span class="mut">Boleh ubah dan hantar semula hingga Jumaat. 星期五前可以修改再提交。</span></div>';
     }
     var ro = c.kunci ? ' disabled' : '';
@@ -507,13 +509,13 @@
       '<label>Tajuk aktiviti · 活动标题 *</label><input type="text" id="l-tajuk" value="' + esc(l.tajuk || '') + '"' + ro + '>' +
       '<label>Objektif aktiviti · 目标 *</label><textarea id="l-obj" rows="2"' + ro + '>' + esc(l.objektif || '') + '</textarea>' +
       LANGKAH_LBL.map(function (t, i) { return '<label>' + t + (i === 0 ? ' *' : '') + '</label><textarea id="l-lg' + i + '" rows="2"' + ro + '>' + esc(lg[i] || '') + '</textarea>'; }).join('') +
-      '<label>Jenis PIKeBM diterap</label><select id="l-pik"' + ro + '>' + opt(PIKEBM, l.pikebm) + '</select>' +
+      '<label>Jenis PIKeBM diterap · 使用的 PIKeBM</label><select id="l-pik"' + ro + '>' + opt(PIKEBM, l.pikebm) + '</select>' +
       '<label>Amalan sivik · 公民价值</label><div class="two"><select id="l-sn"' + ro + '>' + opt(Object.keys(SIVIK), l.sivik_nilai) + '</select>' +
       '<select id="l-se"' + ro + '></select></div>' +
       '<label>Refleksi / impak · 反思</label><textarea id="l-ref" rows="3"' + ro + '>' + esc(l.refleksi || '') + '</textarea>' +
-      '<label>Bilangan ahli mencapai objektif · 达到目标人数</label><input type="number" id="l-imp" min="0" max="' + c.jumlah + '" value="' + (l.impak != null ? l.impak : c.hadir) + '"' + ro + '> <span class="mut">/ ' + c.hadir + ' hadir</span>' +
+      '<label>Bilangan ahli mencapai objektif · 达到目标人数</label><input type="number" id="l-imp" min="0" max="' + c.jumlah + '" value="' + (l.impak != null ? l.impak : c.hadir) + '"' + ro + '> <span class="mut">/ ' + c.hadir + ' hadir 位出席</span>' +
       '</div><div class="box lf"><label style="margin-top:0">Gambar (4 keping) · 照片 4 张</label>' +
-      (simpanFoto ? '<div class="mut">' + simpanFoto + ' gambar sudah disimpan. Pilih hanya gambar yang mahu ditukar; yang lain kekal. 已有照片，只选要换的那一张，其他照旧。</div>' : '<div class="mut">Ambil gambar atau pilih dari galeri. 可以拍照或从相册选。</div>') +
+      (simpanFoto ? '<div class="mut">' + simpanFoto + ' ' + dwi('gambar sudah disimpan. Pilih hanya gambar yang mahu ditukar; yang lain kekal.', '张照片已有，只选要换的那一张，其他照旧。') + '</div>' : '<div class="mut">Ambil gambar atau pilih dari galeri. 可以拍照或从相册选。</div>') +
       '<div class="fotos">' + FOTO_LBL.map(function (t, i) {
         return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + (fotoAda[i] ? '<br>✓ Sudah ada 已有' : '') + '</span><img id="fi' + i + '" alt=""></label>';
       }).join('') + '</div></div>' +
@@ -521,7 +523,7 @@
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
         '<label style="display:flex;gap:10px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d58c;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-weight:600;cursor:pointer"><input type="checkbox" id="l-semak" style="width:22px;height:22px;flex:none;margin-top:2px"> <span>Saya telah menyemak laporan ini (tajuk, langkah, gambar, kehadiran) dan semuanya betul. 我已检查报告（标题、步骤、照片、出席）全部正确。</span></label>' +
         '<button class="btn full" id="l-send" style="background:#B51F2B">Hantar & jana PDF + OPR · 提交并产生报告</button>' +
-        (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">(Penjana PDF belum disambung — hanya boleh simpan draf.)</div>'));
+        (CFG.laporanUrl ? '' : '<div class="mut" style="margin-top:6px">Penjana PDF belum disambung — hanya boleh simpan draf. PDF 产生器还没连接，只能保存草稿。</div>'));
     main(info + done + form + '<div id="l-hasil"></div>');
     $('bk').onclick = function () { route(); };
     function drawSE() { $('l-se').innerHTML = opt(SIVIK[$('l-sn').value] || [], l.sivik_elemen); }
@@ -564,7 +566,7 @@
         msg('✓ Berjaya! Laporan dan OPR sudah disimpan dalam Drive. 成功！', 'ok');
         $('l-hasil').innerHTML = '<div class="box"><h2>OPR</h2><img src="' + r.png_data + '" style="width:100%;border:1px solid var(--line);border-radius:8px">' +
           '<button class="btn full" id="l-share" style="margin-top:10px;background:#25d366">Kongsi OPR (WhatsApp) · 分享</button>' +
-          '<p><a href="' + r.pdf + '" target="_blank">📄 Laporan PDF</a> · <a href="' + r.opr_pdf + '" target="_blank">🖼️ OPR PDF</a> · <a href="' + r.folder_foto + '" target="_blank">📁 Gambar</a></p></div>';
+          '<p><a href="' + r.pdf + '" target="_blank">📄 Laporan 报告 PDF</a> · <a href="' + r.opr_pdf + '" target="_blank">🖼️ OPR PDF</a> · <a href="' + r.folder_foto + '" target="_blank">📁 Gambar 照片</a></p></div>';
         $('l-share').onclick = async function () {
           try {
             var blob = await (await fetch(r.png_data)).blob();
@@ -587,8 +589,7 @@
     var l;
     try { l = await rpc('kk_ajk_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
     var siap = l.filter(function (x) { return x.teras >= 6; }).length;
-    var html = '<div class="box"><b>Mesyuarat Agung · 27/01/2027</b><div class="mut" style="margin-top:4px">Pilih AJK murid bagi setiap kumpulan: Pengerusi, Naib Pengerusi, Setiausaha, Penolong Setiausaha, Bendahari, Penolong Bendahari dan AJK. ' +
-      '每组选出学生职位，保存后按「产生 PDF」就会存进 Drive。</div>' +
+    var html = '<div class="box"><b>Mesyuarat Agung · 27/01/2027</b><div class="mut" style="margin-top:4px">' + dwi('Pilih AJK murid bagi setiap kumpulan: Pengerusi, Naib Pengerusi, Setiausaha, Penolong Setiausaha, Bendahari, Penolong Bendahari dan AJK.', '每组选出学生职位，保存后按「产生 PDF」就会存进 Drive。') + '</div>' +
       '<div style="margin-top:8px"><b>' + siap + ' / ' + l.length + '</b> kumpulan lengkap 组已完成</div>' +
       (l.length > 8 ? '<label class="chk" style="margin-top:6px;display:block"><input type="checkbox" id="af"' + (AJK_FILTER ? ' checked' : '') + '> Tunjuk yang belum lengkap sahaja 只看未完成</label>' : '') + '</div>';
     if (!l.length) html += '<div class="box">Tiada kumpulan. 你没有负责的组。</div>';
@@ -598,7 +599,7 @@
       if (x.unit !== last) { last = x.unit; }
       var st = x.teras >= 6 ? '<span class="pill p-ok">✓ ' + x.isi + ' jawatan' + (x.pdf ? ' · PDF' : '') + '</span>'
         : x.isi ? '<span class="pill p-off">' + x.isi + ' jawatan · belum lengkap 未完成</span>' : '<span class="pill p-no">Belum 未填</span>';
-      return h + '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k">' + esc(x.zh) + '</div>' +
+      return h + '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k" data-dua>' + esc(x.zh) + '</div>' +
         '<div class="u">' + esc(x.bm) + '</div><div class="l">' + (x.no ? 'Kumpulan ' + x.no + ' · ' + esc(x.label || '') + ' · ' : 'Semua ahli 全体 · ') + esc(x.guru || '') + '</div>' + st +
         (x.masa ? ' <span class="mut" style="font-size:12px">' + esc(x.masa) + '</span>' : '') + '</button>';
     }).join('') + '</div>';
@@ -618,10 +619,10 @@
     var LBL = { 'PENGERUSI': 'Pengerusi 主席', 'N. PENGERUSI': 'Naib Pengerusi 副主席', 'SETIAUSAHA': 'Setiausaha 秘书', 'P. SETIAUSAHA': 'Penolong Setiausaha 副秘书',
       'BENDAHARI': 'Bendahari 财政', 'P. BENDAHARI': 'Penolong Bendahari 副财政' };
     var head = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
-      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">AJK Murid 2027 · ' + esc(c.zh) + '</div>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">AJK Murid 2027 学生职位<span data-dua> · ' + esc(c.zh) + '</span></div>' +
       '<h2 style="margin:2px 0">' + esc(c.bm) + (c.tahun ? ' · Tahun ' + esc(c.tahun) : '') + '</h2>' +
-      '<div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' : 'Semua ahli 全体 · ') + c.ahli.length + ' murid · Guru penasihat: ' + esc((c.penasihat || []).join(', ')) + '</div>' +
-      (c.oleh ? '<div class="mut" style="margin-top:4px">Dikemas kini 更新：' + esc(c.oleh) + ' (' + esc(c.masa || '') + ')</div>' : '') + '</div>';
+      '<div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' : 'Semua ahli 全体 · ') + c.ahli.length + ' murid · <span>Guru penasihat 负责老师：</span> ' + esc((c.penasihat || []).join(', ')) + '</div>' +
+      (c.oleh ? '<div class="mut" style="margin-top:4px">Dikemas kini 更新： ' + esc(c.oleh) + ' (' + esc(c.masa || '') + ')</div>' : '') + '</div>';
     function opsi(j) {
       var dipakai = {}; Object.keys(pilih).forEach(function (k) { if (k !== j && pilih[k]) dipakai[pilih[k]] = 1; });
       return '<option value="">— Pilih murid 选学生 —</option>' + c.ahli.filter(function (a) { return !dipakai[a.no]; }).map(function (a) {
@@ -637,9 +638,9 @@
       var form = '<div class="box"><h2 style="margin:0 0 6px">Jawatankuasa 职位</h2>' + rows.slice(0, 6).join('') +
         '<div class="mut" style="margin:10px 0 4px">AJK (pilihan, maksimum 10) · 委员（可选，最多 10 位）</div>' + rows.slice(6).join('') + '</div>' +
         (c.boleh ? '<div id="a-msg"></div><button class="btn full ghost" id="a-save" style="margin-bottom:8px">Simpan · 保存</button>' +
-          '<button class="btn full" id="a-pdf" style="background:#B51F2B">Simpan & jana PDF ke Drive · 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
-        (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 Senarai AJK · AJK 名单 (PDF)</a></p>' : '') +
-        (c.surat ? '<p style="margin-top:6px"><a href="https://drive.google.com/file/d/' + esc(c.surat) + '/view" target="_blank">✉️ Surat AJK · 学生委任信 (PDF)</a></p>' : '');
+          '<button class="btn full" id="a-pdf" style="background:#B51F2B">Simpan & jana PDF ke Drive 保存并产生 PDF</button>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>') +
+        (c.pdf ? '<p style="margin-top:10px"><a href="https://drive.google.com/file/d/' + esc(c.pdf) + '/view" target="_blank">📄 Senarai AJK 学生职位名单 (PDF)</a></p>' : '') +
+        (c.surat ? '<p style="margin-top:6px"><a href="https://drive.google.com/file/d/' + esc(c.surat) + '/view" target="_blank">✉️ Surat AJK 学生委任信 (PDF)</a></p>' : '');
       main(head + form);
       $('bk').onclick = function () { showAjkList(); };
       Array.prototype.forEach.call(document.querySelectorAll('select[data-j]'), function (sel) {
@@ -657,7 +658,7 @@
       };
       $('a-pdf').onclick = async function () {
         var kurang = c.jawatan.slice(0, 6).filter(function (j) { return !pilih[j]; });
-        if (kurang.length && !confirm('Jawatan belum diisi 还没填：' + kurang.join(', ') + '\nTeruskan? 继续？')) return;
+        if (kurang.length && !confirm(dwiT('Jawatan belum diisi: ' + kurang.join(', ') + '\nTeruskan?', '还没填：' + kurang.map(function (j) { return (LBL[j] || j).split(' ').pop(); }).join('、') + '\n继续？'))) return;
         if (!CFG.laporanUrl) { msg('Penjana PDF belum disambung. 产生器还没连接。', 'err'); return; }
         var b = this; b.disabled = true; $('a-save').disabled = true;
         try {
@@ -691,36 +692,36 @@
     var p = r.sekolah ? KKSAS.ramal(r.sekolah) : null, s = r.sekolah, A = KKSAS.A2026, H = KKSAS.SEJARAH;
     var pct = jum ? Math.round(isi * 100 / jum) : 0, akhir = H[H.length - 1];
     // 2026-12-23 用户：上面做漂亮的 dashboard：历年 GPS 图表 + 分析 + 目标
-    var html = '<div class="pj-hero"><div class="pj-t">Sasaran PAJSK 2027 · 学生 PAJSK 目标</div>' +
+    var html = '<div class="pj-hero"><div class="pj-t">Sasaran PAJSK 2027 学生 PAJSK 目标</div>' +
       '<div class="pj-big"><div><small>GPS ' + akhir.t + '</small><b>' + akhir.gps.toFixed(2) + '</b></div><span class="pj-ar">→</span>' +
       '<div class="pj-etr"><small>ETR 2027</small><b>' + KKSAS.ETR.toFixed(2) + '</b></div></div>' +
-      '<div class="pj-s">GPS semakin rendah, semakin cemerlang · GPS 越低越好</div></div>' +
+      '<div class="pj-s">' + dwi('GPS semakin rendah, semakin cemerlang', 'GPS 越低越好') + '</div></div>' +
       '<div class="box"><h2>GPS PAJSK sekolah 2023–2027</h2>' + KKSAS.graf(p ? p.gps : null) +
       '<div class="pj-leg"><span><i style="background:#B51F2B"></i>Pencapaian 实际</span><span><i style="background:#F2C230"></i>Sasaran ETR 目标</span>' + (p ? '<span><i style="background:#fff;border:1.5px solid #6B625A"></i>Ramalan 预估</span>' : '') + '</div></div>' +
       '<div class="box"><h2>Analisis 2026 · 分析</h2><div class="pj-st">' +
       [['Tahun 4', A.t4], ['Tahun 5', A.t5], ['Tahun 6', A.t6]].map(function (x) {
-        return '<div><small>' + x[0] + '</small><b>' + x[1] + '%</b><span>gred A</span><div class="pj-bar"><i style="width:' + x[1] + '%"></i></div></div>'; }).join('') + '</div>' +
-      '<ul class="pj-ul"><li>Semua murid mendapat gred <b>A atau B</b> · 全校只有 A、B 两级</li>' +
-      '<li>Tahun 5–6 rendah kerana <b>CGPA</b> (purata dengan tahun lepas) · 五、六年级用累积分数，被往年拉低</li>' +
-      '<li>Ramai murid tepat pada garis A (80) · 很多学生刚好压在 A 线：<b>12 kehadiran</b> dan <b>sasaran Zon / Daerah</b> sangat penting</li>' +
-      '<li>Sasaran 2027: <b>70% murid gred A</b> → GPS ' + KKSAS.ETR.toFixed(2) + ' · 目标：七成学生拿 A</li></ul></div>';
+        return '<div><small>' + x[0] + '</small><b>' + x[1] + '%</b><span>gred A 拿 A</span><div class="pj-bar"><i style="width:' + x[1] + '%"></i></div></div>'; }).join('') + '</div>' +
+      '<ul class="pj-ul"><li>' + dwi('Semua murid mendapat gred <b>A atau B</b>', '全校只有 A、B 两级') + '</li>' +
+      '<li>' + dwi('Tahun 5–6 rendah kerana <b>CGPA</b> (purata dengan tahun lepas)', '五、六年级用累积分数（CGPA），被往年拉低') + '</li>' +
+      '<li>' + dwi('Ramai murid tepat pada garis A (80): <b>12 kehadiran</b> dan <b>sasaran Zon / Daerah</b> sangat penting', '很多学生刚好压在 A 线（80）：<b>12 次出席</b>和<b>区级 / 县级目标</b>很重要') + '</li>' +
+      '<li>' + dwi('Sasaran 2027: <b>70% murid gred A</b> → GPS ' + KKSAS.ETR.toFixed(2), '2027 目标：<b>七成学生拿 A</b> → GPS ' + KKSAS.ETR.toFixed(2)) + '</li></ul></div>';
     if (p) html += '<div class="box"><h2>Ramalan 2027 · 全校预估</h2>' +
-      '<div class="pj-st"><div><small>Ramalan GPS</small><b>' + p.gps.toFixed(2) + '</b><span>jika kekal 2026</span></div>' +
-      '<div><small>Perlu A lagi</small><b>' + p.kurang + '</b><span>murid 还差</span></div>' +
+      '<div class="pj-st"><div><small>Ramalan GPS 预估 GPS</small><b>' + p.gps.toFixed(2) + '</b><span>jika kekal 2026 照 2026 表现</span></div>' +
+      '<div><small>Perlu A lagi 还差几个 A</small><b>' + p.kurang + '</b><span>murid 位学生</span></div>' +
       '<div><small>🟡 → Zon+</small><b>' + s.kuning_naik + '</b><span>/ ' + s.kuning + ' murid</span></div></div>' +
-      '<div class="mut" style="margin-top:8px">🟢 ' + s.hijau + ' · 🟡 ' + s.kuning + ' · 🔴 ' + s.merah + ' (Tahun 5–6) · Tahun 4: ' + s.t4 + ' murid baharu</div></div>';
+      '<div class="mut" style="margin-top:8px">🟢 ' + s.hijau + ' · 🟡 ' + s.kuning + ' · 🔴 ' + s.merah + ' ' + dwi('(Tahun 5–6) · Tahun 4: ' + s.t4 + ' murid baharu', '（五、六年级） · 四年级：' + s.t4 + ' 位新学生') + '</div></div>';
     html += '<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Kemajuan pengisian · 填写进度</h2><span class="mut">Tarikh akhir 截止 <b>' + tkh(r.tarikh) + '</b></span></div>' +
-      '<div class="pj-bar big"><i style="width:' + pct + '%"></i></div><div class="mut" style="margin-top:6px"><b>' + isi + ' / ' + jum + '</b> (' + pct + '%) · Isi pertandingan, peringkat dan pencapaian bagi setiap murid Tahun 4–6. 每位四至六年级学生填目标比赛、级别、名次。</div></div>';
-    if (p) html += '<div class="box"><h2>Muat turun Excel 下载（format 2026）</h2><div class="xg">' +
+      '<div class="pj-bar big"><i style="width:' + pct + '%"></i></div><div class="mut" style="margin-top:6px"><b>' + isi + ' / ' + jum + '</b> (' + pct + '%) · <span>Isi pertandingan, peringkat dan pencapaian bagi setiap murid Tahun 4–6. 每位四至六年级学生填目标比赛、级别、名次。</span></div></div>';
+    if (p) html += '<div class="box"><h2>Muat turun Excel (format 2026) 下载 Excel（2026 格式）</h2><div class="xg">' +
         [4, 5, 6].map(function (t) { return ['制服团体', '学会', '运动与球类'].map(function (k) {
           return '<button data-x="' + t + '|' + k + '">Tahun ' + t + '<br>' + esc(KBM[k]) + '</button>'; }).join(''); }).join('') +
         '</div><div id="x-msg"></div></div>';
-    if (l.length) html += '<p class="mhd2">KUMPULAN · 组别</p>';
+    if (l.length) html += '<p class="mhd2">KUMPULAN 组别</p>';
     if (!l.length) html += '<div class="box">Tiada kumpulan Tahun 4–6. 你没有四至六年级的组。</div>';
     html += '<div class="cards">' + l.map(function (x) {
       var st = x.isi >= x.jumlah ? '<span class="pill p-ok">✓ ' + x.isi + ' / ' + x.jumlah + '</span>'
         : x.isi ? '<span class="pill p-off">' + x.isi + ' / ' + x.jumlah + ' · belum lengkap 未完成</span>' : '<span class="pill p-no">0 / ' + x.jumlah + ' · Belum 未填</span>';
-      return '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k">' + esc(x.zh) + '</div>' +
+      return '<button class="card" data-id="' + x.id + '" style="--c:' + (KC[x.kat] || '#666') + '"><div class="k" data-dua>' + esc(x.zh) + '</div>' +
         '<div class="u">' + esc(x.bm) + '</div><div class="l">' + (x.no ? 'Kumpulan ' + x.no + ' · ' + esc(x.label || '') + ' · ' : 'Semua ahli 全体 · ') + esc(x.guru || '') + '</div>' + st + '</button>';
     }).join('') + '</div>';
     main(tabsHtml() + html); bindTabs();
@@ -757,25 +758,25 @@
     function opt(list, v, kosong, lbl) {
       return '<option value="">' + kosong + '</option>' + list.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc((lbl && lbl[x]) || x) + '</option>'; }).join('');
     }
-    function optP(v) { var l = senaraiP(); return '<option value="">' + (l.length ? '比赛' : '↑ 先在上面加比赛') + '</option>' + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+    function optP(v) { var l = senaraiP(); return '<option value="">' + (l.length ? 'Pertandingan 比赛' : '↑ Tambah pertandingan di atas 先在上面加比赛') + '</option>' + l.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
     var LPR = KKSAS.LABEL_PR, LPC = KKSAS.LABEL_PC;
     var html = '<div class="bar"><button class="back" id="bk">‹ Kembali 返回</button></div>' +
-      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">PAJSK 2027 · ' + esc(c.zh) + ' · Tarikh akhir 截止 ' + tkh(c.tarikh) + '</div>' +
-      '<h2 style="margin:2px 0">' + esc(c.bm) + '</h2><div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' + esc(c.label || '') + ' · ' : '') + c.ahli.length + ' murid Tahun 4–6</div>' +
-      '<div class="mut" style="margin-top:6px">🟢 sudah A 已稳拿 A · 🟡 hampir A：sasaran sekurang-kurangnya <b>Zon / Daerah</b> 建议至少区级 · 🔴 perlu usaha 差较多</div></div>';
-    if (c.boleh && c.ahli.length) html += '<div class="box"><b>① Pertandingan sasaran kumpulan ini · 这组的目标比赛</b>' +
+      '<div class="box" style="border-left:6px solid ' + (KC[c.kat] || '#666') + '"><div class="mut">PAJSK 2027<span data-dua> · ' + esc(c.zh) + '</span> · Tarikh akhir 截止 ' + tkh(c.tarikh) + '</div>' +
+      '<h2 style="margin:2px 0">' + esc(c.bm) + '</h2><div class="mut">' + (c.no ? 'Kumpulan ' + c.no + ' · ' + esc(c.label || '') + ' · ' : '') + c.ahli.length + ' murid Tahun 4–6 位四至六年级学生</div>' +
+      '<div class="mut" style="margin-top:6px">' + dwi('🟢 sudah A · 🟡 hampir A: sasaran sekurang-kurangnya <b>Zon / Daerah</b> · 🔴 perlu usaha', '🟢 已稳拿 A · 🟡 差一点，建议至少<b>区级</b> · 🔴 差较多') + '</div></div>';
+    if (c.boleh && c.ahli.length) html += '<div class="box"><b>① Pertandingan sasaran kumpulan ini 这组的目标比赛</b>' +
       '<div class="mut" style="margin:2px 0 8px">Taip nama pertandingan dan tekan Tambah. Pertandingan akan muncul dalam pilihan setiap murid. 输入比赛名称按「加入」，就会出现在每位学生的选项里。</div>' +
       '<div class="pt-add"><input id="pt-baru" maxlength="120" placeholder="Nama pertandingan 比赛名称"><button class="btn" id="pt-tambah">Tambah 加入</button></div>' +
       '<div class="pt-chips" id="pt-chips"></div></div>' +
       '<div class="box"><b>② Isi semua sekaligus 全组套用</b><div class="mut" style="margin:2px 0 6px">Hanya murid yang belum diisi. 只填还没填的学生，之后可以逐个改。</div>' +
       '<div class="sg"><select class="ips" id="sm-p">' + optP('') + '</select>' +
-      '<select id="sm-pr">' + opt(c.peringkat, '', '级别', LPR) + '</select><select id="sm-pc">' + opt(c.pencapaian, '', '名次', LPC) + '</select></div>' +
+      '<select id="sm-pr">' + opt(c.peringkat, '', 'Peringkat 级别', LPR) + '</select><select id="sm-pc">' + opt(c.pencapaian, '', 'Pencapaian 名次', LPC) + '</select></div>' +
       '<button class="btn ghost full" id="sm-go" style="margin-top:8px">Isi 套用</button></div>';
     html += '<div class="box sl">' + (c.boleh && c.ahli.length ? '<b style="display:block;margin:6px 0 2px">③ Setiap murid 每位学生</b>' : '') + (c.ahli.length ? '<div class="sl-h"><span>Murid 学生</span><span>Pertandingan 比赛</span><span>Peringkat 级别</span><span>Pencapaian 名次</span></div>' + c.ahli.map(function (a) {
       return '<div class="sas" data-no="' + esc(a.no) + '"><div class="h"><div class="n"><b>' + esc(a.kelas) + ' · ' + esc(a.nama) + '</b>' +
-        '<small>' + (a.zh ? esc(a.zh) + ' · ' : '') + esc(a.jawatan || 'AHLI AKTIF') + '</small></div>' + (a.tanda ? '<span class="td ' + esc(a.tanda) + '" title="' + esc(TANDA[a.tanda] || '') + '">' + esc({ hijau: '🟢 A', kuning: '🟡 Hampir A', merah: '🔴 Usaha' }[a.tanda] || '') + '</span>' : '') + '</div>' +
+        '<small>' + (a.zh ? esc(a.zh) + ' · ' : '') + esc(a.jawatan || 'AHLI AKTIF') + '</small></div>' + (a.tanda ? '<span class="td ' + esc(a.tanda) + '" title="' + esc(TANDA[a.tanda] || '') + '">' + esc({ hijau: '🟢 A', kuning: '🟡 Hampir A', merah: '🔴 Perlu usaha' }[a.tanda] || '') + '</span>' : '') + '</div>' +
         '<div class="sg"><select class="ips"' + ro + '>' + optP(bersih(a.p)) + '</select>' +
-        '<select class="ipr"' + ro + '>' + opt(c.peringkat, a.pr, '级别', LPR) + '</select><select class="ipc"' + ro + '>' + opt(c.pencapaian, a.pc, '名次', LPC) + '</select></div><div class="ht"></div></div>';
+        '<select class="ipr"' + ro + '>' + opt(c.peringkat, a.pr, 'Peringkat 级别', LPR) + '</select><select class="ipc"' + ro + '>' + opt(c.pencapaian, a.pc, 'Pencapaian 名次', LPC) + '</select></div><div class="ht"></div></div>';
     }).join('') : '<div class="mut">Tiada murid Tahun 4–6. 这组没有四至六年级学生。</div>') + '</div>' +
       (c.boleh ? '<div class="s-foot"><div id="s-msg"></div><button class="btn full" id="s-save">Simpan · 保存</button></div>' : '<div class="msg ok">Paparan sahaja. 只供查看。</div>');
     main(html);
@@ -800,7 +801,7 @@
       Array.prototype.forEach.call($('pt-chips').querySelectorAll('button[data-x]'), function (b) {
         b.onclick = function () {
           var x = b.getAttribute('data-x'), n = dipakai()[x] || 0;
-          if (n) { alert(n + ' murid sedang memilih pertandingan ini. Tukar pilihan mereka dahulu.\n有 ' + n + ' 位学生选了这个比赛，请先改掉。'); return; }
+          if (n) { alert(dwiT(n + ' murid sedang memilih pertandingan ini. Tukar pilihan mereka dahulu.', '有 ' + n + ' 位学生选了这个比赛，请先改掉。')); return; }
           PER = PER.filter(function (y) { return y !== x; }); c.ahli.forEach(function (a) { if (bersih(a.p) === x) a.p = null; }); simpanPer(); lukis();
         };
       });
@@ -828,14 +829,14 @@
     $('s-save').onclick = async function () {
       var data = rows.map(baca);
       var sep = data.filter(function (r) { return KKSAS.keadaan(r) === 'separuh'; });
-      if (sep.length) { msg('Lengkapkan ketiga-tiga ruangan bagi ' + sep.length + ' murid (bertanda merah). 有 ' + sep.length + ' 位学生的比赛、级别、名次三项没填齐（红色底）。', 'err'); return; }
+      if (sep.length) { msg(dwi('Lengkapkan ketiga-tiga ruangan bagi ' + sep.length + ' murid (bertanda merah).', '有 ' + sep.length + ' 位学生的比赛、级别、名次三项没填齐（红色底）。'), 'err'); return; }
       var naik = data.filter(KKSAS.perluNaik);
-      if (naik.length && !confirm(naik.length + ' murid 🟡/🔴 masih sasaran peringkat Sekolah. Cadangan sekurang-kurangnya Zon / Daerah. Simpan juga?\n' + naik.length + ' 位 🟡/🔴 学生目标还是校级，建议至少区级。照样保存？')) return;
+      if (naik.length && !confirm(dwiT(naik.length + ' murid 🟡/🔴 masih sasaran peringkat Sekolah. Cadangan sekurang-kurangnya Zon / Daerah. Simpan juga?', naik.length + ' 位 🟡/🔴 学生目标还是校级，建议至少区级。照样保存？'))) return;
       var b = this; b.disabled = true;
       try {
         c = await rpc('kk_sasaran_simpan', { p_kumpulan: id, p: data.map(function (r) { return { no: r.no, p: r.p, pr: r.pr, pc: r.pc }; }) });
         var n = data.filter(function (r) { return KKSAS.keadaan(r) === 'lengkap'; }).length;
-        msg('✓ Disimpan 已保存（' + n + ' / ' + data.length + '）', 'ok');
+        msg('✓ Disimpan 已保存 (' + n + ' / ' + data.length + ')', 'ok');
       } catch (e) { msg(esc(errText(e)), 'err'); }
       b.disabled = false;
     };
@@ -874,7 +875,7 @@
         var l = list.filter(function (x) { return !c[0] || x.kat === c[0]; });
         if (c[0] && !l.length) return '';
         var d = l.filter(siap).length;
-        return '<button type="button" class="' + (RK.kat === c[0] ? 'on' : '') + '" data-k="' + c[0] + '">' + c[2] + ' <span>' + d + '/' + l.length + '</span></button>';
+        return '<button type="button" class="' + (RK.kat === c[0] ? 'on' : '') + '" data-k="' + c[0] + '">' + c[1] + ' ' + c[2] + ' <span>' + d + '/' + l.length + '</span></button>';
       }).join('') + '</div>' +
         '<label class="chk" style="margin:4px 2px 10px"><input type="checkbox" id="only"' + (RK.belum ? ' checked' : '') + '> ' + (H ? 'Tunjuk yang belum sahaja 只看未点名' : 'Tunjuk yang belum sahaja 只看未交') + '</label>';
       if (!H && !lj.length) h += '<div class="mut" style="margin:-4px 2px 10px">Tiada jadual dalam Takwim untuk tarikh ini; semua unit ditunjukkan. 这天不在日程里，列出全部。</div>';
@@ -889,17 +890,17 @@
       h += tunjuk.length ? tunjuk.map(function (g) {
         var d = g.l.filter(function (i) { return siap(list[i]); }).length, n = g.l.length, ok = d === n;
         var key = RK.sek + ':' + g.unit, buka = RK.buka[key];
-        var badan = H ? '<table class="r"><tr><th>Kumpulan 组</th><th>Guru 老师</th><th>Status</th></tr>' + g.l.map(function (i) {
+        var badan = H ? '<table class="r"><tr><th>Kumpulan 组</th><th>Guru 老师</th><th>Status 状态</th></tr>' + g.l.map(function (i) {
             var r = rows[i]; if (RK.belum && siapH(r)) return '';
-            var st = !r.dihantar ? '<span class="pill p-no">未点名</span>' : r.tiada ? '<span class="pill p-off">Tiada</span>' : '<span class="pill p-ok">✓ ' + r.hadir + '/' + r.jumlah + '</span>';
-            return '<tr class="rw" data-i="' + i + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua' : r.no + ' · ' + esc(r.label).replace('Tahun ', 'T')) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + st + '</td></tr>';
+            var st = !r.dihantar ? '<span class="pill p-no">Belum 未点名</span>' : r.tiada ? '<span class="pill p-off">Tiada 没活动</span>' : '<span class="pill p-ok">✓ ' + r.hadir + '/' + r.jumlah + '</span>';
+            return '<tr class="rw" data-i="' + i + '" style="cursor:pointer"><td>' + (r.no === 0 ? 'Semua 全体' : r.no + ' · ' + esc(r.label)) + '</td><td>' + esc(r.guru || '—') + '</td><td>' + st + '</td></tr>';
           }).join('') + '</table>'
-          : '<table class="r"><tr><th>Tahun</th><th>Status</th></tr>' + g.l.map(function (i) {
+          : '<table class="r"><tr><th>Tahun 年级</th><th>Status 状态</th></tr>' + g.l.map(function (i) {
             var x = lsel[i]; if (RK.belum && siapL(x)) return '';
             var st = x.status === 'dihantar' ? '<span class="pill p-ok">✓ ' + esc(x.masa || '') + '</span>' +
                 (x.fail && x.fail.pdf ? ' <a href="https://drive.google.com/file/d/' + x.fail.pdf + '/view" target="_blank">PDF</a> · <a href="https://drive.google.com/file/d/' + x.fail.opr_png + '/view" target="_blank">OPR</a>' : '')
-              : x.status === 'draf' ? '<span class="pill p-off">Draf</span>' : '<span class="pill p-no">Belum 未交</span>';
-            return '<tr class="lr" data-i="' + i + '" style="cursor:pointer"><td style="white-space:nowrap">' + esc(x.lapor.replace('Tahun ', 'T')) + '</td><td>' + st + '<br><span class="mut">' + (x.oleh ? esc(x.oleh) : 'Giliran: ' + esc(x.giliran || '—')) + '</span></td></tr>';
+              : x.status === 'draf' ? '<span class="pill p-off">Draf 草稿</span>' : '<span class="pill p-no">Belum 未交</span>';
+            return '<tr class="lr" data-i="' + i + '" style="cursor:pointer"><td style="white-space:nowrap">' + esc(x.lapor) + '</td><td>' + st + '<br><span class="mut">' + (x.oleh ? esc(x.oleh) : '<span>Giliran 轮到：</span> ' + esc(x.giliran || '—')) + '</span></td></tr>';
           }).join('') + '</table>';
         return '<details class="rk-u" data-key="' + esc(key) + '"' + (buka ? ' open' : '') + '><summary><span class="nm">' + esc(g.zh) + ' <small>' + esc(g.bm) + '</small></span>' +
           '<span class="pill ' + (ok ? 'p-ok' : d ? 'p-off' : 'p-no') + '">' + (ok ? '✓ ' : '') + d + ' / ' + n + '</span></summary>' + badan + '</details>';
@@ -929,8 +930,8 @@
     var g = await rpc('kk_guru_senarai');
     var n = g.filter(function (x) { return x.email; }).length;
     var t = '<div class="box"><b>' + n + ' / ' + g.length + '</b> guru sudah log masuk 老师已配对帐号' +
-      '<p class="mut">Jika guru tersalah pilih nama, tekan <b>Padam</b> supaya dia boleh pilih semula. 老师选错名字时按「清除」，让他重新选。<br>GB / PK tidak boleh pilih nama sendiri: tekan <b>Tetapkan</b> dan isi e-mel moe-dl mereka. 校长、副校长不能自己认领，请按「设定」填他们的 moe-dl 电邮。</p>' +
-      '<input type="search" id="q" placeholder="Cari nama… 搜索"></div><div class="box" style="padding:6px 10px"><table class="r" id="tg"><tr><th>Nama</th><th>E-mel</th><th></th></tr>' +
+      '<p class="mut">' + dwi('Jika guru tersalah pilih nama, tekan <b>Padam</b> supaya dia boleh pilih semula. GB / PK tidak boleh pilih nama sendiri: tekan <b>Tetapkan</b> dan isi e-mel moe-dl mereka.', '老师选错名字时按<b>「清除」</b>，让他重新选。校长、副校长不能自己认领，请按<b>「设定」</b>填他们的 moe-dl 电邮。') + '</p>' +
+      '<input type="search" id="q" placeholder="Cari nama… 搜索"></div><div class="box" style="padding:6px 10px"><table class="r" id="tg"><tr><th>Nama 名字</th><th>E-mel 电邮</th><th></th></tr>' +
       g.map(function (x) {
         return '<tr data-n="' + esc(x.nama) + '"><td>' + esc(x.nama) + (x.petang ? ' †' : '') + '</td><td>' + (x.email ? esc(x.email) + '<br><span class="mut">' + esc(x.masa || '') + '</span>' : '<span class="mut">—</span>') + '</td><td>' +
           (x.email ? '<button class="btn ghost" style="padding:6px 10px;font-size:13px" data-clr="' + esc(x.nama) + '">Padam 清除</button>' : '<button class="btn ghost" style="padding:6px 10px;font-size:13px" data-set="' + esc(x.nama) + '">Tetapkan 设定</button>') + '</td></tr>';
@@ -942,7 +943,7 @@
     };
     Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) {
       b.onclick = async function () {
-        var nm = b.getAttribute('data-set'), em = prompt('E-mel moe-dl untuk ' + nm + '\n' + nm + ' 的 moe-dl 电邮：', '');
+        var nm = b.getAttribute('data-set'), em = prompt(dwiT('E-mel moe-dl untuk ' + nm + ':', nm + ' 的 moe-dl 电邮：'), '');
         if (em == null) return;
         em = em.trim().toLowerCase();
         if (!/^[^\s@]+@moe-dl\.edu\.my$/.test(em)) { alert('E-mel mesti @moe-dl.edu.my. 一定要是 moe-dl 电邮。'); return; }
@@ -953,7 +954,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-clr]'), function (b) {
       b.onclick = async function () {
         var nm = b.getAttribute('data-clr');
-        if (!confirm('Padam padanan e-mel untuk ' + nm + '?\n清除 ' + nm + ' 的帐号配对？')) return;
+        if (!confirm(dwiT('Padam padanan e-mel untuk ' + nm + '?', '清除 ' + nm + ' 的帐号配对？'))) return;
         try { await rpc('kk_set_email', { p_nama: nm, p_email: '' }); showGuru(); } catch (e) { alert(errText(e)); }
       };
     });
@@ -986,7 +987,7 @@
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return showLogin();
     try { ME = await rpc('kk_saya'); }
-    catch (e) { return showLogin('Ralat: ' + errText(e)); }
+    catch (e) { return showLogin(dwiT('Ralat: ', '出错：') + errText(e)); }
     if (!ME.login) return showLogin();
     if (MODE === 'laporan') VIEW = 'laporan';
     else if (MODE === 'ajk') VIEW = 'ajk';
@@ -994,9 +995,9 @@
     else if ((ME.admin || ME.lihat) && !(ME.kumpulan || []).length) VIEW = 'ringkasan';
     route();
   }
-  if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = '报告 · SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
-  if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · 学生职位 · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
-  if (MODE === 'sasaran') { document.querySelector('header h1').textContent = 'PAJSK 2027'; document.querySelector('header .s').textContent = '学生 PAJSK 目标 · SJK (C) Kuo Kuang 2'; document.title = 'PAJSK 2027 · Kokurikulum'; }
+  if (MODE === 'laporan') { document.querySelector('header h1').textContent = 'Laporan & OPR'; document.querySelector('header .s').textContent = 'SJK (C) Kuo Kuang 2 · 2027'; document.title = 'Laporan & OPR · Kokurikulum 2027'; }
+  if (MODE === 'ajk') { document.querySelector('header h1').textContent = 'AJK Murid 2027'; document.querySelector('header .s').textContent = 'Mesyuarat Agung · SJK (C) Kuo Kuang 2'; document.title = 'AJK Murid · Kokurikulum 2027'; }
+  if (MODE === 'sasaran') { document.querySelector('header h1').textContent = 'PAJSK 2027'; document.querySelector('header .s').textContent = 'Sasaran murid · SJK (C) Kuo Kuang 2'; document.title = 'PAJSK 2027 · Kokurikulum'; }
   var qs = new URLSearchParams(location.search);
   if (qs.get('kembali') === 'tugas') { try { localStorage.setItem('kk_kembali', 'tugas'); } catch (x) {} }
   if (qs.get('error_description')) { showLogin(qs.get('error_description')); history.replaceState(null, '', location.pathname); }

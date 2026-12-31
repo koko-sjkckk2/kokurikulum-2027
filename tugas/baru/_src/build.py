@@ -102,7 +102,7 @@ out = head.replace('/*KEEP*/', keep) + body + '<script src="../../config.js"></s
 BAHASA_LIVE = True
 def bahasa(h, ada):
     h = h.replace('<!--BAHASA-->', '<button type="button" class="kkbhs"></button>' if ada else '')
-    return h.replace('<script src="../../config.js"></script>\n', '<script src="../../config.js"></script>\n<script src="../../bahasa-kamus.js?v=3"></script>\n<script src="../../bahasa.js?v=3"></script>\n') if ada else h
+    return h.replace('<script src="../../config.js"></script>\n', '<script src="../../config.js"></script>\n<script src="../../bahasa-kamus.js?v=5"></script>\n<script src="../../bahasa.js?v=5"></script>\n') if ada else h
 open('/home/claude/kokurikulum-2027/tugas/baru/index.html', 'w').write(bahasa(out, True))
 # 正式页 tugas/index.html：同一份，只改路径（tugas/ 比 tugas/baru/ 高一层）
 live = bahasa(out, BAHASA_LIVE)

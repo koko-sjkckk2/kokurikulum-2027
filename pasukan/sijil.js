@@ -17,23 +17,22 @@ function sijil() {
   SJ = { f: (lama && lama.f) || [], font: (lama && lama.font) || 'TimesRomanBold', teks: (lama && lama.teks) || '', tanpa: !!(lama && lama.tanpa),
          bg: null, W: 0, H: 0, jenis: null, bytes: null, pilih: -1, siapa: 'semua' };
   main('<button class="back" onclick="buka(' + T.id + ')">‹ Kembali 返回</button>' +
-    '<div class="box"><h2>🎓 Cetak sijil · 打印证书</h2><p class="mut">' + esc(T.nama) + ' · ' + T.ahli.length + ' murid</p>' +
-    '<h3>Cara A · Excel + Word (Mail Merge)</h3>' +
-    '<p class="mut" style="margin:0 0 8px">Muat turun Excel → buka templat sijil dalam Word → <b>Mailings › Select Recipients › Use an Existing List</b> (pilih Excel ini) → <b>Insert Merge Field</b> (Nama Murid, No. KP Murid…) → <b>Finish &amp; Merge › Print Documents</b>.<br>' +
-    '下载 Excel → 在 Word 打开证书模板 → 邮件 › 选择收件人 › 使用现有列表（选这个 Excel）→ 插入合并域（Nama Murid、No. KP Murid…）→ 完成并合并 › 打印。</p>' +
+    '<div class="box"><h2>🎓 Cetak sijil · 打印证书</h2><p class="mut">' + esc(T.nama) + ' · ' + T.ahli.length + ' murid 位学生</p>' +
+    '<h3>Cara A 方法 A： Excel + Word (Mail Merge)</h3>' +
+    '<p class="mut" style="margin:0 0 8px">' + dwi('Muat turun Excel → buka templat sijil dalam Word → <b>Mailings › Select Recipients › Use an Existing List</b> (pilih Excel ini) → <b>Insert Merge Field</b> (Nama Murid, No. KP Murid…) → <b>Finish &amp; Merge › Print Documents</b>.', '下载 Excel → 在 Word 打开证书模板 → 邮件 › 选择收件人 › 使用现有列表（选这个 Excel）→ 插入合并域（Nama Murid、No. KP Murid…）→ 完成并合并 › 打印。', '<br data-dua>') + '</p>' +
     '<button class="btn sm ghost" id="b-xlsx" onclick="xlsx()">📊 Muat turun Excel 下载 Excel</button>' +
-    '<h3 style="margin-top:18px">Cara B · Cetak terus 直接产生 PDF</h3>' +
+    '<h3 style="margin-top:18px">Cara B: cetak terus 方法 B：直接产生 PDF</h3>' +
     '<p class="mut" style="margin:0 0 8px">Muat naik sijil kosong (PDF atau gambar) daripada penganjur, letakkan nama di tempat yang betul, kemudian jana PDF untuk semua murid. 上载主办单位给的空白证书（PDF 或照片），把名字拖到正确位置，再产生全队 PDF。</p>' +
     '<input type="file" id="sj-fail" accept="application/pdf,image/*" onchange="sjMuat(this.files[0])" aria-label="Sijil kosong 空白证书"></div>' +
     '<div id="sj-kerja" hidden>' +
     '<div class="box"><div class="stage" id="sj-stage"><canvas id="sj-cv"></canvas></div>' +
     '<p class="mut" style="margin:6px 0 0">Seret kotak untuk ubah kedudukan. Pratonton guna murid pertama. 拖动方框调整位置；预览用第一位学生。</p></div>' +
     '<div class="box"><h3 style="margin-top:0">Medan 栏位</h3><div class="chips" id="sj-tambah"></div><div id="sj-alat" style="margin-top:8px"></div>' +
-    '<div id="sj-teksbox" hidden><label class="f" for="sj-teks">Teks sendiri 自订文字（sama untuk semua 全部一样）</label><input type="text" id="sj-teks" oninput="SJ.teks=this.value;sjLukis();sjSimpanTetapan()"></div>' +
+    '<div id="sj-teksbox" hidden><label class="f" for="sj-teks">Teks sendiri (sama untuk semua) 自订文字（全部一样）</label><input type="text" id="sj-teks" oninput="SJ.teks=this.value;sjLukis();sjSimpanTetapan()"></div>' +
     '<div class="two" style="margin-top:10px"><div><label class="f" for="sj-font">Huruf 字体</label><select id="sj-font" onchange="SJ.font=this.value;sjLukis();sjSimpanTetapan()">' +
     [['TimesRomanBold', 'Times Bold'], ['TimesRoman', 'Times'], ['HelveticaBold', 'Arial/Helvetica Bold'], ['Helvetica', 'Arial/Helvetica']].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></div>' +
     '<div><label class="f" for="sj-siapa">Murid 学生</label><select id="sj-siapa" onchange="SJ.siapa=this.value"><option value="semua">Semua murid 全部 (' + T.ahli.length + ')</option><option value="isi">Hanya yang sudah isi borang 只限已填同意书</option></select></div></div>' +
-    '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" id="sj-tanpa" style="width:20px;height:20px;flex:none" onchange="SJ.tanpa=this.checked;sjSimpanTetapan()"> <span><b>Cetak teks sahaja</b> (atas kertas sijil sebenar daripada penganjur) 只印文字（印在主办单位给的实体证书纸上）</span></label>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" id="sj-tanpa" style="width:20px;height:20px;flex:none" onchange="SJ.tanpa=this.checked;sjSimpanTetapan()"> <span>' + dwi('<b>Cetak teks sahaja</b> (atas kertas sijil sebenar daripada penganjur)', '<b>只印文字</b>（印在主办单位给的实体证书纸上）') + '</span></label>' +
     '<div id="sj-msg" style="margin-top:10px"></div><button class="btn full" id="sj-jana" onclick="sjJana()">🖨 Jana PDF sijil 产生证书 PDF</button></div></div>');
   $('sj-font').value = SJ.font; $('sj-tanpa').checked = SJ.tanpa; $('sj-teks').value = SJ.teks;
   if (!ST) status();
@@ -143,7 +142,7 @@ async function sjJana() {
       });
     }
     bukaBlob(new Blob([await out.save()], { type: 'application/pdf' }), namaFail('SIJIL ' + T.nama) + '.pdf');
-    $('sj-msg').innerHTML += '<div class="msg ok">✓ ' + murid.length + ' sijil. Semasa cetak, pilih saiz kertas yang sama dan skala 100% (Actual size). 打印时选同样纸张大小、缩放 100%（实际大小）。</div>';
+    $('sj-msg').innerHTML += '<div class="msg ok">✓ ' + murid.length + ' ' + dwi('sijil. Semasa cetak, pilih saiz kertas yang sama dan skala 100% (Actual size).', '张证书。打印时选同样纸张大小、缩放 100%（实际大小）。') + '</div>';
   } catch (e) { $('sj-msg').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; }
   b.disabled = false; b.textContent = t;
 }

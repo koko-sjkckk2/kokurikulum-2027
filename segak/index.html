@@ -42,7 +42,7 @@ h1{font-size:21px;line-height:1.2;margin:0;flex:1}
 #balik{background:none;border:0;color:inherit;font-size:28px;width:44px;padding:0;line-height:1}
 .contoh{background:var(--soft);color:var(--sub);font-size:13px;text-align:center;padding:6px 12px}
 </style>
-<header><div><button id="balik" aria-label="返回 Kembali">‹</button><h1 id="tajuk">SEGAK 记录<small>Rekod SEGAK &amp; BMI</small></h1></div></header>
+<header><div><button id="balik" aria-label="返回 Kembali">‹</button><h1 id="tajuk">SEGAK 记录<small>Rekod SEGAK &amp; BMI</small></h1><button type="button" class="kkbhs"></button></div></header>
 <div class="contoh" id="simpan" role="status" hidden></div>
 <style>
 .kad{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;min-height:64px}
@@ -85,6 +85,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 3px;b
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="../config.js?v=14"></script>
 <script src="norma.js?v=1"></script>
+<script>window.KK_BHS={zhDulu:1,pasang:1}</script>
+<script src="../bahasa-kamus.js?v=5"></script>
+<script src="../bahasa.js?v=5"></script>
 <script src="../hadir/sasaran.js?v=1"></script>
 <script>
 {
@@ -166,50 +169,50 @@ function okBmi(){const h=+S.cm,w=+S.kg;if(!(h>=85&&h<=195)){S.f='cm';lukisBmi();
  if(S.f==='cm'){S.f='kg';lukisBmi();return}
  const b=kiraBmi(h,w);if(!(w>=10&&w<=130)||b<9||b>45){ralat('体重好像不对，请再看','Semak berat');return}letak([h,w])}
 
-const cipKum=()=>{const g=kumpulan();return g.length<2?'':'<div class="kum" role="group" aria-label="组别 Kumpulan">'+g.map((x,i)=>{const s=x.m.every(m=>siap(m,S.u));return`<button data-g="${i}" aria-pressed="${i===S.g}" class="${i===S.g?'on':s?'siap':''}">${s?'✓ ':''}${x.n}<small>${x.b}</small></button>`}).join('')+'</div>'};
+const cipKum=()=>{const g=kumpulan();return g.length<2?'':'<div class="kum" role="group" aria-label="组别 Kumpulan">'+g.map((x,i)=>{const s=x.m.every(m=>siap(m,S.u));return`<button data-g="${i}" aria-pressed="${i===S.g}" class="${i===S.g?'on':s?'siap':''}">${s?'✓ ':''}${x.n}<small data-tetap>${x.b}</small></button>`}).join('')+'</div>'};
 // 班级多（行政、科主任）→ 先选年级，只显示那一年级；一般老师只有几班，全部直接显示
 const tahunAda=()=>[...new Set(A0.kelas.map(x=>x.tahun))].sort();
 const pilihT=()=>{const t=tahunAda();if(A0.kelas.length<=8&&!A0.semua||t.length<2)return 0;return t.includes(S.t)?S.t:t[0]};
 const cipT=()=>{const p=pilihT();return p?'<div class="thn" role="group" aria-label="年级 Tahun">'+tahunAda().map(t=>`<button data-t="${t}" aria-pressed="${t===p}" class="w${t}${t===p?' on':''}">${'一二三四五六'[t-1]}年级<small>Tahun ${t}</small></button>`).join('')+'</div>':''};
 function lukis(){
- if(S.v==='utama'){tajuk('SEGAK & BMI 记录','Rekod SEGAK & BMI'+(A0.nama?' · '+A0.nama:''));const T0={};const pt=pilihT();A0.kelas.filter(x=>!pt||x.tahun===pt).forEach(x=>(T0[x.tahun]=T0[x.tahun]||[]).push(x));
+ if(S.v==='utama'){tajuk('SEGAK & BMI 记录'+(A0.nama?' · '+A0.nama:''),'Rekod SEGAK & BMI'+(A0.nama?' · '+A0.nama:''));const T0={};const pt=pilihT();A0.kelas.filter(x=>!pt||x.tahun===pt).forEach(x=>(T0[x.tahun]=T0[x.tahun]||[]).push(x));
   V.innerHTML='<div class="row"><button data-p="1" aria-pressed="'+(S.p===1)+'" class="'+(S.p===1?'on':'')+'">第一次测试<small>Ujian 1</small></button><button data-p="2" aria-pressed="'+(S.p===2)+'" class="'+(S.p===2?'on':'')+'">第二次测试<small>Ujian 2</small></button></div>'+cipT()+
-  (A0.kelas.length?'':'<p><b>您没有负责的体育班级。</b><small class="sub">Tiada kelas PJ atas nama anda. Hubungi GPK KK. 如果不对，请联络 GPK KK。</small></p>')+
-  Object.keys(T0).map(t=>`<h2 class="wt w${t}">${'一二三四五六'[t-1]}年级 <small class="sub">Tahun ${t} · ${t<4?'BMI sahaja 只量身高体重':'SEGAK 5 ujian 五项'}</small></h2><div class="${pt?'kls2 w'+t:''}">`+T0[t].map(x=>{const n=x['siap'+S.p];return`<button class="kad" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${A0.semua?'<small>'+esc(x.guru||'还没有老师 Belum ada guru')+'</small>':''}<div class="bar"><i style="width:${n/x.jumlah*100}%"></i></div></b><span>${n===x.jumlah?'✓ ':''}${n} / ${x.jumlah} ›</span></button>`}).join('')+'</div>'+
+  (A0.kelas.length?'':'<p><b>您没有负责的体育班级。如果不对，请联络 GPK KK。<small class="sub">Tiada kelas PJ atas nama anda. Hubungi GPK KK.</small></b></p>')+
+  Object.keys(T0).map(t=>`<h2 class="wt w${t}">${'一二三四五六'[t-1]}年级 · ${t<4?'只量身高体重':'SEGAK 五项'}<small class="sub">Tahun ${t} · ${t<4?'BMI sahaja':'SEGAK 5 ujian'}</small></h2><div class="${pt?'kls2 w'+t:''}">`+T0[t].map(x=>{const n=x['siap'+S.p];return`<button class="kad" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${A0.semua?'<small>'+esc(x.guru||'还没有老师 Belum ada guru')+'</small>':''}<div class="bar"><i style="width:${n/x.jumlah*100}%"></i></div></b><span>${n===x.jumlah?'✓ ':''}${n} / ${x.jumlah} ›</span></button>`}).join('')+'</div>'+
    (A0.semua?`<div class="row"><button data-cetakt="${t}">打印全年级<small>Cetak Tahun ${t}</small></button><button data-xl="${t}">下载 Excel<small>Muat turun</small></button></div>`:'')).join('')+
   (A0.semua?'<h2>管理<small class="sub">Pentadbir</small></h2><button class="kad" data-v="guru"><b>换体育老师<small>Tukar guru PJ setiap kelas</small></b><span>›</span></button>':'')}
- else if(S.v==='guru'){tajuk('每班的体育老师','Guru PJ setiap kelas');V.innerHTML='<p class="sub">选了就保存。<small>Disimpan terus.</small></p>'+cipT()+A0.kelas.filter(x=>!pilihT()||x.tahun===pilihT()).map(x=>`<div class="tk"><b>${esc(x.kelas)}</b><select aria-label="${esc(x.kelas)}" data-tk="${esc(x.kelas)}"><option value="">—</option>${A0.guru.map(g=>`<option${g===x.guru?' selected':''}>${esc(g)}</option>`).join('')}</select></div>`).join('')} else if(S.v==='kelas'){tajuk(S.k+' · 第'+(S.p===1?'一':'二')+'次测试','Ujian '+S.p+' · '+umur()+' tahun');const M=murid();
+ else if(S.v==='guru'){tajuk('每班的体育老师','Guru PJ setiap kelas');V.innerHTML='<p class="sub">选了就保存。<small>Disimpan terus.</small></p>'+cipT()+A0.kelas.filter(x=>!pilihT()||x.tahun===pilihT()).map(x=>`<div class="tk"><b>${esc(x.kelas)}</b><select aria-label="${esc(x.kelas)}" data-tk="${esc(x.kelas)}"><option value="">—</option>${A0.guru.map(g=>`<option${g===x.guru?' selected':''}>${esc(g)}</option>`).join('')}</select></div>`).join('')} else if(S.v==='kelas'){tajuk(S.k+' · 第'+(S.p===1?'一':'二')+'次测试 · '+umur()+' 岁',S.k+' · Ujian '+S.p+' · '+umur()+' tahun');const M=murid();
   V.innerHTML='<h2 style="margin-top:4px">选测试<small class="sub">Pilih ujian</small></h2>'+ujian().map(u=>{const n=M.filter(m=>siap(m,u)).length;return`<button class="kad" data-u="${u}"><b>${UJ[u].zh}<small>${esc(UJ[u].bm)}</small><div class="bar"><i style="width:${n/M.length*100}%"></i></div></b><span>${n===M.length?'✓ ':''}${n} / ${M.length}</span></button>`}).join('')+'<button class="go" data-v="hasil">看成绩 · 打印<small>Lihat keputusan, cetak</small></button>'}
- else if(S.v==='sedia'){const u=UJ[S.u];tajuk(u.zh,S.k+' · '+u.bm);
+ else if(S.v==='sedia'){const u=UJ[S.u];tajuk(S.k+' · '+u.zh,S.k+' · '+u.bm);
   const c=(k,z,b)=>`<button data-c="${k}" aria-pressed="${S.cara===k}" class="${S.cara===k?'on':''}">${z}<small>${b}</small></button>`;
   V.innerHTML='<h2 style="margin-top:4px">怎样分组？<small class="sub">Cara kumpulan</small></h2><div class="row">'+c('semua','全班','Semua')+c('n',S.saiz+' 人一组',S.saiz+' murid')+'</div>'+(S.cara==='n'?'<p><label for="saiz">每组几位 Bilangan: </label><input id="saiz" type="number" inputmode="numeric" min="2" max="35" value="'+S.saiz+'"></p>':'')+cipKum()+
-  (u.jam?`<div class="jam"><div class="fasa">${esc(kumpulan()[S.g]?.n||'')} 一起做<small>Buat serentak</small></div><strong>${Math.floor(u.jam[0][0]/60)}:00</strong><div class="sub">${S.u==='bangku'?'节拍 96 → 等 5 秒 → 数脉搏 1 分钟，自动接着跑<small>Metronom 96 BPM, kemudian kira nadi</small>':S.u==='ringkuk'?'节拍 50，最多 25 次<small>Metronom 50 BPM, maksimum 25</small>':'时间到会响<small>Bunyi apabila tamat</small>'}</div></div><button class="go" id="mula">开始计时<small>Mula masa</small></button><p class="row"><button data-v="rekod">不用计时，直接记录<small>Terus rekod</small></button></p>`
+  (u.jam?`<div class="jam"><div class="fasa"><span>${esc(kumpulan()[S.g]?.n||'')}</span> 一起做<small>Buat serentak</small></div><strong>${Math.floor(u.jam[0][0]/60)}:00</strong><div class="sub">${S.u==='bangku'?'节拍 96 → 等 5 秒 → 数脉搏 1 分钟，自动接着跑<small>Metronom 96 BPM, kemudian kira nadi</small>':S.u==='ringkuk'?'节拍 50，最多 25 次<small>Metronom 50 BPM, maksimum 25</small>':'时间到会响<small>Bunyi apabila tamat</small>'}</div></div><button class="go" id="mula">开始计时<small>Mula masa</small></button><p class="row"><button data-v="rekod">不用计时，直接记录<small>Terus rekod</small></button></p>`
    :'<p class="sub">一位一位量，量完就记。<small>Ukur seorang demi seorang.</small></p><button class="go" data-v="rekod">开始记录<small>Mula rekod</small></button>')}
- else if(S.v==='jam'){tajuk(UJ[S.u].zh,S.k+' · '+UJ[S.u].bm);V.innerHTML='<div class="jam kira" style="padding:36px 12px"><div class="fasa" id="fasa"></div><strong id="baki" role="timer" style="font-size:112px"></strong><div class="sub">'+esc(kumpulan()[S.g].n)+' · '+ahli().length+' 位 murid</div></div><button id="stop" style="width:100%">停止，重来<small>Henti, mula semula</small></button><p class="row"><button data-v="rekod">提早结束，去记录<small>Tamat awal, rekod</small></button></p>'}
+ else if(S.v==='jam'){tajuk(S.k+' · '+UJ[S.u].zh,S.k+' · '+UJ[S.u].bm);V.innerHTML='<div class="jam kira" style="padding:36px 12px"><div class="fasa" id="fasa"></div><strong id="baki" role="timer" style="font-size:112px"></strong><div class="sub">'+esc(kumpulan()[S.g].n)+' · '+ahli().length+' 位 murid</div></div><button id="stop" style="width:100%">停止，重来<small>Henti, mula semula</small></button><p class="row"><button data-v="rekod">提早结束，去记录<small>Tamat awal, rekod</small></button></p>'}
  else if(S.v==='rekod')rekod();
  else hasil()}
 function rekod(){const u=UJ[S.u],A=ahli();if(S.cur===null||(S.cur&&!A.some(m=>m.no===S.cur)))seterus();
- tajuk(u.zh+' · '+S.k,u.bm+' · '+A.filter(m=>siap(m,S.u)).length+' / '+A.length);const m=murid().find(x=>x.no===S.cur);
+ {const kn=A.filter(m=>siap(m,S.u)).length+' / '+A.length;tajuk(u.zh+' · '+S.k+' · '+kn,u.bm+' · '+S.k+' · '+kn)};const m=murid().find(x=>x.no===S.cur);
  let h=cipKum()+(S.ucap?`<div id="ucap" aria-live="polite">${esc(S.ucap)}</div>`:'<div id="ucap" aria-live="polite" hidden></div>');
  if(!m){const g=kumpulan(),n=g.findIndex(x=>x.m.some(y=>!siap(y,S.u)));
   h+='<h2>✓ '+(g.length>1?esc(g[S.g].n):'全班')+' 记录完了<small class="sub">Kumpulan ini siap</small></h2>'+(n>=0?`<button class="go" data-lagi="${n}">下一组：${esc(g[n].n)}<small>Kumpulan seterusnya</small></button>`:'<button class="go" data-v="kelas">下一个测试<small>Ujian seterusnya</small></button>')}
  else{const i=A.indexOf(A.find(x=>x.no===m.no)),l=A.find((x,y)=>y>i&&!siap(x,S.u));
-  h+=`<div class="nama"><div><span class="sub">${m.b} · ${m.j==='L'?'男 Lelaki':'女 Perempuan'}${S.edit?' · 更正 Betulkan':''}</span><b>${esc(m.nama)}</b>${esc(m.zh)}</div><div class="lagi">${l?'下一位 Seterusnya<br>'+l.b+' '+esc(l.nama):'最后一位<br>Terakhir'}</div></div>`;
+  h+=`<div class="nama"><div><span class="sub">${m.b} · ${m.j==='L'?'男 Lelaki':'女 Perempuan'}${S.edit?' · 更正 Betulkan':''}</span><b>${esc(m.nama)}</b>${esc(m.zh)}</div><div class="lagi">${l?'下一位 Seterusnya<br>'+l.b+' '+esc(l.nama):'最后一位 Terakhir'}</div></div>`;
   if(S.u==='bmi')h+='<div class="dua"><button id="f_cm">身高 Tinggi (cm)<b></b></button><button id="f_kg">体重 Berat (kg)<b></b></button></div>';
   else if(S.u==='bangku'||S.pad)h+='<div class="papar" id="papar">–</div>';
   h+='<div id="ralat" role="alert"></div>';
   if(S.u==='bmi'||S.u==='bangku'||S.pad){h+='<div class="pad">'+[1,2,3,4,5,6,7,8,9,S.u==='bmi'?'.':'',0,'⌫'].map(d=>d===''?'<span></span>':`<button data-d="${d}"${d==='⌫'?' aria-label="删除 Padam"':''}>${d}</button>`).join('')+'</div>'+(S.u==='bmi'?'<p><button class="go" id="okbmi"></button></p>':'')}
-  else{h+='<div class="grid">';for(let n=u.dari;n<=u.hingga;n++)h+=`<button data-n="${n}">${n}</button>`;if(u.max>u.hingga)h+='<button data-lain style="grid-column:span '+(S.u==='tubi'?6:1)+';font-size:15px">'+(S.u==='tubi'?'30 以上 ke atas':'其他')+'</button>';h+='</div>'}
+  else{h+='<div class="grid">';for(let n=u.dari;n<=u.hingga;n++)h+=`<button data-n="${n}">${n}</button>`;if(u.max>u.hingga)h+='<button data-lain style="grid-column:span '+(S.u==='tubi'?6:1)+';font-size:15px">'+(S.u==='tubi'?'30 以上':'其他')+'</button>';h+='</div>'}
   h+='<div class="kaki"><button data-s="th">缺席<small>Tidak hadir</small></button>'+(S.u==='bmi'?'':'<button data-s="ke">免测<small>Dikecualikan</small></button>')+(S.u==='bangku'?'<button data-s="xh">没做完 3 分钟<small>Tidak habis</small></button>':'')+(S.akhir?'<button data-s="ub">改上一位<small>Betulkan</small></button>':'')+'</div>'}
- h+='<h2>这组名单<small class="sub">按名字可以改 · Tekan nama untuk ubah</small></h2><div class="sen">'+A.map(x=>`<button data-m="${esc(x.no)}" class="${x.no===S.cur?'kini':''}"><span>${x.b} ${esc(x.nama)}</span><span>${esc(teks(x,S.u))}</span></button>`).join('')+'</div>';
+ h+='<h2>这组名单（按名字可以改）<small class="sub">Senarai kumpulan (tekan nama untuk ubah)</small></h2><div class="sen">'+A.map(x=>`<button data-m="${esc(x.no)}" class="${x.no===S.cur?'kini':''}"><span>${x.b} ${esc(x.nama)}</span><span>${esc(teks(x,S.u))}</span></button>`).join('')+'</div>';
  V.innerHTML=h;if(m&&S.u==='bmi')lukisBmi()}
-function hasil(){const M=murid();tajuk('成绩 · '+S.k,'Keputusan · Ujian '+S.p);const bm=m=>{const b=rek(m.no).bmi;return b?kiraBmi(b[0],b[1]):null};
+function hasil(){const M=murid();tajuk('成绩 · '+S.k+' · 第'+(S.p===1?'一':'二')+'次测试','Keputusan · '+S.k+' · Ujian '+S.p);const bm=m=>{const b=rek(m.no).bmi;return b?kiraBmi(b[0],b[1]):null};
  let h='<button class="go" data-cetak>打印 / 存 PDF<small>Cetak / simpan PDF</small></button>';if(!rendah()){const G={A:0,B:0,C:0,D:0,E:0,F:0};M.forEach(m=>G[gred(jumlah(m))]++);const L=M.length-G.F,c=G.A+G.B+G.C;
-  h+='<h2 style="margin-top:4px">达标 '+(L?Math.round(c/L*100)+'%':'—')+'<small class="sub">Cergas ke atas · '+c+' / '+L+' 位做完 lengkap</small></h2><div class="gr">'+Object.keys(G).map(k=>`<div><b>${G[k]}</b>${k==='F'?'未完成<small>Belum</small>':k}</div>`).join('')+'</div>'}
+  h+='<h2 style="margin-top:4px">达标 '+(L?Math.round(c/L*100)+'%':'—')+' · '+c+' / '+L+' 位做完<small class="sub">Cergas ke atas '+(L?Math.round(c/L*100)+'%':'—')+' · '+c+' / '+L+' lengkap</small></h2><div class="gr">'+Object.keys(G).map(k=>`<div><b>${G[k]}</b>${k==='F'?'未完成<small>Belum</small>':k}</div>`).join('')+'</div>'}
  else{const G=[0,0,0,0];M.forEach(m=>{const b=bm(m);if(b)G[statusBmi(m.j,umur(),b)]++});h+='<div class="gr" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+G.map((n,i)=>`<div><b>${n}</b>${ST[i][0]}<small>${ST[i][1]}</small></div>`).join('')+'</div>'}
  const U=ujian(),kr=M.filter(m=>U.some(u=>!(u in rek(m.no)))&&!(rek(m.no).ke&&rek(m.no).bmi));
- h+='<h2>还没做完：'+kr.length+' 位<small class="sub">Belum lengkap: '+(kr.map(m=>m.b).join(', ')||'—')+'</small></h2>';
- h+='<table><thead><tr><th>学生<br>Murid</th><th>BMI</th>'+(rendah()?'<th>状态<br>Status</th>':'<th>踏台<br>NTB</th><th>俯卧<br>TT</th><th>仰卧<br>RT</th><th>前屈<br>JM</th><th>总分<br>Skor</th><th>等级<br>Gred</th>')+'</tr></thead><tbody>'+M.map(m=>{const b=bm(m),j=jumlah(m),r=rek(m.no);return'<tr><td>'+m.b+' '+esc(m.zh||m.nama)+(r.th?'<small class="sub">缺席 TH</small>':r.ke?'<small class="sub">免测 KC</small>':'')+'</td><td>'+(b?b.toFixed(1)+(rendah()?'':'<small class="sub">'+ST[statusBmi(m.j,umur(),b)][0]+'</small>'):'–')+'</td>'+(rendah()?'<td>'+(b?ST[statusBmi(m.j,umur(),b)].join(' '):'–')+'</td>':['bangku','tubi','ringkuk','jangkau'].map(u=>'<td>'+(mk(m,u)??'–')+'</td>').join('')+'<td>'+(j??'–')+'</td><td><b>'+(j===null?'–':gred(j))+'</b></td>')+'</tr>'}).join('')+'</tbody></table>';
+ h+='<h2>还没做完：'+kr.length+' 位<small class="sub">Belum lengkap: '+kr.length+'</small></h2><p class="sub">'+(kr.map(m=>m.b).join(', ')||'—')+'</p>';
+ h+='<table><thead><tr><th>学生 Murid</th><th>BMI</th>'+(rendah()?'<th>状态 Status</th>':'<th><span data-l="zh">踏台<br></span>NTB</th><th><span data-l="zh">俯卧<br></span>TT</th><th><span data-l="zh">仰卧<br></span>RT</th><th><span data-l="zh">前屈<br></span>JM</th><th>总分 Skor</th><th>等级 Gred</th>')+'</tr></thead><tbody>'+M.map(m=>{const b=bm(m),j=jumlah(m),r=rek(m.no);return'<tr><td>'+m.b+' '+esc(m.zh||m.nama)+(r.th?'<small class="sub">缺席 TH</small>':r.ke?'<small class="sub">免测 KC</small>':'')+'</td><td>'+(b?b.toFixed(1)+(rendah()?'':'<small class="sub">'+ST[statusBmi(m.j,umur(),b)][0]+'</small>'):'–')+'</td>'+(rendah()?'<td>'+(b?ST[statusBmi(m.j,umur(),b)].join(' '):'–')+'</td>':['bangku','tubi','ringkuk','jangkau'].map(u=>'<td>'+(mk(m,u)??'–')+'</td>').join('')+'<td>'+(j??'–')+'</td><td><b>'+(j===null?'–':gred(j))+'</b></td>')+'</tr>'}).join('')+'</tbody></table>';
  V.innerHTML=h}
 
 const cari=k=>K[k]||{};

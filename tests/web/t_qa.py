@@ -9,7 +9,7 @@ SB = """window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{se
  rpc:(f,a)=>fetch('https://x.test/'+f,{method:'POST',body:JSON.stringify(a||{})}).then(async r=>r.ok?{data:await r.json()}:{error:await r.json()})})}"""
 p = sync_playwright().start(); br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
 def buka(url, rpc, gs=None):
-    pg = br.new_page(viewport={'width': 390, 'height': 800}); pg.calls = []; pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)))
+    pg = br.new_page(viewport={'width': 390, 'height': 800}); pg.calls = []; pg.errs = []; pg.add_init_script("localStorage.setItem('kk_bahasa', 'dua')"); pg.on('pageerror', lambda e: pg.errs.append(str(e)))
     def r1(r):
         f = r.request.url.split('/')[-1]; b = json.loads(r.request.post_data or '{}'); pg.calls.append((f, b)); d = rpc(f, b)
         r.fulfill(status=200, headers={'access-control-allow-origin': '*'}, content_type='application/json', body=json.dumps(d))
