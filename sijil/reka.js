@@ -17,11 +17,9 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
     bhg.forEach(function (b) { String(b[1]).split('').forEach(function (c) { var g = H[b[0]][c]; if (!g) return; if (g[1]) o.push({ t: 'p', d: g[1], x: cx, y: y, s: sz / 1000, warna: warna, a: op.a }); cx += g[0] * sz / 1000 + ls; }); });
   }
   var up = function (s) { return String(s || '').toUpperCase().replace(/[’‘`]/g, "'").replace(/[–—]/g, '-'); };
-  // 边框：细金框 + 斜角（校徽红黄）（用户 2026-12-31：不要中国风；不要黄梨、书、人等图案）
+  // 边框：左上、右下弧线（校徽红黄 + 金）；用户 2026-12-31 从三款里选 2 号；不要中国风，不要黄梨、书、人等图案
   function isi(d, warna) { o.push({ t: 'p', d: d, x: 0, y: 0, s: 1, warna: warna }); }
-  kotak(0, 0, 210, 297, '#FFFDF7'); kotak(7, 7, 196, 283, null, SJ_G, .9); kotak(10, 10, 190, 277, null, SJ_G, .3);
-  isi('M7 7L51 7L7 51Z', SJ_R); isi('M55 7L61.5 7L7 61.5L7 55Z', SJ_K); isi('M64 7L65.5 7L7 65.5L7 64Z', SJ_R);
-  isi('M203 290L159 290L203 246Z', SJ_R); isi('M155 290L148.5 290L203 235.5L203 242Z', SJ_K); isi('M146 290L144.5 290L203 231.5L203 233Z', SJ_R);
+  kotak(0, 0, 210, 297, '#FFFDF7');   isi('M0.00 0.00L97.28 0.00C60.80 8.96 25.60 28.16 0.00 78.08Z', SJ_G); isi('M210.00 297.00L112.72 297.00C149.20 288.04 184.40 268.84 210.00 218.92Z', SJ_G); isi('M0.00 0.00L94.72 0.00C58.24 7.68 23.68 26.88 0.00 74.88Z', '#FFFDF7'); isi('M210.00 297.00L115.28 297.00C151.76 289.32 186.32 270.12 210.00 222.12Z', '#FFFDF7'); isi('M0.00 0.00L91.52 0.00C55.68 6.40 21.76 25.60 0.00 71.04Z', SJ_K); isi('M210.00 297.00L118.48 297.00C154.32 290.60 188.24 271.40 210.00 225.96Z', SJ_K); isi('M0.00 0.00L78.08 0.00C46.08 5.12 17.92 20.48 0.00 58.24Z', SJ_R); isi('M210.00 297.00L131.92 297.00C163.92 291.88 192.08 276.52 210.00 238.76Z', SJ_R); 
   o.push({ t: 'i', x: 30, y: 88, w: 150, h: 150, a: .1 });    // 校徽水印
   o.push({ t: 'i', x: 87, y: 22, w: 36, h: 36, a: 1 });
   teks(67.5, [['MB', 'SEKOLAH JENIS KEBANGSAAN (CINA)']], 5.4, SJ_D, { ls: .25 });
