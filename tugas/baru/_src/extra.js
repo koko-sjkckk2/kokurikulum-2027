@@ -196,10 +196,10 @@ function lagiHari(a) {
 }
 // 学校 TAKWIM 2027 的 KK 活动（用户 2026-12-23 定：才艺班表演 + 课外活动周会日；会议不放；家长页不显示）
 // 17/5、16/8 是公共假期 / 补假，20/12 是年终假期，所以不列；日期改了直接改这里再跑 build.py
-var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: '星期五' }].concat([
+var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: 'Jumaat 星期五' }].concat([
   ['01-18', 'TKRS 少年军'], ['02-15', 'Pengakap 童子军'], ['03-15', 'BSMM 红新月会'], ['04-19', 'Pancaragam 管乐团'], ['06-21', 'St. John 圣约翰'],
   ['07-19', 'TKRS 少年军'], ['09-20', 'BSMM 红新月会'], ['10-18', 'Pancaragam 管乐团'], ['11-15', 'St. John 圣约翰']
-].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: '星期一 · ' + x[1] }; }));
+].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: 'Isnin 星期一 · ' + x[1] }; }));
 var DATANG_SEMUA = false;
 function datangPapar(l) {
   var el = document.getElementById('datang'), had = 3;
@@ -208,9 +208,9 @@ function datangPapar(l) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     var url = /^https?:\/\//i.test(a.url || '') ? a.url : '';
     return '<div class="ev1' + (a.rutin ? ' rutin' : '') + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><b>' + esc(a.zh || a.nama) + ' <span class="lg">' + lagiHari(a) + '</span></b>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      '<div class="kn"><b>' + (a.zh ? dwi(esc(a.nama), esc(a.zh)) : esc(a.nama)) + ' <span class="lg">' + lagiHari(a) + '</span></b>' + (a.zh ? '<div class="sm" data-dua>' + esc(a.nama) + '</div>' : '') +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') +
-      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">打开文件 ›</a>' : '') + '</div></div>';
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka dokumen 打开文件 ›</a>' : '') + '</div></div>';
   }).join('') + (l.length > had ? '<button type="button" class="semua">' + (DATANG_SEMUA ? 'Tutup 收起' : 'Lihat semua ' + l.length + ' 查看全部') + '</button>' : '');
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
@@ -256,7 +256,7 @@ function bulanPapar() {
   el.innerHTML = '<h3>📅 AKTIVITI AKAN DATANG · 接下来的活动</h3><div class="bw">' + l.map(function (a, i) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     return '<div class="bs' + (i === BULAN.i ? ' on' : '') + (a.rutin ? ' rutin' : '') + '" aria-hidden="' + (i !== BULAN.i) + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><b>' + esc(a.zh || a.nama) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      '<div class="kn"><b>' + (a.zh ? dwi(esc(a.nama), esc(a.zh)) : esc(a.nama)) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm" data-dua>' + esc(a.nama) + '</div>' : '') +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') + '</div></div>';
   }).join('') + '</div><div class="bd">' + l.map(function (a, i) { return '<span class="dot' + (i === BULAN.i ? ' on' : '') + '"></span>'; }).join('') +
     '</div><span class="lagi">Lihat semua 查看全部 ›</span>';

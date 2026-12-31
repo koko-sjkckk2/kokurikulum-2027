@@ -94,7 +94,7 @@ def sesi(token, expires_in=3600, refresh='R1'):
 PASS = [0]; FAIL = [0]
 def test(name, fn):
     try: fn(); PASS[0] += 1; print('ok   ' + name)
-    except Exception as e: FAIL[0] += 1; print('FAIL ' + name + '\n     ' + str(e)[:300])
+    except Exception as e: FAIL[0] += 1; print('FAIL ' + name + '\n     ' + str(e)[:1500])
 def done():
     print('WEB tests: %d passed, %d failed' % (PASS[0], FAIL[0]))
     if FAIL[0]: raise SystemExit(1)

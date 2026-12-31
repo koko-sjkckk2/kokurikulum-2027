@@ -11,6 +11,14 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 🌐 换语言 中文 / BM（2026-12-31，**只在预览页 tugas/baru/，正式页还没有**）
+- 用户要：右上角一个按钮，按一下换语言；**只有中文和国文，没有英文**；打开先显示中文；手机记住（localStorage kk_bahasa）
+- `bahasa.js`（切换：原本「BM 中文」写在一起的字只显示一种）+ `bahasa-kamus.js`（对照表 kata / unit / corak，改字改这里，再把 build.py 的 ?v= 加 1）。整段两种语言分开写用 `dwi(bm, zh)`；重复的小字加 `data-dua`；不要碰的内容加 `data-asal`。选单会先补 value → 存进资料表的值不变
+- 不翻译：人名、地点名、通告内容、FB 文案、正式打印（#print）、报告 / 委任信
+- `tugas/baru/_src/build.py` 从现在起**没加 --live 只写预览页**。用户确认后：BAHASA_LIVE 改 True，再跑 `--live`；现有测试要先设 kk_bahasa 或改成对应语言
+- 还没做：hadir/（点名、报告、AJK、PAJSK）、pasukan/、segak/。家长页不做
+- 测试：tests/web/t_bahasa.py（每页两种语言各看一次，漏翻译会失败）
+
 ## 👩‍🏫 老师调走 · 重新分配（2026-12-23，用户确认后已改线上 + Sheet）
 - 五位调走：LOH FONG YEE、TEO BOON LEE、CHANG AI LENG、TON MEE LAN、LEE CHEOW YIN（没有新老师进来）→ kk_guru 已删，DATA KOKURIKULUM 2027 的 Tugasan Guru / Tugasan Aktiviti 已改
 - 篮球：Ketua LEE CHEW HUAN（秋芳）、副 KEK PEI SHI、三年级组 NGOI FEE MIN（慧敏，从足球调来）；足球五年级组 → Ketua LIAW YIEN WEA。女篮：Ketua TEOH WOON CHYI、副 CHONG ERN PING
