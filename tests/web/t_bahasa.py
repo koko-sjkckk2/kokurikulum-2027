@@ -82,6 +82,7 @@ with sync_playwright() as p:
         assert not errs, errs; ctx.close()
     test('换语言不影响存进资料表的值', t4)
     def t5():
+        ctx, pg, errs = buka(w=1200); n = pg.eval_on_selector_all('.side a.n', 'l => l.map(a => a.textContent.trim())'); assert not [x for x in n if ' · ' in x], n; ctx.close()
         for w in (390, 1200):
             ctx, pg, errs = buka(w=w, hash='#/guru'); assert btn(pg).count() == 1; btn(pg).click()
             t = pg.inner_text('#pguru'); assert 'Tugas' in t and 'Ketua' in t, t
