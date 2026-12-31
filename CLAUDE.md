@@ -13,8 +13,8 @@
 
 ## 🧪 开学前检查 + 清测试资料（2026-12-31）
 - 修正：① 家长查询加「新插班生」按钮（学号 + 全名；kk_semak_atas 也查得到不在 `students` 的三、四年级）② `kk_baru_ic(no, ic)`：插班生名单可补身份证（还没有 → 任何老师；更正 → 加的老师 / 管理员），30/12 加的 27 位等老师补 ③ `kk_hari_kk()`：kk_takwim 有活动的日期老师才可点名 / 交报告，其他日期只限管理员（hadir 显示下一次活动；kk_rumah.seterus）④ TELE_HURUF = 70 班（没有 3J、5N）
-- 已清：FB 待发文 2；「测试 1A」已停用（Sah = Tidak）。**资料库还没清**（Supabase 删除要用户在弹窗按确认，2026-12-31 超时）：点名 1（kk_sesi 4）、报告 3（5、11、14）、AJK 48（kumpulan 1–3）、代表队 3（1–3），用户已同意清。备份 Drive 11 SANDARAN「sandaran_sebelum_padam_ujian_2026-12-31.json」。Drive 的测试文件夹要用户自己移垃圾桶（连接器没权限）
-- 比赛记录 2 笔（真证书）留着，等用户说留或删。学号 25010 = 7/9/2026 已转校（来源「2026 转出」），`students` 里 17 位已转出的没删
+- **测试资料已全部清掉**（2026-12-31 用户确认）：点名 1、报告 3、AJK 48、代表队 3、FB 待发文 2、比赛记录 2（WANG KOK YI 太极、学校 Khatam Al-Quran；记在 Log Padam）；「测试 1A」已停用（Sah = Tidak）。备份 Drive 11 SANDARAN「sandaran_sebelum_padam_ujian_2026-12-31.json」。Drive 的测试文件夹和 2 张证书要用户自己移垃圾桶（连接器没权限，链接已给）
+- 学号 25010 = 7/9/2026 已转校（来源「2026 转出」），`students` 里 17 位已转出的没删
 - 转进 / 转出名单（Drive，g-38010116）：「2027 转进 MURID TUKAR MASUK」19eNoCcfxFtWuWARQsiX6KUr1fNIakvx3w3rsxtLkGZE、「2027 转出 MURID TUKAR KELUAR」1ZQMiOpa7zo9GZTkxmuowXAQ1m0J3JfTtryq6EZykpwo、「2026 转出」1-zUFhDHfxhL57_eUI2XBgA_p_qsZbPQyl-xk1tCEJF8（里面有 IC、电话：只读需要的栏）
 - 网页测试档最后一定要有 `done()`，不然失败也当通过
 
