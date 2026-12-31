@@ -118,7 +118,7 @@ begin
       select jsonb_build_object('no', a.no, 'nama', min(a.nama), 'zh', min(a.zh), 'kelas', min(a.kelas), 'j', min(a.j),
                'masa', to_char(max(a.baru) at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'),
                'oleh', coalesce((select g.nama from kk_guru g where lower(g.email) = min(a.baru_oleh) limit 1), min(a.baru_oleh), ''),
-               'padam', adm or min(a.baru_oleh) = saya,
+               'padam', adm or min(a.baru_oleh) = saya, 'ic', exists (select 1 from kk_ic i where i.no = a.no),
                'aktiviti', jsonb_agg(jsonb_build_object('unit', a.unit_id, 'zh', u.zh, 'no', k.no, 'guru', coalesce(k.guru, '')) order by u.susunan)) x
       from kk_ahli a join kk_kumpulan k on k.id = a.kumpulan_id join kk_unit u on u.id = a.unit_id
       where a.baru is not null group by a.no
@@ -126,7 +126,7 @@ begin
       select jsonb_build_object('no', r.no, 'nama', r.nama, 'zh', r.zh, 'kelas', r.kelas, 'j', r.j,
                'masa', to_char(r.baru at time zone 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI'), 'aktiviti', '[]'::jsonb,
                'oleh', coalesce((select g.nama from kk_guru g where lower(g.email) = r.baru_oleh limit 1), r.baru_oleh, ''),
-               'padam', adm or r.baru_oleh = saya)
+               'padam', adm or r.baru_oleh = saya, 'ic', exists (select 1 from kk_ic i where i.no = r.no))
       from kk_murid_rendah r where r.baru is not null) s), '[]'::jsonb);
 end $$;
 
@@ -158,5 +158,25 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke execute on function kk_baru_pilihan(text), kk_baru_tambah(jsonb), kk_baru_senarai(), kk_baru_padam(text) from public, anon;
-grant execute on function kk_baru_pilihan(text), kk_baru_tambah(jsonb), kk_baru_senarai(), kk_baru_padam(text) to authenticated;
+-- 2026-12-31：补插班生的身份证（代表队同意书用 IC 找孩子）。只存指纹。
+--  还没有 → 任何老师都可以补；已经有 → 只有加的老师自己或管理员可以更正
+create or replace function kk_baru_ic(p_no text, p_ic text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_ic text := kk_ic_hash(p_ic); saya text := lower(coalesce(auth.jwt() ->> 'email', '')); oleh text;
+begin
+  if not kk_tugas_boleh() then raise exception 'Sila log masuk dengan akaun MOE. 请用 MOE 帐号登入。'; end if;
+  select coalesce(q.baru_oleh, '') into oleh from (
+    select baru_oleh from kk_ahli where no = p_no and baru is not null
+    union all select baru_oleh from kk_murid_rendah where no = p_no and baru is not null) q limit 1;
+  if not found then raise exception 'Bukan murid baru / tidak dijumpai. 找不到这位插班生。'; end if;
+  if length(coalesce(kk_ic_norm(p_ic), '')) < 6 or v_ic is null then raise exception 'Sila isi No. KP / MyKid murid. 请填学生的身份证号码。'; end if;
+  if exists (select 1 from kk_ic where no = p_no) and not kk_admin() and oleh <> saya then
+    raise exception 'No. KP sudah ada. Hanya guru yang menambah atau pentadbir boleh ubah. 已经有身份证号码，只有加的老师或管理员可以更正。';
+  end if;
+  if exists (select 1 from kk_ic where hash = v_ic and no <> p_no) then raise exception 'No. KP ini sudah didaftarkan untuk murid lain. 这个身份证号码已经属于另一位学生。'; end if;
+  insert into kk_ic (no, hash) values (p_no, v_ic) on conflict (no) do update set hash = excluded.hash, dikemaskini = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke execute on function kk_baru_pilihan(text), kk_baru_tambah(jsonb), kk_baru_senarai(), kk_baru_padam(text), kk_baru_ic(text, text) from public, anon;
+grant execute on function kk_baru_pilihan(text), kk_baru_tambah(jsonb), kk_baru_senarai(), kk_baru_padam(text), kk_baru_ic(text, text) to authenticated;

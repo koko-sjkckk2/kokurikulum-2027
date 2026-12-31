@@ -116,8 +116,8 @@
 <script src="../config.js?v=13"></script>
 <script src="../hadir/sasaran.js?v=1"></script>
 <script>window.KK_BHS={pasang:1}</script>
-<script src="../bahasa-kamus.js?v=7"></script>
-<script src="../bahasa.js?v=7"></script>
+<script src="../bahasa-kamus.js?v=8"></script>
+<script src="../bahasa.js?v=8"></script>
 <script>
 (function () {
   var CFG = window.KK_CONFIG || {};
@@ -217,9 +217,14 @@
   }
 
   var SLOT_BM = { '运动与球类': 'Sukan & Permainan', '学会': 'Kelab & Persatuan', '制服团体': 'Badan Beruniform' };
-  function takwimBox(t) {
-    if (!t) return '<div class="msg warn">Tarikh ini tiada dalam Takwim Kokurikulum 2027 — boleh digunakan untuk ujian. 这天不在课外活动日程里，可以拿来测试（所有单位都会列出）。</div>';
-    if (!t.aktif) return '<div class="msg warn">Tiada aktiviti pada hari ini 这天没有活动<span>' + (t.catatan ? '：' + esc(t.catatan) : '') + '</span></div>';
+  var BUKAN_HARI = '<div class="msg warn">Tiada aktiviti kokurikulum pada tarikh ini, tidak boleh hantar. 这天没有课外活动，不能提交。</div>';
+  function takwimBox(t, seterus) {
+    if (!t || !t.aktif) {   // 2026-12-31：没有活动的日期老师不能提交，只限管理员
+      var h = '<div class="msg warn">Tiada aktiviti kokurikulum pada hari ini 这天没有课外活动' + (t && t.catatan ? '<span>：' + esc(t.catatan) + '</span>' : '') + '<br>' +
+        (ME.admin ? 'Hanya pentadbir boleh hantar pada tarikh ini. 这天只有管理员可以提交。' : 'Tidak boleh ambil kehadiran atau hantar laporan. 不能点名或交报告。');
+      if (seterus) { var p = String(seterus).split('-'), d = p[2] + '/' + p[1] + '/' + p[0]; h += '<br>' + dwi('Aktiviti seterusnya: ' + d + ' (' + dayName(seterus) + ')', '下一次活动：' + d + '（' + dayName(seterus) + '）'); }
+      return h + '</div>';
+    }
     return '<div class="msg ok">' + dwi('<b>Minggu ' + esc(String(t.minggu).replace('M', '')) + '</b> · Slot 1 (7.10–8.10): ' + esc(SLOT_BM[t.slot1] || t.slot1) + ' · Slot 2 (8.10–9.10): ' + esc(SLOT_BM[t.slot2] || t.slot2),
       '<b>第 ' + esc(String(t.minggu).replace('M', '')) + ' 周</b> · 第一节 (7.10–8.10)：' + esc(t.slot1) + ' · 第二节 (8.10–9.10)：' + esc(t.slot2)) + (t.catatan ? ' · ' + esc(t.catatan) : '') + '</div>';
   }
@@ -239,7 +244,7 @@
     var r = await rpc('kk_rumah', { p_tarikh: TARIKH }); LAPMAP = r.laporan;
     var t = r.takwim, ks = ME.kumpulan || [];
     var aktif = function (k) { return !t || !t.aktif || k.kat === t.slot1 || k.kat === t.slot2; };
-    var html = takwimBox(t);
+    var html = takwimBox(t, r.seterus);
     if (!ks.length) html += '<div class="box">Tiada kumpulan untuk anda. 你没有负责的组，请联络 GPK KK。</div>';
     var on = ks.filter(aktif), off = ks.filter(function (k) { return !aktif(k); });
     var last = '';
@@ -272,7 +277,7 @@
       '<div class="box" style="border-left:6px solid ' + (KC[k.kat] || '#666') + '"><div class="mut"><span data-dua>' + esc(k.zh) + ' · </span>' + (k.no === 0 ? 'Semua ahli 全体' : 'Kumpulan ' + k.no + ' · ' + esc(k.label)) + '</div>' +
       '<h2 style="margin-top:2px">' + esc(k.bm) + '</h2><div class="mut">' + dayName(TARIKH) + ' · ' + TARIKH + (k.guru ? ' · ' + esc(k.guru) : '') + '</div></div>';
     var note = '';
-    if (d.kunci) note = d.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. Hanya GPK KK boleh ubah. 已过星期五，已锁定，只有 GPK KK 可以修改。</div>';
+    if (d.kunci) note = d.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : d.bukan_hari ? BUKAN_HARI : '<div class="msg warn">Sudah dikunci selepas Jumaat. Hanya GPK KK boleh ubah. 已过星期五，已锁定，只有 GPK KK 可以修改。</div>';
     else if (d.sesi) note = '<div class="msg ok">✓ ' + dwi('Sudah dihantar oleh ' + esc(d.sesi.oleh) + ' (' + esc(d.sesi.masa) + '). Boleh diubah hingga Jumaat.', '已提交：' + esc(d.sesi.oleh) + '（' + esc(d.sesi.masa) + '）。星期五前可以修改。') + '</div>';
     else note = '<div class="msg warn">Semua murid ditanda Hadir. Tekan nama murid yang tidak hadir sahaja. 全部预设出席，只点没来的学生。</div>';
 
@@ -345,7 +350,7 @@
         '<div class="u">' + esc(k.bm) + '</div><div class="l">' + esc(k.lapor === 'Semua' ? 'Semua ahli 全体' : k.lapor) + '</div>' + gl + ' ' + st + '</button>';
     }
     var on = units.filter(aktif), off = units.filter(function (u) { return !aktif(u); });
-    var html = takwimBox(t) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab Ringkasan (mana-mana tarikh, termasuk hari ini). 管理员：请到「总览」（任何日期都可以，包括今天），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
+    var html = takwimBox(t, r.seterus) + (units.length ? on.map(card).join('') : '<div class="box">Tiada unit. 你没有负责的单位。' + (ME.admin ? '<p class="mut">Pentadbir: buka laporan mana-mana unit melalui tab Ringkasan (mana-mana tarikh, termasuk hari ini). 管理员：请到「总览」（任何日期都可以，包括今天），在报告表里点任何一行就能打开来写。</p>' : '') + '</div>');
     if (off.length) html += '<details style="margin-top:14px"><summary class="mut">Tiada dalam jadual hari ini 今天没有安排 (' + off.length + ')</summary><div class="cards" style="opacity:.7;margin-top:8px">' + off.map(card).join('') + '</div></details>';
     if (g.length) {
       var now = today();
@@ -445,7 +450,7 @@
       '<div class="fotos">' + FOTO_LBL.map(function (t, i) {
         return '<label class="foto" id="fl' + i + '"><input type="file" accept="image/*" data-i="' + i + '"' + ro + '><span>' + t + (fotoAda[i] ? '<br>✓ Sudah ada 已有' : '') + '</span><img id="fi' + i + '" alt=""></label>';
       }).join('') + '</div></div>' +
-      (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
+      (c.kunci ? (c.lihat ? '<div class="msg ok">Paparan sahaja. 只供查看。</div>' : c.bukan_hari ? BUKAN_HARI : '<div class="msg warn">Sudah dikunci selepas Jumaat. 已锁定。</div>') :
         '<div id="l-msg"></div><button class="btn full ghost" id="l-save" style="margin-bottom:8px">Simpan draf · 保存草稿</button>' +
         '<label style="display:flex;gap:10px;align-items:flex-start;background:#fff8e1;border:1px solid #f0d58c;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-weight:600;cursor:pointer"><input type="checkbox" id="l-semak" style="width:22px;height:22px;flex:none;margin-top:2px"> <span>Saya telah menyemak laporan ini (tajuk, langkah, gambar, kehadiran) dan semuanya betul. 我已检查报告（标题、步骤、照片、出席）全部正确。</span></label>' +
         '<button class="btn full" id="l-send" style="background:#2e8b57">Hantar & jana PDF + OPR · 提交并产生报告</button>' +

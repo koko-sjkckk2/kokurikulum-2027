@@ -55,5 +55,14 @@ with sync_playwright() as p:
         assert pg.inner_text('#e-check') == '' and pg.inner_text('#check-out') == '', '换年级清掉旧结果'
         ctx.close()
     test('找不到 / 没填 / 换年级', t2)
+    def t3():
+        ctx, pg, errs = buka(OK)
+        pg.click('#c-jenis button[data-t="baru"]')
+        assert pg.is_visible('#c-nama') and not pg.is_visible('#c-class'), '新插班生：学号 + 全名'
+        pg.fill('#c-no', '25999'); pg.fill('#c-nama', 'X Y'); pg.click('#b-check'); pg.wait_for_timeout(300)
+        assert pg.evaluate('window.__rpc.filter(x=>x[0]==="kk_semak_atas").length') == 1 and '红新月会' in pg.inner_text('#check-out')
+        ctx.set_default_timeout(3000); pg.set_viewport_size({'width': 360, 'height': 800}); assert pg.evaluate('document.documentElement.scrollWidth') <= 360
+        pg.screenshot(path='/tmp/atas.png'); ctx.close()
+    test('新插班生按钮', t3)
     br.close()
 done()

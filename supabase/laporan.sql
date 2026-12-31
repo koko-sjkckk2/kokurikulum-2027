@@ -151,7 +151,8 @@ begin
     'hadir', (select coalesce(sum(s.hadir), 0) from kk_sesi s where s.kumpulan_id = any(ids) and s.tarikh = p_tarikh and not s.tiada_aktiviti),
     'jumlah', (select count(*) from kk_ahli a where a.kumpulan_id = any(ids)),
     'laporan', case when l.id is null then null else to_jsonb(l) - 'oleh_email' end,
-    'kunci', (kk_terkunci(p_tarikh) and not kk_admin()) or not kk_boleh(p_kumpulan),
+    'bukan_hari', not kk_hari_kk(p_tarikh) and not kk_admin(),
+    'kunci', ((kk_terkunci(p_tarikh) or not kk_hari_kk(p_tarikh)) and not kk_admin()) or not kk_boleh(p_kumpulan),
     'lihat', not kk_boleh(p_kumpulan),
     'saya', coalesce(kk_nama_saya(), kk_email()));
 end $$;
@@ -165,6 +166,9 @@ begin
   if p_tarikh > (now() at time zone 'Asia/Kuala_Lumpur')::date then raise exception 'Tarikh belum tiba. 日期还没到。'; end if;
   if kk_terkunci(p_tarikh) and not kk_admin() then
     raise exception 'Sudah dikunci (selepas Jumaat). Sila hubungi GPK KK. 已过星期五，已锁定，请联络 GPK KK。';
+  end if;
+  if not kk_hari_kk(p_tarikh) and not kk_admin() then
+    raise exception 'Tiada aktiviti kokurikulum pada tarikh ini. Sila hubungi GPK KK. 这天没有课外活动，不能提交，请联络 GPK KK。';
   end if;
   select * into k from kk_kumpulan where id = p_kumpulan;
   insert into kk_laporan as l (unit_id, lapor, tarikh, minggu, tajuk, objektif, langkah, pikebm, sivik_nilai, sivik_elemen, refleksi, impak,
@@ -203,6 +207,7 @@ create or replace function kk_rumah(p_tarikh date) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'takwim', (select to_jsonb(t) from kk_takwim t where t.tarikh = p_tarikh),
+    'seterus', (select min(t.tarikh) from kk_takwim t where t.aktif and t.tarikh > p_tarikh),
     'sesi', coalesce((select jsonb_object_agg(s.kumpulan_id, jsonb_build_object('hadir', s.hadir, 'jumlah', s.jumlah, 'tiada', s.tiada_aktiviti,
                'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
              from kk_sesi s where s.tarikh = p_tarikh and kk_boleh(s.kumpulan_id)), '{}'::jsonb),
@@ -285,6 +290,7 @@ create or replace function kk_rumah(p_tarikh date) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'takwim', (select to_jsonb(t) from kk_takwim t where t.tarikh = p_tarikh),
+    'seterus', (select min(t.tarikh) from kk_takwim t where t.aktif and t.tarikh > p_tarikh),
     'sesi', coalesce((select jsonb_object_agg(s.kumpulan_id, jsonb_build_object('hadir', s.hadir, 'jumlah', s.jumlah, 'tiada', s.tiada_aktiviti,
                'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')))
              from kk_sesi s where s.tarikh = p_tarikh and kk_boleh(s.kumpulan_id)), '{}'::jsonb),

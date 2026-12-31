@@ -2,6 +2,7 @@
    改字：直接改这里，再把 build.py 里的 ?v= 加 1。 */
 window.KK_KAMUS = {
   kata: {
+    "✓ No. KP ada · Betulkan 已有身份证 · 更正": ["✓ 已有身份证 · 更正", "✓ No. KP ada · Betulkan"],
     "Semak Tugas": ["查任务", "Semak Tugas"],
     "查任务": ["查任务", "Semak Tugas"],
     "Pengurusan Guru": ["教师管理", "Pengurusan Guru"],

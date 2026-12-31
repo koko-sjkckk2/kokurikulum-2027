@@ -31,7 +31,7 @@ with sync_playwright() as p:
     test('入口只有 GPK 看得到', t1)
     def t2():
         ctx, pg, log, e = buka()
-        assert '3 / 72 班' in pg.inner_text('#tl-kump'), pg.inner_text('#tl-kump')
+        assert '3 / 70 班' in pg.inner_text('#tl-kump'), pg.inner_text('#tl-kump')
         pg.click('#tl-next'); assert '标题' in pg.inner_text('#tl-msg')
         pg.fill('#tl-tajuk', '2027 课外活动第一次集会'); pg.fill('#tl-isi', '日期：27/1（星期三）\n<b>不要变粗</b>'); pg.fill('#tl-url', 'https://koko.my/x')
         pg.click('#tl-tahun button[data-t="3"]'); assert '3 个班群' in pg.inner_text('#tl-kira') and '3D' in pg.inner_text('#tl-kira')
@@ -40,13 +40,13 @@ with sync_playwright() as p:
         assert not log, '还没确认不可以发'
         if SHOT: pg.screenshot(path=SHOT + '2.png', full_page=True)
         pg.dblclick('#tl-hantar'); pg.wait_for_timeout(500)
-        assert len(log) == 1 and log[0]['bil'] == 3 and len(log[0]['kelas']) == 10, log
+        assert len(log) == 1 and log[0]['bil'] == 3 and len(log[0]['kelas']) == 9, log
         assert '已发到 3' in pg.inner_text('#tl-msg') and pg.input_value('#tl-isi') == '' and not e, e
         assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'); ctx.close()
     test('写 → 预览 → 确认；连按两次只发一次', t2)
     def t3():
         ctx, pg, log, e = buka(); pg.click('button[data-sah="-9"]'); assert not log and '先选班级' in pg.inner_text('#tl-kmsg')
-        pg.click('#tl-sahsemua'); pg.wait_for_timeout(300); assert '5 / 72 班' in pg.inner_text('#tl-kump') and len(log[0]['senarai']) == 2 and not e, e; ctx.close()
+        pg.click('#tl-sahsemua'); pg.wait_for_timeout(300); assert '5 / 70 班' in pg.inner_text('#tl-kump') and len(log[0]['senarai']) == 2 and not e, e; ctx.close()
     test('确认新班群', t3)
     def t4():
         ctx, pg, log, e = buka(); assert '管理员' in pg.inner_text('#tl-rekod')
@@ -57,3 +57,4 @@ with sync_playwright() as p:
         ctx, pg, log, e = buka(putus=True); pg.fill('#tl-tajuk', 'x'); pg.fill('#tl-isi', 'y'); pg.click('#tl-tahun button[data-t="0"]'); pg.click('#tl-next'); pg.click('#tl-hantar'); pg.wait_for_timeout(400)
         assert '⚠️' in pg.inner_text('#tl-hmsg') and pg.input_value('#tl-isi') == 'y'; ctx.close()
     test('出错：内容还在、有说明', t5)
+done()

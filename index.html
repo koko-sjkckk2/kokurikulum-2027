@@ -213,7 +213,8 @@
   .jenis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .jenis button { --c: #1d5fa8; --t: #e6eef8; display: grid; gap: 2px; place-items: center; min-height: 84px; padding: 12px 8px; border-radius: 16px;
     border: 2.5px solid var(--c); background: var(--t); color: var(--c); cursor: pointer; font-family: inherit; }
-  .jenis button[data-t="56"] { --c: #b8520f; --t: #fbeee3; }
+  .jenis button[data-t="56"], .jenis button[data-t="baru"] { --c: #b8520f; --t: #fbeee3; }
+  .jenis button[data-t="baru"] { grid-column: 1 / -1; min-height: 64px; }
   .jenis button b { font-size: 22px; line-height: 1.2; }
   .jenis button small { font-size: 13px; opacity: .85; }
   .jenis button[aria-pressed="true"] { background: var(--c); color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
@@ -338,6 +339,7 @@
       <div class="jenis" id="c-jenis">
         <button type="button" data-t="34" aria-pressed="true"><b>三、四年级</b><small>Tahun 3 &amp; 4</small></button>
         <button type="button" data-t="56" aria-pressed="false"><b>五、六年级</b><small>Tahun 5 &amp; 6</small></button>
+        <button type="button" data-t="baru" aria-pressed="false"><b>新插班生</b><small>2027 年才转来 · Murid baru berpindah masuk</small></button>
       </div>
       <p style="margin:18px 0 8px;font-weight:600">② 填孩子的资料 <span class="bm">Maklumat murid</span></p>
       <div class="row2">
@@ -1004,7 +1006,7 @@
   var C_JENIS = '34';
   Array.prototype.forEach.call(document.querySelectorAll('#c-jenis button'), function (b) {
     b.addEventListener('click', function () {
-      C_JENIS = b.dataset.t; $('f-check').className = 't' + C_JENIS;
+      C_JENIS = b.dataset.t === '34' ? '34' : '56'; $('f-check').className = 't' + C_JENIS;
       Array.prototype.forEach.call(document.querySelectorAll('#c-jenis button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       $('c-34').hidden = C_JENIS !== '34'; $('c-56').hidden = C_JENIS !== '56';
       if (C_JENIS === '56') Array.prototype.forEach.call(document.querySelectorAll('#f-check .code-field'), function (el) { el.hidden = true; });

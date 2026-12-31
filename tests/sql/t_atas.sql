@@ -6,7 +6,9 @@ insert into kk_kumpulan (id, unit_id, no, guru, label) values (99501, 'U1', 3, '
   on conflict (id) do nothing;
 insert into kk_ahli (no, unit_id, kumpulan_id, nama, zh, kelas, tahun, j) values
   ('95001', 'U1', 99501, 'TAN AH KOW', '陈亚九', '5B', 5, 'L'), ('95001', 'C1', 99502, 'TAN AH KOW', '陈亚九', '5B', 5, 'L'), ('95001', 'S1', 99503, 'TAN AH KOW', '陈亚九', '5B', 5, 'L'),
-  ('94001', 'U1', 99501, 'ANAK TAHUN EMPAT', '四年级', '4A', 4, 'P');
+  ('94001', 'U1', 99501, 'ANAK TAHUN EMPAT', '四年级', '4A', 4, 'P'),
+  ('94002', 'U1', 99501, 'MURID BARU EMPAT', '新生', '4B', 4, 'P');
+insert into students (no, bm, klass) values ('94001', 'ANAK TAHUN EMPAT', '3A');
 do $$
 declare r jsonb; i int;
 begin
@@ -25,6 +27,8 @@ begin
   r := kk_semak_atas('94001', 'ANAK TAHUN EMPAT');
   assert not (r->>'ok')::boolean and r->>'msg' like '%三%四年级%', '三、四年级用原本的查询: ' || r::text;
   assert (select count(*) from lookup_failures where ip = '9.9.8.1') = 1, '名字不对算一次错；四年级那次不算';
+  r := kk_semak_atas('94002', '新生');
+  assert (r->>'ok')::boolean and jsonb_array_length(r->'aktiviti') = 1 and r->'murid'->>'kelas' = '4B', '三、四年级新插班生查得到: ' || r::text;
   for i in 1..5 loop perform kk_semak_atas('95001', 'SALAH'); end loop;
   r := kk_semak_atas('95001', 'TAN AH KOW');
   assert (r->>'ok')::boolean, '错 6 次还可以查';
@@ -38,4 +42,4 @@ begin
   assert has_function_privilege('anon', 'kk_semak_atas(text, text)', 'execute'), '家长不用登入';
 end $$;
 update settings set value = '是' where key = '公布结果';
-delete from kk_ahli where no in ('95001', '94001'); delete from kk_kumpulan where id in (99501, 99502, 99503); delete from lookup_failures where ip = '9.9.8.1';
+delete from kk_ahli where no in ('95001', '94001', '94002'); delete from students where no = '94001'; delete from kk_kumpulan where id in (99501, 99502, 99503); delete from lookup_failures where ip = '9.9.8.1';

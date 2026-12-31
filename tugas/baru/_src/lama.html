@@ -762,11 +762,27 @@ function baruSenarai() {
   rpc('kk_baru_senarai').then(baruPapar).catch(function (e) { document.getElementById('bsen').innerHTML = '<div class="none">' + esc(e.message || e) + '</div>'; });
 }
 function baruPapar(l) {
-  document.getElementById('bsen').innerHTML = (l && l.length) ? l.map(function (m) {
+  l = l || [];
+  var tIc = l.filter(function (m) { return m.ic === false; }).length;
+  l = l.filter(function (m) { return m.ic === false; }).concat(l.filter(function (m) { return m.ic !== false; }));   // 还没有身份证的排前面
+  document.getElementById('bsen').innerHTML = (l.length) ? (tIc ? '<div class="none" id="bictiada">⚠️ ' + dwi(tIc + ' murid belum ada No. KP. Sila lengkapkan supaya ibu bapa boleh isi surat kebenaran pasukan sekolah.', '有 ' + tIc + ' 位学生还没有身份证号码，请补上，不然家长填不到代表队同意书。') + '</div>' : '') + l.map(function (m) {
     return '<div class="mr"><div class="mn"><b>' + esc(m.nama) + '</b>' + (m.zh ? ' ' + esc(m.zh) : '') + ' <span class="tag">' + esc(m.kelas) + '</span> <span class="tag">' + esc(m.no) + '</span>' +
       (m.padam ? ' <button data-no="' + esc(m.no) + '" data-nama="' + esc(m.nama) + '" onclick="baruPadam(this.dataset.no, this.dataset.nama)" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button>' : '') + '</div>' +
-      '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return (U[a.unit] ? dwi(esc(U[a.unit].bm), esc(a.zh)) : esc(a.zh)) + (a.no ? ' ' + dwi('Kumpulan ' + a.no, '第' + a.no + '组') : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
+      '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return (U[a.unit] ? dwi(esc(U[a.unit].bm), esc(a.zh)) : esc(a.zh)) + (a.no ? ' ' + dwi('Kumpulan ' + a.no, '第' + a.no + '组') : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div>' + baruIcKotak(m) + '</div>';
   }).join('') : '<div class="none">Belum ada. 还没有。</div>';
+}
+function baruIcKotak(m) {   // 补 / 更正身份证（只存指纹，看不回来）
+  if (m.ic === undefined || (m.ic && !m.padam)) return '';
+  var borang = '<div class="bicb" style="display:flex;gap:8px;margin-top:6px"><input type="text" autocomplete="off" aria-label="No. KP / MyKid 身份证号码" placeholder="No. KP / MyKid 身份证号码" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px;font-size:16px">' +
+    '<button type="button" data-no="' + esc(m.no) + '" onclick="baruIc(this)" style="min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#0a7d3c;color:#fff;font-weight:700;cursor:pointer">Simpan 保存</button></div><div class="mut2 bicm" role="status"></div>';
+  return m.ic ? '<details><summary class="mut2" style="cursor:pointer;padding:6px 0">✓ No. KP ada · Betulkan 已有身份证 · 更正</summary>' + borang + '</details>' : borang;
+}
+function baruIc(btn) {
+  var kad = btn.closest('.mr'), inp = kad.querySelector('.bicb input'), msg = kad.querySelector('.bicm');
+  if (inp.value.replace(/[^0-9A-Za-z]/g, '').length < 6) { msg.textContent = dwiT('Sila isi No. KP / MyKid murid.', '请填学生的身份证号码。'); return; }
+  btn.disabled = true; msg.textContent = dwiT('Menyimpan…', '保存中…');
+  rpc('kk_baru_ic', {p_no: btn.dataset.no, p_ic: inp.value.trim()}).then(baruSenarai)
+    .catch(function (e) { btn.disabled = false; msg.textContent = e.message || String(e); });
 }
 function baruPadam(no, nama) {
   if (!confirm(dwiT('Padam murid baru ' + nama + ' (' + no + ')? Aktiviti, jawatan AJK, kehadiran, sasaran PAJSK dan senarai pasukan juga akan dipadam.',

@@ -85,3 +85,4 @@ with sync_playwright() as p:
         if SHOT: pg.screenshot(path=SHOT.replace('.png', '-pc.png'))
         assert not e, e; ctx.close()
     test('首页三个入口在照片中间、照片虚化', t8)
+done()

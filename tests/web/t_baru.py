@@ -34,5 +34,15 @@ with sync_playwright() as p:
         assert last and last[0] == 'kk_baru_tambah' and last[1]['p']['ic'] == '190505-05-5555', last
         assert pg.input_value('#bic') == '', '保存后清空 IC 格'
     test('插班生一定要填 IC，并送出', t3)
+    def t4():
+        pg.evaluate("""window.LAST=null; rpc=function(fn,a){ if(fn==='kk_baru_ic') window.LAST=a; return Promise.resolve([]); };
+          baruPapar([{no:'A1',nama:'SUDAH',kelas:'1A',masa:'',aktiviti:[],padam:false,ic:true},{no:'A2',nama:'BELUM',kelas:'1A',masa:'',aktiviti:[],padam:false,ic:false}])""")
+        t = pg.inner_text('#bsen') or pg.text_content('#bsen')
+        assert '1 位学生还没有身份证' in t and t.index('BELUM') < t.index('SUDAH'), t
+        assert pg.locator('#bsen .bicb').count() == 1, '别人加的、已经有的不能改'
+        pg.evaluate("baruIc(document.querySelector('#bsen .bicb button'))"); assert pg.evaluate('window.LAST') is None, '空的不送'
+        pg.evaluate("document.querySelector('#bsen .bicb input').value='200101-01-0001'; baruIc(document.querySelector('#bsen .bicb button'))"); pg.wait_for_timeout(200)
+        assert pg.evaluate('window.LAST') == {'p_no': 'A2', 'p_ic': '200101-01-0001'}, pg.evaluate('window.LAST')
+    test('补插班生身份证', t4)
     br.close()
 done()

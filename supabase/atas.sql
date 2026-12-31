@@ -25,7 +25,8 @@ begin
     perform note_failure();
     return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和全名（要和学校记录一样）。Murid tidak dijumpai. Sila semak nombor murid dan nama penuh.');
   end if;
-  if coalesce(m.tahun, 0) not in (5, 6) then
+  -- 2026-12-31：三、四年级的新插班生不在 students（没参加选填）→ 在这里查；其他三、四年级照旧用学号 + 2026 班级
+  if coalesce(m.tahun, 0) not in (5, 6) and exists (select 1 from students s where upper(s.no) = upper(m.no)) then
     return jsonb_build_object('ok', false, 'msg', '2027 年三、四年级请选「三、四年级」，用学号和 2026 班级查询。Tahun 3 dan 4: sila guna nombor murid dan kelas 2026.');
   end if;
   if lower(setting('公布结果')) not in ('是', 'yes', 'ya', 'true') then

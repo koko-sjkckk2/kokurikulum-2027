@@ -503,7 +503,7 @@ function fbGambar(box, x) {   // 预览：前 8 张小图（原图在 Drive）
 }
 
 /* ===== Telegram 班群通告（2026-12-23）：只有 GPK KK；写 → 预览 → 确认发送；记录、重发失败、收回 ===== */
-var TELE_HURUF = { 1: 'ABCDEFGHIJK', 2: 'ABCDEFGHIJKL', 3: 'ABCDEFGHIJ', 4: 'ABCDEFGHIJKL', 5: 'ABCDEFGHIJKLMN', 6: 'ABCDEFGHIJKMN' };   // 2027 班级（72 班）
+var TELE_HURUF = { 1: 'ABCDEFGHIJK', 2: 'ABCDEFGHIJKL', 3: 'ABCDEFGHI', 4: 'ABCDEFGHIJKL', 5: 'ABCDEFGHIJKLM', 6: 'ABCDEFGHIJKMN' };   // 2027 班级（70 班，没有 3J、5N）
 var TELE_TH = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级' };
 var TELE = null, TELE_P = {}, TELE_ID = '', TELE_SIBUK = false;   // TELE_P = 选了的班 {3A:1}
 function teleKelas(t) { return Object.keys(TELE_HURUF).filter(function (x) { return !t || x === String(t); }).reduce(function (l, x) { return l.concat(TELE_HURUF[x].split('').map(function (h) { return x + h; })); }, []); }

@@ -314,7 +314,7 @@ begin
   st := find_student(p_no, p_class);
   if st.no is null then
     perform note_failure();
-    return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和班级。Murid tidak dijumpai. Sila semak nombor murid dan kelas.');
+    return jsonb_build_object('ok', false, 'msg', '找不到这位学生，请检查学号和班级。2027 年才转来的学生请选「新插班生」。Murid tidak dijumpai. Sila semak nombor murid dan kelas. Murid yang baru berpindah masuk: pilih "Murid baru".');
   end if;
   bad := check_code(st, p_code);
   if bad is not null then return jsonb_build_object('ok', false, 'msg', bad); end if;

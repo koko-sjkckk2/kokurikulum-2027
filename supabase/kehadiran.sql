@@ -239,10 +239,20 @@ begin
     'sesi', case when s.id is null then null else jsonb_build_object(
               'tiada', s.tiada_aktiviti, 'tidak_hadir', ab, 'hadir', s.hadir, 'jumlah', s.jumlah,
               'oleh', s.oleh_nama, 'masa', to_char(s.dihantar at time zone 'Asia/Kuala_Lumpur', 'DD/MM HH24:MI')) end,
-    'kunci', (kk_terkunci(p_tarikh) and not kk_admin()) or not kk_boleh(p_kumpulan), 'lihat', not kk_boleh(p_kumpulan));
+    'bukan_hari', not kk_hari_kk(p_tarikh) and not kk_admin(),
+    'kunci', ((kk_terkunci(p_tarikh) or not kk_hari_kk(p_tarikh)) and not kk_admin()) or not kk_boleh(p_kumpulan), 'lihat', not kk_boleh(p_kumpulan));
 end $$;
 
 -- p_absen = {"学号": "Sakit / MC", ...}
+-- 2026-12-31：只有 Takwim 里有活动的日期，老师才可以点名 / 交报告；其他日期只限管理员（kk_takwim 在 laporan.sql）
+create or replace function kk_hari_kk(p_tarikh date) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return exists (select 1 from kk_takwim where tarikh = p_tarikh and aktif);
+end $$;
+revoke execute on function kk_hari_kk(date) from public, anon;
+grant execute on function kk_hari_kk(date) to authenticated;
+
 create or replace function kk_hantar(p_kumpulan int, p_tarikh date, p_tiada boolean, p_absen jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare sid int; n int; nab int := 0; k text; v text;
@@ -252,6 +262,9 @@ begin
   if p_tarikh > (now() at time zone 'Asia/Kuala_Lumpur')::date then raise exception 'Tarikh belum tiba. 日期还没到。'; end if;
   if kk_terkunci(p_tarikh) and not kk_admin() then
     raise exception 'Sudah dikunci (selepas Jumaat). Sila hubungi GPK KK. 已过星期五，已锁定，请联络 GPK KK。';
+  end if;
+  if not kk_hari_kk(p_tarikh) and not kk_admin() then
+    raise exception 'Tiada aktiviti kokurikulum pada tarikh ini. Sila hubungi GPK KK. 这天没有课外活动，不能提交，请联络 GPK KK。';
   end if;
   select count(*) into n from kk_ahli where kumpulan_id = p_kumpulan;
   insert into kk_sesi (kumpulan_id, tarikh, tiada_aktiviti, jumlah, hadir, oleh_email, oleh_nama, dihantar)

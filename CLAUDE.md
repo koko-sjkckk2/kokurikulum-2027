@@ -11,6 +11,13 @@
 - 改 Drive 里的 .docx 而保留同一链接：本地用 python-docx 改 → Apps Script 编辑器临时函数（base64 + MD5 核对）PATCH `upload/drive/v3/files/<id>?uploadType=media` → 跑完删临时函数（2026-12-20 Merentas Desa 就是这样改的）。长 base64 手抄容易错一个字，**一定先核对 SHA/MD5**
 - 本对话里接上了 Supabase 连接器（mcp__Supabase__*），之前一直是在内置浏览器的 SQL Editor 跑 SQL；要直接改线上资料库仍先问用户
 
+## 🧪 开学前检查 + 清测试资料（2026-12-31，用户确认后已做）
+- 修正：① 家长查询加「新插班生」按钮（学号 + 全名；kk_semak_atas 也查得到不在 `students` 的三、四年级）② `kk_baru_ic(no, ic)`：插班生名单可补身份证（还没有 → 任何老师；更正 → 加的老师 / 管理员），30/12 加的 27 位等老师补 ③ `kk_hari_kk()`：kk_takwim 有活动的日期老师才可点名 / 交报告，其他日期只限管理员（hadir 显示下一次活动；kk_rumah.seterus）④ TELE_HURUF = 70 班（没有 3J、5N）
+- 已清：点名 1、报告 3、AJK 48、代表队 3、FB 待发文 2；「测试 1A」已停用（Sah = Tidak）。备份 Drive 11 SANDARAN「sandaran_sebelum_padam_ujian_2026-12-31.json」。Drive 的测试文件夹要用户自己移垃圾桶（连接器没权限）
+- 比赛记录 2 笔（真证书）留着，等用户说留或删。学号 25010 = 7/9/2026 已转校（来源「2026 转出」），`students` 里 17 位已转出的没删
+- 转进 / 转出名单（Drive，g-38010116）：「2027 转进 MURID TUKAR MASUK」19eNoCcfxFtWuWARQsiX6KUr1fNIakvx3w3rsxtLkGZE、「2027 转出 MURID TUKAR KELUAR」1ZQMiOpa7zo9GZTkxmuowXAQ1m0J3JfTtryq6EZykpwo、「2026 转出」1-zUFhDHfxhL57_eUI2XBgA_p_qsZbPQyl-xk1tCEJF8（里面有 IC、电话：只读需要的栏）
+- 网页测试档最后一定要有 `done()`，不然失败也当通过
+
 ## 🌐 换语言 中文 / BM（2026-12-31，用户看过预览后说「直接做」→ **全部老师页面已上线**）
 - 右上角按钮，按一下换；**只有中文和国文，没有英文**；打开先显示中文；手机记住（localStorage kk_bahasa，所有页面共用）
 - 页面：tugas/、hadir/（点名、报告、AJK、PAJSK、总览、帐号）、pasukan/、segak/。家长页、izin/、admin 不做
