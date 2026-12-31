@@ -25,6 +25,10 @@
 - `supabase/sijil.sql`：kk_sijil、kk_sijil_murid（名字班级从名单拿，不收网页传的）、kk_sijil_kira；编号 KK2-年份-0001 生成时给、永不重用；生成要核对 versi（生成的就是看到的那版）；kk_sijil_semak 用编号查真假
 - PENYERTAAN → SIJIL PENYERTAAN，其他 → SIJIL PENCAPAIAN。测试：tests/sql/t_sijil.sql、tests/web/t_sijil.py
 
+## 📘 老师指南（2026-12-31 更新，给 6/1/2027 老师会议）
+- Canva「Kokurikulum KK2 Guide」DAHepKJSgMc（https://canva.link/avyhhnj6fyc818e），26 页：全部功能 + 真截图（假资料，用 tests/web 的 mock 拍 390×735）；颜色 = 教师红、学生金、家长绿。功能改了要改对应那一页
+- Word 版（Drive 01 BUKU PENGURUSAN，17vb8R86kGEmCRptClDsfGd3RGTc_J3HG）还是 24/12 的旧版，用户这次只要 Canva
+
 ## 🌐 换语言 中文 / BM（2026-12-31，用户看过预览后说「直接做」→ **全部老师页面已上线**）
 - 右上角按钮，按一下换；**只有中文和国文，没有英文**；打开先显示中文；手机记住（localStorage kk_bahasa，所有页面共用）
 - 页面：tugas/、hadir/（点名、报告、AJK、PAJSK、总览、帐号）、pasukan/、segak/。家长页、izin/、admin 不做
