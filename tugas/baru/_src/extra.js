@@ -123,10 +123,6 @@ function homeSaya() {
   kadMuat('minggu', mingguSaya);
   fbSemak();
   if (SAYA.admin) kadMuat('semua', semuaSekolah);
-  if (SAYA.admin) rpc('kk_sijil_tunggu').then(function (n) {   // 学校证书：等 GPK KK 批准
-    var k = document.getElementById('sjkad'); k.hidden = !(n > 0);
-    if (n > 0) k.innerHTML = '<h3>🎓 SIJIL SEKOLAH · 学校证书</h3><div class="big">' + dwi(n + ' menunggu kelulusan', n + ' 份等您批准') + '</div><span class="lagi">Buka 打开 ›</span>';
-  }).catch(function () {});
 }
 // 首页卡读取失败：显示「重试」，不用重新整理整页（2026-12-23）
 function kadMuat(id, fn) {

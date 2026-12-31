@@ -45,7 +45,7 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
   garis('M65 262L145 262', SJ_D, .35);
   teks(268, [['MB', SJ_GB]], 4.6, SJ_D); teks(273.6, [['MM', 'Guru Besar']], 4, SJ_D);
   if (x.siri) teks(281.5, [['MM', 'No. Siri: ' + x.siri]], 3.3, SJ_D);
-  if (contoh) teks(281.5, [['MB', 'CONTOH - BELUM DILULUSKAN']], 3.2, SJ_R);
+  if (contoh) teks(281.5, [['MB', 'CONTOH - BELUM DIJANA']], 3.2, SJ_R);
   return o;
 }
 function sjSvg(x, contoh) {

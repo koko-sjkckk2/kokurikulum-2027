@@ -14,7 +14,7 @@ window.KK_KAMUS = {
     "PENYERTAAN 参与": ["参与（PENYERTAAN）", "PENYERTAAN"],
     "🎓 SIJIL SEKOLAH · 学校证书": ["🎓 学校证书", "🎓 SIJIL SEKOLAH"],
     "Sijil Sekolah 学校证书": ["学校证书", "Sijil Sekolah"],
-    "校内比赛证书 · 填写 → 批准 → 打印": ["校内比赛证书 · 填写 → 批准 → 打印", "Sijil pertandingan sekolah · isi → lulus → cetak"],
+    "校内比赛证书 · 填写 → 检查 → 打印": ["校内比赛证书 · 填写 → 检查 → 打印", "Sijil pertandingan sekolah · isi → semak → cetak"],
     "Sijil": ["学校证书", "Sijil"],
     "✓ No. KP ada · Betulkan 已有身份证 · 更正": ["✓ 已有身份证 · 更正", "✓ No. KP ada · Betulkan"],
     "Semak Tugas": ["查任务", "Semak Tugas"],

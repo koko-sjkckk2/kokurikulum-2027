@@ -19,10 +19,10 @@
 - 网页测试档最后一定要有 `done()`，不然失败也当通过
 
 ## 🎓 学校证书 Sijil Sekolah（2026-12-31，用户定）
-- 只给**校内比赛**；证书**只有国文**；边框 = 左上、右下红黄金弧线（用户从三款里选 2 号；**不要中国风，不要黄梨、书、人等图案**）+ 校徽水印；**A4 直向**（用户 2026-12-31 改，不要横的）；标题 SIJIL PENCAPAIAN 金色、SIJIL PENYERTAAN 红色（用户定）；**校长亲手签**（印出来留签名位）；老师填 → 提交 → **GPK（admins 表）批准**才有编号、才能打印。行政 / Penyelaras 只能看
-- 页面 `sijil/`（Semak Tugas › 学生管理 › Sijil 图标 + 侧边菜单；GPK 首页红卡 #sjkad「N 份等您批准」= kk_sijil_tunggu）
+- 只给**校内比赛**；证书**只有国文**；边框 = 左上、右下红黄金弧线（用户从三款里选 2 号；**不要中国风，不要黄梨、书、人等图案**）+ 校徽水印；**A4 直向**（用户 2026-12-31 改，不要横的）；标题 SIJIL PENCAPAIAN 金色、SIJIL PENYERTAAN 红色（用户定）；**校长亲手签**（印出来留签名位）；**不用批准**（用户 2026-12-31 试过后改）：老师填 → 看预览 → 打勾「已检查」→「生成和打印」（kk_sijil_jana 给编号 + 自动出 PDF）；可再修改，改了要重新生成，编号不变。行政 / Penyelaras 看得到已生成的；有编号的只有 admins 可删
+- 页面 `sijil/`（Semak Tugas › 学生管理 › Sijil 图标 + 侧边菜单）
 - `sijil/reka.js` = 排版（mm），预览 SVG 和 PDF 同一份 sjSusun()；校长名字在 SJ_GB；改了把 index.html 的 reka.js?v= 加 1。`sijil/huruf.js` = Lora / Montserrat 字形路径（不用外挂字体）；PDF 用 pdf-lib（jsdelivr）
-- `supabase/sijil.sql`：kk_sijil、kk_sijil_murid（名字班级从名单拿，不收网页传的）、kk_sijil_kira；编号 KK2-年份-0001 批准时给、永不重用；退回再批准同一行保留编号；批准要核对 versi（批的就是看到的那版）；kk_sijil_semak 用编号查真假
+- `supabase/sijil.sql`：kk_sijil、kk_sijil_murid（名字班级从名单拿，不收网页传的）、kk_sijil_kira；编号 KK2-年份-0001 生成时给、永不重用；生成要核对 versi（生成的就是看到的那版）；kk_sijil_semak 用编号查真假
 - PENYERTAAN → SIJIL PENYERTAAN，其他 → SIJIL PENCAPAIAN。测试：tests/sql/t_sijil.sql、tests/web/t_sijil.py
 
 ## 🌐 换语言 中文 / BM（2026-12-31，用户看过预览后说「直接做」→ **全部老师页面已上线**）

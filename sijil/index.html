@@ -90,16 +90,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="../config.js?v=14"></script>
 <script>window.KK_BHS={}</script>
-<script src="../bahasa-kamus.js?v=9"></script>
-<script src="../bahasa.js?v=9"></script>
+<script src="../bahasa-kamus.js?v=10"></script>
+<script src="../bahasa.js?v=10"></script>
 <script src="huruf.js?v=1"></script>
-<script src="reka.js?v=7"></script>
+<script src="reka.js?v=8"></script>
 <script>
 var CFG = window.KK_CONFIG || {};
 var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: false } });
 var MURID = null, SEN = null, T = null, ED = null, LI = 0;
 var PC = [['JOHAN', '冠军'], ['NAIB JOHAN', '亚军'], ['TEMPAT KETIGA', '季军'], ['TEMPAT KEEMPAT', '第四名'], ['TEMPAT KELIMA', '第五名'], ['SAGUHATI', '安慰奖'], ['PINGAT EMAS', '金牌'], ['PINGAT PERAK', '银牌'], ['PINGAT GANGSA', '铜牌'], ['PENYERTAAN', '参与']];
-var STAT = { draf: ['p-off', 'Draf 草稿'], hantar: ['p-no', 'Menunggu kelulusan 等批准'], lulus: ['p-ok', '✓ Diluluskan 已批准'], tolak: ['p-bad', 'Dikembalikan 退回修改'] };
+var STAT = { draf: ['p-off', 'Draf 草稿'], lulus: ['p-ok', '✓ Siap, boleh cetak 已生成，可打印'] };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
@@ -107,7 +107,7 @@ function main(h) { $('main').innerHTML = h; window.scrollTo(0, 0); }
 function tk(iso) { if (!iso) return ''; var p = String(iso).split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
 function errT(e) { return (e && e.message) || String(e); }
 async function rpc(fn, a) { var r = await sb.rpc(fn, a || {}); if (r.error) throw r.error; return r.data; }
-function pil(s) { return '<span class="pill ' + STAT[s][0] + '">' + STAT[s][1] + '</span>'; }
+function pil(s) { s = s === 'lulus' ? s : 'draf'; return '<span class="pill ' + STAT[s][0] + '">' + STAT[s][1] + '</span>'; }
 function skrip(src) { return new Promise(function (ok, no) { if (window.PDFLib) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('Tiada rangkaian, cuba lagi. 网络不通，请再试。')); }; document.head.appendChild(s); }); }
 function kad(m) { return { nama: m.nama, kelas: m.kelas, acara: m.acara, pencapaian: m.pencapaian, program: T.nama, tarikh: T.tarikh, siri: m.siri }; }
 
@@ -127,13 +127,12 @@ function mintaLogin(nota) {
 async function senarai() {
   main('<div class="box">Memuatkan… 加载中…</div>');
   try { SEN = await rpc('kk_sijil_senarai'); } catch (e) { return mintaLogin(errT(e)); }
-  var L = SEN.senarai, tunggu = L.filter(function (s) { return s.status === 'hantar'; }).length;
-  main((SEN.pelulus && tunggu ? '<div class="msg warn"><b>' + dwi(tunggu + ' permohonan menunggu kelulusan anda', '有 ' + tunggu + ' 份证书等您批准') + '</b></div>' : '') +
-    '<div class="box"><p class="mut" style="margin-top:0">Isi keputusan → hantar → GPK KK luluskan → cetak sijil. 填成绩 → 提交 → 课外活动副校长批准 → 打印证书。</p>' +
+  var L = SEN.senarai;
+  main('<div class="box"><p class="mut" style="margin-top:0">Isi keputusan → semak sijil → jana dan cetak. 填成绩 → 检查证书 → 生成和打印。</p>' +
     '<button class="btn full" onclick="edit(null)">➕ Sijil baharu 做新证书</button></div>' +
     (L.length ? L.map(function (s) {
       return '<button class="card" onclick="buka(' + s.id + ')"><div class="l">' + pil(s.status) + ' · ' + tk(s.tarikh) + '</div><div class="u">' + esc(s.nama) + '</div>' +
-        '<div class="l">' + dwi(s.bil + ' sijil', s.bil + ' 张') + ' · ' + esc(s.oleh) + '</div>' + (s.status === 'tolak' && s.catatan ? '<div class="l" style="color:var(--no)">' + dwi('Sebab: ', '原因：') + '<span data-asal>' + esc(s.catatan) + '</span></div>' : '') + '</button>';
+        '<div class="l">' + dwi(s.bil + ' sijil', s.bil + ' 张') + ' · ' + esc(s.oleh) + '</div>' + '</button>';
     }).join('') : '<div class="box mut">Belum ada sijil. 还没有证书。</div>') +
     '<div class="box"><h3 style="margin-top:0">Semak nombor siri 用编号查证书</h3><div style="display:flex;gap:8px"><input type="text" id="sq" placeholder="KK2-2027-0001" autocomplete="off" aria-label="No. siri 编号" style="text-transform:uppercase"><button class="btn" onclick="semak()">Semak 查</button></div><div id="sqo" role="status"></div></div>');
 }
@@ -152,7 +151,7 @@ async function edit(s) {
   try { if (!MURID) MURID = (await rpc('kk_pasukan_murid')).murid || []; } catch (e) { return mintaLogin(errT(e)); }
   ED = s ? { id: s.id, nama: s.nama, tarikh: s.tarikh, murid: s.murid.map(function (m) { return Object.assign({}, m); }) } : { id: null, nama: '', tarikh: '', murid: [] };
   main('<button class="back" onclick="' + (s ? 'buka(' + s.id + ')' : 'senarai()') + '">‹ Kembali 返回</button>' +
-    (s && s.status === 'tolak' && s.catatan ? '<div class="msg err">' + dwi('Dikembalikan: ', '退回原因：') + '<span data-asal>' + esc(s.catatan) + '</span></div>' : '') +
+    (s && s.status === 'lulus' ? '<div class="msg warn">Selepas diubah, sijil perlu dijana dan dicetak semula. 改了以后，证书要重新生成、重新打印。</div>' : '') +
     '<div class="box"><h2>① Pertandingan 比赛</h2>' +
     '<label class="f" for="e-nama">Nama pertandingan (Bahasa Melayu) 比赛名称（写国文）*</label><input type="text" id="e-nama" maxlength="120" value="' + esc(ED.nama) + '" placeholder="cth SARINGAN SUKANTARA 2027" style="text-transform:uppercase">' +
     '<label class="f" for="e-tarikh">Tarikh 日期 *</label><input type="date" id="e-tarikh" value="' + esc(ED.tarikh) + '"></div>' +
@@ -160,7 +159,7 @@ async function edit(s) {
     '<div><label class="f" for="e-pc">Pencapaian 名次</label><select id="e-pc">' + opt('JOHAN') + '</select></div></div>' +
     '<label class="f" for="e-q">Cari murid 找学生</label><input type="search" id="e-q" placeholder="Nama / no. murid / kelas (cth 4B) 名字 / 学号 / 班级（例 4B）" oninput="cari()" autocomplete="off"><div class="res" id="e-res"></div></div>' +
     '<div class="box"><h2>③ Senarai sijil 证书名单 <span class="pill p-ok" id="e-bil"></span></h2><div id="e-sen"></div></div>' +
-    '<div id="e-msg" role="alert"></div><div class="btns"><button class="btn ghost" id="b-draf" onclick="simpan(false)">Simpan draf 存草稿</button><button class="btn" id="b-hantar" onclick="simpan(true)" style="flex:1">Hantar untuk kelulusan 提交批准</button></div>');
+    '<div id="e-msg" role="alert"></div><button class="btn full" id="b-terus" onclick="simpan()">Seterusnya: semak sijil 下一步：检查证书 ›</button>');
   lukis();
 }
 function opt(v) { return PC.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === v ? ' selected' : '') + '>' + p[0] + ' ' + p[1] + '</option>'; }).join(''); }
@@ -191,45 +190,42 @@ function lukis() {
       '<div class="two"><select onchange="ED.murid[' + i + '].pencapaian=this.value" aria-label="Pencapaian 名次">' + opt(m.pencapaian) + '</select><input type="text" maxlength="80" value="' + esc(m.acara) + '" placeholder="Acara 项目" aria-label="Acara 项目" style="text-transform:uppercase" oninput="ED.murid[' + i + '].acara=this.value.toUpperCase()"></div></div>';
   }).join('') || '<div class="mut">Belum pilih murid. 还没选学生。</div>';
 }
-async function simpan(hantar) {
-  var p = { id: ED.id, nama: $('e-nama').value, tarikh: $('e-tarikh').value, hantar: hantar, murid: ED.murid.map(function (m) { return { id: m.id || null, no: m.no, acara: m.acara, pencapaian: m.pencapaian }; }) }, g = $('e-msg');
+async function simpan() {
+  var p = { id: ED.id, nama: $('e-nama').value, tarikh: $('e-tarikh').value, murid: ED.murid.map(function (m) { return { id: m.id || null, no: m.no, acara: m.acara, pencapaian: m.pencapaian }; }) }, g = $('e-msg');
   if (!p.nama.trim() || !p.tarikh || !p.murid.length) { g.innerHTML = '<div class="msg err">Sila isi nama pertandingan, tarikh dan pilih murid. 请填比赛名称、日期，并选学生。</div>'; return; }
   if (/[\u3400-\u9fff]/.test(p.nama + p.murid.map(function (m) { return m.acara; }).join(''))) { g.innerHTML = '<div class="msg err">Sijil dalam Bahasa Melayu sahaja. Sila tulis tanpa huruf Cina. 证书只印国文，比赛名称和项目请不要写中文。</div>'; return; }
   var kunci = {}, dua = p.murid.filter(function (m) { var k = m.no + '|' + m.acara.trim(); if (kunci[k]) return true; kunci[k] = 1; })[0];
   if (dua) { var n = ED.murid.filter(function (m) { return m.no === dua.no; })[0].nama; g.innerHTML = '<div class="msg err">' + dwi('Murid sama dipilih dua kali untuk acara yang sama: ', '同一个项目重复选了同一位学生：') + esc(n) + '</div>'; return; }
-  $('b-draf').disabled = $('b-hantar').disabled = true; g.innerHTML = '';
-  try { T = await rpc('kk_sijil_simpan', { p: p }); LI = 0; papar(hantar ? '✓ Dihantar. Menunggu kelulusan GPK KK. 已提交，等课外活动副校长批准。' : '✓ Draf disimpan. 草稿已保存。'); }
-  catch (e) { g.innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; $('b-draf').disabled = $('b-hantar').disabled = false; }
+  $('b-terus').disabled = true; g.innerHTML = '';
+  try { T = await rpc('kk_sijil_simpan', { p: p }); LI = 0; papar(); }
+  catch (e) { g.innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; $('b-terus').disabled = false; }
 }
 
-/* ================= 查看 · 批准 · 打印 ================= */
+/* ================= 检查 · 生成 · 打印 ================= */
 async function buka(id, nota) {
   main('<div class="box">Memuatkan… 加载中…</div>');
   try { T = await rpc('kk_sijil_buka', { p_id: id }); LI = 0; papar(nota); }
   catch (e) { main('<button class="back" onclick="senarai()">‹ Kembali 返回</button><div class="msg err">' + esc(errT(e)) + '</div>'); }
 }
 function papar(nota) {
-  var sah = T.status === 'lulus', adil = T.pelulus && T.status === 'hantar';
+  var sah = T.status === 'lulus', boleh = T.ubah && !sah;
   main('<button class="back" onclick="senarai()">‹ Semua sijil 全部证书</button>' + (nota ? '<div class="msg ok">' + nota + '</div>' : '') +
     '<div class="box"><div>' + pil(T.status) + '</div><h2 style="margin-top:6px">' + esc(T.nama) + '</h2><div class="mut">' + tk(T.tarikh) + ' · ' + dwi(T.murid.length + ' sijil', T.murid.length + ' 张') + ' · ' + esc(T.oleh) + '</div>' +
-    (T.catatan ? '<div class="msg err" style="margin:10px 0 0">' + dwi('Dikembalikan: ', '退回原因：') + '<span data-asal>' + esc(T.catatan) + '</span></div>' : '') +
     '<div class="btns" style="margin-top:12px">' + (sah ? '<button class="btn" id="b-cetak" onclick="cetak()">🖨 Cetak semua (PDF) 打印全部</button><button class="btn ghost" onclick="cetak(LI)">Cetak yang ini sahaja 只印这一张</button>' : '') +
-    (T.ubah ? '<button class="btn ' + (adil ? 'ghost' : '') + '" onclick="edit(T)">✏️ Ubah 修改</button>' : '') + (T.padam ? '<button class="btn ghost" onclick="padam()">🗑 Padam 删除</button>' : '') + '</div><div id="c-msg" role="status"></div></div>' +
+    (T.ubah ? '<button class="btn ghost" onclick="edit(T)">✏️ Ubah 修改</button>' : '') + (T.padam ? '<button class="btn ghost" onclick="padam()">🗑 Padam 删除</button>' : '') + '</div><div id="c-msg" role="status"></div></div>' +
     '<div class="box"><div class="lihat" id="lihat"></div><div class="nav"><button class="btn ghost" onclick="gerak(-1)" aria-label="Sebelum 上一张">‹</button><span id="nv"></span><button class="btn ghost" onclick="gerak(1)" aria-label="Seterusnya 下一张">›</button></div></div>' +
-    (adil ? '<div class="box"><h2>Kelulusan 批准</h2><p class="mut">Semak nama, kelas, acara dan pencapaian. Nombor siri diberi selepas lulus. 请检查名字、班级、项目和名次；批准后才有编号。</p><button class="btn ok full" id="b-lulus" onclick="putus(true)">✓ Luluskan 批准</button>' + tolakHtml() + '</div>' : '') +
+    (boleh ? '<div class="box"><label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:700;cursor:pointer"><input type="checkbox" id="c-semak" onchange="$(\'b-jana\').disabled=!this.checked" style="width:26px;height:26px;flex:none;accent-color:#1E6B41">' +
+      '<span>Saya sudah semak nama, kelas, pencapaian, acara dan tarikh. 我已检查名字、班级、名次、项目和日期。</span></label><button class="btn ok full" id="b-jana" style="margin-top:10px" onclick="jana()" disabled>🖨 Jana dan cetak 生成和打印</button><div id="p-msg" role="alert" style="margin-top:8px"></div></div>' : '') +
     '<div class="box"><h2>Senarai 名单</h2><div style="overflow-x:auto"><table class="st"><thead><tr><th>#</th><th>Murid 学生</th><th>Acara 项目</th><th>Pencapaian 名次</th>' + (sah ? '<th>No. siri 编号</th>' : '') + '</tr></thead><tbody>' +
-    T.murid.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(m.nama) + '</b><br><span class="mut">' + esc(m.kelas) + '</span></td><td data-asal>' + esc(m.acara) + '</td><td data-asal>' + esc(m.pencapaian) + '</td>' + (sah ? '<td data-asal>' + esc(m.siri) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div></div>' +
-    (sah && T.pelulus ? '<details class="box"><summary style="cursor:pointer;font-weight:700">Ada kesilapan? Kembalikan untuk dibetulkan 有错？退回修改</summary>' + tolakHtml() + '</details>' : ''));
+    T.murid.map(function (m, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(m.nama) + '</b><br><span class="mut">' + esc(m.kelas) + '</span></td><td data-asal>' + esc(m.acara) + '</td><td data-asal>' + esc(m.pencapaian) + '</td>' + (sah ? '<td data-asal>' + esc(m.siri) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div></div>');
   gerak(0);
 }
-function tolakHtml() { return '<label class="f" for="t-sebab" style="margin-top:14px">Sebab dikembalikan 退回原因</label><input type="text" id="t-sebab" maxlength="300"><button class="btn ghost full" style="margin-top:8px" onclick="putus(false)">↩ Kembalikan kepada guru 退回给老师</button><div id="p-msg" role="alert" style="margin-top:8px"></div>'; }
 function gerak(d) { var n = T.murid.length; LI = (LI + d + n) % n; $('lihat').innerHTML = sjSvg(kad(T.murid[LI]), T.status !== 'lulus'); $('nv').textContent = (LI + 1) + ' / ' + n; }
-async function putus(lulus) {
-  var s = $('t-sebab').value.trim();
-  if (!lulus && !s) { $('p-msg').innerHTML = '<div class="msg err">Sila tulis sebab. 请写退回原因。</div>'; return; }
-  if (lulus && !confirm(dwiT('Luluskan ' + T.murid.length + ' sijil?', '批准 ' + T.murid.length + ' 张证书？'))) return;
-  try { T = await rpc('kk_sijil_lulus', { p_id: T.id, p_versi: T.versi, p_lulus: lulus, p_catatan: s }); LI = 0; papar(lulus ? '✓ Diluluskan. Guru boleh cetak sekarang. 已批准，老师可以打印了。' : '✓ Dikembalikan kepada guru. 已退回给老师。'); }
-  catch (e) { $('p-msg').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; }
+async function jana() {
+  $('b-jana').disabled = true; $('p-msg').innerHTML = '';
+  try { T = await rpc('kk_sijil_jana', { p_id: T.id, p_versi: T.versi }); LI = 0; papar(); }
+  catch (e) { $('p-msg').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; $('b-jana').disabled = false; return; }
+  cetak();
 }
 async function cetak(i) {
   var b = $('b-cetak'), g = $('c-msg'); if (b.disabled) return; b.disabled = true;
