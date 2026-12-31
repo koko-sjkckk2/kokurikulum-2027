@@ -3,6 +3,9 @@
 var SJ_GB = 'PHANG OI MEI';
 var SJ_BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 var SJ_R = '#A81C28', SJ_G = '#B98A2B', SJ_D = '#2B2420', SJ_E = '#B07D12';   // SJ_E = 标题金色（用户 2026-12-31）
+var SJ_K = '#F5C71A';   // 校徽黄
+var SJ_NANAS = ['M0 -3.0C2.76 -3.0 5 -0.22 5 3.2C5 6.62 2.76 9.4 0 9.4C-2.76 9.4 -5 6.62 -5 3.2C-5 -0.22 -2.76 -3.0 0 -3.0Z', 'M-0.78 -2.82L4.79 4.14L5.13 3.86L-0.43 -3.09ZM-2.89 -1.86L4.00 6.75L4.34 6.48L-2.55 -2.14ZM-4.34 -0.08L2.55 8.54L2.89 8.26L-4.00 -0.35ZM-5.13 2.54L0.43 9.49L0.78 9.22L-4.79 2.26ZM-4.79 4.14L0.78 -2.82L0.43 -3.09L-5.13 3.86ZM-4.00 6.75L2.89 -1.86L2.55 -2.14L-4.34 6.48ZM-2.55 8.54L4.34 -0.08L4.00 -0.35L-2.89 8.26ZM-0.43 9.49L5.13 2.54L4.79 2.26L-0.78 9.22Z', 'M-.9 -2.6C-1.6 -5 -1.2 -7.6 0 -10C1.2 -7.6 1.6 -5 .9 -2.6ZM-1 -2.7C-2.2 -4.4 -3.4 -6.4 -3.6 -8.6C-1.9 -7.6 -.9 -5.4 -.2 -2.9ZM1 -2.7C2.2 -4.4 3.4 -6.4 3.6 -8.6C1.9 -7.6 .9 -5.4 .2 -2.9ZM-1.3 -2.5C-3 -3.2 -4.8 -4.4 -5.6 -6.2C-3.6 -6 -1.8 -4.6 -.4 -2.9ZM1.3 -2.5C3 -3.2 4.8 -4.4 5.6 -6.2C3.6 -6 1.8 -4.6 .4 -2.9Z'];   // 黄梨：身体、格纹、叶子
+var SJ_BUKU = ['M-.35 -4.2C-2.6 -6 -6 -6.2 -9 -5.2L-9 5C-6 4 -2.6 4.2 -.35 6ZM.35 -4.2C2.6 -6 6 -6.2 9 -5.2L9 5C6 4 2.6 4.2 .35 6Z', 'M-2 -3.1C-3.8 -4.10 -5.6 -4.20 -7.4 -3.90L-7.4 -3.40C-5.6 -3.70 -3.8 -3.60 -2 -2.60ZM2 -3.1C3.8 -4.10 5.6 -4.20 7.4 -3.90L7.4 -3.40C5.6 -3.70 3.8 -3.60 2 -2.60ZM-2 -0.7C-3.8 -1.70 -5.6 -1.80 -7.4 -1.50L-7.4 -1.00C-5.6 -1.30 -3.8 -1.20 -2 -0.20ZM2 -0.7C3.8 -1.70 5.6 -1.80 7.4 -1.50L7.4 -1.00C5.6 -1.30 3.8 -1.20 2 -0.20ZM-2 1.7C-3.8 0.70 -5.6 0.60 -7.4 0.90L-7.4 1.40C-5.6 1.10 -3.8 1.20 -2 2.20ZM2 1.7C3.8 0.70 5.6 0.60 7.4 0.90L7.4 1.40C5.6 1.10 3.8 1.20 2 2.20Z'];
 function sjTarikh(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? +p[2] + ' ' + SJ_BULAN[+p[1] - 1] + ' ' + p[0] : ''; }
 function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program, tarikh, siri}
   var o = [], H = window.SIJIL_HURUF;
@@ -16,11 +19,15 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
     bhg.forEach(function (b) { String(b[1]).split('').forEach(function (c) { var g = H[b[0]][c]; if (!g) return; if (g[1]) o.push({ t: 'p', d: g[1], x: cx, y: y, s: sz / 1000, warna: warna, a: op.a }); cx += g[0] * sz / 1000 + ls; }); });
   }
   var up = function (s) { return String(s || '').toUpperCase().replace(/[’‘`]/g, "'").replace(/[–—]/g, '-'); };
-  kotak(0, 0, 210, 297, '#FFFDF7'); kotak(7, 7, 196, 283, null, SJ_R, 2.6); kotak(10.6, 10.6, 188.8, 275.8, null, SJ_G, .7);
-  [[14, 14, 1, 1], [196, 14, -1, 1], [14, 283, 1, -1], [196, 283, -1, -1]].forEach(function (b) {
-    var P = function (l) { return l.map(function (q, i) { return (i ? 'L' : 'M') + (b[0] + b[2] * q[0]) + ' ' + (b[1] + b[3] * q[1]); }).join(''); };
-    garis(P([[0, 26], [0, 0], [26, 0]]) + P([[4, 20], [4, 4], [20, 4]]) + P([[4, 12], [12, 12], [12, 4]]) + P([[8, 8], [16, 8], [16, 16], [8, 16], [8, 8]]), SJ_G, .9);
-  });
+  // 边框：细金框 + 斜角（校徽红黄）+ 黄梨、书本（用户 2026-12-31：不要中国风；要有国光二校特征）
+  function isi(d, warna) { o.push({ t: 'p', d: d, x: 0, y: 0, s: 1, warna: warna }); }
+  kotak(0, 0, 210, 297, '#FFFDF7'); kotak(7, 7, 196, 283, null, SJ_G, .9); kotak(10, 10, 190, 277, null, SJ_G, .3);
+  isi('M7 7L51 7L7 51Z', SJ_R); isi('M55 7L61.5 7L7 61.5L7 55Z', SJ_K); isi('M64 7L65.5 7L7 65.5L7 64Z', SJ_R);
+  isi('M203 290L159 290L203 246Z', SJ_R); isi('M155 290L148.5 290L203 235.5L203 242Z', SJ_K); isi('M146 290L144.5 290L203 231.5L203 233Z', SJ_R);
+  // 校徽里的黄梨（左上）、书本（右下）
+  function nanas(x, y, s, a, b) { o.push({ t: 'p', d: SJ_NANAS[0], x: x, y: y, s: s, warna: a }, { t: 'p', d: SJ_NANAS[1], x: x, y: y, s: s, warna: b }, { t: 'p', d: SJ_NANAS[2], x: x, y: y, s: s, warna: a }); }
+  nanas(20.5, 21.5, 1.05, SJ_K, SJ_R);
+  o.push({ t: 'p', d: SJ_BUKU[0], x: 188, y: 276.5, s: .95, warna: SJ_K }, { t: 'p', d: SJ_BUKU[1], x: 188, y: 276.5, s: .95, warna: SJ_R });
   o.push({ t: 'i', x: 30, y: 88, w: 150, h: 150, a: .1 });    // 校徽水印
   o.push({ t: 'i', x: 87, y: 22, w: 36, h: 36, a: 1 });
   teks(67.5, [['MB', 'SEKOLAH JENIS KEBANGSAAN (CINA)']], 5.4, SJ_D, { ls: .25 });
@@ -28,8 +35,8 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
   teks(82, [['MM', 'JOHOR BAHRU, JOHOR']], 3.9, SJ_D, { ls: .6 });
   var ikut = x.pencapaian === 'PENYERTAAN', ac = up(x.acara), pr = up(x.program);
   teks(105, [['LB', ikut ? 'SIJIL PENYERTAAN' : 'SIJIL PENCAPAIAN']], 15, ikut ? SJ_R : SJ_E, { ls: 1 });
-  garis('M64.5 112L97.5 112M112.5 112L145.5 112', SJ_G, .6); o.push({ t: 'p', d: 'M0 -2.5L2.5 0L0 2.5L-2.5 0Z', x: 105, y: 112, s: 1, warna: SJ_G });
-  teks(127, [['LI', 'Dengan ini disahkan bahawa']], 5.6, SJ_D);
+  garis('M64.5 114L97.5 114M112.5 114L145.5 114', SJ_G, .6); nanas(105, 114, .5, SJ_G, '#FFFDF7');
+  teks(128, [['LI', 'Dengan ini disahkan bahawa']], 5.6, SJ_D);
   teks(143, [['LB', up(x.nama)]], 11.5, SJ_D);
   teks(152, [['LR', 'Kelas ' + up(x.kelas)]], 5.4, SJ_D);
   teks(168, [['LI', ikut ? 'telah menyertai' : 'telah berjaya mendapat']], 5.6, SJ_D);
