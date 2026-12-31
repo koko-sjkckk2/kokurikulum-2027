@@ -27,7 +27,7 @@ function sjSusun(x, contoh) {   // x = {nama, kelas, acara, pencapaian, program,
   teks(75.5, [['MB', 'KUO KUANG 2']], 6.6, SJ_D, { ls: .4 });
   teks(82, [['MM', 'JOHOR BAHRU, JOHOR']], 3.9, SJ_D, { ls: .6 });
   var ikut = x.pencapaian === 'PENYERTAAN', ac = up(x.acara), pr = up(x.program);
-  teks(105, [['LB', ikut ? 'SIJIL PENYERTAAN' : 'SIJIL PENCAPAIAN']], 15, SJ_E, { ls: 1 });
+  teks(105, [['LB', ikut ? 'SIJIL PENYERTAAN' : 'SIJIL PENCAPAIAN']], 15, ikut ? SJ_R : SJ_E, { ls: 1 });
   garis('M64.5 112L97.5 112M112.5 112L145.5 112', SJ_G, .6); o.push({ t: 'p', d: 'M0 -2.5L2.5 0L0 2.5L-2.5 0Z', x: 105, y: 112, s: 1, warna: SJ_G });
   teks(127, [['LI', 'Dengan ini disahkan bahawa']], 5.6, SJ_D);
   teks(143, [['LB', up(x.nama)]], 11.5, SJ_D);
