@@ -512,7 +512,7 @@
     };
   }
 
-  // ---------------- AJK 学生职位（Mesyuarat Agung 27/01/2027） ----------------
+  // ---------------- AJK 学生职位（Mesyuarat Agung 27/01/2027；制服团体 17/02/2027） ----------------
   var AJK_FILTER = false;
   async function showAjkList() {
     $('foot').classList.add('hide'); showWho();
@@ -520,7 +520,7 @@
     var l;
     try { l = await rpc('kk_ajk_ringkasan'); } catch (e) { main(tabsHtml() + '<div class="box msg err">' + esc(errText(e)) + '</div>'); bindTabs(); return; }
     var siap = l.filter(function (x) { return x.teras >= 6; }).length;
-    var html = '<div class="box"><b>Mesyuarat Agung · 27/01/2027</b><div class="mut" style="margin-top:4px">' + dwi('Pilih AJK murid bagi setiap kumpulan: Pengerusi, Naib Pengerusi, Setiausaha, Penolong Setiausaha, Bendahari, Penolong Bendahari dan AJK.', '每组选出学生职位，保存后按「产生 PDF」就会存进 Drive。') + '</div>' +
+    var html = '<div class="box"><b>' + dwi('Mesyuarat Agung: Sukan & Kelab 27/1 · Badan Beruniform 17/2', '会员大会：运动、学会 27/1 · 制服团体 17/2') + '</b><div class="mut" style="margin-top:4px">' + dwi('Pilih AJK murid bagi setiap kumpulan: Pengerusi, Naib Pengerusi, Setiausaha, Penolong Setiausaha, Bendahari, Penolong Bendahari dan AJK.', '每组选出学生职位，保存后按「产生 PDF」就会存进 Drive。') + '</div>' +
       '<div style="margin-top:8px"><b>' + siap + ' / ' + l.length + '</b> kumpulan lengkap 组已完成</div>' +
       (l.length > 8 ? '<label class="chk" style="margin-top:6px;display:block"><input type="checkbox" id="af"' + (AJK_FILTER ? ' checked' : '') + '> Tunjuk yang belum lengkap sahaja 只看未完成</label>' : '') + '</div>';
     if (!l.length) html += '<div class="box">Tiada kumpulan. 你没有负责的组。</div>';
