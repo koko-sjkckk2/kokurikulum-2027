@@ -23,6 +23,14 @@
 - 没有活动：3/2 新春典礼（用户说；学校 Takwim 写 4/2 星期四）、10/2 新年假、24/2 TOV、9/6、16/6、20/10 + 原本的假期 / 运动会
 - 第一次 27/1 运动 + 学会；第二次 **17/2** 运动 + 制服团体。AJK：运动、学会 27/1 选，制服团体 17/2 选。PAJSK 目标截止仍是 27/1
 
+## 📝 会议记录 Minit Mesyuarat · PK07（2026-12-31，用户定）
+- 每个团体一份，**由 Ketua 填**；管理员（kk_admin）全部看得到、可改；一般老师只看到自己团体的、只签自己的名（看得到内容，看不到别人的签名）
+- 页面 `minit/`（Semak Tugas › 教师管理 › 会议记录 + 侧边菜单）：① 开会前（PK07/1）→ ② 手机签名（签了 = 出席；第一次画，之后按一下）→ ③ 内容（国文，一行一点）→ ④ PDF → 打勾 → 完成（锁住；可「重新打开」）。可选「印出来，用笔签名」（PPD 收不收手机签名，用户去问）
+- `minit/reka.js` = PK07/1–5 排版，预览 SVG 和 PDF 同一份 mnSusun()；改了把 index.html 的 reka.js?v= 加 1。PK07/4 只有派印刷资料才有；PK07/5 最后一栏留空（老师手写后拍照）
+- `supabase/minit.sql`：kk_minit、kk_minit_hadir（每次会议各存一份签名）、kk_minit_tt（老师自己的签名）、kk_minit_unit（**Ruj. Kami 号码，等用户给最新的**；没有 → PDF 留空线）。开会当天才能签；完成前每位老师要签名或有原因。主席默认 GPK（kk_minit_gpk()），可改 Ketua
+- **不进每周备份**（有签名；备份文件夹全校老师打得开）。完成的 PDF → Apps Script `minitSimpan_` 存脚本帐号自己的 Drive「13 MINIT MESYUARAT 2027 (SISTEM)」（ROOT_MINIT），**不分享**（用户：只给管理员看）
+- 测试：tests/sql/t_minit.sql、tests/web/t_minit.py、tests/gs/t_minit.js
+
 ## 🎓 学校证书 Sijil Sekolah（2026-12-31，用户定）
 - 只给**校内比赛**；证书**只有国文**；边框 = 左上、右下红黄金弧线（用户从三款里选 2 号；**不要中国风，不要黄梨、书、人等图案**）+ 校徽水印；**A4 直向**（用户 2026-12-31 改，不要横的）；标题 SIJIL PENCAPAIAN 金色、SIJIL PENYERTAAN 红色（用户定）；**校长亲手签**（印出来留签名位）；**不用批准**（用户 2026-12-31 试过后改）：老师填 → 看预览 → 打勾「已检查」→「生成和打印」（kk_sijil_jana 给编号 + 自动出 PDF）；可再修改，改了要重新生成，编号不变。行政 / Penyelaras 看得到已生成的；有编号的只有 admins 可删
 - 页面 `sijil/`（Semak Tugas › 学生管理 › Sijil 图标 + 侧边菜单）

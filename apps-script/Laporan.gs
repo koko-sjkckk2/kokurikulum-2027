@@ -123,6 +123,7 @@ function doPost(e) {
     if (body.jenis === 'baca') return json_(tugasBaca_(body));
     if (body.jenis === 'ptsaya') return json_(ptSaya_(body));
     if (body.jenis === 'ajk') return json_(janaAjk_(body));
+    if (body.jenis === 'minit') return json_(minitSimpan_(body));
     if (body.jenis === 'pt') return json_(ptHantar_(body));
     if (body.jenis === 'ptocr') return json_(ptOcr_(body));
     if (body.jenis === 'ptpadam') return json_(ptPadam_(body));
@@ -1955,4 +1956,29 @@ function teleTarik_(b) {   // 收回：Telegram 只准删 48 小时内的
   c.sh.getRange(c.x.r, 8, 1, 2).setNumberFormat('@').setValues([[JSON.stringify(kep), kep.some(function (y) { return y.s === 'ok'; }) ? 'siap' : 'ditarik']]);
   teleLepas_(b.id);
   return { ok: true, rekod: teleRekodAwam_(teleCari_(b.id).x) };
+}
+
+// ==================================================================
+//  会议记录 Minit Mesyuarat（2026-12-31）：网页做好 PDF → 存进脚本帐号自己的 Drive（不分享：只给管理员看，用户定）
+//  权限由 Supabase kk_minit_fail 检查（Ketua / 管理员、已完成、版本对）。脚本属性 ROOT_MINIT
+// ==================================================================
+function minitRoot_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('ROOT_MINIT');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {} }
+  var root = DriveApp.createFolder('13 MINIT MESYUARAT 2027 (SISTEM)');
+  props.setProperty('ROOT_MINIT', root.getId());
+  return root;
+}
+function minitSimpan_(b) {
+  if (!b.token || !b.id) throw new Error('Data tidak lengkap. 资料不完整。');
+  var s = String(b.pdf || '');
+  if (!/^JVBERi/.test(s) || s.length > 8e6) throw new Error('PDF tidak sah. PDF 不正确。');
+  var r = rpc_('kk_minit_fail', { p_id: b.id, p_versi: b.versi }, b.token);
+  var lock = LockService.getScriptLock(), folder; lock.waitLock(30000);
+  try { folder = sub_(minitRoot_(), r.unit); } finally { try { lock.releaseLock(); } catch (x) {} }
+  var f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(s), 'application/pdf', r.nama + '.pdf'));
+  try { rpc_('kk_minit_fail', { p_id: b.id, p_versi: b.versi, p_fail: f.getId() }, b.token); }
+  catch (e) { f.setTrashed(true); throw e; }   // 刚好被重新打开 → 不留旧版
+  if (r.fail) { try { DriveApp.getFileById(r.fail).setTrashed(true); } catch (x) {} }
+  return { ok: true, nama: r.nama };
 }

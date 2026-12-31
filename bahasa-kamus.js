@@ -81,6 +81,8 @@ window.KK_KAMUS = {
     "写一次，发到 Telegram 班群": ["写一次，发到 Telegram 班群", "Tulis sekali, hantar ke kumpulan Telegram kelas"],
     "Gambar aktiviti sekolah untuk FB · gambar asal, tiada had": ["学校活动照片放上 FB · 原图、不限张数", "Gambar aktiviti sekolah untuk FB · gambar asal, tiada had"],
     "学校活动照片放上 FB · 原图、不限张数": ["学校活动照片放上 FB · 原图、不限张数", "Gambar aktiviti sekolah untuk FB · gambar asal, tiada had"],
+    "Ketua isi, guru tandatangan di telefon, PK07 siap sendiri": ["主任填写、老师手机签名、自动出 PK07", "Ketua isi, guru tandatangan di telefon, PK07 siap sendiri"],
+    "主任填写、老师手机签名、自动出 PK07": ["主任填写、老师手机签名、自动出 PK07", "Ketua isi, guru tandatangan di telefon, PK07 siap sendiri"],
     "Salin teks, muat turun gambar, tanda sudah dihantar": ["复制文案、下载照片、按已发布", "Salin teks, muat turun gambar, tanda sudah dihantar"],
     "复制文案、下载照片、按已发布": ["复制文案、下载照片、按已发布", "Salin teks, muat turun gambar, tanda sudah dihantar"],
     "📸 Aktiviti sekolah": ["📸 学校活动", "📸 Aktiviti sekolah"],

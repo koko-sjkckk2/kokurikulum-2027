@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minit Mesyuarat · 会议记录 · KK 2027</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+  /* 教师管理（朱红）· 白色工作区 */
+  :root{--ink:#1F1A17;--mut:#6B625A;--line:#ECE6DF;--bg:#F7F4F0;--nav:#B51F2B;--gold:#F2C230;--goldbg:#FDF3D3;
+        --ok:#1E6B41;--okb:#E6F2EA;--no:#A3301F;--nob:#FBE4E0;--warn:#7A5A00;--warnb:#FDF3D3}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:'Noto Sans SC',Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;font-size:15px;line-height:1.45}
+  header{background:var(--nav);color:#fff;padding:12px 16px 14px}
+  header .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  header .home{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex:none}
+  header img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;flex:none}
+  header h1{margin:0;font-size:19px;line-height:1.2;font-weight:800}
+  header .s{font-size:12px;opacity:.85}
+  header .who{margin-left:auto;text-align:right;font-size:12px;font-weight:600}
+  main{max-width:860px;margin:0 auto;padding:14px 14px 100px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .mut{color:var(--mut);font-size:13px}
+  h2{font-size:18px;margin:0 0 8px;font-weight:800}
+  h3{font-size:15px;margin:14px 0 6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border-radius:12px;border:0;background:var(--nav);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none}
+  .btn.full{display:flex;width:100%}
+  .btn.ghost{background:#fff;color:var(--nav);border:1.5px solid var(--nav)}
+  .btn.gold{background:var(--gold);color:#2A1D00}
+  .btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  label.f{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+  input[type=search],input[type=date],input[type=text],input[type=time],select,textarea{width:100%;padding:11px 13px;font-size:16px;font-family:inherit;border:1.5px solid #D9D1C8;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--nav);outline-offset:1px;border-color:transparent}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.two{grid-template-columns:1fr}}
+  .msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:10px}
+  .msg.ok{background:var(--okb);color:var(--ok)} .msg.err{background:var(--nob);color:var(--no)} .msg.warn{background:var(--warnb);color:var(--warn)}
+  .back{min-height:44px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;margin-bottom:10px}
+  .card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--nav);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit;margin-bottom:10px}
+  .card:hover{background:#FFFBEF}
+  .card .u{font-size:16px;font-weight:800;margin:2px 0}
+  .card .l{font-size:13px;color:var(--mut)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700}
+  .p-ok{background:var(--okb);color:var(--ok)} .p-no{background:var(--warnb);color:var(--warn)} .p-off{background:#F2EEE9;color:var(--mut)} .p-bad{background:var(--nob);color:var(--no)}
+  .who{overflow-wrap:anywhere}
+  .tab{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .tab button{border:0;background:none;min-height:56px;font:700 14px/1.2 inherit;font-family:inherit;color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;padding:6px 2px}
+  .tab button[aria-selected=true]{color:var(--nav);border-color:var(--nav)}
+  .card.gold{border-left-color:var(--gold);background:#FFFBEF}
+  .r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);min-height:56px}
+  .r .n{flex:1;min-width:0;font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere} .r .n small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+  .r img{height:36px;max-width:96px;object-fit:contain} .r select{width:132px;flex:none;padding:8px;min-height:44px}
+  .pad{position:relative;border:2px dashed #BDB1A4;border-radius:12px;background:#fff;margin:10px 0}
+  .pad canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
+  .pad span{position:absolute;inset:auto 0 14px;text-align:center;color:var(--mut);font-size:14px;pointer-events:none}
+  .tt{display:block;height:80px;max-width:100%;object-fit:contain;margin:6px auto}
+  textarea{min-height:92px;resize:vertical;line-height:1.45;field-sizing:content}
+  .x{flex:none;width:44px;height:44px;border-radius:9px;border:1.5px solid #EFA99C;color:var(--no);background:#fff;font-size:18px;cursor:pointer}
+  .ck{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:700;cursor:pointer} .ck input{width:26px;height:26px;flex:none;accent-color:#1E6B41}
+  .kertas svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 3px 14px rgba(0,0,0,.12);margin:0 0 6px}
+  .kertas p{margin:0 0 18px;text-align:center;color:var(--mut);font-size:13px}
+  .isi b{display:block;margin-top:10px} .isi ol{margin:4px 0 0;padding-left:22px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:14px} dt{color:var(--mut)} dd{margin:0;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="home" href="../tugas/#/guru" aria-label="Kembali ke Pengurusan Guru 返回教师管理"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+  <img src="../img/logo.png" alt="">
+  <div><h1>Minit Mesyuarat 会议记录</h1><div class="s">Mesyuarat unit kokurikulum 课外活动团体会议</div></div>
+  <div class="kkw"><button type="button" class="kkbhs"></button><div class="who" id="who"></div></div>
+</div></header>
+<main id="main"><div class="box">Memuatkan… 加载中…</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="../config.js?v=14"></script>
+<script>window.KK_BHS={}</script>
+<script src="../bahasa-kamus.js?v=11"></script>
+<script src="../bahasa.js?v=11"></script>
+<script src="reka.js?v=1"></script>
+<script>
+var CFG = window.KK_CONFIG || {};
+var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: false } });
+var SEN = null, M = null, TAB = 0, UBAH = false, SG = null, POLL = 0;
+var SEBAB = [['', 'Belum tandatangan 还没签'], ['CRK', 'CRK 事假'], ['CS', 'CS 病假'], ['TUGAS RASMI', 'Tugas rasmi 公务'], ['KURSUS', 'Kursus 课程'], ['LAIN-LAIN', 'Lain-lain 其他']];
+var PER = { pengerusi: 'Pengerusi 主席', ketua: 'Ketua 主任', penolong: 'Penolong 副主任', guru: 'Guru penasihat 负责老师' };
+var OLEH = ['Semua guru penasihat', 'Ketua unit', 'Penolong ketua'];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function main(h) { clearInterval(POLL); $('main').innerHTML = h; window.scrollTo(0, 0); }
+function tk(iso) { if (!iso) return ''; var p = String(iso).split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
+function errT(e) { return (e && e.message) || String(e); }
+async function rpc(fn, a) { var r = await sb.rpc(fn, a || {}); if (r.error) throw r.error; return r.data; }
+function skrip(src) { return new Promise(function (ok, no) { if (window.PDFLib) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('Tiada rangkaian, cuba lagi. 网络不通，请再试。')); }; document.head.appendChild(s); }); }
+function msg(id, t, k) { var e = $(id); if (e) e.innerHTML = t ? '<div class="msg ' + (k || 'err') + '" style="margin:10px 0 0">' + t + '</div>' : ''; }
+function unit(x) { return dwi('<span data-asal>' + esc(x.bm) + '</span>', '<span data-asal>' + esc(x.zh) + '</span>'); }
+function bil(x) { return '<span data-asal>Bil. ' + x.bil + '/' + x.tahun + '</span>'; }
+function opt(L, v) { return L.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
+window.addEventListener('beforeunload', function (e) { if (UBAH) { e.preventDefault(); e.returnValue = ''; } });
+
+async function mula() {
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) return mintaLogin();
+  senarai();
+}
+function mintaLogin(nota) {
+  main('<div class="box"><h2>Log masuk guru · 老师登入</h2>' + (nota ? '<div class="msg err">' + esc(nota) + '</div>' : '') +
+    '<p>Sila log masuk dengan akaun MOE dahulu, kemudian kembali ke halaman ini. 请先用 MOE 帐号登入，再回到这一页。</p><div class="btns"><a class="btn" href="../tugas/">Log masuk 登入</a></div></div>');
+}
+
+/* ================= 列表 ================= */
+function pil(s) {
+  if (s.status === 'siap') return '<span class="pill p-ok">✓ Siap 已完成</span>';
+  return s.tarikh > SEN.hari_ini ? '<span class="pill p-off">Akan datang 还没开</span>' : '<span class="pill p-no">Belum siap 还没完成</span>';
+}
+async function senarai() {
+  UBAH = false; main('<div class="box">Memuatkan… 加载中…</div>');
+  try { SEN = await rpc('kk_minit_senarai'); } catch (e) { return mintaLogin(errT(e)); }
+  $('who').textContent = SEN.saya || '';
+  var tt = SEN.senarai.filter(function (s) { return s.saya === 'belum' && s.status === 'buka' && !s.kertas && s.tarikh <= SEN.hari_ini; }), U = SEN.unit;
+  main((tt.length ? '<div class="box" style="border-color:var(--gold);background:#FFFBEF"><h2>✍️ Perlu tandatangan anda 等您签名</h2>' + tt.map(function (s) {
+      return '<button class="card gold" onclick="buka(' + s.id + ',1)"><div class="u">' + unit(s) + '</div><div class="l">' + bil(s) + ' · ' + tk(s.tarikh) + '</div></button>'; }).join('') + '</div>' : '') +
+    (U.length ? '<div class="box"><h2>Buat minit baharu 开新的会议记录</h2>' + (U.length > 1 ? '<label class="f" for="s-unit">Unit 团体</label><select id="s-unit" style="margin-bottom:10px">' + U.map(function (u) { return '<option data-asal value="' + esc(u.id) + '">' + esc(window.KKBahasa.kini() === 'bm' ? u.bm : u.zh) + '</option>'; }).join('') + '</select>' : '<p class="mut" style="margin-top:0">' + unit(U[0]) + '</p>') +
+      '<button class="btn full" onclick="baharu()">➕ Minit baharu 开会议记录</button></div>' : '') +
+    (SEN.admin && SEN.senarai.length > 6 ? '<input type="search" id="cq" placeholder="Cari unit… 找团体…" oninput="tapis()" aria-label="Cari unit 找团体" style="margin-bottom:12px">' : '') + '<div id="sen"></div>');
+  tapis();
+}
+function tapis() {
+  var q = $('cq') ? $('cq').value.trim().toUpperCase() : '', L = SEN.senarai.filter(function (s) { return !q || (s.bm + ' ' + s.zh).toUpperCase().indexOf(q) >= 0; });
+  $('sen').innerHTML = L.map(function (s) {
+    return '<button class="card" onclick="buka(' + s.id + ')"><div class="l">' + pil(s) + ' · ' + bil(s) + ' · ' + tk(s.tarikh) + '</div><div class="u">' + unit(s) + '</div><div class="l">' +
+      (s.kertas ? 'Tandatangan atas kertas 纸张签名' : dwi(s.sah + ' / ' + s.jumlah + ' sudah tandatangan', s.sah + ' / ' + s.jumlah + ' 位已签名')) + '</div></button>';
+  }).join('') || '<div class="box mut">Belum ada minit mesyuarat. 还没有会议记录。</div>';
+}
+function baharu() {
+  var u = SEN.unit.length > 1 ? SEN.unit.filter(function (x) { return x.id === $('s-unit').value; })[0] : SEN.unit[0], mula = u.kat === '制服团体' ? '17 Februari 2027 (Rabu)' : '27 Januari 2027 (Rabu)', satu = !u.bil;
+  var F = [{ t: 'Rancangan Tahunan dan Mingguan', i: 'Semua aktiviti hendaklah dijalankan mengikut Rancangan Tahunan Kokurikulum 2027.\nAktiviti dan PIKeBM bagi setiap minggu perlu diisi dalam Rancangan Tahunan sebelum aktiviti bermula.', a: 'Tindakan', o: 'Ketua unit' },
+    { t: 'Aktiviti Yang Akan Dijalankan', i: satu ? 'Perjumpaan pertama unit ini diadakan pada ' + mula + '.\nMesyuarat Agung dan pemilihan AJK murid dijalankan pada perjumpaan pertama.' : '', a: 'Tindakan', o: 'Semua guru penasihat' },
+    { t: 'Pengagihan Tugas', i: 'Setiap guru mengambil kehadiran murid dalam kumpulan masing-masing melalui sistem KK 2027.\nLaporan dan OPR perlu dihantar selewat-lewatnya hari Jumaat minggu tersebut.', a: 'Tindakan', o: 'Semua guru penasihat' },
+    { t: 'Karnival Kokurikulum', i: 'Jenis pertandingan bagi Karnival Kokurikulum dibincangkan bersama semua guru penasihat.', a: 'Makluman', o: 'Semua guru penasihat' }];
+  M = { id: null, unit: u.id, bm: u.bm, zh: u.zh, kat: u.kat, bil: u.bil + 1, tahun: +SEN.hari_ini.slice(0, 4), tarikh: '', mula: '13:15', tamat: '14:15', tempat: 'Bilik Mesyuarat SJKC Kuo Kuang 2', pengerusi: 'gpk', kertas: false, edar: false, fokus: F,
+    lalu: satu ? 'Tidak berkaitan.' : 'Minit Mesyuarat Bil. ' + u.bil + ' telah dibaca dan disahkan.\nDicadangkan oleh: ..............................\nDisokong oleh: ..............................', bangkit: 'Tidak berkaitan.',
+    lain: 'Guru perlu mengutamakan keselamatan murid semasa aktiviti kokurikulum dijalankan.\nSemua peralatan perlu dikira dan disimpan di tempat asal selepas aktiviti.', status: 'buka', versi: 0, ketua: true, hadir: [] };
+  UBAH = false; TAB = 0; papar();
+}
+
+/* ================= 一个会议 ================= */
+async function buka(id, t) {
+  main('<div class="box">Memuatkan… 加载中…</div>');
+  try { M = await rpc('kk_minit_buka', { p_id: id }); }
+  catch (e) { return main('<button class="back" onclick="senarai()">‹ Kembali 返回</button><div class="msg err">' + esc(errT(e)) + '</div>'); }
+  UBAH = false; TAB = t != null ? t : M.status === 'siap' ? 3 : M.tarikh > M.hari_ini ? 0 : 1; papar();
+}
+function kepala() {
+  return '<button class="back" onclick="balik()">‹ Semua minit 全部会议记录</button><div class="box"><h2 style="margin:0">' + unit(M) + '</h2><div class="mut">' + (M.id ? bil(M) + ' · ' + tk(M.tarikh) : 'Minit baharu 新的会议记录') + (M.status === 'siap' ? ' · ✓ Siap 已完成' : '') + '</div></div>';
+}
+async function balik() { if (UBAH && !(await simpan())) return; senarai(); }
+function papar(nota) {
+  if (!M.ketua) return paparGuru(nota);
+  var kunci = M.status === 'siap';
+  main(kepala() + '<div class="tab" role="tablist">' + ['Sebelum 开会前', 'Tandatangan 签名', 'Kandungan 内容', 'PDF'].map(function (x, i) { return '<button role="tab" id="t' + i + '" aria-selected="' + (i === TAB) + '" onclick="pergi(' + i + ')">' + x + '</button>'; }).join('') + '</div>' +
+    (kunci && TAB < 3 ? '<div class="msg warn">Minit sudah siap dan dikunci. 会议记录已完成，不能改。<div style="margin-top:8px"><button class="btn sm" onclick="siap(false)">Buka semula untuk ubah 重新打开来改</button></div><div id="k-msg" role="alert"></div></div>' : '') +
+    '<fieldset id="isi" style="border:0;padding:0;margin:0;min-width:0"' + (kunci && TAB < 3 ? ' disabled' : '') + '>' + [sebelum, tanda, kandungan, pdfTab][TAB]() + '</fieldset>');
+  if (TAB === 0) fokusSen(); if (TAB === 1) hidupTanda(); if (TAB === 3) lukis();
+}
+async function pergi(i) { if (i === TAB) return; if ((UBAH || !M.id) && !(await simpan())) return; TAB = i; papar(); }
+function ubah(k, v) { M[k] = v; UBAH = true; }
+function fokus(i, k, v) { M.fokus[i][k] = v; UBAH = true; }
+async function simpan() {
+  var p = { id: M.id, versi: M.versi, unit: M.unit, tarikh: M.tarikh, mula: M.mula, tamat: M.tamat, tempat: M.tempat, pengerusi: M.pengerusi, kertas: M.kertas, fokus: M.fokus, lalu: M.lalu, bangkit: M.bangkit, lain: M.lain, edar: M.edar };
+  msg('g-msg', ''); var b = $('b-simpan'); if (b) b.disabled = true;
+  try { M = await rpc('kk_minit_simpan', { p: p }); UBAH = false; return true; }
+  catch (e) { msg('g-msg', esc(errT(e))); if ($('g-msg')) $('g-msg').scrollIntoView({ block: 'center' }); if (b) b.disabled = false; return false; }
+}
+async function terus(i) { if (await simpan()) { TAB = i; papar(); } }
+
+/* ---- ① 开会前 ---- */
+function sebelum() {
+  return '<div class="box"><h2>① Maklumat mesyuarat 会议资料</h2><label class="f" for="m-tarikh">Tarikh 日期 *</label><input type="date" id="m-tarikh" value="' + esc(M.tarikh) + '" min="' + M.tahun + '-01-01" max="2027-12-31" oninput="ubah(\'tarikh\',this.value)">' +
+    '<div class="two"><div><label class="f" for="m-mula">Masa mula 开始时间 *</label><input type="time" class="tm" id="m-mula" value="' + esc(M.mula) + '" oninput="ubah(\'mula\',this.value)"></div><div><label class="f" for="m-tamat">Masa tamat 结束时间 *</label><input type="time" class="tm" id="m-tamat" value="' + esc(M.tamat) + '" oninput="ubah(\'tamat\',this.value)"></div></div>' +
+    '<label class="f" for="m-tempat">Tempat (Bahasa Melayu) 地点（写国文）*</label><input type="text" id="m-tempat" maxlength="120" value="' + esc(M.tempat) + '" oninput="ubah(\'tempat\',this.value)">' +
+    '<label class="f" for="m-peng">Pengerusi 主席</label><select id="m-peng" onchange="ubah(\'pengerusi\',this.value)">' + opt([['gpk', 'GPK Kokurikulum 课外活动副校长'], ['ketua', 'Ketua unit 团体主任']], M.pengerusi) + '</select></div>' +
+    '<div class="box"><h2>② Fokus mesyuarat 讨论题目</h2><div id="fk"></div><div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="fb" maxlength="120" placeholder="Tajuk baharu (Bahasa Melayu) 新题目（写国文）" aria-label="Tajuk baharu 新题目"><button class="btn" type="button" onclick="tambah()">Tambah 加</button></div></div>' +
+    '<div id="g-msg" role="alert"></div><button class="btn full" id="b-simpan" onclick="terus(' + 3 + ')">Simpan dan lihat surat panggilan 保存，看开会通知 ›</button>' + (M.padam ? '<div style="margin-top:14px;text-align:center"><button class="btn ghost sm" onclick="padam()">🗑 Padam minit ini 删除这份</button></div>' : '');
+}
+function fokusSen() { var e = $('fk'); if (e) e.innerHTML = M.fokus.map(function (f, i) { return '<div class="r"><div class="n" data-asal>' + (i + 1) + '. ' + esc(f.t) + '</div>' + (M.fokus.length > 1 ? '<button class="x" type="button" onclick="M.fokus.splice(' + i + ',1);UBAH=true;fokusSen()" aria-label="Buang 拿掉 ' + esc(f.t) + '">×</button>' : '') + '</div>'; }).join(''); }
+function tambah() { var v = $('fb').value.trim().replace(/\s+/g, ' '); if (!v) return; M.fokus.push({ t: v, i: '', a: 'Tindakan', o: OLEH[0] }); UBAH = true; $('fb').value = ''; fokusSen(); }
+
+/* ---- ② 签名 ---- */
+function saya() { return M.hadir.filter(function (h) { return h.nama === M.saya; })[0]; }
+function kotakSaya() {
+  var s = saya(); if (!s || M.kertas) return '';
+  var h = '<div class="box" id="sy"><h2>✍️ Tandatangan saya 我的签名</h2>';
+  if (M.status === 'siap') return h + (s.sah ? '<img class="tt" src="' + esc(s.tt) + '" alt="Tandatangan 签名">' : '<p class="mut">Tidak hadir 没有出席</p>') + '</div>';
+  if (M.tarikh > M.hari_ini) return h + '<p class="mut" style="margin:0">Boleh tandatangan pada hari mesyuarat. 开会当天才可以签名。</p></div>';
+  if (s.sah && !M.lukis) return h + '<div class="msg ok">✓ Sudah tandatangan, dikira hadir. 已签名，算出席。</div><img class="tt" src="' + esc(s.tt) + '" alt="Tandatangan 签名"><button class="btn ghost sm" onclick="M.lukis=1;semulaSaya()">Tandatangan semula 重新画</button></div>';
+  if (M.ingat && !M.lukis) return h + (s.sebab ? '<div class="msg warn">Ketua menanda anda tidak hadir. 主任把您写成没来，签名就会改成出席。</div>' : '') + '<img class="tt" src="' + esc(M.ingat) + '" alt="Tandatangan 签名"><button class="btn full" id="b-guna" onclick="sahkan()">Sahkan kehadiran 确认出席</button><button class="btn ghost sm" style="margin-top:10px" onclick="M.lukis=1;semulaSaya()">Tandatangan semula 重新画</button><div id="y-msg" role="alert"></div></div>';
+  return h + '<p class="mut" style="margin:0">Tandatangan = hadir. Lain kali tekan sekali sahaja. 签名就是出席，下次开会按一下就可以。</p><div class="pad"><canvas id="pad" role="img" aria-label="Ruang tandatangan 签名格"></canvas><span id="hint">Tandatangan di sini 用手指在这里签名</span></div><div class="btns"><button class="btn" id="b-tt" onclick="sahkan(1)" disabled>Sahkan kehadiran 确认出席</button><button class="btn ghost" onclick="pad()">Padam, lukis semula 清掉重画</button></div><div id="y-msg" role="alert"></div></div>';
+}
+function semulaSaya() { var e = $('sy'); if (e) { e.outerHTML = kotakSaya(); if ($('pad')) pad(); } }
+function pad() {
+  var c = $('pad'), r = window.devicePixelRatio || 1, x, on = false; c.width = c.offsetWidth * r; c.height = c.offsetHeight * r; x = c.getContext('2d'); x.scale(r, r); x.lineWidth = 2.6; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#0b2a6f';
+  SG = { a: 1e9, b: 1e9, c: 0, d: 0, n: 0 }; $('b-tt').disabled = true; $('hint').hidden = false;
+  var t = function (e) { var b = c.getBoundingClientRect(), p = [e.clientX - b.left, e.clientY - b.top]; SG.a = Math.min(SG.a, p[0]); SG.b = Math.min(SG.b, p[1]); SG.c = Math.max(SG.c, p[0]); SG.d = Math.max(SG.d, p[1]); return p; };
+  c.onpointerdown = function (e) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (z) {} on = true; var p = t(e); x.beginPath(); x.moveTo(p[0], p[1]); };
+  c.onpointermove = function (e) { if (!on) return; e.preventDefault(); var p = t(e); x.lineTo(p[0], p[1]); x.stroke(); $('hint').hidden = true; if (++SG.n > 5) $('b-tt').disabled = false; };
+  c.onpointerup = c.onpointercancel = function () { on = false; };
+}
+function png() {   // 只取签名范围，最宽 360px，透明底
+  var c = $('pad'), r = window.devicePixelRatio || 1, a = Math.max(0, SG.a - 6), b = Math.max(0, SG.b - 6), w = Math.min(c.offsetWidth, SG.c + 6) - a, h = Math.min(c.offsetHeight, SG.d + 6) - b, s = Math.min(1, 360 / w), o = document.createElement('canvas');
+  o.width = Math.max(1, Math.round(w * s)); o.height = Math.max(1, Math.round(h * s)); o.getContext('2d').drawImage(c, a * r, b * r, w * r, h * r, 0, 0, o.width, o.height); return o.toDataURL('image/png');
+}
+function terima(r) { var u = M; M = r; if (UBAH) ['tarikh', 'mula', 'tamat', 'tempat', 'pengerusi', 'kertas', 'fokus', 'lalu', 'bangkit', 'lain', 'edar', 'versi'].forEach(function (k) { M[k] = u[k]; }); if (u.lukis) M.lukis = 1; }
+async function sahkan(baru) {
+  var b = $(baru ? 'b-tt' : 'b-guna'); b.disabled = true; msg('y-msg', '');
+  try { terima(await rpc('kk_minit_tanda', { p_id: M.id, p_tt: baru ? png() : null })); M.lukis = 0; semulaSaya(); senHadir(); }
+  catch (e) { msg('y-msg', esc(errT(e))); b.disabled = false; }
+}
+function tanda() {
+  return kotakSaya() + '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Kehadiran 出席</h2><span class="pill p-ok" id="hb"></span></div>' + (M.kertas ? '' : '<p class="mut">Guru buka halaman ini di telefon sendiri. Yang tidak hadir, pilih sebab. 老师用自己的手机打开这一页签名。没来的，请选原因。</p>') + '<div id="hd"></div>' +
+    '<label class="ck" style="margin-top:8px;border-top:1px solid var(--line);padding-top:10px"><input type="checkbox" id="m-kertas"' + (M.kertas ? ' checked' : '') + ' onchange="ubah(\'kertas\',this.checked);terus(1)"><span>Cetak dan tandatangan atas kertas 印出来，用笔签名</span></label></div>' +
+    '<div id="g-msg" role="alert"></div><button class="btn full" onclick="pergi(2)">Seterusnya: kandungan minit 下一步：会议内容 ›</button>';
+}
+function senHadir() {
+  var e = $('hd'); if (!e) return; var fokusDalam = e.contains(document.activeElement); if (fokusDalam) return;
+  $('hb').textContent = M.kertas ? M.hadir.filter(function (h) { return !h.sebab; }).length + ' / ' + M.hadir.length : M.hadir.filter(function (h) { return h.sah; }).length + ' / ' + M.hadir.length;
+  e.innerHTML = M.hadir.map(function (h, i) {
+    return '<div class="r"><div class="n"><span data-asal>' + esc(h.nama) + '</span><small>' + PER[h.peranan] + '</small></div>' + (h.sah && h.tt && !M.kertas ? '<img src="' + esc(h.tt) + '" alt="Sudah tandatangan 已签">' : h.sah ? '<span class="pill p-ok">✓</span>' :
+      '<select aria-label="' + esc(h.nama) + '" onchange="sebab(' + i + ',this)">' + opt(M.kertas ? [['', 'Hadir 出席']].concat(SEBAB.slice(1)) : SEBAB, h.sebab) + '</select>') + '</div>';
+  }).join('');
+}
+async function sebab(i, s) {
+  s.disabled = true; s.blur(); msg('g-msg', '');
+  try { terima(await rpc('kk_minit_sebab', { p_id: M.id, p_nama: M.hadir[i].nama, p_sebab: s.value })); } catch (e) { msg('g-msg', esc(errT(e))); }
+  senHadir();
+}
+function hidupTanda() {
+  senHadir(); if ($('pad')) pad();
+  if (M.status !== 'siap' && !M.kertas) POLL = setInterval(async function () {   // 别的老师在自己手机签 → 自动更新
+    if (document.hidden) return; var id = M.id;
+    try { var r = await rpc('kk_minit_buka', { p_id: id }); if (M && M.id === id && TAB === 1 && r.status === M.status) { terima(r); senHadir(); } } catch (e) {}
+  }, 8000);
+}
+
+/* ---- ③ 内容 ---- */
+function kawasan(k, t, n) { return '<div class="box"><h2>' + t + '</h2><textarea rows="' + n + '" id="m-' + k + '" aria-label="' + t.replace(/"/g, '') + '" oninput="ubah(\'' + k + '\',this.value)">' + esc(M[k]) + '</textarea></div>'; }
+function kandungan() {
+  return '<p class="mut">Tulis dalam Bahasa Melayu. Satu baris = satu perkara; nombor disusun sendiri. 请写国文。一行就是一点，编号会自动排。</p>' + kawasan('lalu', '2. Pengesahan minit lalu 通过上次记录', 2) + kawasan('bangkit', '3. Perkara berbangkit 上次跟进事项', 2) +
+    M.fokus.map(function (f, i) {
+      var O = OLEH.indexOf(f.o) < 0 ? OLEH.concat(f.o) : OLEH;
+      return '<div class="box"><h2 data-asal>4.' + (i + 1) + ' ' + esc(f.t) + '</h2><textarea rows="4" aria-label="' + esc(f.t) + '" oninput="fokus(' + i + ',\'i\',this.value)">' + esc(f.i) + '</textarea><div class="two"><div><label class="f" for="fa' + i + '">Jenis 类型</label><select id="fa' + i + '" onchange="fokus(' + i + ',\'a\',this.value)">' + opt([['Tindakan', 'Tindakan 要做'], ['Makluman', 'Makluman 知道就好']], f.a) + '</select></div>' +
+        '<div><label class="f" for="fo' + i + '">Untuk siapa 给谁</label><select id="fo' + i + '" onchange="fokus(' + i + ',\'o\',this.value)">' + O.map(function (o) { return '<option data-asal' + (o === f.o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div></div></div>';
+    }).join('') + kawasan('lain', '5. Hal-hal lain 其他事项', 4) +
+    '<div class="box"><label class="ck"><input type="checkbox"' + (M.edar ? ' checked' : '') + ' onchange="ubah(\'edar\',this.checked)"><span>Ada bahan bercetak diedarkan (tambah PK07/4) 有派印刷资料（加 PK07/4）</span></label></div>' +
+    '<div id="g-msg" role="alert"></div><button class="btn full" id="b-simpan" onclick="terus(3)">Simpan dan lihat PDF 保存，看 PDF ›</button>';
+}
+
+/* ---- ④ PDF ---- */
+function pdfTab() {
+  var s = M.status === 'siap';
+  return '<div class="box"><div class="btns">' + (s ? '<button class="btn" id="b-pdf" onclick="muat()">⬇️ Muat turun PDF 下载 PDF</button><button class="btn ghost" onclick="siap(false)">Buka semula untuk ubah 重新打开来改</button>' : '<button class="btn ghost" id="b-surat" onclick="muat(1)">⬇️ Surat panggilan sahaja 只下载开会通知</button>') + '</div>' +
+    (s ? '<div id="d-msg" role="status">' + (M.ada_fail ? '<div class="msg ok" style="margin:10px 0 0">✓ Sudah disimpan dalam Drive GPK. 已存进副校长的 Drive。</div>' : '<div class="msg warn" style="margin:10px 0 0">Belum disimpan dalam Drive. 还没存进 Drive。 <button class="btn sm" onclick="simpanDrive()">Simpan 保存</button></div>') + '</div>' :
+      M.tarikh > M.hari_ini ? '<p class="mut" style="margin-bottom:0">Selepas mesyuarat, kembali ke sini untuk menyiapkan minit. 开会后再回来完成会议记录。</p>' :
+      '<label class="ck" style="margin-top:12px"><input type="checkbox" id="c-semak" onchange="$(\'b-siap\').disabled=!this.checked"><span>Saya sudah semak semua halaman. 我已检查每一页。</span></label><button class="btn ok full" id="b-siap" onclick="siap(true)" disabled>✓ Siapkan minit 完成会议记录</button>') + '<div id="k-msg" role="alert"></div></div><div class="kertas" id="kertas" data-asal><p>…</p></div>';
+}
+async function pustaka() { await skrip('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'); if (!window.FON) window.FON = await mnFon(await PDFLib.PDFDocument.create()); }
+async function lukis() {
+  try { await pustaka(); if (!$('kertas')) return; $('kertas').innerHTML = mnSusun(M, window.FON).map(function (h) { return mnSvg(h) + '<p>' + h.kod + ' · ' + h.label + '</p>'; }).join(''); }
+  catch (e) { if ($('kertas')) $('kertas').innerHTML = '<div class="msg err">' + esc(errT(e)) + '</div>'; }
+}
+async function muat(surat) {
+  var b = $(surat ? 'b-surat' : 'b-pdf'); b.disabled = true; msg('k-msg', '');
+  try {
+    await pustaka(); var d = await mnPdf(M, surat ? function (h) { return h.kod === 'PK07/1'; } : null), u = URL.createObjectURL(new Blob([await d.save()], { type: 'application/pdf' })), a = document.createElement('a');
+    a.href = u; a.download = ((surat ? 'SURAT PANGGILAN ' : 'MINIT ') + M.bm.replace(/\s*\(.*\)\s*/, '') + ' BIL ' + M.bil + '-' + M.tahun).replace(/[\\/:*?"<>|&]/g, ' ') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { msg('k-msg', esc(errT(e))); }
+  b.disabled = false;
+}
+async function siap(ya) {
+  var b = $('b-siap'); if (b) b.disabled = true; msg('k-msg', '');
+  try { M = await rpc('kk_minit_siap', { p_id: M.id, p_versi: M.versi, p_siap: ya }); } catch (e) { msg('k-msg', esc(errT(e))); if (b) b.disabled = false; return; }
+  if (!ya) { if (TAB === 3) TAB = 2; return papar(); }
+  papar(); simpanDrive();
+}
+async function simpanDrive() {
+  var id = M.id; msg('d-msg', 'Menyimpan ke Drive… 正在存进 Drive…', 'warn');
+  try {
+    await pustaka(); var s = (await sb.auth.getSession()).data.session, d = await mnPdf(M), p = await d.saveAsBase64();
+    var r = await (await fetch(CFG.laporanUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jenis: 'minit', token: s.access_token, id: M.id, versi: M.versi, pdf: p }) })).json();
+    if (!r.ok) throw new Error(r.ralat); if (!M || M.id !== id) return; M.ada_fail = true; msg('d-msg', '✓ Sudah disimpan dalam Drive GPK. 已存进副校长的 Drive。', 'ok');
+  } catch (e) { msg('d-msg', dwi('Gagal menyimpan ke Drive: ', '存 Drive 失败：') + esc(errT(e)) + ' <button class="btn sm" onclick="simpanDrive()">Cuba lagi 再试</button>'); }
+}
+async function padam() {
+  if (!confirm(dwiT('Padam minit Bil. ' + M.bil + '/' + M.tahun + '?', '删除 Bil. ' + M.bil + '/' + M.tahun + ' 会议记录？'))) return;
+  try { await rpc('kk_minit_padam', { p_id: M.id }); UBAH = false; senarai(); } catch (e) { msg('g-msg', esc(errT(e))); }
+}
+
+/* ================= 一般老师：看资料 + 签名 ================= */
+function paparGuru() {
+  TAB = 1;
+  main(kepala() + kotakSaya() + '<div class="box"><h2>Maklumat 会议资料</h2><dl><dt>Tarikh 日期</dt><dd>' + tk(M.tarikh) + '</dd><dt>Masa 时间</dt><dd data-asal>' + mnJam(M.mula) + ' - ' + mnJam(M.tamat) + '</dd><dt>Tempat 地点</dt><dd data-asal>' + esc(M.tempat) + '</dd></dl></div>' +
+    '<div class="box"><h2>Kandungan 会议内容</h2><div class="isi" data-asal>' + M.fokus.map(function (f, i) { return '<b>4.' + (i + 1) + ' ' + esc(f.t) + '</b><ol>' + mnBaris(f.i).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><div class="mut">' + esc(f.a) + ': ' + esc(f.o) + '</div>'; }).join('') +
+      (M.lain ? '<b>5. Hal-hal Lain</b><ol>' + mnBaris(M.lain).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>');
+  if ($('pad')) pad();
+}
+mula();
+</script>
+</body>
+</html>
