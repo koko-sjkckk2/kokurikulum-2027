@@ -340,7 +340,7 @@
 
 ## Surat Penurunan Kuasa 2027（2026-12-18 晚）
 - 模板（用户 Drive 1uxLamQcIzrEVF0lWMozmkA1ncCiY8uFI，拥有者 g-64010786）：成立信 1j22o0dz…、老师委任信 1V9oXaJP…、AJK 学生信 11L87ERV…（`SURAT_T`）；占位 <<UNIT>> 等，旧日期用 `SURAT_GANTI` 正则换掉
-- **用户定的日期**：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)、申请人 = 主任（Ketua Guru Penasihat）；AJK 信 27/1/2027（生效 27/1–31/12/2027）
+- **用户定的日期**：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)、申请人 = 主任（Ketua Guru Penasihat）；AJK 信 27/1/2027（生效 27/1–31/12/2027），**制服团体 17/2/2027（生效 17/2–31/12/2027，用户 2026-12-31；SURAT_TARIKH_AJK）**
 - 成立信 + 委任信 → 2027 ›「08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)」（脚本属性 ROOT_SURAT）/01 PERMOHONAN PENUBUHAN（22 份）| 02 LANTIKAN GURU PENASIHAT/单位/（每位老师 × 团体一份，共 199）；文件夹 id 1VWkcu9OZsNBWK0JIBDBJCy6n4gFCoNLm。资料 = supabase/surat.sql `kk_surat_data()`（只限管理员）
 - 产生方式：POST jenis 'surat'（管理员 token + unit）→ `suratJanaUnit_`；或在 Apps Script 编辑器临时函数跑（2026-12-18 第一次就是用编辑器临时函数 + SQL 导出的名单分批产生，约 12 秒一份，一次最多 6 分钟）。老师名单改了要重新产生那个单位
 - Semak Tugas「Pengurusan Guru」最下面「📄 Surat Lantikan & Penubuhan 2027」：输入名字列出 PDF（GET ?api=surat，缓存 5 分钟；PDF 分享 = moe-dl 网域有链接可看）

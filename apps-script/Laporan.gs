@@ -374,7 +374,7 @@ function janaAjk_(b) {
   });
   var namaS = nama.replace(/^AJK 2027_/, 'SURAT AJK 2027_');
   buang_(folder, namaS + '.pdf');
-  if (senarai.length) { surat = folder.createFile(suratPdf_('ajk', senarai, namaS)); kongsi_(surat); }
+  if (senarai.length) { surat = folder.createFile(suratPdf_('ajk', senarai, namaS, c.kat)); kongsi_(surat); }
   rpc_('kk_ajk_surat', { p_kumpulan: b.kumpulan, p_surat: surat ? surat.getId() : null }, b.token);
   return { ok: true, pdf: pdf.getUrl(), surat: surat ? surat.getUrl() : null, folder: folder.getUrl(), nama: nama };
 }
@@ -883,7 +883,7 @@ function ujiPt() { Logger.log(ptSheet_().getParent().getUrl()); }
 //    管理员用 POST jenis 'surat'（token + unit）一个团体一个团体产生；Semak Tugas「Pengurusan Guru」GET ?api=surat 列出下载
 //  · AJK 学生信：janaAjk_ 产生 AJK 名单 PDF 时一起产生（一组一份，多页），放在同一个文件夹
 //  日期（用户定）：委任信 4/1/2027（生效 4/1–31/12/2027）；成立信 4/1/2027、13/1/2027 成立、编号 SJKCKK2.600-3/1/1(2)；
-//                  AJK 信 27/1/2027（生效 27/1–31/12/2027）
+//                  AJK 信 27/1/2027（生效 27/1–31/12/2027）；制服团体 17/2/2027（生效 17/2–31/12/2027，用户 2026-12-31）
 // ==================================================================
 var SURAT_NAME = '08 SURAT PENUBUHAN & LANTIKAN GURU 2027 (SISTEM)';
 var SURAT_T = { penubuhan: '1j22o0dz7gS5133H5AO4BfO-xqKOfi2_MJeLMi0Qkjzs', guru: '1V9oXaJPf829NcUa2ASoC3pjW6_VwTToD5oNbBw7QZyE',
@@ -895,6 +895,12 @@ var SURAT_GANTI = {   // 模板里写死的旧日期 → 2027（正则）
   ajk: [['28\\s+JANUARI\\s+2026', '27 JANUARI 2027'], ['1\\s+Februari\\s+2026', '27 Januari 2027'], ['31\\s+Disember\\s+2026', '31 Disember 2027'],
         ['BADAN BERUNIFORM/\\s*KELAB PERSATUAN/\\s*SUKAN PERMAINAN', '<<KATEGORI>>']]
 };
+// 制服团体第一次活动是 17/2/2027，那天才选 AJK → 信和生效日期都用 17/2
+var SURAT_TARIKH_AJK = { '制服团体': { '27 JANUARI 2027': '17 FEBRUARI 2027', '27 Januari 2027': '17 Februari 2027' } };
+function suratGanti_(jenis, kat) {
+  var t = (jenis === 'ajk' && SURAT_TARIKH_AJK[kat]) || {};
+  return SURAT_GANTI[jenis].map(function (g) { return [g[0], t[g[1]] || g[1]]; });
+}
 var SURAT_SENARAI_MULA = { ajk: 3 };   // AJK 模板第 3 段是自动编号（从 3 开始）
 var SURAT_JAWATAN = { 'N. PENGERUSI': 'NAIB PENGERUSI', 'P. SETIAUSAHA': 'PENOLONG SETIAUSAHA', 'P. BENDAHARI': 'PENOLONG BENDAHARI' };
 
@@ -912,11 +918,11 @@ function suratRoot_() {
 }
 
 // 用模板产生 PDF：senarai 每一项 = 一页信（{占位名: 值}），多项接在同一份 PDF
-function suratPdf_(jenis, senarai, nama) {
+function suratPdf_(jenis, senarai, nama, kat) {
   var tmp = DriveApp.getFileById(SURAT_T[jenis]).makeCopy('tmp surat ' + Date.now());
   try {
     var doc = DocumentApp.openById(tmp.getId()), body = doc.getBody();
-    SURAT_GANTI[jenis].forEach(function (g) { body.replaceText(g[0], g[1]); });
+    suratGanti_(jenis, kat).forEach(function (g) { body.replaceText(g[0], g[1]); });
     var asal = [];
     for (var i = 0; i < body.getNumChildren(); i++) asal.push(body.getChild(i).copy());
     var T = DocumentApp.ElementType;
