@@ -351,6 +351,7 @@
     <a class="n m" data-r="#/murid/bakat" href="#/murid/bakat">Kelas Bakat · 才艺班</a>
     <a class="n m" data-r="-" href="../../segak/">SEGAK &amp; BMI · 体能测试</a>
     <a class="n m" data-r="#/murid/pt" href="#/murid/pt">Pertandingan Luar · 校外比赛</a>
+    <a class="n m" data-r="-" href="../../sijil/">Sijil Sekolah · 学校证书</a>
     <a class="n m" data-r="-" href="../../pasukan/">Pasukan Sekolah · 代表队</a>
     <a class="n m" data-r="#/murid/cari" href="#/murid/cari">Cari Murid · 查询学生</a>
     <a class="n m" data-r="#/murid/cetak" href="#/murid/cetak">Cetak Senarai · 打印名单</a>
@@ -391,6 +392,7 @@
   <div class="hband"><div class="bar"></div><p class="hsapa">Selamat datang 欢迎 · Kokurikulum 2027</p><h1 id="hnama">KOKURIKULUM 2027</h1><div class="chips" id="chips"></div><button type="button" class="keluar2" onclick="logKeluar()">Log keluar · 登出</button></div>
 <div class="hcards">
     <a class="kad fbk" id="fbkad" href="#/guru/fb" hidden></a>
+    <a class="kad fbk" id="sjkad" href="../../sijil/" hidden></a>
     <a class="kad bulan" id="bulan" href="#/guru/info" hidden></a>
     <div class="kad me" id="minggu" hidden></div>
     <a class="kad semua" id="semua" href="../../hadir/" hidden></a>
@@ -512,6 +514,7 @@
         <a class="ik" href="../../hadir/?m=ajk" title="学生职位 · PDF"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><b>AJK Murid</b><small data-dua>学生职位</small></a>
         <a class="ik" href="../../segak/" id="segak" title="体能测试 · 身高体重（PJ 老师）"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 13.5V9M10 3h4M12 3v3M18.5 6.5l1.5 1.5"></path></svg></span><b>SEGAK</b><small data-dua>体能 · BMI</small></a>
         <a class="ik" href="#/murid/pt" title="校外比赛 · 周会颁奖 · 每月之星"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><b>Pertandingan</b><small data-dua>校外比赛</small></a>
+        <a class="ik" href="../../sijil/" id="sijil" title="校内比赛证书 · 填写 → 批准 → 打印"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17H4V4h16v9"></path><path d="M8 8h8M8 12h4"></path><circle cx="17" cy="16" r="2.6"></circle><path d="M15.6 18.4V22l1.4-1 1.4 1v-3.6"></path></svg></span><b>Sijil</b><small data-dua>学校证书</small></a>
         <a class="ik" href="../../pasukan/" title="学校代表队 · 家长同意书 · sijil"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></span><b>Pasukan</b><small data-dua>代表队</small></a>
         <a class="ik" href="#/murid/bakat" title="才艺班 · 名单和回馈金"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><b>Kelas Bakat</b><small data-dua>才艺班</small></a>
       </div>
@@ -687,8 +690,8 @@
 </div>
 </div>
 <script src="../../config.js"></script>
-<script src="../../bahasa-kamus.js?v=8"></script>
-<script src="../../bahasa.js?v=8"></script>
+<script src="../../bahasa-kamus.js?v=9"></script>
+<script src="../../bahasa.js?v=9"></script>
 <script>
 var D = null;
 function dwi(bm, zh, br) { return '<span data-l="bm">' + bm + '</span>' + (br || ' ') + '<span data-l="zh">' + zh + '</span>'; }   // 2026-12-31 换语言（bahasa.js）：一段一种语言
@@ -1952,6 +1955,10 @@ function homeSaya() {
   kadMuat('minggu', mingguSaya);
   fbSemak();
   if (SAYA.admin) kadMuat('semua', semuaSekolah);
+  if (SAYA.admin) rpc('kk_sijil_tunggu').then(function (n) {   // 学校证书：等 GPK KK 批准
+    var k = document.getElementById('sjkad'); k.hidden = !(n > 0);
+    if (n > 0) k.innerHTML = '<h3>🎓 SIJIL SEKOLAH · 学校证书</h3><div class="big">' + dwi(n + ' menunggu kelulusan', n + ' 份等您批准') + '</div><span class="lagi">Buka 打开 ›</span>';
+  }).catch(function () {});
 }
 // 首页卡读取失败：显示「重试」，不用重新整理整页（2026-12-23）
 function kadMuat(id, fn) {

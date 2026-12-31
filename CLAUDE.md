@@ -18,6 +18,13 @@
 - 转进 / 转出名单（Drive，g-38010116）：「2027 转进 MURID TUKAR MASUK」19eNoCcfxFtWuWARQsiX6KUr1fNIakvx3w3rsxtLkGZE、「2027 转出 MURID TUKAR KELUAR」1ZQMiOpa7zo9GZTkxmuowXAQ1m0J3JfTtryq6EZykpwo、「2026 转出」1-zUFhDHfxhL57_eUI2XBgA_p_qsZbPQyl-xk1tCEJF8（里面有 IC、电话：只读需要的栏）
 - 网页测试档最后一定要有 `done()`，不然失败也当通过
 
+## 🎓 学校证书 Sijil Sekolah（2026-12-31，用户定）
+- 只给**校内比赛**；证书**只有国文**；A 款（红金边框）+ 校徽水印；**校长亲手签**（印出来留签名位）；老师填 → 提交 → **GPK（admins 表）批准**才有编号、才能打印。行政 / Penyelaras 只能看
+- 页面 `sijil/`（Semak Tugas › 学生管理 › Sijil 图标 + 侧边菜单；GPK 首页红卡 #sjkad「N 份等您批准」= kk_sijil_tunggu）
+- `sijil/reka.js` = 排版（mm），预览 SVG 和 PDF 同一份 sjSusun()；校长名字在 SJ_GB；改了把 index.html 的 reka.js?v= 加 1。`sijil/huruf.js` = Lora / Montserrat 字形路径（不用外挂字体）；PDF 用 pdf-lib（jsdelivr）
+- `supabase/sijil.sql`：kk_sijil、kk_sijil_murid（名字班级从名单拿，不收网页传的）、kk_sijil_kira；编号 KK2-年份-0001 批准时给、永不重用；退回再批准同一行保留编号；批准要核对 versi（批的就是看到的那版）；kk_sijil_semak 用编号查真假
+- PENYERTAAN → SIJIL PENYERTAAN，其他 → SIJIL PENCAPAIAN。测试：tests/sql/t_sijil.sql、tests/web/t_sijil.py
+
 ## 🌐 换语言 中文 / BM（2026-12-31，用户看过预览后说「直接做」→ **全部老师页面已上线**）
 - 右上角按钮，按一下换；**只有中文和国文，没有英文**；打开先显示中文；手机记住（localStorage kk_bahasa，所有页面共用）
 - 页面：tugas/、hadir/（点名、报告、AJK、PAJSK、总览、帐号）、pasukan/、segak/。家长页、izin/、admin 不做

@@ -2,6 +2,20 @@
    改字：直接改这里，再把 build.py 里的 ?v= 加 1。 */
 window.KK_KAMUS = {
   kata: {
+    "JOHAN 冠军": ["冠军（JOHAN）", "JOHAN"],
+    "NAIB JOHAN 亚军": ["亚军（NAIB JOHAN）", "NAIB JOHAN"],
+    "TEMPAT KETIGA 季军": ["季军（TEMPAT KETIGA）", "TEMPAT KETIGA"],
+    "TEMPAT KEEMPAT 第四名": ["第四名（TEMPAT KEEMPAT）", "TEMPAT KEEMPAT"],
+    "TEMPAT KELIMA 第五名": ["第五名（TEMPAT KELIMA）", "TEMPAT KELIMA"],
+    "SAGUHATI 安慰奖": ["安慰奖（SAGUHATI）", "SAGUHATI"],
+    "PINGAT EMAS 金牌": ["金牌（PINGAT EMAS）", "PINGAT EMAS"],
+    "PINGAT PERAK 银牌": ["银牌（PINGAT PERAK）", "PINGAT PERAK"],
+    "PINGAT GANGSA 铜牌": ["铜牌（PINGAT GANGSA）", "PINGAT GANGSA"],
+    "PENYERTAAN 参与": ["参与（PENYERTAAN）", "PENYERTAAN"],
+    "🎓 SIJIL SEKOLAH · 学校证书": ["🎓 学校证书", "🎓 SIJIL SEKOLAH"],
+    "Sijil Sekolah 学校证书": ["学校证书", "Sijil Sekolah"],
+    "校内比赛证书 · 填写 → 批准 → 打印": ["校内比赛证书 · 填写 → 批准 → 打印", "Sijil pertandingan sekolah · isi → lulus → cetak"],
+    "Sijil": ["学校证书", "Sijil"],
     "✓ No. KP ada · Betulkan 已有身份证 · 更正": ["✓ 已有身份证 · 更正", "✓ No. KP ada · Betulkan"],
     "Semak Tugas": ["查任务", "Semak Tugas"],
     "查任务": ["查任务", "Semak Tugas"],
