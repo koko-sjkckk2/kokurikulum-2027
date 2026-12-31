@@ -39,6 +39,7 @@
   }
 
   var B = 'zh'; try { if (localStorage.getItem('kk_bahasa') === 'bm') B = 'bm'; } catch (x) {}
+  try { if (localStorage.getItem('kk_bahasa') === 'dua') { window.KKBahasa = { tukar: tukar, kini: function () { return 'zh'; } }; return; } } catch (x) {}   // 测试用：照旧两种一起
   var INGAT = new WeakMap(), ATR = ['placeholder', 'title', 'aria-label', 'label'], JANGAN = '[data-asal],#print,#info .it,#ptring b,.fbi h3,.tlbub,#hnama,textarea,script,style,pre,svg';
   function teks(n) {
     var p = n.parentElement; if (!p || p.closest(JANGAN)) return;

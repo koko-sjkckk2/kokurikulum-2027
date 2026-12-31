@@ -99,10 +99,10 @@ body = open('/home/claude/kokurikulum-2027/tugas/baru/_src/body.html').read().re
 extra = open('/home/claude/kokurikulum-2027/tugas/baru/_src/extra.js').read()
 out = head.replace('/*KEEP*/', keep) + body + '<script src="../../config.js"></script>\n' + script + '\n<script>\n' + extra + '</script>\n</body>\n</html>\n'
 # 2026-12-31 换语言 中文 / BM：先只放预览页；用户确认后把 BAHASA_LIVE 改成 True
-BAHASA_LIVE = False
+BAHASA_LIVE = True
 def bahasa(h, ada):
     h = h.replace('<!--BAHASA-->', '<button type="button" class="kkbhs"></button>' if ada else '')
-    return h.replace('<script src="../../config.js"></script>\n', '<script src="../../config.js"></script>\n<script src="../../bahasa-kamus.js?v=2"></script>\n<script src="../../bahasa.js?v=2"></script>\n') if ada else h
+    return h.replace('<script src="../../config.js"></script>\n', '<script src="../../config.js"></script>\n<script src="../../bahasa-kamus.js?v=3"></script>\n<script src="../../bahasa.js?v=3"></script>\n') if ada else h
 open('/home/claude/kokurikulum-2027/tugas/baru/index.html', 'w').write(bahasa(out, True))
 # 正式页 tugas/index.html：同一份，只改路径（tugas/ 比 tugas/baru/ 高一层）
 live = bahasa(out, BAHASA_LIVE)

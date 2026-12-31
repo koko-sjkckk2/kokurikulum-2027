@@ -30,7 +30,7 @@ with sync_playwright() as p:
     def buka(w=390, bhs=None, hash='', tok='TOK_ADM'):
         ctx = br.new_context(viewport={'width': w, 'height': 844}, device_scale_factor=2)
         ctx.add_init_script('(() => { const N = Date.parse("2027-01-05T01:00:00Z"); Date.now = () => N; })()')
-        pg = ctx.new_page(); m = Mock(); m.takwim = TK; m.saya = {'TOK_ADM': {'login': True, 'nama': 'GURU A', 'admin': True, 'kumpulan': KUMP}}
+        pg = ctx.new_page(); m = Mock(); m.dua = False; m.takwim = TK; m.saya = {'TOK_ADM': {'login': True, 'nama': 'GURU A', 'admin': True, 'kumpulan': KUMP}}
         m.rumah = {'takwim': TK[0], 'sesi': {}, 'laporan': {'11': {'saya': True, 'status': None}}}; m.ringkasan = [{'id': 1, 'kat': '运动与球类', 'dihantar': True}]
         def gsx(b, who):
             if b.get('api') == 'tele': return TELE
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.route('**/rpc/kk_senarai_penuh', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(MURID)))
         pg.goto(BASE + '/tugas/manifest.webmanifest')
         pg.evaluate('s => { localStorage.clear(); if (s[1]) localStorage.setItem(s[0], s[1]); if (s[2]) localStorage.setItem("kk_bahasa", s[2]); }', [KEY, sesi(tok) if tok else None, bhs])
-        pg.goto(BASE + '/tugas/baru/' + hash); pg.wait_for_timeout(1500); return ctx, pg, errs
+        pg.goto(BASE + '/tugas/' + hash); pg.wait_for_timeout(1500); return ctx, pg, errs
     def btn(pg): return pg.locator('.kkbhs:visible')
     def t1():
         ctx, pg, errs = buka()
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     def jalan(b):
         ctx, pg, errs = buka(bhs=b); sisa = {}
         for h in HAL:
-            pg.goto(BASE + '/tugas/baru/' + (h or '#/')); pg.wait_for_timeout(700)
+            pg.goto(BASE + '/tugas/' + (h or '#/')); pg.wait_for_timeout(700)
             if h == '#/murid/cari': pg.fill('#mq', 'TAN'); pg.wait_for_timeout(500)
             if h == '#/murid/pt': pg.evaluate("['pts2','pts3'].forEach(i => document.getElementById(i).hidden = false)")
             pg.wait_for_timeout(100)

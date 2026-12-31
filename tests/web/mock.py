@@ -30,6 +30,7 @@ class Mock:
         self.gagal = {}
         self.gs_extra = None   # 函数 (body, who) → dict（FB 测试用）   # 例：{'kk_rumah': 1} → 前 1 次回 500
     def attach(self, page):
+        if getattr(self, 'dua', True): page.add_init_script("try { if (!localStorage.getItem('kk_bahasa')) localStorage.setItem('kk_bahasa', 'dua'); } catch (e) {}")   # 旧测试看两种语言一起
         def supa(route):
             req = route.request; tok = (req.headers.get('authorization') or '').replace('Bearer ', '')
             fn = req.url.split('/rpc/')[-1].split('?')[0]; self.calls.append(('rpc', fn, tok))

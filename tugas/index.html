@@ -364,7 +364,7 @@
 <section id="login" class="login" hidden>
   <div class="hhero">
     <div class="slides"><img class="on" src="../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
-    <div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
+    <button type="button" class="kkbhs"></button><div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
   </div>
   <div class="hband"><div class="bar"></div><h1>KOKURIKULUM 2027</h1><p>课外活动管理系统 · Sistem Pengurusan Kokurikulum</p></div>
   <div class="wrap"><div class="box lbox">
@@ -381,7 +381,7 @@
 <section class="view" id="phome">
   <div class="hhero">
     <div class="slides" id="sl-utama" data-k="utama"><img class="on" src="../img/kampus.jpg" alt="Bangunan SJK (C) Kuo Kuang 2"></div>
-    <div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
+    <button type="button" class="kkbhs"></button><div class="badge"><img src="../img/logo.png" alt="Lencana sekolah">SJK (C) KUO KUANG 2 · 国光二校</div>
     <div class="hmenu">
       <a class="ent" href="#/guru"><span class="ic" style="background:#B51F2B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></span><span class="t"><b>Pengurusan Guru</b><small>教师管理 · 任务、通告、委任信、会议资料</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B51F2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
       <a class="ent" href="#/murid"><span class="ic" style="background:#F2C230"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><circle cx="17" cy="9.5" r="2.5"></circle><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"></path><path d="M15.5 14.3c3 .1 5.5 2 5.5 5.2"></path></svg></span><span class="t"><b>Pengurusan Murid</b><small>学生管理 · 点名、报告、比赛、查询</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
@@ -400,8 +400,8 @@
 
 <section class="view" id="pguru">
   <header class="ph"><div class="in">
-    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
-    <h1>Pengurusan Guru</h1><p>教师管理</p>
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span><button type="button" class="kkbhs"></button></div>
+    <h1>Pengurusan Guru</h1><p data-dua>教师管理</p>
   </div></header>
   <div class="wrap">
     <div id="gmenu">
@@ -426,7 +426,7 @@
       <div id="gs-info"><div class="box datang" id="datang" hidden></div><div class="box info"><h2>Pengumuman · 通告</h2><div id="info"></div></div></div>
       <div class="box" id="gs-surat">
         <h2>Surat Lantikan &amp; Penubuhan 2027 · 委任信 / 成立信</h2>
-        <div class="mut2" style="margin:0 0 8px">Taip nama anda, tekan untuk buka PDF, kemudian cetak. 输入名字，按开 PDF 后打印。（Perlu log masuk akaun moe-dl untuk buka. 要用 moe-dl 帐号才能打开）</div>
+        <div class="mut2" style="margin:0 0 8px">Taip nama anda, tekan untuk buka PDF, kemudian cetak (perlu log masuk akaun moe-dl). 输入名字，按开 PDF 后打印（要用 moe-dl 帐号才能打开）。</div>
         <input id="srtq" autocomplete="off" placeholder="Nama guru / unit…" oninput="suratPapar()">
         <div id="srtout" style="margin-top:8px"></div>
       </div>
@@ -434,7 +434,7 @@
       <div class="box" id="gs-foto">
         <h2>Muat Naik Gambar Aktiviti · 上载活动照片</h2>
         <div class="mut2" style="margin:0 0 10px">Semua aktiviti sekolah. Gambar asal (tidak dimampatkan) disimpan di Drive untuk FB sekolah. 一切学校活动都可以上载；照片照原图存进 Drive，给负责 FB 的老师发文。</div>
-        <div class="fbj" id="fbj"><button type="button" data-j="aktiviti" aria-pressed="true">📸 Aktiviti sekolah<br>学校活动</button><button type="button" data-j="pertandingan" aria-pressed="false">🏆 Gambar pertandingan<br>补比赛照片</button></div>
+        <div class="fbj" id="fbj"><button type="button" data-j="aktiviti" aria-pressed="true">📸 Aktiviti sekolah<span data-dua><br>学校活动</span></button><button type="button" data-j="pertandingan" aria-pressed="false">🏆 Gambar pertandingan<span data-dua><br>补比赛照片</span></button></div>
         <div id="fb-akt">
           <label class="lbl" for="fb-tajuk">Nama aktiviti · 活动名称 *</label><input id="fb-tajuk" maxlength="150" placeholder="contoh: Hari Sukan Tahunan 运动会">
           <div class="fb2"><div><label class="lbl" for="fb-tarikh">Tarikh · 日期 *</label><input id="fb-tarikh" type="date"></div>
@@ -494,8 +494,8 @@
 
 <section class="view" id="pmurid">
   <header class="ph gold"><div class="in">
-    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span></div>
-    <h1>Pengurusan Murid</h1><p>学生管理</p>
+    <div class="top"><a class="home" href="#/" aria-label="Laman Utama 首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1D00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><img src="../img/logo.png" alt=""><span>KOKURIKULUM 2027</span><button type="button" class="kkbhs"></button></div>
+    <h1>Pengurusan Murid</h1><p data-dua>学生管理</p>
   </div></header>
   <div class="wrap">
       <div id="mmenu">
@@ -506,14 +506,14 @@
       </div>
       <p class="mhd">FUNGSI LAIN · 其他功能</p>
       <div class="ikon">
-        <a class="ik utama" href="#/murid/cari" title="查询学生 · 插班生"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><b>Cari Murid</b><small>查询学生</small></a>
-        <a class="ik utama" href="#/murid/cetak" title="打印名单 PDF（班级 / 团体 / AJK）"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><b>Cetak Nama</b><small>打印名单</small></a>
-        <a class="ik" href="../hadir/?m=sasaran" id="pajsk" title="Sasaran PAJSK 学生目标 · 截止 27/1/2027"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span><b>PAJSK</b><small>学生目标</small></a>
-        <a class="ik" href="../hadir/?m=ajk" title="学生职位 · PDF"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><b>AJK Murid</b><small>学生职位</small></a>
-        <a class="ik" href="../segak/" id="segak" title="体能测试 · 身高体重（PJ 老师）"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 13.5V9M10 3h4M12 3v3M18.5 6.5l1.5 1.5"></path></svg></span><b>SEGAK</b><small>体能 · BMI</small></a>
-        <a class="ik" href="#/murid/pt" title="校外比赛 · 周会颁奖 · 每月之星"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><b>Pertandingan</b><small>校外比赛</small></a>
-        <a class="ik" href="../pasukan/" title="学校代表队 · 家长同意书 · sijil"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></span><b>Pasukan</b><small>代表队</small></a>
-        <a class="ik" href="#/murid/bakat" title="才艺班 · 名单和回馈金"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><b>Kelas Bakat</b><small>才艺班</small></a>
+        <a class="ik utama" href="#/murid/cari" title="查询学生 · 插班生"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><b>Cari Murid</b><small data-dua>查询学生</small></a>
+        <a class="ik utama" href="#/murid/cetak" title="打印名单 PDF（班级 / 团体 / AJK）"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="4" y="9" width="16" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span><b>Cetak Nama</b><small data-dua>打印名单</small></a>
+        <a class="ik" href="../hadir/?m=sasaran" id="pajsk" title="Sasaran PAJSK 学生目标 · 截止 27/1/2027"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span><b>PAJSK</b><small data-dua>学生目标</small></a>
+        <a class="ik" href="../hadir/?m=ajk" title="学生职位 · PDF"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path></svg></span><b>AJK Murid</b><small data-dua>学生职位</small></a>
+        <a class="ik" href="../segak/" id="segak" title="体能测试 · 身高体重（PJ 老师）"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"></circle><path d="M12 13.5V9M10 3h4M12 3v3M18.5 6.5l1.5 1.5"></path></svg></span><b>SEGAK</b><small data-dua>体能 · BMI</small></a>
+        <a class="ik" href="#/murid/pt" title="校外比赛 · 周会颁奖 · 每月之星"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M12 12v5M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"></path></svg></span><b>Pertandingan</b><small data-dua>校外比赛</small></a>
+        <a class="ik" href="../pasukan/" title="学校代表队 · 家长同意书 · sijil"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></span><b>Pasukan</b><small data-dua>代表队</small></a>
+        <a class="ik" href="#/murid/bakat" title="才艺班 · 名单和回馈金"><span class="bul"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path><circle cx="7.5" cy="11" r="1"></circle><circle cx="10" cy="7" r="1"></circle><circle cx="15" cy="7.5" r="1"></circle></svg></span><b>Kelas Bakat</b><small data-dua>才艺班</small></a>
       </div>
       </div>
       <div id="mview" style="display:none">
@@ -529,10 +529,10 @@
           <div class="box">
             <b>🏆 Pertandingan Luar 2027 · 校外比赛</b>
             <div class="ptab" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
-              <button class="dl" id="pt1" onclick="ptTab(1)">✏️ Isi keputusan<br>填成绩</button>
-              <button class="dl" id="pt2" onclick="ptTab(2)">📣 Perhimpunan<br>周会颁奖</button>
-              <button class="dl" id="pt3" onclick="ptTab(3)">⭐ Cemerlang bulanan<br>每月之星</button>
-              <button class="dl" id="pt4" onclick="ptTab(4)">📁 S@KS<br>年尾汇总</button>
+              <button class="dl" id="pt1" onclick="ptTab(1)">✏️ Isi keputusan<span data-dua><br>填成绩</span></button>
+              <button class="dl" id="pt2" onclick="ptTab(2)">📣 Perhimpunan<span data-dua><br>周会颁奖</span></button>
+              <button class="dl" id="pt3" onclick="ptTab(3)">⭐ Cemerlang bulanan<span data-dua><br>每月之星</span></button>
+              <button class="dl" id="pt4" onclick="ptTab(4)">📁 S@KS<span data-dua><br>年尾汇总</span></button>
             </div>
           </div>
           <div id="ptv1" class="box" style="display:none">
@@ -540,14 +540,12 @@
             <div id="pts1">
             <div style="background:#fdecea;border-left:5px solid #B51F2B;padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:10px">
               <b>📣 Peraturan perhimpunan 周会规则</b><br>
-              Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.<br>
-              <b>星期五晚上 11:59 前</b>提交 → 下星期一周会颁奖；星期六、日提交的留到再下一次。<b>没有填进系统，周会不颁奖。</b>
-            </div>
+              <span data-l="bm">Hantar sebelum <b>Jumaat 11:59 malam</b> → hadiah disampaikan pada perhimpunan <b>Isnin</b> berikutnya. Tiada dalam sistem = tidak disampaikan.</span><br data-dua><span data-l="zh"><b>星期五晚上 11:59 前</b>提交 → 下星期一周会颁奖；星期六、日提交的留到再下一次。<b>没有填进系统，周会不颁奖。</b></span></div>
             <label>Jenis rekod 记录类型 *</label>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">
-              <button class="dl" id="fr-murid" onclick="ptRekod('murid')">🎓 Murid<br>学生成绩</button>
-              <button class="dl" id="fr-guru" onclick="ptRekod('guru')">👩‍🏫 Guru<br>教师成绩</button>
-              <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<br>学校成绩</button>
+              <button class="dl" id="fr-murid" onclick="ptRekod('murid')">🎓 Murid<span data-dua><br>学生成绩</span></button>
+              <button class="dl" id="fr-guru" onclick="ptRekod('guru')">👩‍🏫 Guru<span data-dua><br>教师成绩</span></button>
+              <button class="dl" id="fr-sekolah" onclick="ptRekod('sekolah')">🏫 Sekolah<span data-dua><br>学校成绩</span></button>
             </div>
             <div id="fr-nota" class="mut2" style="margin-bottom:6px"></div>
             <div style="background:#eef5fb;border:2px dashed #C9A227;border-radius:8px;padding:10px;margin:4px 0 10px">
@@ -618,7 +616,7 @@
               <div><label>Tarikh perhimpunan 这次周会（Isnin 星期一）</label><input id="p-tarikh" type="date" onchange="ptDariAuto();ptPerhimpunan()"></div>
               <div><label>Perhimpunan lepas 上一次周会</label><input id="p-dari" type="date" onchange="ptPerhimpunan()"></div>
             </div>
-            <div class="mut2">Senarai = keputusan dihantar <b>Sabtu selepas perhimpunan lepas – Jumaat sebelum perhimpunan ini</b>. Jika ada perhimpunan dibatalkan (cuti / aktiviti), ubah「上一次周会」ke perhimpunan sebenar supaya tiada yang tertinggal. 名单 = 上一次周会后的<b>星期六</b>起、到这次周会前的<b>星期五</b>（截止）提交的学生成绩。有周会停办的话，把「上一次周会」改成真正的上一次，就不会漏掉。</div>
+            <div class="mut2"><span data-l="bm">Senarai = keputusan dihantar <b>Sabtu selepas perhimpunan lepas – Jumaat sebelum perhimpunan ini</b>. Jika ada perhimpunan dibatalkan (cuti / aktiviti), ubah“Perhimpunan lepas”ke perhimpunan sebenar supaya tiada yang tertinggal.</span> <span data-l="zh">名单 = 上一次周会后的<b>星期六</b>起、到这次周会前的<b>星期五</b>（截止）提交的学生成绩。有周会停办的话，把「上一次周会」改成真正的上一次，就不会漏掉。</span></div>
             <div id="p-out" style="margin-top:10px"></div>
           </div>
           <div id="ptv3" class="box" style="display:none">
@@ -676,7 +674,7 @@
             <select id="pmana"></select>
           </div>
           <button class="dl" onclick="cetak()">🖨 Cetak / Simpan PDF 打印 / 存 PDF</button>
-          <div class="mut2">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF. 打印视窗里选「另存为 PDF」就是 PDF 文件。</div>
+          <div class="mut2"><span data-l="bm">Dalam tetingkap cetak, pilih <b>Save as PDF / Simpan sebagai PDF</b> untuk dapatkan fail PDF.</span> <span data-l="zh">打印视窗里选「另存为 PDF」就是 PDF 文件。</span></div>
         </div>
         </div>
       </div>
@@ -689,8 +687,12 @@
 </div>
 </div>
 <script src="../config.js"></script>
+<script src="../bahasa-kamus.js?v=3"></script>
+<script src="../bahasa.js?v=3"></script>
 <script>
 var D = null;
+function dwi(bm, zh, br) { return '<span data-l="bm">' + bm + '</span>' + (br || ' ') + '<span data-l="zh">' + zh + '</span>'; }   // 2026-12-31 换语言（bahasa.js）：一段一种语言
+function dwiT(bm, zh) { return window.KKBahasa ? (KKBahasa.kini() === 'bm' ? bm : zh) : bm + '\n' + zh; }
 var CAT = {
   sp: {nama: 'Sukan & Permainan', c: 'var(--sp)'},
   kp: {nama: 'Kelab & Persatuan', c: 'var(--kp)'},
@@ -731,7 +733,7 @@ function renderAkt() {
   var list = [{nama: '', zh: '每周三课外活动', label: 'Tugas Kokurikulum'}].concat(D.aktiviti || []);
   document.getElementById('akt').innerHTML = list.map(function (a) {
     return '<button style="--c:' + WARNA[list.indexOf(a) % WARNA.length] + '" class="' + (a.nama === AKT ? 'on' : '') + '" data-a="' + esc(a.nama) + '" onclick="pilihAkt(this)">' +
-      esc(a.label || a.nama) + '<span class="z">' + esc(a.label ? a.zh : (a.zh || '')) + '</span>' +
+      (a.zh ? '<span data-l="bm">' + esc(a.label || a.nama) + '</span>' : esc(a.label || a.nama)) + '<span class="z" data-l="zh">' + esc(a.zh || '') + '</span>' +
       (a.label ? '<span class="d">Setiap Rabu 7.10–9.10 pagi</span>' : (a.tarikh ? '<span class="d">📅 ' + esc(a.tarikh) + '</span>' : '')) + '</button>';
   }).join('');
 }
@@ -752,7 +754,7 @@ function getAkt(n) {
 }
 function aktCard(a) {
   return '<div class="box card ev" style="--c:#9b2335"><div class="cat">Aktiviti 活动</div>' +
-    '<div class="unit">' + esc(a.nama) + (a.zh ? ' <span style="font-weight:normal;font-size:14px">' + esc(a.zh) + '</span>' : '') + '</div>' +
+    '<div class="unit">' + (a.zh ? '<span data-l="bm">' + esc(a.nama) + '</span> <span data-l="zh" style="font-weight:normal;font-size:14px">' + esc(a.zh) + '</span>' : esc(a.nama)) + '</div>' +
     (a.tarikh ? '<div class="row"><b>Tarikh</b><span>' + esc(a.tarikh) + '</span></div>' : '') +
     (a.masa ? '<div class="row"><b>Masa</b><span>' + esc(a.masa) + '</span></div>' : '') +
     (a.tempat ? '<div class="row"><b>Tempat</b><span>' + esc(a.tempat) + '</span></div>' : '') +
@@ -799,7 +801,7 @@ function renderBahan() {
   document.getElementById('bahan').innerHTML = '<div class="box bhn"><h3>📂 Bahan Mesyuarat 会议资料</h3>' +
     b.map(function (x) {
       return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="ic">📊</span>' +
-        '<span class="t">' + esc(x.tajuk) + (x.zh ? '<small>' + esc(x.zh) + '</small>' : '') + '</span>' +
+        '<span class="t">' + (x.zh ? '<span data-l="bm">' + esc(x.tajuk) + '</span><small data-l="zh">' + esc(x.zh) + '</small>' : esc(x.tajuk)) + '</span>' +
         '<span class="go">Buka 打开 ›</span></a>';
     }).join('') + '</div>';
 }
@@ -923,8 +925,9 @@ function loadMurid() {
     document.getElementById('mload').style.display = 'none';
     if (!d.boleh) {
       var el = document.getElementById('mlock'); el.style.display = 'block';
-      el.innerHTML = 'Senarai murid akan dipaparkan selepas keputusan diumumkan' + (d.tarikh ? ' pada <b>' + esc(d.tarikh) + '</b>' : '') +
-        '.<br>学生名单将于' + (d.tarikh ? ' <b>' + esc(d.tarikh) + '</b> ' : '') + '公布后显示。<br><span style="font-size:13px">Guru yang sudah log masuk <a href="../hadir/">Kehadiran</a> dalam pelayar ini boleh lihat sekarang. 已在本浏览器登入点名系统的老师现在就可以看（登入后回来刷新）。</span>';
+      var tk = d.tarikh ? ' <b>' + esc(d.tarikh) + '</b>' : '';
+      el.innerHTML = dwi('Senarai murid akan dipaparkan selepas keputusan diumumkan' + (tk && ' pada' + tk) + '.<br><small>Guru yang sudah log masuk <a href="../hadir/">Kehadiran</a> dalam pelayar ini boleh lihat sekarang.</small>',
+        '学生名单将于' + tk + ' 公布后显示。<br><small>已在本浏览器登入<a href="../hadir/">点名系统</a>的老师现在就可以看（登入后回来刷新）。</small>', '<br data-dua>');
       return;
     }
     (d.unit || []).forEach(function (u) { U[u.id] = u; });
@@ -977,7 +980,7 @@ function cariMurid() {
         KATS.map(function (k) {
           var l = m.a.filter(function (x) { return U[x[0]] && U[x[0]].kat === k[0]; });
           return '<div class="ma" style="--c:' + k[2] + '"><span>' + k[1] + '</span>' + (l.length ? l.map(function (x) {
-            var u = U[x[0]]; return '<b>' + esc(u.bm) + '</b> ' + esc(u.zh) + (x[1] ? ' · Kumpulan ' + x[1] : '') + (x[2] ? ' · ' + esc(x[2]) : '') + (x[3] ? ' <span class="tag">' + esc(x[3]) + '</span>' : '');
+            var u = U[x[0]]; return '<b data-l="bm">' + esc(u.bm) + '</b> <span data-l="zh">' + esc(u.zh) + '</span>' + (x[1] ? ' · Kumpulan ' + x[1] : '') + (x[2] ? ' · ' + esc(x[2]) : '') + (x[3] ? ' <span class="tag">' + esc(x[3]) + '</span>' : '');
           }).join('<br>') : '<i>—</i>') + '</div>';
         }).join('') + '</div>';
     }).join('');
@@ -1034,7 +1037,8 @@ function cetak() {
 var BPIL = null, BKT = null;
 function baruCek() {   // 插班生：管理员才显示表格；没登入 / 登入过期会提示
   var d = document.querySelector('#bru details'), lg = document.getElementById('bruLog');
-  var minta = '➕ <b>Murid Baru · 插班生</b>：请先在这个浏览器打开 <a href="../hadir/" target="_blank">Kehadiran 点名系统</a> 登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。';
+  var minta = '➕ ' + dwi('<b>Murid Baru</b>: buka dan log masuk <a href="../hadir/" target="_blank">Kehadiran</a> dalam pelayar ini, kemudian kembali dan tekan <a href="javascript:baruCek()">🔄 Muat semula</a>.',
+    '<b>插班生</b>：请先在这个浏览器打开<a href="../hadir/" target="_blank">点名系统</a>登入（或重新打开一次），再回来按 <a href="javascript:baruCek()">🔄 刷新</a>。');
   if (!token()) { d.style.display = 'none'; lg.style.display = 'block'; lg.innerHTML = minta; return; }
   lg.style.display = 'block'; lg.innerHTML = 'Menyemak… 检查中…';
   rpc('kk_baru_senarai').then(function (l) { lg.style.display = 'none'; d.style.display = 'block'; baruPapar(l); })
@@ -1098,11 +1102,12 @@ function baruPapar(l) {
   document.getElementById('bsen').innerHTML = (l && l.length) ? l.map(function (m) {
     return '<div class="mr"><div class="mn"><b>' + esc(m.nama) + '</b>' + (m.zh ? ' ' + esc(m.zh) : '') + ' <span class="tag">' + esc(m.kelas) + '</span> <span class="tag">' + esc(m.no) + '</span>' +
       (m.padam ? ' <button data-no="' + esc(m.no) + '" data-nama="' + esc(m.nama) + '" onclick="baruPadam(this.dataset.no, this.dataset.nama)" style="float:right;background:none;border:1px solid #c33;color:#c33;border-radius:6px;padding:2px 8px;cursor:pointer">🗑 Padam 删除</button>' : '') + '</div>' +
-      '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return esc(a.zh) + (a.no ? ' 第' + a.no + '组' : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
+      '<div class="mut2">' + esc(m.masa) + (m.oleh ? ' · oleh 加入：' + esc(m.oleh) : '') + ' · ' + (m.aktiviti.length ? m.aktiviti.map(function (a) { return (U[a.unit] ? dwi(esc(U[a.unit].bm), esc(a.zh)) : esc(a.zh)) + (a.no ? ' ' + dwi('Kumpulan ' + a.no, '第' + a.no + '组') : '') + (a.guru ? '（' + esc(a.guru) + '）' : ''); }).join('、') : 'tiada aktiviti 没有活动') + '</div></div>';
   }).join('') : '<div class="none">Belum ada. 还没有。</div>';
 }
 function baruPadam(no, nama) {
-  if (!confirm('Padam murid baru ' + nama + ' (' + no + ')?\n删除插班生 ' + nama + '？（课外活动、AJK 职位、缺席、PAJSK 目标和代表队名单也会一起删除）')) return;
+  if (!confirm(dwiT('Padam murid baru ' + nama + ' (' + no + ')? Aktiviti, jawatan AJK, kehadiran, sasaran PAJSK dan senarai pasukan juga akan dipadam.',
+    '删除插班生 ' + nama + '（' + no + '）？课外活动、AJK 职位、缺席、PAJSK 目标和代表队名单也会一起删除。'))) return;
   rpc('kk_baru_padam', {p_no: no}).then(baruMuatSemula).catch(function (e) { alert('Gagal 失败：' + (e.message || e)); });
 }
 
@@ -1339,7 +1344,7 @@ function ptHantar() {
     var fbf = document.getElementById('f-fbfoto'), fbl = [].slice.call(fbf.files || []);   // 2026-12-23：比赛 / 领奖照片 → 学校 FB
     if (fbl.length && typeof fbMuatNaik === 'function') { fbMuatNaik({ jenis: 'fbmula', jenisA: 'pertandingan', ptId: d.id }, fbl, document.getElementById('f-fbmsg')); }
     fbf.value = '';
-    msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 Akan disampaikan pada perhimpunan 将在 <b>' + d.perhimpunan + '（Isnin 星期一）</b>周会颁奖（如该周有周会）。</div>' : '');
+    msg.innerHTML = '<span class="pill ok">✓ Berjaya dihantar (' + d.bil + ' murid). 提交成功！</span>' + (d.perhimpunan ? '<div class="mut2" style="margin-top:6px">📣 ' + dwi('Akan disampaikan pada perhimpunan <b>' + d.perhimpunan + ' (Isnin)</b>, jika ada perhimpunan minggu itu.', '将在 <b>' + d.perhimpunan + '（星期一）</b>周会颁奖（如该周有周会）。') + '</div>' : '');
     ['f-nama', 'f-acara', 'f-penganjur'].forEach(function (id) { document.getElementById(id).value = ''; });
     document.getElementById('f-sijil').value = ''; ptLepasHantar(); document.getElementById('f-murid').innerHTML = ''; ptMuridBaru();
   }).catch(ptGagal)
@@ -1491,14 +1496,14 @@ function ptBacaSijil() {
   var fs = [].slice.call(document.getElementById('f-sijil').files), st = document.getElementById('f-ocr'), batch = ++PT_BATCH;
   if (!fs.length) return;
   if (fs.length > 30) {   // 审计 T07：超过 30 张一开始就挡下
-    st.innerHTML = '⚠️ Maksimum 30 sijil sekali hantar (dipilih ' + fs.length + '). 一次最多 30 张证书（您选了 ' + fs.length + ' 张），请分开提交。';
+    st.innerHTML = '⚠️ ' + dwi('Maksimum 30 sijil sekali hantar (dipilih ' + fs.length + ').', '一次最多 30 张证书（您选了 ' + fs.length + ' 张），请分开提交。');
     return;
   }
   // 换证书：先清掉上一次自动填的黄色格子和自动加的学生行，再重新填
   [].forEach.call(document.querySelectorAll('#ptv1 .auto'), function (e) { e.value = ''; e.classList.remove('auto'); e.style.background = ''; });
   [].forEach.call(document.querySelectorAll('#f-murid .ptm'), function (r) { var x = ptBaris(r); if (!x.n.value && !x.k.value && document.querySelectorAll('#f-murid .ptm').length > 1) r.remove(); });
   var selesai = 0, hasil = new Array(fs.length), $ = function (id) { return document.getElementById(id); };
-  var tunjuk = function () { st.innerHTML = '🔎 Membaca sijil 正在读取证书 ' + selesai + ' / ' + fs.length + '…（每张约 5–15 秒）'; };
+  var tunjuk = function () { st.innerHTML = '🔎 ' + dwi('Membaca sijil ' + selesai + ' / ' + fs.length + '… (5–15 saat sekeping)', '正在读取证书 ' + selesai + ' / ' + fs.length + '…（每张约 5–15 秒）'); };
   tunjuk();
   var baca = function (i) {   // 一张证书 → 文字
     return ptFail(fs[i], 1600).then(function (x) {
@@ -1533,16 +1538,16 @@ function ptBacaSijil() {
         });
       });
       if (jumlah) isi.push(jumlah + ' murid 学生（姓名、班级、名次' + (fs.length > 1 ? '、证书编号' : '') + '）');
-      else if (o.untukSekolah) cadang = '<div style="background:#FFF8E1;border-left:4px solid #C9A227;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid. 这张证书看起来是颁给<b>学校</b>的，没有学生名字。<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
-      if (tiadaNama.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + tiadaNama.join('、') + '：tiada nama dipadankan 没对到学生名字（可能是 1–2 年级或名字写法不同），请按「＋ 加学生」自己填，并选对证书编号。</div>';
+      else if (o.untukSekolah) cadang = '<div style="background:#FFF8E1;border-left:4px solid #C9A227;padding:6px 8px;margin-top:6px;border-radius:4px">🏫 ' + dwi('Sijil ini nampaknya untuk <b>sekolah</b>, bukan murid.', '这张证书看起来是颁给<b>学校</b>的，没有学生名字。') + '<button class="dl" style="margin:4px 0 0" onclick="ptRekod(\'sekolah\');ptBacaSijil()">改为「学校成绩」并重新读取</button></div>';
+      if (tiadaNama.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ ' + dwi('Sijil ' + tiadaNama.join(', ') + ': tiada nama murid dipadankan (mungkin Tahun 1–2 atau ejaan berbeza). Tekan “＋ Tambah murid”, isi sendiri dan pilih nombor sijil.', '证书 ' + tiadaNama.join('、') + '：没对到学生名字（可能是 1–2 年级或名字写法不同），请按「＋ 加学生」自己填，并选对证书编号。') + '</div>';
     }
-    if (bacaKosong.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ Sijil 证书 ' + bacaKosong.join('、') + '：tidak dapat dibaca 读不到文字（扫描 PDF 或照片不清楚），请看着证书自己填。</div>';
-    st.innerHTML = (isi.length ? '✅ ' + (fs.length > 1 ? fs.length + ' sijil 张证书 · ' : '') + 'Diisi automatik 已自动填：' + isi.join('、') + '。<b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
+    if (bacaKosong.length) cadang += '<div class="mut2" style="margin-top:4px">⚠️ ' + dwi('Sijil ' + bacaKosong.join(', ') + ': tidak dapat dibaca (PDF imbasan atau gambar kabur). Sila isi sendiri.', '证书 ' + bacaKosong.join('、') + '：读不到文字（扫描 PDF 或照片不清楚），请看着证书自己填。') + '</div>';
+    st.innerHTML = (isi.length ? '✅ ' + (fs.length > 1 ? fs.length + ' sijil 张证书 · ' : '') + 'Diisi automatik 已自动填：' + isi.map(function (x) { return '<span>' + x + '</span>'; }).join(' · ') + ' <b>Sila semak petak kuning 请检查黄色格子，有错请改，没填到的请自己补。</b>' +
       (PT_REKOD === 'murid' ? '<br><span style="font-size:12px">Nama hanya dipadankan dengan senarai Tahun 3–6. 目前只对照 3–6 年级名单，1–2 年级学生请自己填。</span>' : '')
       : '⚠️ Tidak dapat membaca maklumat daripada sijil. 读不到资料（照片可能太暗、太斜或是手写），请自己填写。') + cadang +
       '<details style="margin-top:4px"><summary style="cursor:pointer">🔍 Lihat teks yang dibaca 查看系统读到的文字</summary><pre style="white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:6px;border-radius:4px;max-height:220px;overflow:auto">' +
       (hasil.map(function (r, i) { return (fs.length > 1 ? '──── 📄 ' + (i + 1) + ' ────\n' : '') + (esc(r) || '（没有读到任何文字 tiada teks）'); }).join('\n')) + '</pre></details>';
-  }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：' + esc(e.message || e) + '。请自己填写。'; });
+  }).catch(function (e) { st.innerHTML = '⚠️ Gagal membaca sijil 读取失败：<span>' + esc(e.message || e) + '</span> <span>Sila isi sendiri. 请自己填写。</span>'; });
 }
 /* ---------- 删除填错的记录：填写人（同一浏览器、周会前星期五 23:59 前）/ 管理员（登入点名系统）---------- */
 function ptSimpanSaya() { ptSaya(); }
@@ -1553,7 +1558,7 @@ function ptSaya() {   // 2026-12-20：从服务器读「我（登入老师）在
     var l = (d && d.senarai) || [];
     if (!l.length) { el.innerHTML = ''; return; }
     el.innerHTML = '<details open style="background:#f6f8fa;border-radius:8px;padding:8px 10px"><summary style="cursor:pointer"><b>🗂 Rekod saya 我提交的记录</b></summary>' +
-      '<div class="mut2" style="margin:4px 0">Isi salah? Padam dan hantar semula sebelum tarikh tutup. 填错了？在截止前删除再重新提交。截止后请联络 GPK KK / Penyelaras。</div>' +
+      '<div class="mut2" style="margin:4px 0">Isi salah? Padam dan hantar semula sebelum tarikh tutup. Selepas itu, hubungi GPK KK / Penyelaras. 填错了？在截止前删除再重新提交。截止后请联络 GPK KK / Penyelaras。</div>' +
       l.map(function (x) {
         return '<div style="border-top:1px solid #dde;padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between"><div style="font-size:13px"><b>' + esc(x.tajuk) + '</b><br>' + esc(x.siapa || '') +
           '<div class="mut2">' + esc(x.masa) + ' · boleh padam hingga 可删除至 ' + esc(x.tutup) + '</div></div>' +
@@ -1562,7 +1567,8 @@ function ptSaya() {   // 2026-12-20：从服务器读「我（登入老师）在
   }).catch(function () { el.innerHTML = ''; });
 }
 function ptPadam(id, admin, tajuk) {
-  if (!confirm('Padam rekod ini? 确定删除这笔记录？\n\n' + (tajuk || id) + '\n\nSemua murid dan sijil dalam rekod ini akan dipadam (sijil ke tong sampah Drive).\n同一次提交的所有学生都会删除，证书移到 Drive 垃圾桶。')) return;
+  if (!confirm(dwiT('Padam rekod ini?\n' + (tajuk || id) + '\n\nSemua murid dan sijil dalam rekod ini akan dipadam (sijil ke tong sampah Drive).',
+    '确定删除这笔记录？\n' + (tajuk || id) + '\n\n同一次提交的所有学生都会删除，证书移到 Drive 垃圾桶。'))) return;
   lapor({ jenis: 'ptpadam', id: id, admin: !!admin }).then(function (d) {
     if (!d.ok) throw new Error(d.ralat || 'Gagal 失败');
     ptSaya(); alert('✓ Dipadam 已删除');
@@ -1642,12 +1648,12 @@ function ptPerhimpunan() {
   var t = document.getElementById('p-tarikh').value, f = document.getElementById('p-dari').value, out = document.getElementById('p-out'); if (!t) return;
   var d = new Date(t + 'T00:00:00'), a = f ? new Date(f + 'T00:00:00') : new Date(d.getTime() - 7 * 864e5); a.setDate(a.getDate() - 2);   // 上一次周会前的星期六起
   var b = new Date(d); b.setDate(b.getDate() - 3);   // 到这次周会前的星期五（截止）
-  if (a > b) { out.innerHTML = '<div class="none">「上一次周会」要早过这次周会。Tarikh perhimpunan lepas mesti sebelum perhimpunan ini.</div>'; return; }
+  if (a > b) { out.innerHTML = '<div class="none">Tarikh perhimpunan lepas mesti sebelum perhimpunan ini. 「上一次周会」要早过这次周会。</div>'; return; }
   out.innerHTML = '<div class="none">Memuatkan… 加载中…</div>';
   ptGet('&dari=' + iso(a) + '&hingga=' + iso(b)).then(function (r) {
     var by = {}, ord = [];
     r.senarai.forEach(function (x) { if (!by[x.id]) { by[x.id] = { p: x, m: [] }; ord.push(x.id); } by[x.id].m.push(x); });
-    if (!ord.length) { out.innerHTML = '<div class="none">Tiada keputusan dihantar ' + iso(a) + ' – ' + iso(b) + '. 这段时间没有提交成绩。</div>'; return; }
+    if (!ord.length) { out.innerHTML = '<div class="none">' + dwi('Tiada keputusan dihantar ' + iso(a) + ' – ' + iso(b) + '.', iso(a) + ' – ' + iso(b) + ' 这段时间没有提交成绩。') + '</div>'; return; }
     ord.sort(function (x, y) { return PT_PER.indexOf(by[x].p.peringkat) - PT_PER.indexOf(by[y].p.peringkat); });
     var tbl = function (pr) { return ord.map(function (id) { var o = by[id], p = o.p;
       return (pr ? '<h2 style="font-size:13px;margin:10px 0 4px">' : '<div style="margin-top:12px"><b>') + esc(p.pertandingan) + (p.acara ? ' · ' + esc(p.acara) : '') + (pr ? '</h2>' : '</b>' + ptBtnPadam(id, p.pertandingan)) +
@@ -1686,13 +1692,13 @@ function ptCemerlang(senyap) {
       return '<div class="box" style="margin:10px 0;border-top:5px solid ' + warna[sesi] + '"><b style="font-size:16px">' + tajuk + '</b>' +
         '<div style="background:#fff8e6;border-left:5px solid #d4a017;padding:6px 10px;margin:8px 0;border-radius:6px">⭐ <b>' +
         top.map(function (x) { return esc(x.nama) + ' (' + esc(x.kelas) + ')'; }).join(', ') + '</b> · ' + max + ' mata 分' +
-        (seriMata && top.length === 1 ? '<div class="mut2">同分，以单项成绩最高 / 特别奖决定</div>' : '') + (top.length > 1 ? '<div class="mut2">单项成绩和特别奖也相同，请评审委员会决定</div>' : '') + '</div>' +
+        (seriMata && top.length === 1 ? '<div class="mut2">Markah sama: ikut keputusan tertinggi / anugerah khas. 同分，以单项成绩最高 / 特别奖决定</div>' : '') + (top.length > 1 ? '<div class="mut2">Masih sama: panel penilai akan memutuskan. 单项成绩和特别奖也相同，请评审委员会决定</div>' : '') + '</div>' +
         '<div class="mut2">Top 10 · 前十名（总分 = 成绩 ≤60 + 参与 ≤20）</div>' + bar + '</div>';
     };
     var row = function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td>' + x.capai + '</td><td>' + x.sertai + '</td><td><b>' + x.mata + '</b></td><td>' + x.tertinggi + '</td><td style="font-size:12px">' + esc(x.anugerah.join('、')) + '</td><td style="font-size:12px">' +
-      x.rekod.map(function (k) { return esc(k.pertandingan) + ' (' + esc(k.peringkat.split(' ').pop()) + '，' + esc(k.pencapaian.split(' ').pop()) + '，' + (k.kira ? '成绩 ' + k.capai + ' + 参与 ' + k.sertai : '<i>tidak dikira 不算</i>') + ')'; }).join('<br>') + '</td></tr>'; };
+      x.rekod.map(function (k) { return esc(k.pertandingan) + ' (<span>' + esc(k.peringkat) + '</span>, <span>' + esc(k.pencapaian) + '</span>, ' + (k.kira ? dwi('keputusan ' + k.capai + ' + penyertaan ' + k.sertai, '成绩 ' + k.capai + ' + 参与 ' + k.sertai) : '<i>tidak dikira 不算</i>') + ')'; }).join('<br>') + '</td></tr>'; };
     var tbl = function (sesi) { var l = r.senarai.filter(function (x) { return ptSesi(x.kelas) === sesi; }); return l.length ?
-      '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>成绩<br>(≤60)</th><th>参与<br>(≤20)</th><th>Jumlah<br>总分</th><th>单项<br>最高</th><th>Anugerah<br>特别奖</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>' : '<div class="none">—</div>'; };
+      '<table class="r" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Keputusan 成绩<br>(≤60)</th><th>Penyertaan 参与<br>(≤20)</th><th>Jumlah 总分</th><th>Tertinggi 单项最高</th><th>Anugerah 特别奖</th><th>Pertandingan</th></tr>' + l.map(row).join('') + '</table>' : '<div class="none">—</div>'; };
     var lain = r.senarai.filter(function (x) { return ptSesi(x.kelas) === 'lain'; });
     PTC = '<section><div class="ph1">SJK(C) KUO KUANG 2 · KOKURIKULUM 2027</div><h1>Bintang Kokurikulum Bulan ' + esc(bl) + ' · 课外活动每月之星</h1>' +
       '<div class="ph2">Hanya pertandingan diiktiraf KPM / JPN / PPD dikira. 2027 国光二校课外活动卓越奖评分制度：比赛成绩 ≤60 + 参与程度 ≤20；同分先比单项成绩最高，再比特别奖。</div>' +
@@ -1746,9 +1752,12 @@ function tunjukLogin(sebab, nota) {
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'none';
   var el = document.getElementById('login'); el.hidden = false;
-  var msg = sebab === 'bukan_moe' ? 'Akaun <b>' + esc(SAYA && SAYA.email || '') + '</b> bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE.<br>这个帐号不是 MOE 帐号。Semak Tugas 只限 <b>moe-dl.edu.my</b> 帐号，请登出后用 MOE 帐号登入。<br><span class="mut2">Pernah memilih nama dengan Gmail peribadi? Minta GPK KK kosongkan padanan di Kehadiran › Akaun guru. 以前用个人 Gmail 认领了名字？请 GPK KK 在点名系统「Akaun guru」清除配对。</span>'
-    : sebab === 'belum_tuntut' ? 'Sila buka Kehadiran dan pilih nama anda dahulu (sekali sahaja). 请先在点名系统认领您的名字（只需一次）。<br><span class="mut2">Nama anda sudah diambil? Mungkin pernah dipilih dengan Gmail peribadi — minta GPK KK kosongkan padanan di Kehadiran › Akaun guru. 名字已被认领？可能以前用个人 Gmail 认领了，请 GPK KK 在点名系统「Akaun guru」清除配对。</span>'
-    : nota ? esc(nota) : 'Hanya guru, Guru Besar dan Penolong Kanan SJK (C) Kuo Kuang 2. Log masuk dengan akaun MOE (moe-dl.edu.my).<br>只限本校老师、校长和副校长。请用 MOE 帐号（moe-dl.edu.my）登入。';
+  var emel = '<b>' + esc(SAYA && SAYA.email || '') + '</b>';   // nota（esc）照服务器给的字
+  var msg = sebab === 'bukan_moe' ? dwi('Akaun ' + emel + ' bukan akaun MOE. Semak Tugas hanya untuk akaun <b>moe-dl.edu.my</b>. Sila log keluar dan log masuk dengan akaun MOE.<br><small>Pernah memilih nama dengan Gmail peribadi? Minta GPK KK kosongkan padanan di Kehadiran › Akaun guru.</small>',
+      emel + ' 不是 MOE 帐号。教师系统只限 <b>moe-dl.edu.my</b> 帐号，请登出后用 MOE 帐号登入。<br><small>以前用个人 Gmail 认领了名字？请 GPK KK 在点名系统「Akaun guru」清除配对。</small>', '<br data-dua>')
+    : sebab === 'belum_tuntut' ? dwi('Sila buka Kehadiran dan pilih nama anda dahulu (sekali sahaja).<br><small>Nama anda sudah diambil? Mungkin pernah dipilih dengan Gmail peribadi — minta GPK KK kosongkan padanan di Kehadiran › Akaun guru.</small>',
+      '请先在点名系统认领您的名字（只需一次）。<br><small>名字已被认领？可能以前用个人 Gmail 认领了，请 GPK KK 在点名系统「Akaun guru」清除配对。</small>', '<br data-dua>')
+    : nota ? esc(nota) : dwi('Hanya guru, Guru Besar dan Penolong Kanan SJK (C) Kuo Kuang 2. Log masuk dengan akaun MOE (moe-dl.edu.my).', '只限本校老师、校长和副校长。请用 MOE 帐号（moe-dl.edu.my）登入。', '<br data-dua>');
   document.getElementById('lmsg').innerHTML = msg;
   document.getElementById('lkeluar').hidden = !(sebab === 'bukan_moe' || sebab === 'belum_tuntut');
 }
@@ -1765,7 +1774,7 @@ function salahMuat(e, cache) {
   if (cache) {
     el.style.display = 'none';
     var n = document.getElementById('lama'); n.hidden = false;
-    n.innerHTML = '⚠️ Data luar talian · dikemas kini ' + esc(cache.masa) + ' 离线资料（更新于 ' + esc(cache.masa) + '） <button class="dl" style="margin:0 0 0 6px;padding:2px 8px" onclick="mulaApp()">🔄 Cuba lagi 重试</button>';
+    n.innerHTML = '⚠️ ' + dwi('Data luar talian · dikemas kini ' + esc(cache.masa), '离线资料（更新于 ' + esc(cache.masa) + '）') + ' <button class="dl" style="margin:0 0 0 6px;padding:2px 8px" onclick="mulaApp()">🔄 Cuba lagi 重试</button>';
   }
 }
 var API = 'https://script.google.com/macros/s/AKfycbyA7cXCgTVM_Lts8vh5QAbB1UIAw1suJlZrhmXQCHM7mO6BGy1TKsEvgtmO1LrdaUnA/exec';
@@ -2000,10 +2009,10 @@ function lagiHari(a) {
 }
 // 学校 TAKWIM 2027 的 KK 活动（用户 2026-12-23 定：才艺班表演 + 课外活动周会日；会议不放；家长页不显示）
 // 17/5、16/8 是公共假期 / 补假，20/12 是年终假期，所以不列；日期改了直接改这里再跑 build.py
-var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: '星期五' }].concat([
+var TAKWIM_KK = [{ t: '2027-01-08', nama: 'Persembahan Kelas Bakat Berbayar', zh: '才艺班表演', b: 'Jumaat 星期五' }].concat([
   ['01-18', 'TKRS 少年军'], ['02-15', 'Pengakap 童子军'], ['03-15', 'BSMM 红新月会'], ['04-19', 'Pancaragam 管乐团'], ['06-21', 'St. John 圣约翰'],
   ['07-19', 'TKRS 少年军'], ['09-20', 'BSMM 红新月会'], ['10-18', 'Pancaragam 管乐团'], ['11-15', 'St. John 圣约翰']
-].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: '星期一 · ' + x[1] }; }));
+].map(function (x) { return { t: '2027-' + x[0], nama: 'Perhimpunan Kokurikulum Bulanan', zh: '课外活动周会日', b: 'Isnin 星期一 · ' + x[1] }; }));
 var DATANG_SEMUA = false;
 function datangPapar(l) {
   var el = document.getElementById('datang'), had = 3;
@@ -2012,9 +2021,9 @@ function datangPapar(l) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     var url = /^https?:\/\//i.test(a.url || '') ? a.url : '';
     return '<div class="ev1' + (a.rutin ? ' rutin' : '') + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><b>' + esc(a.zh || a.nama) + ' <span class="lg">' + lagiHari(a) + '</span></b>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      '<div class="kn"><b>' + (a.zh ? dwi(esc(a.nama), esc(a.zh)) : esc(a.nama)) + ' <span class="lg">' + lagiHari(a) + '</span></b>' + (a.zh ? '<div class="sm" data-dua>' + esc(a.nama) + '</div>' : '') +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') +
-      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">打开文件 ›</a>' : '') + '</div></div>';
+      (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka dokumen 打开文件 ›</a>' : '') + '</div></div>';
   }).join('') + (l.length > had ? '<button type="button" class="semua">' + (DATANG_SEMUA ? 'Tutup 收起' : 'Lihat semua ' + l.length + ' 查看全部') + '</button>' : '');
   var b = el.querySelector('.semua'); if (b) b.onclick = function () { DATANG_SEMUA = !DATANG_SEMUA; datangPapar(l); };
   el.hidden = false;
@@ -2060,7 +2069,7 @@ function bulanPapar() {
   el.innerHTML = '<h3>📅 AKTIVITI AKAN DATANG · 接下来的活动</h3><div class="bw">' + l.map(function (a, i) {
     var h1 = +a.mula.slice(8), h2 = +a.tamat.slice(8), sama = a.mula.slice(0, 7) === a.tamat.slice(0, 7);
     return '<div class="bs' + (i === BULAN.i ? ' on' : '') + (a.rutin ? ' rutin' : '') + '" aria-hidden="' + (i !== BULAN.i) + '"><div class="tk"><b>' + h1 + (h2 !== h1 && sama ? '–' + h2 : '') + '</b><span>' + (+a.mula.slice(5, 7)) + ' 月</span></div>' +
-      '<div class="kn"><b>' + esc(a.zh || a.nama) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm">' + esc(a.nama) + '</div>' : '') +
+      '<div class="kn"><b>' + (a.zh ? dwi(esc(a.nama), esc(a.zh)) : esc(a.nama)) + '</b><span class="lg">' + lagiHari(a) + '</span>' + (a.zh ? '<div class="sm" data-dua>' + esc(a.nama) + '</div>' : '') +
       a.baris.filter(Boolean).map(function (b) { return '<div class="sm">' + esc(b) + '</div>'; }).join('') + '</div></div>';
   }).join('') + '</div><div class="bd">' + l.map(function (a, i) { return '<span class="dot' + (i === BULAN.i ? ' on' : '') + '"></span>'; }).join('') +
     '</div><span class="lagi">Lihat semua 查看全部 ›</span>';
