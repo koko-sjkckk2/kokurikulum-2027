@@ -64,7 +64,7 @@
   table.st{width:100%;border-collapse:collapse;font-size:14px}
   table.st th,table.st td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
   table.st th{font-size:12px;color:var(--mut)}
-  .lihat svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 14px rgba(0,0,0,.1)}
+  .lihat svg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto;border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 14px rgba(0,0,0,.1)}
   .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
   .nav span{font-weight:700;text-align:center;font-size:14px}
   .mr{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
@@ -93,7 +93,7 @@
 <script src="../bahasa-kamus.js?v=9"></script>
 <script src="../bahasa.js?v=9"></script>
 <script src="huruf.js?v=1"></script>
-<script src="reka.js?v=1"></script>
+<script src="reka.js?v=2"></script>
 <script>
 var CFG = window.KK_CONFIG || {};
 var sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, detectSessionInUrl: false } });
@@ -238,7 +238,7 @@ async function cetak(i) {
     await skrip('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
     var L = i == null ? T.murid : [T.murid[i]], u8 = await sjPdf(L.map(kad), tulis);
     var u = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })), nm = ('SIJIL ' + T.nama + (i == null ? '' : ' ' + L[0].nama)).replace(/[\\/:*?"<>|]/g, ' ') + '.pdf';
-    g.innerHTML = '<div class="msg ok" style="margin:10px 0 0">✓ <a id="pdf-pautan" style="color:inherit;font-weight:700">Buka PDF 打开 PDF</a><br>Cetak pada kertas A4 melintang, skala 100%. 用 A4 横向、缩放 100% 打印。</div>';
+    g.innerHTML = '<div class="msg ok" style="margin:10px 0 0">✓ <a id="pdf-pautan" style="color:inherit;font-weight:700">Buka PDF 打开 PDF</a><br>Cetak pada kertas A4 menegak, skala 100%. 用 A4 直向、缩放 100% 打印。</div>';
     var a = $('pdf-pautan'); a.href = u; a.download = nm; a.click();
   } catch (e) { g.innerHTML = '<div class="msg err" style="margin:10px 0 0">' + esc(errT(e)) + '</div>'; }
   b.disabled = false;

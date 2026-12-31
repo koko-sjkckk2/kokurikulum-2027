@@ -51,7 +51,7 @@ with sync_playwright() as p:
         gbr(q, 'cetak')
         with q.expect_download() as d: q.click('#b-cetak')
         f = '/tmp/sijil_uji.pdf'; d.value.save_as(f); assert d.value.suggested_filename == 'SIJIL SARINGAN SUKANTARA 2027.pdf'
-        i = subprocess.check_output(['pdfinfo', f]).decode(); assert re.search(r'Pages:\s+3', i) and '841.89 x 595.28' in i, i; assert os.path.getsize(f) < 400000, os.path.getsize(f)
+        i = subprocess.check_output(['pdfinfo', f]).decode(); assert re.search(r'Pages:\s+3', i) and '595.28 x 841.89' in i, i; assert os.path.getsize(f) < 400000, os.path.getsize(f)
         with q.expect_download() as d: q.click('text=只印这一张')
         d.value.save_as('/tmp/sijil_satu.pdf'); assert re.search(r'Pages:\s+1', subprocess.check_output(['pdfinfo', '/tmp/sijil_satu.pdf']).decode())
         assert not e, e; q.context.close()
