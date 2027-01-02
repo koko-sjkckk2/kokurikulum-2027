@@ -103,6 +103,11 @@
 - **2027 班级还没分配好**（用户 2026-12-23）：定案后才改 extra.js TELE_HURUF（现在暂写 72 班）、更新学生班级，再把机器人加进真的班群；开始前把「测试 1A」停用
 - 测试：tests/gs/t_tele.js、tests/web/t_tele.py
 
+## 🖼 通告图片（2027-01-02，用户看效果图后同意上线）
+- Semak Tugas 通告（Sheet DATA KOKURIKULUM 2027 › Pengumuman）内容写 `[gambar: 名字]` → 小图并排，按了全屏放大（extra.js notisIsi / notisMula / notisBuka）；内容里的 https 链接变「打开 PDF / 链接」按钮
+- 图片放 Drive「GURU 教师管理」1BI85ZwZeYEPqzxvX03ioa_KnU0E0Fho9，文件名「NOTIS 名字 01 标题.png」；走原有 `?api=gambar`（要登入，列表缓存 5 分钟），照片轮播会跳过 NOTIS 开头的。有老师名字的图片**不要放 repo**
+- 测试：tests/web/t_notis_gambar.py
+
 ## 📅 通告页「接下来的活动」（2026-12-23）
 - Semak Tugas › 教师管理 › 通告 最上面 #datang（extra.js datangMuat）：Sheet「Aktiviti」有日期的行 + TAKWIM_KK（extra.js 写死：才艺班表演 8/1 + 每月课外活动周会日）+ kk_takwim 星期三；先列 3 项、每项写短（用户嫌太长），过了自动消失
 - 用户定：会议不放；**家长页不显示**。周会日来源 Drive「TAKWIM 2027」；17/5、16/8、20/12 碰到假期没列，等用户定
