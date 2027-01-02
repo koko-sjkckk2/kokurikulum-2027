@@ -59,7 +59,7 @@ rep("""function renderInfo() {
   s.textContent = l.length ? l[0].tajuk : 'Tiada pengumuman 目前没有通告';
   document.getElementById('info').innerHTML = l.length ? l.map(function (i) {   // 全部显示（审计 T19：数字和看得到的要一样）
     return '<div class="it"><div class="d">' + esc(i.tarikh) + '</div><b>' + esc(i.tajuk) + '</b>' +
-      (i.butiran ? '<div class="bt">' + esc(i.butiran) + '</div>' : '') + '</div>';
+      (i.butiran ? notisIsi(i.butiran) : '') + '</div>';
   }).join('') : '<div class="none">Tiada pengumuman. 目前没有通告。</div>';
 }""")
 rep("""  document.getElementById('bahan').innerHTML = '<div class="box bhn"><h3>📂 Bahan Mesyuarat 会议资料</h3>' +""",

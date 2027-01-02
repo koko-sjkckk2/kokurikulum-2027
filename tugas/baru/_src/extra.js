@@ -59,7 +59,7 @@ function slidesMula(k) {
   if (!el || SL[k]) return;
   var s = SL[k] = { el: el, l: [], i: 0, t: null };
   gbSenarai().then(function (g) {
-    var l = g && g[k] ? g[k] : [];
+    var l = (g && g[k] ? g[k] : []).filter(function (x) { return !/^NOTIS /i.test(x.t); });   // NOTIS = 通告图片，不轮播
     if (!l.length) return;
     s.l = l;
     // 第一张照片读好才换掉原本的预设照片
@@ -274,7 +274,71 @@ function bulanJalan() {
 }
 if (RM.addEventListener) RM.addEventListener('change', bulanJalan);
 var _infoAsal = renderInfo;
-renderInfo = function () { _infoAsal(); datangMuat(); bulanMuat(); };
+renderInfo = function () { _infoAsal(); notisMula(); datangMuat(); bulanMuat(); };
+
+/* ===== 通告图片（2027-01-02）：内容写 [gambar: 名字] → 小图并排，按了才放大
+   图片 = Drive「GURU 教师管理」里文件名「NOTIS 名字 01 标题.png」（?api=gambar，要登入；照片轮播会跳过 NOTIS 开头的）
+   内容里的 https 链接 → 按钮 */
+function notisIsi(s) {
+  var kunci = [], t = String(s).replace(/\[gambar:\s*([^\]]+)\]/gi, function (_, k) { kunci.push(k.trim()); return ''; }).trim();
+  var h = esc(t), pautan = [];
+  h = h.replace(/https:\/\/[^\s<>"']+/g, function (u) { pautan.push(u); return ''; }).trim();
+  return (h ? '<div class="bt">' + h + '</div>' : '') + kunci.map(function (k) { return '<div class="ngrid" data-k="' + esc(k).replace(/"/g, '&quot;') + '"></div>'; }).join('') +
+    pautan.map(function (u) { return '<a class="nlink" href="' + u + '" target="_blank" rel="noopener">' + (/drive\.google\.com\/file|\.pdf($|\?)/i.test(u) ? dwi('Buka PDF', '打开 PDF') : dwi('Buka pautan', '打开链接')) + '</a>'; }).join(' ');
+}
+function notisMula() {
+  [].forEach.call(document.querySelectorAll('#info .ngrid'), function (el) {
+    gbSenarai().then(function (g) {
+      var awal = ('NOTIS ' + el.getAttribute('data-k') + ' ').toUpperCase();
+      var l = (g && g.guru || []).filter(function (x) { return x.t.toUpperCase().indexOf(awal) === 0; });
+      if (!l.length) { el.remove(); return; }
+      l.forEach(function (x) { x.nama = x.t.slice(awal.length).replace(/^\d+\s*/, '').replace(/\.[a-z]+$/i, ''); });
+      el.innerHTML = l.map(function (x) { return '<button type="button"><span class="nimg"></span><span class="ncap" data-asal>' + esc(x.nama) + '</span></button>'; }).join('');
+      var b = el.querySelectorAll('button');
+      [].forEach.call(b, function (y, n) { y.setAttribute('aria-label', l[n].nama); y.onclick = function () { notisBuka(l, n); }; });
+      var mula = false, muat = function (n) {   // 一张一张读，不会一次塞满 Apps Script
+        if (n >= l.length) return;
+        gbImej(l[n].id).then(function (src) {
+          if (src) b[n].querySelector('.nimg').innerHTML = '<img alt="" src="' + src + '">'; else delete GBI[l[n].id];
+          muat(n + 1);
+        });
+      };
+      var pergi = function () { if (!mula) { mula = true; muat(0); } };
+      if (!window.IntersectionObserver) return pergi();
+      var io = new IntersectionObserver(function (e) { if (e.some(function (z) { return z.isIntersecting; })) { io.disconnect(); pergi(); } });
+      io.observe(el);
+    });
+  });
+}
+var NB = null;
+function notisBuka(l, n) {
+  var d = document.createElement('div'), asal = document.activeElement; d.className = 'nbox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = '<div class="nbar"><span class="nno"></span><button type="button" class="nz">Besar 放大</button><button type="button" class="nx">Tutup 关闭</button></div>' +
+    '<div class="nisi"></div><button type="button" class="nkiri" aria-label="Sebelum 上一张">‹</button><button type="button" class="nkanan" aria-label="Seterusnya 下一张">›</button>';
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  var isi = d.querySelector('.nisi'), z = d.querySelector('.nz');
+  var besar = function (on) { isi.classList.toggle('besar', on); z.textContent = on ? 'Kecil 缩小' : 'Besar 放大'; };
+  var ke = function (k) {
+    n = k; besar(false); isi.scrollTop = 0;
+    d.querySelector('.nno').textContent = (n + 1) + ' / ' + l.length;
+    d.querySelector('.nkiri').hidden = n === 0; d.querySelector('.nkanan').hidden = n === l.length - 1;
+    isi.innerHTML = '<div class="nmsg">Memuatkan… 读取中…</div>';
+    gbImej(l[n].id).then(function (src) {
+      if (k !== n || !NB) return;
+      if (!src) { delete GBI[l[k].id]; isi.innerHTML = '<div class="nmsg">Gagal dimuatkan. 读不到图片。<br><button type="button" class="nlagi">Cuba lagi 重试</button></div>'; isi.querySelector('.nlagi').onclick = function () { ke(k); }; return; }
+      isi.innerHTML = ''; var im = document.createElement('img'); im.src = src; im.alt = l[k].nama; im.onclick = function () { besar(!isi.classList.contains('besar')); }; isi.appendChild(im);
+    });
+  };
+  var kekunci = function (e) { if (e.key === 'Escape') history.back(); else if (e.key === 'ArrowLeft' && n > 0) ke(n - 1); else if (e.key === 'ArrowRight' && n < l.length - 1) ke(n + 1); };
+  NB = function () { NB = null; d.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', kekunci); if (asal && asal.focus) asal.focus({ preventScroll: true }); };
+  z.onclick = function () { besar(!isi.classList.contains('besar')); };
+  d.querySelector('.nx').onclick = function () { history.back(); };
+  d.querySelector('.nkiri').onclick = function () { ke(n - 1); }; d.querySelector('.nkanan').onclick = function () { ke(n + 1); };
+  document.addEventListener('keydown', kekunci);
+  history.pushState({ notis: 1 }, '');   // 手机返回键 = 关图片，不离开通告页
+  ke(n); d.querySelector('.nx').focus({ preventScroll: true });
+}
+window.addEventListener('popstate', function () { if (NB) NB(); });
 window.addEventListener('hashchange', function () { if (location.hash === '#/guru/info' && typeof D !== 'undefined' && D) datangMuat(); });
 
 // 查别的老师后，一键回到自己的任务（审查 2026-12-21）
